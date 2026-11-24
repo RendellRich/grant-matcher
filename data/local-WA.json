@@ -176,6 +176,50 @@
       "url": "https://www.arts.wa.gov/grants-to-organizations/",
       "web": "https://www.arts.wa.gov/grants/",
       "checked": "2026-11-24"
+    },
+    {
+      "slug": "doh-youth-cannabis-tobacco-prevention",
+      "title": "Youth Cannabis and Commercial Tobacco Prevention: Community and Priority Populations Grant",
+      "agency": "Washington State Department of Health, Youth Cannabis and Commercial Tobacco Prevention Program (YCCTPP)",
+      "level": "State",
+      "counties": [
+        "Statewide"
+      ],
+      "objectives": "Five-year grants for policy, systems and environmental change that prevents youth cannabis and commercial tobacco use and addresses its root causes. A Community Track funds partners working in a geographic region; a Priority Population Track funds partners with culturally specific expertise, trusted relationships and lived experience in the communities most affected.",
+      "who": "Washington 501(c)(3) nonprofits, community-based organizations, federally recognized tribes and tribal organizations, city governments, local health jurisdictions, other government entities, schools and districts, educational organizations, and coalitions. Groups without 501(c)(3) status can apply with a fiscal sponsor and a signed sponsorship agreement.",
+      "requires_501c3": false,
+      "application": "Apply by the request for applications the Department of Health released September 17, 2026; the announcement page links its Q&A sessions and newsletter.",
+      "award": "$50,000 to $611,325 a year. Funding runs July 1, 2027 to June 30, 2032. Awards are expected by January 28, 2027.",
+      "opens": "2026-09-17",
+      "closes": "2026-12-12",
+      "deadlines": "Applications due December 12, 2026 at 11:59 p.m. Pacific.",
+      "contact": "",
+      "subjects": "Youth; Prevention; Substance use; Cannabis; Tobacco; Public health; Community coalitions",
+      "url": "https://theathenaforum.org/node/12668",
+      "web": "https://theathenaforum.org/",
+      "checked": "2026-11-24"
+    },
+    {
+      "slug": "commerce-capital-project-capacity",
+      "title": "Capital Project Capacity-Building Grants",
+      "agency": "Washington State Department of Commerce, Community Capacity Initiative",
+      "level": "State",
+      "counties": [
+        "Statewide"
+      ],
+      "objectives": "Small grants for the critical next step in an early-stage capital project, such as targeted technical assistance and predevelopment work, so organizations are ready to seek capital funding. Priority goes to projects in overburdened communities that address housing, energy or infrastructure needs. Not for construction or land purchase.",
+      "who": "Washington nonprofits, local governments and federally recognized tribes; each round's request for applications sets the exact rules.",
+      "requires_501c3": false,
+      "application": "Apply with the online form in each round's request for applications. The Community Capacity Initiative also offers free training on capital project readiness.",
+      "award": "An earlier nonprofit round gave awards of up to $50,000 each.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "The FY2027 round closed October 30, 2026. Commerce says more opportunities will be posted; watch the page.",
+      "contact": "",
+      "subjects": "Capital; Capacity building; Predevelopment; Housing; Facilities; Technical assistance",
+      "url": "https://www.commerce.wa.gov/cci/",
+      "web": "https://www.commerce.wa.gov/contracting/",
+      "checked": "2026-11-24"
     }
   ]
 }
