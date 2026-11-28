@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,794 of 3,134 county entries have at least one local source; 340 have none.** Only 34 have an actual grant program (entered by hand); 12 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,760 counties with a source have only funders to ask (835 of them private foundations only): that is not an open call. Among those, 243 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted; whether they should be is Ren's call.
+**2,794 of 3,134 county entries have at least one local source; 340 have none.** Only 34 have an actual grant program (entered by hand); 12 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,760 counties with a source have only funders to ask (835 of them private foundations only): that is not an open call. Among those, 243 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
