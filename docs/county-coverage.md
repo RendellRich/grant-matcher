@@ -6,6 +6,8 @@ What Grant Matcher holds for county and city grants, checked November 25, 2026.
 
 Separately, a [local funder directory](#local-funder-directory) lists local governments that get HUD money, from two federal files. It is a list of funders to ask, not of programs.
 
+Which local sources each county of the 50 states and DC has, and which have none: [coverage-50-states.md](coverage-50-states.md) (made by `python -m grantmatch.county_sources`).
+
 ## How a program gets in
 
 1. robots.txt is read first, with the user agent `grant-matcher (github.com/RendellRich/grant-matcher)`. A site that keeps out this crawler, ClaudeBot or another Anthropic agent is off limits, and so is a site whose robots.txt can't be read. The agent is never changed to get around it.
