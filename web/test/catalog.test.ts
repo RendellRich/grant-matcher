@@ -235,6 +235,19 @@ describe("hand-kept state programs in a state with no state catalog", () => {
   });
 });
 
+describe("a hand-kept list with both statewide and local programs", () => {
+  it("is not called a county and city list", () => {
+    const ga: Meta = {
+      states: ["GA"],
+      programs: { GA: { file: "programs-GA", source: "programs entered by hand", local_only: true, local: true, mixed: true } },
+      catalogs: { GA: { status: "html", source: "x" } },
+    };
+    const note = noCatalogNote(ga, "GA", "Georgia")!;
+    expect(note).toContain("The Georgia programs tab has only programs entered by hand from each program's own page, state and local: a partial list.");
+    expect(note).not.toContain("county and city");
+  });
+});
+
 describe("hand-kept programs beside a state's open calls", () => {
   const hand = (level: string, k: number) => Array.from({ length: k }, () => ({ nonprofit_eligible: true, applicant_types: "Nonprofits", level }));
 
