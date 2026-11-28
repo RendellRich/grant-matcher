@@ -5,7 +5,7 @@ local funder directory (data/funders.json.gz), the foundation files and the stat
 data/county-sources.json.gz and docs/coverage-50-states.md. Run it again after each batch of new sources.
 
 A foundation or United Way counts only when it is based in the county's state, does not say it funds only
-preselected charities, and more than half of the grants on its latest return went to that state (so a national
+preselected charities, and its latest return shows more than half of its grants going to that state (so a national
 funder is not "local"). It counts for a county when it is based there, or one of the grants kept in the file (its
 largest, up to 40) went to a place there. A place counts only when its name is in exactly one county of the state.
 
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -48,8 +49,8 @@ STATUS_WORDS = {"blocked": "blocked", "decide": "left out by decision", "html": 
 NOTHING = "Nothing in these files points here."
 AMBIGUOUS = ("A foundation or United Way uses a place name found in this county and at least one other, so it was "
              "counted for neither.")
-LEFT_OUT = ("A funder the rules leave out names a place here (based in another state, giving mostly elsewhere, or "
-            "preselected charities only).")
+LEFT_OUT = ("A funder the rules leave out names a place here: it is based in another state, is not shown to give more "
+            "than half in the state (including returns with no recipient addresses), or is marked preselected only.")
 
 
 def kind_of(rec: dict) -> str:
@@ -64,6 +65,9 @@ def counts_as_local(rec: dict, state: str) -> bool:
 
 def counties_of(state: str, city: str, places: funders.Places) -> set[str]:
     found = set(places.holding(state, city))
+    if not found:  # returns often say "Mt Vernon" or "Ft Myers" where the Census file spells the word out
+        full = re.sub(r"^(mt|ft)\b\.?", lambda m: {"mt": "Mount", "ft": "Fort"}[m[1].lower()], city.strip(), flags=re.I)
+        found = set(places.holding(state, full))
     if not found:
         found = {c for name, c in MAILING.get(state, {}).items() if funders.key(name) == funders.key(city)}
     return found
@@ -71,7 +75,8 @@ def counties_of(state: str, city: str, places: funders.Places) -> set[str]:
 
 def place_funders(records: list[dict], state: str, places: funders.Places):
     """(county: type: EINs, best first; county: why a funder pointing there wasn't counted; how many funders of each
-    type pass the state rules, placed in a county or not)."""
+    type pass the state rules, placed in a county or not; the counties placed only by one kept grant from one funder
+    based elsewhere)."""
     ranked: dict[str, dict[str, list]] = {}
     notes: dict[str, set[str]] = {}
     passing: Counter = Counter()
@@ -96,7 +101,9 @@ def place_funders(records: list[dict], state: str, places: funders.Places):
         for county, (based, grants) in hits.items():
             ranked.setdefault(county, {}).setdefault(kind, []).append((not based, -grants, str(rec.get("ein"))))
     placed = {c: {k: [e for *_, e in sorted(v)] for k, v in kinds.items()} for c, kinds in ranked.items()}
-    return placed, notes, passing
+    one_grant = {c for c, kinds in ranked.items()  # one hit in all: not based there, a single grant
+                 if [hit[:2] for v in kinds.values() for hit in v] == [(True, -1)]}
+    return placed, notes, passing, one_grant
 
 
 def foundation_records(state: str, export: Path | None) -> tuple[list[dict], set[str]]:
@@ -119,7 +126,8 @@ def foundation_records(state: str, export: Path | None) -> tuple[list[dict], set
 
 
 def catalog_count(state: str, export: Path | None) -> int:
-    """How many calls or programs a built state's own list holds (hand-kept ones not counted)."""
+    """How many calls a built state's own list holds, or for Florida's catalog how many programs nonprofits can apply
+    to, leaving out legislative earmarks. Hand-kept ones are not counted."""
     file = STATES[state]["file"]
     if export:
         path = export / ("florida.json.gz" if state == "FL" else f"programs-{state}.json.gz")
@@ -129,8 +137,12 @@ def catalog_count(state: str, export: Path | None) -> int:
     if not raw:
         raise SystemExit(f"{state}: the state list is missing; nothing was written")
     records = json.loads(gzip.decompress(raw))["records" if export else "programs"]
-    if state != "FL":  # Florida's is a catalog of programs; the others are open calls
+    if state != "FL":
         records = export_web.still_open(records, date.today())[0]
+    else:
+        if not export:  # an export already has the review decisions applied
+            export_web.apply_reviews(records, "florida", export_web.load_decisions(None))
+        records = [r for r in records if r.get("nonprofit_eligible") and not r.get("earmark")]
     return sum(not str(r.get("id", "")).startswith("local-") for r in records)
 
 
@@ -160,7 +172,8 @@ def state_cell(state: str, listed: int | None, by_hand: int) -> str:
     parts = []
     if listed:
         paused = ", reading paused" if STATES[state].get("paused") else ""
-        parts.append(f"{listed:,} listed ({STATES[state]['catalog']}{paused})")
+        what = "programs nonprofits can apply to" if state == "FL" else "listed"
+        parts.append(f"{listed:,} {what} ({STATES[state]['catalog']}{paused})")
     if by_hand:
         parts.append(f"{by_hand} by hand")
     if parts:
@@ -178,22 +191,30 @@ def table(head: list[str], rows: list[list]) -> list[str]:
            ["| " + " | ".join(f"{v:,}" if isinstance(v, int) else v for v in r) + " |" for r in rows]
 
 
-def tally(rows: dict[str, dict]) -> list[int]:
+def tally(rows: dict[str, dict], one_grant: set[str] = frozenset()) -> list[int]:
     """[counties, with any source, with a hand-kept program, funders to ask only, of those private foundations
-    only, with none]."""
+    only, of those one past grant only, with none]."""
     some = [r for r in rows.values() if r]
     asked = [r for r in some if "programs" not in r]
     return [len(rows), len(some), len(some) - len(asked), len(asked), sum(set(r) == {"private"} for r in asked),
-            len(rows) - len(some)]
+            sum(not {"hud", "programs"} & set(rows[c]) for c in one_grant), len(rows) - len(some)]
+
+
+def open_today(entries: list[dict], today: date) -> set[str]:
+    """The counties named by a hand-kept program that is open and has a closing date still ahead."""
+    day = today.isoformat()
+    return {c for e in entries if (e.get("closes") or "") >= day and (e.get("opens") or "") <= day
+            for c in e["counties"] if c != local.STATEWIDE}
 
 
 def report(states: dict[str, dict], days: set[str], today: date) -> str:
-    """The Markdown report. `states` maps a code to {"counties", "notes", "passing", "entries", "hud", "listed"}."""
+    """The Markdown report. `states` maps a code to {"counties", "notes", "passing", "one_grant",
+    "entries", "hud", "listed"}."""
     names = {s: STATE_NAMES[s] for s in states}
     order = sorted(states, key=names.get)
     matrix, per_state, lacking, partial, absent = [], [], [], [], []
     empty: dict[str, list[str]] = {}  # reason: "State: counties" lines
-    total = [0] * 6
+    total, n_open = [0] * 7, 0
     for s in order:
         d = states[s]
         level = Counter(e["level"] for e in d["entries"])
@@ -206,14 +227,15 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
                        cell(("foundations", d["passing"]["community"]), ("programs by hand", level["Community foundation"])),
                        cell(("HUD-funded governments", d["hud"]), ("public foundations and United Ways", d["passing"]["public"]),
                             ("private foundations", d["passing"]["private"]), ("other programs by hand", other_hand))])
-        counts = tally(d["counties"])
+        counts = tally(d["counties"], d["one_grant"])
+        n_open += len(open_today(d["entries"], today))
         total = [a + b for a, b in zip(total, counts)]
         per_state.append([names[s], *counts])
         source = STATES[s]["source"]
         if not state_text.startswith("present"):
             why = "its list is read but holds no open call" if STATES[s]["status"] == "built" else \
                   f"{STATUS_WORDS[STATES[s]['status']]}: {source}"
-            lacking.append(f"- **{names[s]}** ({state_text}): {why}.")
+            lacking.append(f"- **{names[s]}**: {why}.")
         elif not d["listed"]:
             partial.append(f"{names[s]} ({by_hand} by hand)")
         elif "agenc" in STATES[s]["catalog"] or "short list" in STATES[s]["catalog"]:
@@ -231,7 +253,7 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         none_lines += [f"### {why}", "", *empty[why], ""]
     if absent:
         none_lines += ["### Not listed in data/counties.json.gz, so nothing can be matched to it.", "", *absent, ""]
-    n_counties, n_some, n_program, n_asked, n_private, n_none = total
+    n_counties, n_some, n_program, n_asked, n_private, n_one, n_none = total
     shared = "; ".join(f"{', '.join(v)} ({names[s]})" for s, v in SHARED.items() if s in names)
     lines = [
         "# Coverage of the 50 states and DC", "",
@@ -239,8 +261,12 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         f"dated {', '.join(sorted(d for d in days if d)) or 'unknown'}. County by county ids are in "
         "`data/county-sources.json.gz`.", "",
         f"**{n_some:,} of {n_counties:,} county entries have at least one local source; {n_none:,} have none.** Only "
-        f"{n_program:,} have an actual grant program (entered by hand). The other {n_asked:,} have only funders to ask "
-        f"({n_private:,} of them private foundations only): that is not an open call.", "",
+        f"{n_program:,} have an actual grant program (entered by hand); {n_open:,} of them have a dated call open today, "
+        "and the others are closed, between rounds or undated (including any that take applications at any time). The "
+        f"other {n_asked:,} counties with a source have only funders to ask ({n_private:,} of them private foundations "
+        f"only): that is not an open call. Among those, {n_one:,} rest on one past grant only (one kept grant from one "
+        "funder based elsewhere, with no HUD-funded government). They are still counted; whether they should be is "
+        "Ren's call.", "",
         "## (a) States and kinds of source", "",
         "present means at least one is held, not that the kind is complete. blocked means grantmatch/states.py records "
         "that the state's pages may not or cannot be read. Foundation counts are those that pass the rules in section "
@@ -249,11 +275,12 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
                 "Other local funders"], matrix), "",
         "## (b) Counties with a local source", "",
         *table(["State", "Counties", "With any source", "Hand-kept program", "Funders to ask only",
-                "Of those, private foundations only", "None"], per_state + [["**All**", *total]]), "",
+                "Of those, private foundations only", "Of those, one past grant only", "None"],
+               per_state + [["**All**", *total]]), "",
         "## (c) Counties with no local source", "",
         f"{n_none:,} county entries, plus the county equivalents the county list doesn't hold on its own. Each is "
-        "listed under what is true of it in these files. No county government site was read for this report, so none "
-        "of these counties' sites has yet been checked.", "",
+        "listed under what is true of it in these files. None of these counties' government sites was checked for this "
+        "report.", "",
         *none_lines,
         f"Each of these shares one entry with a city or county of the same name, so the two can't be told apart "
         f"here and what is counted may belong to only one of them: {shared}.", "",
@@ -268,15 +295,17 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         "A city program counts for its county although it serves only the city. Entries between rounds count.",
         "- HUD-funded local government: from data/funders.json.gz. It is a funder to ask, not an open call, and a city "
         "counts only for the one county the Census file puts it in.",
-        "- Foundation or United Way: based in the county's state, not marked preselected only, and more than half of "
-        "all grants on its latest return went to that state. It counts for a county when it is based there or one of "
+        "- Foundation or United Way: based in the county's state, not marked preselected only, and shown to give more "
+        "than half of all grants on its latest return in that state. One not shown to is left out, including a return "
+        "with no recipient addresses: a grant with no state recorded is not counted as in the state. A funder that "
+        "passes counts for a county when it is based there or one of "
         "its kept grants (the largest, up to 40) went to a place there. Smaller grants are not seen. A funder that "
         "serves a region across state lines can be left out of both states.",
         "- A grant in the past does not mean the funder takes applications or serves the whole county.",
         "- A place counts only when its name is in exactly one county of the state, by the Census places file. Cities "
         "that cross county lines (New York City, Houston, Chicago and Atlanta among them) therefore place no "
-        "foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a few consolidated "
-        "city and county names are read).",
+        "foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a leading Mt or Ft, "
+        "and a few consolidated city and county names, are read).",
         f"- The county list has {n_counties:,} entries against 3,143 county equivalents in the 2020 Census: "
         f"{sum(map(len, SHARED.values()))} pairs share one entry and {sum(map(len, NOT_LISTED.values()))} are absent "
         "(section (c)). Connecticut is listed by its 8 former counties, not the planning regions.",
@@ -295,11 +324,11 @@ def build(export: Path | None) -> tuple[dict[str, dict], set[str]]:
     for s in sorted(STATES):
         records, dated = foundation_records(s, export)
         days |= dated
-        placed, notes, passing = place_funders(records, s, places)
+        placed, notes, passing, one_grant = place_funders(records, s, places)
         entries = hand_entries(s)
         hud = [f for f in directory["funders"] if f["state"] == s]
         states[s] = {"counties": state_sources(s, list(counties[s]), entries, hud, placed), "notes": notes,
-                     "passing": passing, "entries": entries, "hud": len(hud),
+                     "passing": passing, "one_grant": one_grant, "entries": entries, "hud": len(hud),
                      "listed": catalog_count(s, export) if STATES[s]["status"] == "built" else None}
         print(f"{s}: {sum(map(bool, states[s]['counties'].values()))} of {len(counties[s])} counties", flush=True)
     return states, days
