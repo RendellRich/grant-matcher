@@ -403,9 +403,6 @@ def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
         ("local-ma-forest-reserves", "2027-02-18", False),
         ("local-ma-landscape-partnership", "2027-03-11", False),
         ("local-ma-tribal-land-acquisition", "2026-12-17", False),
-        ("local-ma-csbg-special-projects", None, True),
-        ("local-ma-commercial-refrigeration", None, True),
-        ("local-ma-massevip-workplace-fleet", None, True),
         ("local-ma-community-transit", None, False),
         ("local-ma-coastal-resilience", None, False),
         ("local-ma-conservation-partnership", "2026-07-13", False),
@@ -516,7 +513,7 @@ def test_mass_gov_requests_are_spaced_across_a_jobs_pages(monkeypatch):
     pages = [r["url"] for r in local.load(state="MA") if r["url"].startswith("https://www.mass.gov/")]
     for page in pages:
         watch.read(page)  # the page watch
-    assert len(pages) == 14 and len(asked) == 15  # robots.txt and each page
+    assert len(pages) == 11 and len(asked) == 12  # robots.txt and each page
     assert all(b[0] - a[0] >= 2.5 for a, b in zip(asked, asked[1:]))
     assert freshness.host_delay(pages[0]) == 2.5
 
