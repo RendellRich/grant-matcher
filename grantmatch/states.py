@@ -80,7 +80,7 @@ STATES: dict[str, dict] = {
            "pages": ["https://apps.fldfs.com/fsaa/catalog.aspx"]},
     "GA": {"status": "html",
            "source": "Georgia Grants Portal (no applications available) and Criminal Justice Coordinating Council pages "
-                     "(no call ahead that a nonprofit can apply to)"},
+                     "(no call ahead that a nonprofit can apply to); a Georgia Humanities program is entered by hand"},
     "HI": {"status": "decide", "source": "HANDS, Hawaii Awards and Notices Data System (undocumented JSON, mostly procurement)"},
     "ID": {"status": "html",
            "source": "Education, Serve Idaho, Health and Welfare, and Parks and Recreation grant pages"},
@@ -165,7 +165,8 @@ STATES: dict[str, dict] = {
     "PA": {"status": "decide", "source": "pa.gov Discover State Grants (the site's own search proxy)"},
     "RI": {"status": "blocked", "source": "gn.ecivis.com robots.txt disallows all crawlers"},
     "SC": {"status": "html",
-           "source": "South Carolina Arts Commission grants page (one agency; rolling grants paused)"},
+           "source": "South Carolina Arts Commission grants page (one agency; rolling grants paused; one program entered "
+                     "by hand, no list built)"},
     "SD": {"status": "html",
            "source": "Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov "
                      "disclaimer has no readable text and the Arts Council's robots.txt couldn't be read)"},

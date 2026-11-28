@@ -1,0 +1,11 @@
+{
+  "about": "Why a county has no local source after it was looked for. Not a source. grantmatch/county_sources.py lists these in docs/coverage-50-states.md. Remove a county's note when a source is entered for it.",
+  "notes": [
+    {"state": "AL", "county": "Bibb", "checked": "2026-11-28", "reason": "The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found."},
+    {"state": "AL", "county": "Lamar", "checked": "2026-11-28", "reason": "The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found."},
+    {"state": "GA", "county": "Candler", "checked": "2026-11-28", "reason": "Excelsior EMC names the county in its service area but its pages read show no grant program. The Canoochee EMC Foundation takes requests from organizations, but its pages read don't name its counties."},
+    {"state": "GA", "county": "Dade", "checked": "2026-11-28", "reason": "The North Georgia EMC and Community Foundation of Northwest Georgia grant pages name other counties. The Community Foundation of Greater Chattanooga's terms page is closed to automated reading, so nothing is taken from its site."},
+    {"state": "GA", "county": "Meriwether", "checked": "2026-11-28", "reason": "Diverse Power's site keeps ClaudeBot out. The Coweta-Fayette EMC Operation Round Up Trust takes requests, but its pages read don't name its counties."},
+    {"state": "GA", "county": "Wayne", "checked": "2026-11-28", "reason": "The Satilla REMC Foundation has a grant application and the Okefenoke REMC Foundation takes requests, but the pages read for neither name the counties served."}
+  ]
+}

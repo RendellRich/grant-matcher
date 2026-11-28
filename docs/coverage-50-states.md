@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,794 of 3,134 county entries have at least one local source; 340 have none.** Only 34 have an actual grant program (entered by hand); 12 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,760 counties with a source have only funders to ask (835 of them private foundations only): that is not an open call. Among those, 243 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,849 of 3,134 county entries have at least one local source; 285 have none.** Only 264 have an actual grant program (entered by hand); 44 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,585 counties with a source have only funders to ask (774 of them private foundations only): that is not an open call. Among those, 225 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
@@ -10,7 +10,7 @@ present means at least one is held, not that the kind is complete. blocked means
 
 | State | State agency grant programs | County government programs | Community foundations | Other local funders |
 |---|---|---|---|---|
-| Alabama | blocked | missing | present: foundations 10 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
+| Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 5 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
 | Alaska | missing | missing | present: foundations 2 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
 | Arizona | missing | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
@@ -19,8 +19,8 @@ present means at least one is held, not that the kind is complete. blocked means
 | Connecticut | present: 2 by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
 | Delaware | missing | missing | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33 |
 | District of Columbia | present: 8 listed (DC Clearinghouse) | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 28 |
-| Florida | present: 200 programs nonprofits can apply to (CSFA), 7 by hand | present: programs 32; counties 11 | present: foundations 35; programs by hand 3 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 21 |
-| Georgia | missing | missing | present: foundations 43 | present: HUD-funded governments 28; public foundations and United Ways 50; private foundations 297 |
+| Florida | present: 200 programs nonprofits can apply to (CSFA), 7 by hand | present: programs 33; counties 12 | present: foundations 35; programs by hand 4 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 23 |
+| Georgia | present: 1 by hand | missing | present: foundations 43; programs by hand 3 | present: HUD-funded governments 28; public foundations and United Ways 50; private foundations 297; other programs by hand 8 |
 | Hawaii | missing | missing | present: foundations 3 | present: HUD-funded governments 4; public foundations and United Ways 11; private foundations 127 |
 | Idaho | missing | missing | present: foundations 1 | present: HUD-funded governments 9; public foundations and United Ways 12; private foundations 81 |
 | Illinois | present: 83 listed (Illinois NOFO, reading paused), 10 by hand | present: programs 3; counties 1 | present: foundations 28 | present: HUD-funded governments 50; public foundations and United Ways 97; private foundations 656 |
@@ -43,14 +43,14 @@ present means at least one is held, not that the kind is complete. blocked means
 | New Jersey | present: 31 listed (New Jersey) | missing | present: foundations 6 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339 |
 | New Mexico | blocked | missing | present: foundations 8 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
-| North Carolina | blocked | missing | present: foundations 29 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
+| North Carolina | present: 1 by hand | missing | present: foundations 29; programs by hand 2 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | present: 3 listed (North Dakota, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
 | Ohio | present: 14 listed (Ohio), 6 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | missing | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225 |
 | Oregon | missing | missing | present: foundations 20 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | missing | missing | present: foundations 39 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
 | Rhode Island | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
-| South Carolina | missing | missing | present: foundations 14 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123 |
+| South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 2 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 2 |
 | South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
 | Tennessee | present: 12 listed (Tennessee, 1 agency) | missing | present: foundations 7 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229 |
 | Texas | blocked | present: programs 2; counties 1 | present: foundations 42 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 6 |
@@ -66,7 +66,7 @@ present means at least one is held, not that the kind is complete. blocked means
 
 | State | Counties | With any source | Hand-kept program | Funders to ask only | Of those, private foundations only | Of those, one past grant only | None |
 |---|---|---|---|---|---|---|---|
-| Alabama | 67 | 60 | 0 | 60 | 10 | 3 | 7 |
+| Alabama | 67 | 65 | 34 | 31 | 6 | 0 | 2 |
 | Alaska | 30 | 23 | 0 | 23 | 12 | 1 | 7 |
 | Arizona | 15 | 13 | 1 | 12 | 1 | 0 | 2 |
 | Arkansas | 75 | 59 | 0 | 59 | 33 | 5 | 16 |
@@ -75,8 +75,8 @@ present means at least one is held, not that the kind is complete. blocked means
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
 | Delaware | 3 | 3 | 0 | 3 | 0 | 0 | 0 |
 | District of Columbia | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
-| Florida | 67 | 62 | 16 | 46 | 7 | 2 | 5 |
-| Georgia | 159 | 120 | 0 | 120 | 52 | 17 | 39 |
+| Florida | 67 | 67 | 45 | 22 | 2 | 0 | 0 |
+| Georgia | 159 | 155 | 113 | 42 | 11 | 4 | 4 |
 | Hawaii | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | Idaho | 44 | 39 | 0 | 39 | 11 | 5 | 5 |
 | Illinois | 102 | 93 | 1 | 92 | 31 | 6 | 9 |
@@ -99,14 +99,14 @@ present means at least one is held, not that the kind is complete. blocked means
 | New Jersey | 21 | 21 | 0 | 21 | 1 | 0 | 0 |
 | New Mexico | 33 | 33 | 0 | 33 | 9 | 0 | 0 |
 | New York | 62 | 62 | 5 | 57 | 6 | 1 | 0 |
-| North Carolina | 100 | 95 | 0 | 95 | 16 | 0 | 5 |
+| North Carolina | 100 | 100 | 42 | 58 | 8 | 0 | 0 |
 | North Dakota | 53 | 41 | 0 | 41 | 11 | 8 | 12 |
 | Ohio | 88 | 88 | 0 | 88 | 7 | 3 | 0 |
 | Oklahoma | 77 | 65 | 0 | 65 | 37 | 16 | 12 |
 | Oregon | 36 | 33 | 0 | 33 | 8 | 1 | 3 |
 | Pennsylvania | 67 | 66 | 1 | 65 | 7 | 1 | 1 |
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
-| South Carolina | 46 | 41 | 0 | 41 | 10 | 3 | 5 |
+| South Carolina | 46 | 46 | 12 | 34 | 7 | 3 | 0 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
 | Tennessee | 95 | 80 | 0 | 80 | 41 | 11 | 15 |
 | Texas | 254 | 222 | 4 | 218 | 108 | 21 | 32 |
@@ -117,21 +117,18 @@ present means at least one is held, not that the kind is complete. blocked means
 | West Virginia | 55 | 52 | 0 | 52 | 13 | 4 | 3 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,794 | 34 | 2,760 | 835 | 243 | 340 |
+| **All** | 3,134 | 2,849 | 264 | 2,585 | 774 | 225 | 285 |
 
 ## (c) Counties with no local source
 
-340 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+285 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
-- Alabama (2): Cleburne, Pickens.
 - Alaska (5): Aleutians East, Petersburg, Skagway, Wrangell, Yakutat.
 - Arizona (1): La Paz.
 - Arkansas (10): Bradley, Clay, Cleveland, Lee, Newton, Perry, Randolph, St. Francis, Stone, Woodruff.
 - Colorado (1): Mineral.
-- Florida (3): Hamilton, Lafayette, Union.
-- Georgia (15): Candler, Chattahoochee, Early, Echols, Hancock, Macon, Marion, Quitman, Schley, Taliaferro, Telfair, Terrell, Twiggs, Webster, Wilkinson.
 - Idaho (2): Butte, Oneida.
 - Illinois (4): Gallatin, Hardin, Pope, Stark.
 - Iowa (1): Osceola.
@@ -156,17 +153,13 @@ present means at least one is held, not that the kind is complete. blocked means
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither.
 
-- Alabama (1): Coffee.
 - Arkansas (1): Fulton.
-- Georgia (3): Ben Hill, Irwin, Meriwether.
 - Idaho (1): Cassia.
 - Kansas (1): Logan.
 - Minnesota (1): Wadena.
 - Mississippi (2): Amite, Wilkinson.
 - Missouri (2): Barry, Clinton.
-- North Carolina (2): Camden, Pasquotank.
 - Oklahoma (1): Tillman.
-- South Carolina (1): Jasper.
 - South Dakota (2): Deuel, Dewey.
 - Texas (3): Dallam, Haskell, Jones.
 - Virginia (2): Cumberland, Greensville.
@@ -174,12 +167,9 @@ present means at least one is held, not that the kind is complete. blocked means
 
 ### A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
-- Alabama (1): Lamar.
 - Alaska (2): Bristol Bay, Lake and Peninsula.
 - Arkansas (4): Lincoln, Madison, Poinsett, Searcy.
 - Colorado (1): San Juan.
-- Florida (2): Jefferson, Wakulla.
-- Georgia (16): Berrien, Bleckley, Clay, Dade, Decatur, Dodge, Effingham, Lincoln, Long, Screven, Stewart, Taylor, Treutlen, Wayne, Wheeler, Worth.
 - Idaho (2): Bear Lake, Benewah.
 - Illinois (4): Calhoun, Massac, Pulaski, Saline.
 - Kansas (2): Harper, Ness.
@@ -192,12 +182,10 @@ present means at least one is held, not that the kind is complete. blocked means
 - Montana (1): Roosevelt.
 - Nebraska (3): Boyd, Butler, Pierce.
 - Nevada (3): Esmeralda, Lander, Lincoln.
-- North Carolina (3): Caswell, Currituck, Tyrrell.
 - North Dakota (7): Cavalier, Dunn, Griggs, McHenry, McIntosh, Mercer, Towner.
 - Oklahoma (4): Beaver, Jackson, Jefferson, McIntosh.
 - Oregon (2): Sherman, Wheeler.
 - Pennsylvania (1): Sullivan.
-- South Carolina (3): Allendale, McCormick, Union.
 - South Dakota (14): Aurora, Beadle, Bennett, Buffalo, Clark, Fall River, Hand, Hanson, Hutchinson, Jerauld, Mellette, Miner, Tripp, Union.
 - Tennessee (5): Fayette, Houston, Scott, Smith, Van Buren.
 - Texas (4): Kinney, McCulloch, Mills, Sabine.
@@ -209,10 +197,8 @@ present means at least one is held, not that the kind is complete. blocked means
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither. A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
-- Alabama (3): Bibb, Marion, Russell.
 - Arizona (1): Apache.
 - Arkansas (1): Phillips.
-- Georgia (5): Banks, Mitchell, Pierce, Talbot, Ware.
 - Illinois (1): Marion.
 - Iowa (1): Adams.
 - Kentucky (2): Knox, Laurel.
@@ -220,10 +206,18 @@ present means at least one is held, not that the kind is complete. blocked means
 - Missouri (2): Reynolds, Scott.
 - Montana (1): Madison.
 - Oklahoma (1): Okfuskee.
-- South Carolina (1): Hampton.
 - South Dakota (1): Ziebach.
 - Texas (5): Archer, Cass, Grimes, Hamilton, Yoakum.
 - West Virginia (1): Lincoln.
+
+### Looked for, and no source entered
+
+- Alabama, Bibb (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
+- Alabama, Lamar (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
+- Georgia, Candler (checked 2026-11-28): Excelsior EMC names the county in its service area but its pages read show no grant program. The Canoochee EMC Foundation takes requests from organizations, but its pages read don't name its counties.
+- Georgia, Dade (checked 2026-11-28): The North Georgia EMC and Community Foundation of Northwest Georgia grant pages name other counties. The Community Foundation of Greater Chattanooga's terms page is closed to automated reading, so nothing is taken from its site.
+- Georgia, Meriwether (checked 2026-11-28): Diverse Power's site keeps ClaudeBot out. The Coweta-Fayette EMC Operation Round Up Trust takes requests, but its pages read don't name its counties.
+- Georgia, Wayne (checked 2026-11-28): The Satilla REMC Foundation has a grant application and the Okefenoke REMC Foundation takes requests, but the pages read for neither name the counties served.
 
 ### Not listed in data/counties.json.gz, so nothing can be matched to it.
 
@@ -235,14 +229,12 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-28 of 51 hold no state agency grant program. Reasons are from grantmatch/states.py:
+24 of 51 hold no state agency grant program. Reasons are from grantmatch/states.py:
 
-- **Alabama**: blocked: adeca.alabama.gov (its robots.txt disallows ClaudeBot).
 - **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
 - **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
 - **Colorado**: blocked: colorado.gov agency sites turn scripts away; cde.state.co.us robots.txt disallows all crawlers.
 - **Delaware**: no current list found: Past awards on data.delaware.gov; no open-call dataset.
-- **Georgia**: web pages only, no list built: Georgia Grants Portal (no applications available) and Criminal Justice Coordinating Council pages (no call ahead that a nonprofit can apply to).
 - **Hawaii**: left out by decision: HANDS, Hawaii Awards and Notices Data System (undocumented JSON, mostly procurement).
 - **Idaho**: web pages only, no list built: Education, Serve Idaho, Health and Welfare, and Parks and Recreation grant pages.
 - **Indiana**: blocked: gn.ecivis.com robots.txt disallows all crawlers; in.gov terms bar storing its content in a retrieval system.
@@ -253,12 +245,10 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Nevada**: blocked: airtable.com robots.txt disallows the state's shared grant view.
 - **New Hampshire**: blocked: nh.gov agency sites turn scripts away.
 - **New Mexico**: blocked: New Mexico Arts (Cultural Affairs terms bar reproducing its sites' content without permission).
-- **North Carolina**: blocked: nc.gov terms allow copying for non-commercial use only.
 - **Oklahoma**: web pages only, no list built: oklahoma.gov pages (skipped by decision 2026-11-27: Tyler Technologies terms bar bots).
 - **Oregon**: no current list found: Two housing datasets on data.oregon.gov, both empty.
 - **Pennsylvania**: left out by decision: pa.gov Discover State Grants (the site's own search proxy).
 - **Rhode Island**: blocked: gn.ecivis.com robots.txt disallows all crawlers.
-- **South Carolina**: web pages only, no list built: South Carolina Arts Commission grants page (one agency; rolling grants paused).
 - **South Dakota**: web pages only, no list built: Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov disclaimer has no readable text and the Arts Council's robots.txt couldn't be read).
 - **Texas**: blocked: txsmartbuy.gov robots.txt disallows all crawlers; no usable terms were confirmed for the eGrants page.
 - **Utah**: web pages only, no list built: Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found.
@@ -266,7 +256,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (13): Arkansas (1 agency), Connecticut (2 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Dakota (1 agency), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (17): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), South Carolina (1 by hand), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -278,3 +268,22 @@ Counted as present but partial, not a statewide list (13): Arkansas (1 agency), 
 - A place counts only when its name is in exactly one county of the state, by the Census places file. Cities that cross county lines (New York City, Houston, Chicago and Atlanta among them) therefore place no foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a leading Mt or Ft, and a few consolidated city and county names, are read).
 - The county list has 3,134 entries against 3,143 county equivalents in the 2020 Census: 6 pairs share one entry and 3 are absent (section (c)). Connecticut is listed by its 8 former counties, not the planning regions.
 - The county government sites themselves have not been surveyed in this batch. Earlier checks of large counties are in [county-coverage.md](county-coverage.md).
+- A check-by-hand link and a written reason are not sources: they change no count.
+
+## (f) Check by hand
+
+Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a browser; nothing here comes from them.
+
+- Alabama, statewide or regional: [Alabama Department of Economic and Community Affairs](https://adeca.alabama.gov/). Its robots.txt disallows ClaudeBot.
+- Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
+- Alabama, Lamar County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
+- Florida, Charlotte County: [Charlotte County government](https://www.charlottecountyfl.gov/). Its robots.txt keeps ClaudeBot out.
+- Florida, Highlands County: [Highlands County government](https://www.highlandsfl.gov/). Its terms allow personal, educational or non-commercial use only.
+- Florida, statewide or regional: [Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)](https://www.jaxcf.org/suwannee-valley-community-foundation/). The site's terms bar using it commercially without permission.
+- Georgia, statewide or regional: [Georgia Council for the Arts](https://gaarts.org/). Its robots.txt answered 403, so what it allows can't be confirmed.
+- Georgia, Dade County: [Community Foundation of Greater Chattanooga](https://www.cfgc.org/). Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed.
+- Georgia, Meriwether County: [Diverse Power](https://www.diversepower.com/). Its robots.txt keeps ClaudeBot out.
+- North Carolina, statewide or regional: [North Carolina state agencies (nc.gov)](https://www.nc.gov/). The nc.gov terms allow copying for non-commercial use only.
+- South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
+- South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
+- South Carolina, statewide or regional: [South Carolina Developmental Disabilities Council](https://scddc.sc.gov/). Its robots.txt answered 400, so what it allows can't be confirmed.

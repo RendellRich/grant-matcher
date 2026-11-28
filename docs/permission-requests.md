@@ -1,0 +1,22 @@
+# Permission requests Ren could make
+
+Sites that kept this project out on November 28, 2026, and what would be read if they said yes. **Nothing has been sent.** The pages stay in [data/check-by-hand.json](../data/check-by-hand.json) until a site allows reading. A yes covers terms only, not robots.txt: where robots.txt keeps out ClaudeBot or can't be read, the site would have to change the file. Virginia has its own record ([virginia-permission-request.md](virginia-permission-request.md)).
+
+"Who to ask" is filled in only where this repository or the page read says. It records no contact for any of these.
+
+| Site | What it refused | What we would want to read | Who to ask |
+|---|---|---|---|
+| adeca.alabama.gov (Alabama Department of Economic and Community Affairs) | robots.txt disallows ClaudeBot | Grant program and open call pages | not recorded |
+| uwwa.org (United Way of West Alabama) | Terms prohibit unauthorized reproduction of content | Community funding and application pages for its counties | not recorded |
+| jaxcf.org (The Community Foundation for Northeast Florida, Suwannee Valley affiliate) | Terms bar reproducing, linking to or using the site commercially without written permission; it asks for a 10 second delay | The Suwannee Valley affiliate's grant pages | not recorded |
+| charlottecountyfl.gov | robots.txt keeps ClaudeBot out | The county's nonprofit funding pages | not recorded |
+| highlandsfl.gov | Terms allow personal, educational or non-commercial use only; other use needs written permission | Human services and any nonprofit funding pages | not recorded |
+| gaarts.org (Georgia Council for the Arts) | robots.txt answered 403 | Grant program pages | not recorded |
+| cfgc.org (Community Foundation of Greater Chattanooga) | robots.txt closes the terms page to automated reading | The terms page, then its grant pages | not recorded |
+| diversepower.com (Diverse Power) | robots.txt keeps ClaudeBot out | The Diverse Power Foundation's grant pages | not recorded |
+| nc.gov (North Carolina agencies) | Terms allow copying for non-commercial use only | State grant program pages | not recorded |
+| schumanities.org (South Carolina Humanities) | robots.txt keeps ClaudeBot out | Grant program pages | not recorded |
+| ed.sc.gov (South Carolina Department of Education) | Terms bar reproducing the site's material without permission | The grant opportunities page | not recorded |
+| scddc.sc.gov (South Carolina Developmental Disabilities Council) | robots.txt answered 400 | The funding page | not recorded |
+
+Also held, not refused: **uwce.org** (United Way of the Coastal Empire) shows its terms of use only through a script, so they couldn't be read. Its counties (Bryan, Chatham, Effingham, Liberty, Long) have other entries or sources; nothing is entered from it.
