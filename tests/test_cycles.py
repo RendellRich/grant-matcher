@@ -88,7 +88,8 @@ def test_only_virginia_criminal_justice_grant_pages_are_read(monkeypatch):
     for host in ("https://www.dcjs.virginia.gov", "https://dcjs.virginia.gov"):
         # outside /grants nothing is asked, not even robots.txt: other pages and the file folders
         for path in ("/", "/victims-services/victims-services-grants", "/law-enforcement-grants",
-                     "/filebrowser/download/3966", "/sites/dcjs.virginia.gov/files/x.pdf", "/node/2735"):
+                     "/filebrowser/download/3966", "/sites/dcjs.virginia.gov/files/x.pdf", "/node/2735",
+                     "/grantsfoo", "/grants-old/x", "/grants/../sites/x.pdf", "/grants/%2e%2e/sites/x"):
             assert "only the pages under /grants" in cycles.off_limits(host + path), path
     assert asked == []
     cycles._robots["https://www.dcjs.virginia.gov"] = (rules, [])

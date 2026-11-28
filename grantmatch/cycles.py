@@ -358,7 +358,9 @@ def off_limits(url: str) -> str | None:
         return f"site terms: {why}"  # nothing is asked of the host, robots.txt included
     p = urlparse(url)
     under = ONLY_UNDER.get((p.hostname or "").lower().rstrip("."))
-    if under and not p.path.startswith(under):
+    # A "." or ".." part, written out or encoded, is refused: what is sent could be a different path than the one checked.
+    if under and ({".", ".."} & set(unquote(p.path).split("/"))
+                  or not (p.path == under or p.path.startswith(under.rstrip("/") + "/"))):
         return f"only the pages under {under} on this host may be read"
     rules = _robots_for(f"{p.scheme}://{p.netloc}")
     if rules is None:
