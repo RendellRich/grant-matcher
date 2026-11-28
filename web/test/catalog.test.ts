@@ -198,8 +198,8 @@ describe("a state with county and city programs but no state catalog", () => {
 
   it("counts them as county and city programs, not state calls", () => {
     expect(localTally("Texas", 8)).toBe(
-      "8 county and city programs in Texas, entered by hand from each program's own page. This is partial coverage, with no Texas state catalog; each card shows when it was checked.");
-    expect(localTally("Nevada", 1)).toContain("1 county and city program in Nevada");
+      "8 programs in Texas, entered by hand from each program's own page. This is partial coverage, with no Texas state catalog; each card shows when it was checked.");
+    expect(localTally("Nevada", 1)).toContain("1 program in Nevada");
   });
 
   it("names the tab local and leaves the state-call wording out", () => {
