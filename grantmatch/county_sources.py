@@ -292,10 +292,11 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         f"only): that is not an open call. Among those, {n_one:,} rest on one past grant only (one kept grant from one "
         "funder based elsewhere, with no HUD-funded government). They are still counted.", "",
         "## (a) States and kinds of source", "",
-        "present means at least one is held, not that the kind is complete. blocked means grantmatch/states.py records "
+        "present means at least one is held, not that the kind is complete. A statewide grant program may be a state "
+        "agency's or another statewide funder's, such as a humanities nonprofit. blocked means grantmatch/states.py records "
         "that the state's pages may not or cannot be read. Foundation counts are those that pass the rules in section "
         "(e), whether or not a county could be told. HUD-funded governments are funders to ask, not open calls.", "",
-        *table(["State", "State agency grant programs", "County government programs", "Community foundations",
+        *table(["State", "Statewide grant programs", "County government programs", "Community foundations",
                 "Other local funders"], matrix), "",
         "## (b) Counties with a local source", "",
         *table(["State", "Counties", "With any source", "Hand-kept program", "Funders to ask only",
@@ -309,7 +310,7 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         f"Each of these shares one entry with a city or county of the same name, so the two can't be told apart "
         f"here and what is counted may belong to only one of them: {shared}.", "",
         "## (d) States without state-level coverage", "",
-        f"{len(lacking)} of {len(states)} hold no state agency grant program. Reasons are from grantmatch/states.py:", "",
+        f"{len(lacking)} of {len(states)} hold no statewide grant program. Reasons are from grantmatch/states.py:", "",
         *lacking, "",
         f"Counted as present but partial, not a statewide list ({len(partial)}): {', '.join(partial)}. Other lists "
         "may be incomplete too; see [state-coverage.md](state-coverage.md).", "",

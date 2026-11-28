@@ -2,13 +2,13 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,849 of 3,134 county entries have at least one local source; 285 have none.** Only 264 have an actual grant program (entered by hand); 44 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,585 counties with a source have only funders to ask (774 of them private foundations only): that is not an open call. Among those, 225 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,849 of 3,134 county entries have at least one local source; 285 have none.** Only 264 have an actual grant program (entered by hand); 58 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,585 counties with a source have only funders to ask (774 of them private foundations only): that is not an open call. Among those, 225 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
-present means at least one is held, not that the kind is complete. blocked means grantmatch/states.py records that the state's pages may not or cannot be read. Foundation counts are those that pass the rules in section (e), whether or not a county could be told. HUD-funded governments are funders to ask, not open calls.
+present means at least one is held, not that the kind is complete. A statewide grant program may be a state agency's or another statewide funder's, such as a humanities nonprofit. blocked means grantmatch/states.py records that the state's pages may not or cannot be read. Foundation counts are those that pass the rules in section (e), whether or not a county could be told. HUD-funded governments are funders to ask, not open calls.
 
-| State | State agency grant programs | County government programs | Community foundations | Other local funders |
+| State | Statewide grant programs | County government programs | Community foundations | Other local funders |
 |---|---|---|---|---|
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 5 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
 | Alaska | missing | missing | present: foundations 2 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
@@ -229,7 +229,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-24 of 51 hold no state agency grant program. Reasons are from grantmatch/states.py:
+24 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
 - **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
 - **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
