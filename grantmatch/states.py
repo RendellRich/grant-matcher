@@ -110,8 +110,9 @@ STATES: dict[str, dict] = {
            "file": "maryland", "catalog": "Maryland, short list", "module": "maryland",
            "report": "Maryland Commerce State Grants table", "refresh": None, "in_skip_report": False,
            "who_listed": False, "pages": ["https://business.maryland.gov/nonprofit-opportunities/"]},
-    # mass.gov only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing. doe.mass.edu stays out, and
-    # massculturalcouncil.org, masscec.com and www.mass.edu stay blocked (cycles.BLOCKED_HOSTS).
+    # mass.gov only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing; given again by phone on
+    # 2026-11-28. doe.mass.edu stays out, and massculturalcouncil.org, masscec.com and www.mass.edu stay blocked
+    # (cycles.BLOCKED_HOSTS).
     "MA": {"status": "html",
            "source": "mass.gov call pages and Technology Collaborative pages (calls entered by hand; no list built)"},
     "MI": {"status": "html",
@@ -177,10 +178,11 @@ STATES: dict[str, dict] = {
     "UT": {"status": "html",
            "source": "Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found"},
     "VT": {"status": "blocked", "source": "agriculture.vermont.gov (its robots.txt disallows ClaudeBot)"},
-    # The two sources named only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing.
+    # The two sources named only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing; given again by
+    # phone on 2026-11-28 (docs/virginia-permission-request.md).
     "VA": {"status": "html",
-           "source": "Governor's Office Grants directory (no years, no eligibility) and Criminal Justice Services grants "
-                     "page (no deadline ahead): no call entered"},
+           "source": "Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant "
+                     "pages (every listed deadline has passed): no call entered"},
     "WA": {"status": "built", "source": "FundHubWA (Washington Department of Commerce)", "file": "washington",
            "catalog": "FundHubWA", "module": "washington", "report": "FundHubWA (Washington)", "refresh": "daily",
            "pages": ["https://fundhub.wa.gov/funding/"]},

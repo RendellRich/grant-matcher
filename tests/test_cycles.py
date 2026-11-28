@@ -67,6 +67,38 @@ def test_a_file_is_never_followed_as_the_grants_page():
         assert grants_page(raw + f'<a href="{page}">Grants</a>', base) == "https://www.mass.gov" + page
 
 
+def test_only_virginia_criminal_justice_grant_pages_are_read(monkeypatch):
+    from types import SimpleNamespace
+    from urllib import robotparser
+
+    import pytest
+
+    from grantmatch import cycles
+
+    rules = robotparser.RobotFileParser()
+    rules.parse(["User-agent: *", "Disallow:"])
+    asked = []
+
+    def get(url, **kwargs):  # an allowed page that redirects out of the permitted part
+        asked.append(url)
+        return SimpleNamespace(is_redirect=True, headers={"location": "/victims-services"}, close=lambda: None)
+
+    monkeypatch.setattr(cycles, "_robots", {})
+    monkeypatch.setattr(cycles, "session", lambda: SimpleNamespace(get=get))
+    for host in ("https://www.dcjs.virginia.gov", "https://dcjs.virginia.gov"):
+        # outside /grants nothing is asked, not even robots.txt: other pages and the file folders
+        for path in ("/", "/victims-services/victims-services-grants", "/law-enforcement-grants",
+                     "/filebrowser/download/3966", "/sites/dcjs.virginia.gov/files/x.pdf", "/node/2735"):
+            assert "only the pages under /grants" in cycles.off_limits(host + path), path
+    assert asked == []
+    cycles._robots["https://www.dcjs.virginia.gov"] = (rules, [])
+    assert cycles.off_limits("https://www.dcjs.virginia.gov/grants") is None
+    assert cycles.off_limits("https://www.dcjs.virginia.gov/grants/programs/a-program") is None
+    with pytest.raises(cycles.OffLimits):
+        cycles.fetch_page("https://www.dcjs.virginia.gov/grants/programs/a-program")
+    assert asked == ["https://www.dcjs.virginia.gov/grants/programs/a-program"]
+
+
 def test_apply_link_goes_to_outside_portals():
     raw = '<a href="https://example.submittable.com/submit"> Apply now </a><a href="/apply">Apply for a job</a>'
     assert apply_link(raw, "https://example.org/") == "https://example.submittable.com/submit"
