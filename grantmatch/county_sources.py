@@ -265,8 +265,7 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         "and the others are closed, between rounds or undated (including any that take applications at any time). The "
         f"other {n_asked:,} counties with a source have only funders to ask ({n_private:,} of them private foundations "
         f"only): that is not an open call. Among those, {n_one:,} rest on one past grant only (one kept grant from one "
-        "funder based elsewhere, with no HUD-funded government). They are still counted; whether they should be is "
-        "Ren's call.", "",
+        "funder based elsewhere, with no HUD-funded government). They are still counted.", "",
         "## (a) States and kinds of source", "",
         "present means at least one is held, not that the kind is complete. blocked means grantmatch/states.py records "
         "that the state's pages may not or cannot be read. Foundation counts are those that pass the rules in section "
