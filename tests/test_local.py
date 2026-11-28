@@ -301,10 +301,13 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
     # CA, IL, NY and WA have their own adapters
-    assert export_web.local_only_states() == ["AZ", "CT", "KS", "MA", "MS", "NV", "PA", "TX"]
+    states = ["AL", "AZ", "CT", "GA", "KS", "MA", "MS", "NC", "NV", "PA", "SC", "TX"]
+    assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
-    assert sorted(meta["programs"]) == ["AZ", "CT", "KS", "MA", "MS", "NV", "PA", "TX"]
+    assert sorted(meta["programs"]) == states
+    # A mix of state calls and local ones reads as local (web/src words it as county and city programs).
+    assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in ("AL", "GA", "NC", "SC"))
     assert not meta["programs"]["MA"]["local"] and meta["programs"]["MS"]["source"] == "state programs entered by hand"
     assert not meta["programs"]["CT"]["local"] and meta["programs"]["KS"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
@@ -562,3 +565,15 @@ def test_the_website_check_waits_a_hosts_crawl_delay_before_its_second_page(monk
     monkeypatch.setattr(cycles.time, "sleep", seen.append)
     cycles.check("https://example.org/a", date(2026, 11, 27))
     assert seen == ["https://example.org/a", 10.0, "https://example.org/grants/"]
+
+
+def test_batch_states_have_a_statewide_program_and_regional_funders():
+    from grantmatch import cycles
+    for st in ("AL", "GA", "NC", "SC"):
+        rows = local.load(state=st)
+        assert any(r["level"] == "State" and r["places"] == [] for r in rows), st
+        assert all(r["id"].startswith(f"local-{st.lower()}-") and len(f"fl:{r['id']}") <= 63 for r in rows)
+        assert not [r["url"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])], st
+    for host in ("https://www.jaxcf.org/", "https://uwwa.org/", "https://www.highlandsfl.gov/"):
+        assert cycles.blocked_by_terms(host), host
+    assert local.check(entry(level="Regional funder"), COUNTIES) == []

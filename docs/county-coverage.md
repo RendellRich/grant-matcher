@@ -52,7 +52,7 @@ One file per state, `data/local-<ST>.json`: `{"about": "...", "programs": [...]}
 |---|---|---|
 | `slug` | yes | Lowercase letters, digits and hyphens, up to 51; unique in the file. Part of the key ETO stores, so don't change it |
 | `title`, `agency` | yes | The program and who runs it |
-| `level` | yes | `State`, `County`, `City`, `Children's services council`, `Community foundation` or `United Way` |
+| `level` | yes | `State`, `County`, `City`, `Children's services council`, `Community foundation`, `United Way` or `Regional funder` (a private or electric cooperative foundation) |
 | `counties` | yes | County names as in `data/counties.json.gz`, or `["Statewide"]` |
 | `objectives`, `who`, `application`, `award` | yes | In plain words, from the page. Say "Not stated on the page." when it isn't |
 | `requires_501c3` | yes | `true` only when the program requires 501(c)(3) status and allows no fiscal sponsor or other route; `false` only when it says tax status isn't needed (individuals or unincorporated groups may apply); `null` for anything else (a sponsor or another 501(c) type will do, or the page doesn't say). With `null` no points come off, and "Can we apply?" (card and copied summary) asks a profile without 501(c)(3) status to "Check tax status" and read who can apply; it never reads as a clean yes |
@@ -167,10 +167,12 @@ San Diego, Orange, Riverside, Santa Clara, Bexar and the other "not read" notes 
 
 | State | Entries | Statewide calls | County, city and other local | Counties named |
 |---|---|---|---|---|
+| Alabama | 6 | 1 | 5 | 34 counties |
 | Arizona | 3 | 0 | 3 | Maricopa 3 |
 | California | 6 | 0 | 6 | Los Angeles 3, San Bernardino 1, Alameda 1, Sacramento 1 |
 | Connecticut | 2 | 2 | 0 | none |
-| Florida | 63 | 7 | 56 | Pinellas 15, Hillsborough 11, Miami-Dade 6, Manatee 5, Sarasota 5, Polk 5, Orange 4, Hernando 4, Pasco 3, DeSoto 3, Lee 2, Citrus 2, Charlotte 2, Osceola 1, Seminole 1, Broward 1 |
+| Florida | 67 | 7 | 60 | Pinellas 15, Hillsborough 11, Miami-Dade 6, Manatee 5, Sarasota 5, Polk 5, Orange 4, Hernando 4, Pasco 3, DeSoto 3, Lee 2, Citrus 2, Charlotte 2, Osceola 1, Seminole 1, Broward 1, and the counties of the four entries added November 28 |
+| Georgia | 12 | 1 | 11 | 113 counties |
 | Illinois | 13 | 10 | 3 | Cook 3 |
 | Iowa | 6 | 6 | 0 | none |
 | Kansas | 1 | 1 | 0 | none |
@@ -178,8 +180,10 @@ San Diego, Orange, Riverside, Santa Clara, Bexar and the other "not read" notes 
 | Mississippi | 3 | 3 | 0 | none |
 | Nevada | 1 | 0 | 1 | Clark 1 |
 | New York | 3 | 0 | 3 | Kings 2, Queens 2, Bronx 1, New York 1, Richmond 1 |
+| North Carolina | 3 | 1 | 2 | 42 counties |
 | Ohio | 6 | 6 | 0 | none |
 | Pennsylvania | 2 | 0 | 2 | Philadelphia 2 |
+| South Carolina | 5 | 1 | 4 | 12 counties |
 | Texas | 8 | 0 | 8 | Harris 4, Tarrant 2, Dallas 1, Bexar 1 |
 | Washington | 14 | 10 | 4 | King 4 |
 
@@ -299,3 +303,36 @@ Effort figures are estimates, not measurements.
 - The directory can help pick them: it names every government with CDBG money and, where reported, its website.
 
 **Upkeep for what is loaded now.** The weekly watcher reads every new page (28 more, all read by its reader on November 25, 2026), and the weekly website check reads each program's page. Both runs get a little longer; no workflow or schedule changes. Past programs need a person to look before their usual window each year.
+
+## Florida, Georgia, Alabama, South Carolina and North Carolina, November 28, 2026
+
+The first batch of the 50-state job: every county in these five states with no local source was looked for, and Georgia, Alabama, South Carolina and North Carolina got at least one statewide program. Counts are in [coverage-50-states.md](coverage-50-states.md).
+
+**Entered: 30.** Florida 4, Georgia 12, Alabama 6, South Carolina 5, North Carolina 3. Four are statewide (Georgia Humanities, Alabama Humanities Alliance and North Carolina Humanities, which are nonprofits and not state agencies, and the South Carolina Arts Commission's Festivals Grants). The rest are community foundations, a United Way, Collier County, and the new level `Regional funder`: a private or electric cooperative foundation. Each county is named on the funder's own page. A cooperative can serve only part of a county; most of those entries say so in `source_note`.
+
+**Counties still without a source: 6** (Bibb and Lamar, Alabama; Candler, Dade, Meriwether and Wayne, Georgia), each with its reason in `data/county-notes.json`. Florida, South Carolina and North Carolina have none left. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
+
+**Not entered, though looked at:**
+
+- Community Foundation of the Chattahoochee Valley: the one program open on its grants page is limited to five towns, and the last area-wide round shown is 2023.
+- United Way of the Coastal Empire: terms of use shown only by script, so they couldn't be read.
+- South Carolina Arts Commission rolling grants: paused since November 3, 2026.
+- Hardee County, Florida: no nonprofit funding page found; a search result pointed to a 2025-2026 notice that is a PDF, which was not opened.
+- DeSoto County, Florida: no nonprofit grant link on the county's home page.
+
+**Florida county government pages.** Only the neighbors of Manatee and the southwest were looked at (Hardee, DeSoto, Charlotte, Highlands, Collier): Collier was entered; Charlotte and Highlands are off limits. No other Florida county government without an entry was looked at.
+
+**Check by hand.** `data/check-by-hand.json` lists the pages a person has to open; [permission-requests.md](permission-requests.md) is a list Ren could ask from. jaxcf.org, uwwa.org and highlandsfl.gov were added to `cycles.BLOCKED_HOSTS` for their terms, so no job asks them, or any foundation website on them, for anything.
+
+**How it was read.** A throwaway script asked every address through `cycles.AGENT`, `cycles.off_limits` and `cycles.fetch_page`, robots.txt first on each host, at least 2.5 seconds between requests (longer where robots.txt asks), and no address twice. No PDF or download link was requested, no form was sent, no account made. Web search was used only to find addresses. Where a host linked no terms, none were read; meadowsnewfoundation.org's "Terms & Services" button leads nowhere. Where the order fell short: on some hosts the terms or privacy page and the first grant page were asked for in the same step, so the grant page was requested before the terms had been read; on lreci.coop and collier.gov a grant or division page was requested before the policy page; and highlandsfl.gov's Human Services page was requested right after its terms page, before those terms were read and found to bar this use. Nothing from it is used. unitedwaypiedmont.org and uwsega.org were guessed addresses that don't resolve.
+
+**Requests: 272 to 68 hosts**, robots.txt, policy pages and redirects included: alabamahumanities.org 3, altamahaemc.com 5, arts.alabama.gov 4, blackbeltfound.org 4, www.broadriverelectric.com 6, www.broadriverelectric.coop 2, cacfinfo.org 6, www.canoocheeemc.com 5, cf-lowcountry.org 5, cfcga.org 7, cfcv.com 7, www.cfdrr.org 6, www.cfgc.org 2, cfncf.org 5, cfnea.org 2, www.cfnea.org 5, www.cfnf.org 5, cfsga.net 4, www.charlottecountyfl.gov 1, www.clayelectric.com 5, coastalcommunityfoundation.org 5, coastalelectric.coop 5, www.coastalemc.com 2, www.collier.gov 7, www.communityfoundationnwga.org 3, www.desotobocc.com 2, www.diversepower.com 1, excelsioremc.com 3, www.excelsioremc.com 2, flintenergies.com 5, www.flintenergies.com 2, www.georgiahumanities.org 3, www.hardeecountyfl.gov 4, www.highlandsfl.gov 4, www.jaxcf.org 4, www.loemc.com 3, lreci.coop 3, meadowsnewfoundation.org 3, www.nccommunityfoundation.org 16, nchumanities.org 4, ngcf.org 2, www.ngcf.org 4, ngemc.com 2, www.ngemc.com 4, www.ocmulgeeemc.com 5, www.oremc.com 5, plantersemc.com 5, rayleemc.com 6, www.satillaemc.com 5, scddc.sc.gov 1, schumanities.org 1, selffoundation.org 2, www.southcarolinaarts.com 7, sumteremc.coop 4, www.thecfwa.org 8, www.tri-countyemc.com 3, www.unitedwaypiedmont.org 1, unitedwsv.org 5, www.unitedwsv.org 2, utility.org 6, uwce.org 3, www.uwce.org 2, www.uwlakelands.org 3, www.uwpiedmont.org 2, www.uwsega.org 1, uwwa.org 3, www.uwwa.org 2, www.wacf.org 8.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 45 more pages on 29 hosts, plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 30 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 45 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the delay asked by cfcga.org, www.cfnf.org, www.ngcf.org, blackbeltfound.org, nchumanities.org (10 seconds) and lreci.coop (3 seconds).
+
+**Not checked:** guideline and application documents (Walker Area, Northeast Alabama, Planters, Ocmulgee, Little River, Suwannee Valley and others), so matches, tax status rules or county limits written only there may be missing; whether any co-op serves a given address; and terms beyond a search for automation and reuse wording followed by a reading of what it found. It is not legal advice.

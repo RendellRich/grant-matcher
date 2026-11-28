@@ -1,7 +1,9 @@
 """Which local grant sources the product already holds for every county, and the coverage report made from it.
 
 Reads only data the project already has (nothing is crawled): the hand-kept lists (data/local-<ST>.json), the
-local funder directory (data/funders.json.gz), the foundation files and the state lists. Writes
+local funder directory (data/funders.json.gz), the foundation files and the state lists, plus two notes kept by hand:
+data/check-by-hand.json (pages a person has to open) and data/county-notes.json (why a county has no source). Neither
+is a source, so neither changes a count. Writes
 data/county-sources.json.gz and docs/coverage-50-states.md. Run it again after each batch of new sources.
 
 A foundation or United Way counts only when it is based in the county's state, does not say it funds only
@@ -168,7 +170,20 @@ def state_sources(state: str, counties: list[str], entries: list[dict], hud: lis
     return {c: county_row(v) for c, v in found.items()}
 
 
-def state_cell(state: str, listed: int | None, by_hand: int) -> str:
+def hand_notes(counties: dict[str, dict]) -> tuple[list[dict], list[dict]]:
+    """The check-by-hand links and the county notes. A row that names an unknown state or county, or leaves out a
+    field, stops the run."""
+    links = json.loads((local.LOCAL / "check-by-hand.json").read_text(encoding="utf-8"))["links"]
+    notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
+    for row, needed in [(r, ("name", "url", "why")) for r in links] + [(r, ("county", "reason", "checked")) for r in notes]:
+        county = row.get("county")
+        if (row.get("state") not in counties or (county is not None and county not in counties[row["state"]])
+                or not all(row.get(k) for k in needed) or not str(row.get("url", "https://")).startswith("https://")):
+            raise SystemExit(f"bad hand note: {row}")
+    return links, notes
+
+
+def state_cell(state: str, listed: int | None, by_hand: int, check: bool = False) -> str:
     parts = []
     if listed:
         paused = ", reading paused" if STATES[state].get("paused") else ""
@@ -178,6 +193,8 @@ def state_cell(state: str, listed: int | None, by_hand: int) -> str:
         parts.append(f"{by_hand} by hand")
     if parts:
         return "present: " + ", ".join(parts)
+    if check:  # a statewide page a person has to open (data/check-by-hand.json): still not held
+        return "check by hand"
     return "blocked" if STATES[state]["status"] == "blocked" else "missing"
 
 
@@ -209,17 +226,21 @@ def open_today(entries: list[dict], today: date) -> set[str]:
 
 def report(states: dict[str, dict], days: set[str], today: date) -> str:
     """The Markdown report. `states` maps a code to {"counties", "notes", "passing", "one_grant",
-    "entries", "hud", "listed"}."""
+    "entries", "hud", "listed"}, with "links" (check by hand) and "reasons" (county notes) when there are any."""
     names = {s: STATE_NAMES[s] for s in states}
     order = sorted(states, key=names.get)
     matrix, per_state, lacking, partial, absent = [], [], [], [], []
     empty: dict[str, list[str]] = {}  # reason: "State: counties" lines
     total, n_open = [0] * 7, 0
+    looked, by_hand_lines = [], []  # counties with a written reason; check-by-hand links
     for s in order:
         d = states[s]
         level = Counter(e["level"] for e in d["entries"])
         by_hand = level["State"]
-        state_text = state_cell(s, d["listed"], by_hand)
+        links, reasons = d.get("links", []), d.get("reasons", {})
+        state_text = state_cell(s, d["listed"], by_hand, any(not r.get("county") for r in links))
+        by_hand_lines += [f"- {names[s]}, {r['county'] + ' County' if r.get('county') else 'statewide or regional'}: "
+                          f"[{r['name']}]({r['url']}). {r['why']}" for r in links]
         county_programs = {c for e in d["entries"] if e["level"] == "County" for c in e["counties"] if c != local.STATEWIDE}
         other_hand = sum(level.values()) - level["State"] - level["County"] - level["Community foundation"]
         matrix.append([names[s], state_text,
@@ -242,7 +263,9 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
             partial.append(f"{names[s]} ({STATES[s]['catalog'].split(', ', 1)[1]})")
         here: dict[str, list[str]] = {}
         for c, row in d["counties"].items():
-            if not row:
+            if not row and c in reasons:
+                looked.append(f"- {names[s]}, {c} (checked {reasons[c]['checked']}): {reasons[c]['reason']}")
+            elif not row:
                 why = " ".join(w for w in (AMBIGUOUS, LEFT_OUT) if w in d["notes"].get(c, ())) or NOTHING
                 here.setdefault(why, []).append(funders.readable(c))
         for why, cs in here.items():
@@ -251,6 +274,8 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
     none_lines = []
     for why in sorted(empty, key=lambda w: (w != NOTHING, len(w))):
         none_lines += [f"### {why}", "", *empty[why], ""]
+    if looked:
+        none_lines += ["### Looked for, and no source entered", "", *looked, ""]
     if absent:
         none_lines += ["### Not listed in data/counties.json.gz, so nothing can be matched to it.", "", *absent, ""]
     n_counties, n_some, n_program, n_asked, n_private, n_one, n_none = total
@@ -309,7 +334,12 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         f"{sum(map(len, SHARED.values()))} pairs share one entry and {sum(map(len, NOT_LISTED.values()))} are absent "
         "(section (c)). Connecticut is listed by its 8 former counties, not the planning regions.",
         "- The county government sites themselves have not been surveyed in this batch. Earlier checks of large "
-        "counties are in [county-coverage.md](county-coverage.md).", ""]
+        "counties are in [county-coverage.md](county-coverage.md).",
+        "- A check-by-hand link and a written reason are not sources: they change no count.", "",
+        "## (f) Check by hand", "",
+        "Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a "
+        "browser; nothing here comes from them.", "",
+        *(by_hand_lines or ["None listed."]), ""]
     return "\n".join(lines)
 
 
@@ -319,6 +349,7 @@ def build(export: Path | None) -> tuple[dict[str, dict], set[str]]:
     if not directory:
         raise SystemExit("data/funders.json.gz is missing; nothing was written")
     places = funders.Places(counties)
+    links, county_notes = hand_notes(counties)
     states, days = {}, set()
     for s in sorted(STATES):
         records, dated = foundation_records(s, export)
@@ -328,7 +359,9 @@ def build(export: Path | None) -> tuple[dict[str, dict], set[str]]:
         hud = [f for f in directory["funders"] if f["state"] == s]
         states[s] = {"counties": state_sources(s, list(counties[s]), entries, hud, placed), "notes": notes,
                      "passing": passing, "one_grant": one_grant, "entries": entries, "hud": len(hud),
-                     "listed": catalog_count(s, export) if STATES[s]["status"] == "built" else None}
+                     "listed": catalog_count(s, export) if STATES[s]["status"] == "built" else None,
+                     "links": [r for r in links if r["state"] == s],
+                     "reasons": {r["county"]: r for r in county_notes if r["state"] == s}}
         print(f"{s}: {sum(map(bool, states[s]['counties'].values()))} of {len(counties[s])} counties", flush=True)
     return states, days
 

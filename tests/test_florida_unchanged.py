@@ -6,8 +6,8 @@ example missions' similarity to each record (from that export's vectors), and ev
 scores, reasons and cautions. This rebuilds Florida's records with today's export code from the same data/ files
 and scores them with today's scorer. No network and no model are needed.
 
-One change was made on purpose and approved (2026-11-25): seven county programs (NEW below) were added to the end of
-local-FL.json. They are the only difference allowed: the file without them must hash as it did, every record that was
+Changes made on purpose: seven county programs, approved 2026-11-25, and four entries added 2026-11-28 for counties
+with no local source (NEW below), all at the end of local-FL.json. They are the only difference allowed: the file without them must hash as it did, every record that was
 there must be identical, and scoring with the new records present must give every existing record the same score,
 reasons, cautions and order.
 
@@ -29,10 +29,12 @@ from grantmatch.terms import expand_keywords, minor_keywords
 
 FIXTURE = Path(__file__).parent / "fixtures" / "florida-baseline.json.gz"
 DATA = export_web.LOCAL
-# The seven programs added to data/local-FL.json after the baseline was made.
+# The programs added to data/local-FL.json after the baseline was made.
 NEW = ["local-miami-dade-community-grants", "local-miami-dade-cultural-advancement",
        "local-miami-dade-cultural-development", "local-miami-dade-developing-arts", "local-miami-dade-festivals-events",
-       "local-miami-dade-hannibal-cox", "local-broward-csc-sponsorships"]
+       "local-miami-dade-hannibal-cox", "local-broward-csc-sponsorships",
+       "local-cfnf-helping-today-shaping-tomorrow", "local-uw-suwannee-valley-community-investment",
+       "local-clay-electric-foundation-grants", "local-collier-county-cdbg"]
 
 
 def sha(b: bytes) -> str:
@@ -82,7 +84,7 @@ def test_the_baseline_still_guards_the_hand_kept_file(baseline):
     assert [f"local-{e['slug']}" for e in entries[-len(NEW):]] == NEW
 
 
-def test_existing_florida_records_are_identical_and_only_the_seven_are_new(baseline, records):
+def test_existing_florida_records_are_identical_and_only_the_added_ones_are_new(baseline, records):
     old = [r for r in records if r["id"] not in NEW]
     assert [r["id"] for r in old] == baseline["ids"]
     assert [r["id"] for r in records] == baseline["ids"] + NEW  # added at the end, nothing else added or moved

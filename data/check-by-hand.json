@@ -1,0 +1,18 @@
+{
+  "about": "Pages that may hold grants but that this project may not or could not read automatically. A person opens them in a browser. They are not sources: nothing is entered from them and they change no count. grantmatch/county_sources.py lists them in docs/coverage-50-states.md; docs/permission-requests.md says who to ask. county is null for a statewide or multi-county page.",
+  "links": [
+    {"state": "AL", "county": null, "name": "Alabama Department of Economic and Community Affairs", "url": "https://adeca.alabama.gov/", "why": "Its robots.txt disallows ClaudeBot."},
+    {"state": "AL", "county": "Bibb", "name": "United Way of West Alabama", "url": "https://uwwa.org/", "why": "Its terms prohibit unauthorized reproduction of its content."},
+    {"state": "AL", "county": "Lamar", "name": "United Way of West Alabama", "url": "https://uwwa.org/", "why": "Its terms prohibit unauthorized reproduction of its content."},
+    {"state": "FL", "county": "Charlotte", "name": "Charlotte County government", "url": "https://www.charlottecountyfl.gov/", "why": "Its robots.txt keeps ClaudeBot out."},
+    {"state": "FL", "county": "Highlands", "name": "Highlands County government", "url": "https://www.highlandsfl.gov/", "why": "Its terms allow personal, educational or non-commercial use only."},
+    {"state": "FL", "county": null, "name": "Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)", "url": "https://www.jaxcf.org/suwannee-valley-community-foundation/", "why": "The site's terms bar using it commercially without permission."},
+    {"state": "GA", "county": null, "name": "Georgia Council for the Arts", "url": "https://gaarts.org/", "why": "Its robots.txt answered 403, so what it allows can't be confirmed."},
+    {"state": "GA", "county": "Dade", "name": "Community Foundation of Greater Chattanooga", "url": "https://www.cfgc.org/", "why": "Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed."},
+    {"state": "GA", "county": "Meriwether", "name": "Diverse Power", "url": "https://www.diversepower.com/", "why": "Its robots.txt keeps ClaudeBot out."},
+    {"state": "NC", "county": null, "name": "North Carolina state agencies (nc.gov)", "url": "https://www.nc.gov/", "why": "The nc.gov terms allow copying for non-commercial use only."},
+    {"state": "SC", "county": null, "name": "South Carolina Humanities", "url": "https://schumanities.org/", "why": "Its robots.txt keeps ClaudeBot out."},
+    {"state": "SC", "county": null, "name": "South Carolina Department of Education", "url": "https://ed.sc.gov/", "why": "Its terms bar reproducing the site's material without permission."},
+    {"state": "SC", "county": null, "name": "South Carolina Developmental Disabilities Council", "url": "https://scddc.sc.gov/", "why": "Its robots.txt answered 400, so what it allows can't be confirmed."}
+  ]
+}

@@ -134,3 +134,33 @@ def test_catalog_count_leaves_out_hand_kept_records(monkeypatch):
     payload = {"programs": [{"id": "wa-1", "closes": None}, {"id": "local-wa-x"}, {"id": "wa-old", "closes": "2020-01-01"}]}
     monkeypatch.setattr(cs.export_web, "fetch", lambda name: gzip.compress(json.dumps(payload).encode()))
     assert cs.catalog_count("WA", None) == 1
+
+
+def test_hand_notes_are_not_sources_and_are_shown():
+    state = {"counties": {"Bibb": {}, "Clay": {}}, "notes": {}, "passing": cs.Counter(), "one_grant": set(), "entries": [],
+             "hud": 0, "listed": None,
+             "links": [{"state": "GA", "county": None, "name": "Arts Council", "url": "https://example.org/", "why": "403."}],
+             "reasons": {"Bibb": {"reason": "No funder names it.", "checked": "2026-11-28"}}}
+    text = cs.report({"GA": state}, {"2026-11-19"}, cs.date(2026, 11, 28))
+    assert "0 of 2 county entries have at least one local source; 2 have none." in text
+    assert "| Georgia | check by hand |" in text
+    assert "- Georgia, Bibb (checked 2026-11-28): No funder names it." in text
+    assert f"### {cs.NOTHING}\n\n- Georgia (1): Clay." in text  # Bibb is listed only under its reason
+    assert "- Georgia, statewide or regional: [Arts Council](https://example.org/). 403." in text
+
+
+def test_committed_hand_notes_are_valid_and_current():
+    counties = json.loads(gzip.decompress((cs.local.LOCAL / "counties.json.gz").read_bytes()))
+    links, notes = cs.hand_notes(counties)
+    assert links and notes
+    for n in notes:  # a county that has since been given a program needs no reason
+        assert not any(n["county"] in e["counties"] for e in cs.hand_entries(n["state"])), n
+
+
+def test_a_hand_note_for_an_unknown_county_stops_the_run(tmp_path, monkeypatch):
+    (tmp_path / "check-by-hand.json").write_text('{"links": []}', encoding="utf-8")
+    (tmp_path / "county-notes.json").write_text(
+        '{"notes": [{"state": "GA", "county": "Atlantis", "reason": "x", "checked": "2026-11-28"}]}', encoding="utf-8")
+    monkeypatch.setattr(cs.local, "LOCAL", tmp_path)
+    with pytest.raises(SystemExit, match="Atlantis"):
+        cs.hand_notes({"GA": {"Bibb": []}})

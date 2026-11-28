@@ -46,7 +46,7 @@ TOKEN = "grant-matcher"  # the name robots.txt rules would use for this crawler
 ANTHROPIC_AGENTS = ("ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai")
 # Hosts whose terms forbid automated reading or commercial reuse (Grant Matcher is a paid product), or whose terms
 # can't be read to find out. robots.txt doesn't say this, so the list is kept by hand: add a host with its reason
-# when a terms page says so. A host covers its subdomains. Last reviewed November 27, 2026.
+# when a terms page says so. A host covers its subdomains. Last reviewed November 28, 2026.
 BLOCKED_HOSTS = {
     "surveymonkey.com": "its Acceptable Uses Policy bars automated extraction without written permission",
     "eunasolutions.com": "the Euna Supplier Network terms bar screen scraping without a license",
@@ -70,6 +70,9 @@ BLOCKED_HOSTS = {
     "massculturalcouncil.org": "its terms bar robots and spiders without permission, and commercial use",
     "masscec.com": "its terms bar gathering its content with robots, scrapers or crawlers",
     "www.mass.edu": "its terms bar reproducing site content without permission",  # not mass.edu: doe.mass.edu is separate
+    "jaxcf.org": "its terms bar reproducing, linking to or using the site commercially without permission",
+    "uwwa.org": "its terms prohibit unauthorized reproduction of its content",
+    "highlandsfl.gov": "its terms allow personal, educational or non-commercial use only",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -241,7 +244,10 @@ ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grant
 # line before any User-agent line, where Python's parser misses it. www.mass.gov asks for no delay; the 2.5 seconds are
 # this project's own, so a job's several pages don't arrive at once.
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
-                "www.mass.gov": 2.5}
+                "www.mass.gov": 2.5,
+                # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
+                "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
+                "nchumanities.org": 10.0, "lreci.coop": 3.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()
