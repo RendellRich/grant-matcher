@@ -233,8 +233,10 @@ def site_url(raw) -> str:
 
 
 # Hosts only part of which may be read: host -> the path every address has to start with. Nothing else on the host is
-# asked for (robots.txt aside), a redirect included. Kentucky: Ren's decision, 2026-11-27.
-ONLY_UNDER = {"artscouncil.ky.gov": "/grants/"}
+# asked for (robots.txt aside), a redirect included. Kentucky: Ren's decision, 2026-11-27. Virginia's Criminal Justice
+# Services: the permission is for its grant pages (docs/virginia-permission-request.md), which are /grants and what is
+# under it; its file folders (/sites, /filebrowser) fall outside too. Both names of that host, so a redirect can't slip by.
+ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grants", "dcjs.virginia.gov": "/grants"}
 # Hosts whose Crawl-delay is held to on every request, the first page after robots.txt included. arts.ms.gov puts its
 # line before any User-agent line, where Python's parser misses it. www.mass.gov asks for no delay; the 2.5 seconds are
 # this project's own, so a job's several pages don't arrive at once.

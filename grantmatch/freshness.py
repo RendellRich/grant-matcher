@@ -465,7 +465,7 @@ def plan(urls: list[str], source_pages: set[str], memory: dict) -> list[str]:
     chosen, per_host = [], {}
     for url in sorted(urls, key=rank):
         host = (urlparse(url).hostname or "").lower()
-        if host in cycles.ONLY_UNDER:  # read by its adapter alone, so one request a page a week
+        if host in cycles.ONLY_UNDER:  # a limited host is left to the jobs that read its pages: nothing extra from here
             continue
         if len(chosen) >= MAX_PAGES:
             break

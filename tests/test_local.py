@@ -402,6 +402,15 @@ def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
         ("local-ma-masstrails", "2027-02-02", False),
         ("local-ma-forest-reserves", "2027-02-18", False),
         ("local-ma-landscape-partnership", "2027-03-11", False),
+        ("local-ma-tribal-land-acquisition", "2026-12-17", False),
+        ("local-ma-csbg-special-projects", None, True),
+        ("local-ma-commercial-refrigeration", None, True),
+        ("local-ma-massevip-workplace-fleet", None, True),
+        ("local-ma-community-transit", None, False),
+        ("local-ma-coastal-resilience", None, False),
+        ("local-ma-conservation-partnership", "2026-07-13", False),
+        ("local-ma-food-security-infrastructure", "2026-05-04", False),
+        ("local-ma-helping-hand-mini-grant", None, False),
         ("local-ms-sexual-risk-avoidance-education", "2026-12-10", False),
         ("local-ms-americorps-state-formula", "2027-01-15", False),
         ("local-ms-creative-aging-grant", "2027-03-01", False)]
@@ -428,6 +437,9 @@ def test_the_phone_permission_is_recorded_and_its_scope_kept():
     for name in ("grantmatch/states.py", "data/local-MA.json", "docs/state-coverage.md",
                  "docs/virginia-permission-request.md", "README.md"):
         assert words in (root / name).read_text(encoding="utf-8"), name
+    for name in ("docs/state-coverage.md", "docs/virginia-permission-request.md"):  # the second phone permission
+        text = (root / name).read_text(encoding="utf-8")
+        assert "2026-11-28" in text and "Ren got permission by phone to keep adding" in text, name
     # Massachusetts: mass.gov and the earlier Technology Collaborative pages only, never doe.mass.edu
     hosts = {urlparse(u).hostname for r in local.load(state="MA") for u in (r["url"], r["web"])}
     assert hosts == {"www.mass.gov", "masstech.org"}
@@ -504,7 +516,7 @@ def test_mass_gov_requests_are_spaced_across_a_jobs_pages(monkeypatch):
     pages = [r["url"] for r in local.load(state="MA") if r["url"].startswith("https://www.mass.gov/")]
     for page in pages:
         watch.read(page)  # the page watch
-    assert len(pages) == 5 and len(asked) == 6  # robots.txt and each page
+    assert len(pages) == 14 and len(asked) == 15  # robots.txt and each page
     assert all(b[0] - a[0] >= 2.5 for a, b in zip(asked, asked[1:]))
     assert freshness.host_delay(pages[0]) == 2.5
 
