@@ -316,3 +316,10 @@ def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
             for url in filter(None, (e.get("url"), e.get("web"))):
                 at = urlparse(url).hostname
                 assert at != host and not at.endswith("." + host), (path.name, e["slug"])
+
+
+def test_a_host_asking_a_huge_delay_is_skipped_not_waited_for(monkeypatch):
+    asked = paced(monkeypatch, "User-agent: *\nCrawl-delay: 86400\n", {})
+    assert "more than 120 seconds" in cycles.off_limits("https://huge.example/a")
+    assert len(asked) == 1  # robots.txt only
+
