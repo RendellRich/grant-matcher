@@ -1,9 +1,61 @@
-"""Tidy raw IRS text for display. Display only: the data and the ranking never see these changes.
+"""Tidy raw IRS text for display. Display only: the data and the ranking never see these changes. (One exception:
+the web export empties a website value that is no host name, which may hold a person's email address.)
 
 Most 990-PF fields arrive in ALL CAPS. Plain title case gets names wrong ("Mcwethy", "O'donnell",
 "C/o") and keeps words such as "OR" and "IN" in capitals because they look like state codes.
 """
 import re
+from urllib.parse import urlparse
+
+# What a return's website field must hold to be a website.
+HOSTNAME = re.compile(r"^(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]+)$")
+# An email address typed there, with or without its "@": a mail provider's domain with a name run into it or put in
+# front of it. Personal data.
+# shortcut: only these providers; a real domain ending in one of them ("xcox.net") would be dropped too (none in the
+# Nov 18 export), and a mailbox at an organisation's own domain with its "@" lost isn't recognised.
+MAILBOX = re.compile(
+    r".(?:gmail|googlemail|yahoo|ymail|aol|hotmail|outlook|icloud|protonmail)\.com$"
+    r"|.(?:bellsouth|comcast|cox|sbcglobal|verizon|att|earthlink|optonline)\.net$")
+# A glued value with no "http" to give it away: the return says "apps.irs.govapp eos details".
+GLUED = {"apps.irs.govappeosdetails"}
+
+
+def glued(website) -> bool:
+    """Whether the field holds an address run into its scheme ("httpsexample.org"), which names no real host."""
+    # shortcut: a real domain starting "http" and typed with no scheme would be dropped too; none of the 60 in the
+    # Nov 18 export was one (each value read), so look again when the list is rebuilt from a newer export.
+    value = str(website).replace(" ", "").lower()
+    return value.startswith("http") and "://" not in value
+
+
+def website_problem(raw) -> str:
+    """Why no real website can be read from a return's website value, or "" when one can (or the field is empty).
+    A mistyped scheme ("https//", "https/", "s://", "httpwww.", backslashes), a space typed inside the address or
+    words around it don't count against it: the address is there. Any email address in the value does."""
+    text = present(raw).lower().replace("\\", "/")
+    text = re.sub(r"\bwww\.\s+", "www.", text)  # "www. name. org": spaces typed inside the address
+    text = re.sub(r"\s*\.\s*(?=(?:com|org|net|edu|gov|us)(?![a-z]))", ".", text)
+    words = [w for w in re.split(r"[\s;,()<>\"']+", text) if w]
+    if not words:
+        return ""
+    whole = "".join(words)
+    scheme = r"^(?:[a-z_]{0,5}(?::[/:.]*|\.?//+)|https?/|www/)"
+    bare = [re.sub(scheme + r"|^https?(?=www\.)", "", w) for w in words]
+    # the whole value too: spaces can split an address
+    names = [b.split("/")[0] for b in [*bare, re.sub(scheme, "", whole)]]
+    if any(re.search(r".@.", n) or MAILBOX.search(n.removeprefix("www.")) for n in names):
+        return "email address"
+    if whole in GLUED:
+        return "not a host name"
+    run_in = False
+    for word, name in zip(words, names):
+        host = re.sub(r":\d*$", "", name.split("?")[0]).strip(".").removeprefix("www.")
+        if word.startswith("http") and word.startswith(name):  # nothing came off: the scheme is run into the name
+            run_in = run_in or "." in host
+        elif HOSTNAME.match(host):
+            return ""
+    return "glued web address" if run_in else "no dot" if "." not in whole else "not a host name"
+
 
 STATES = ["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DC", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA",
           "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR",

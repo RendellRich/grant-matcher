@@ -234,6 +234,20 @@ BLOCKED_HOSTS = {
     "idahocf.org": "held: its privacy policy asks that a request be sent before publishing its information; only Ren can lift the hold",
     "rockymountainpower.net": "held: its terms bar using its content without written permission; only Ren can lift the hold",
 }
+# Holds from the bulk terms check (docs/policy-scan.md), too many to list above. Each covers its subdomains.
+HELD_FILE = local.LOCAL / "held-hosts.json"
+
+
+def load_held(path=HELD_FILE) -> dict[str, dict]:
+    """Host to its kind and why. A missing, broken or empty file stops the program: it never means nothing is held."""
+    hosts = json.loads(path.read_text(encoding="utf-8"))["hosts"]
+    bad = [h for h, v in hosts.items() if h != h.lower() or "." not in h or "only Ren can lift the hold" not in v["why"]]
+    if not hosts or bad:
+        raise ValueError(f"{path.name} is empty or has a bad entry: {bad[:3]}")
+    return hosts
+
+
+HELD_HOSTS = load_held()
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
 UNREAD_ROBOTS = "robots.txt could not be read"
@@ -448,11 +462,15 @@ class OffLimits(Exception):
 
 
 def blocked_by_terms(url: str) -> str | None:
-    """Why this address's host is on the terms blocklist (a subdomain counts), or None."""
+    """Why this address's host is on the blocklist or in data/held-hosts.json (a subdomain counts), or None."""
     host = (urlparse(url).hostname or "").lower().rstrip(".")
     for blocked, why in BLOCKED_HOSTS.items():
         if host == blocked or host.endswith("." + blocked):
             return why
+    labels = host.split(".")
+    for i in range(len(labels) - 1):  # the host, then each name above it: looked up, not scanned
+        if held := HELD_HOSTS.get(".".join(labels[i:])):
+            return held["why"]
     return None
 
 
