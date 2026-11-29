@@ -199,7 +199,7 @@ Connecticut's replacement source and the county pass ([policy-scan.md](policy-sc
 
 | Site | What it refused | What we would want to read | Who to ask |
 |---|---|---|---|
-| cthumanities.org (CT Humanities) | A policy it gives as a PDF was not read, so it is held | Grant pages | not recorded |
+| cthumanities.org (CT Humanities) | A policy it gives as a PDF was not read, so it is held. Only Ren can lift the hold. | Grant pages | not recorded |
 | cthealth.org (Connecticut Health Foundation) | Its terms bar reproducing or copying its content | Grant pages | not recorded |
 | ctbarfdn.org (Connecticut Bar Foundation) | Its policy allows personal use only and bars reproducing its materials | Grant pages | not recorded |
 | southeasternillinois.org (listed by search as the Southeastern Illinois Community Foundation) | Its robots.txt keeps ClaudeBot out | Grant pages | not recorded |
