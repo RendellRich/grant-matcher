@@ -1,6 +1,6 @@
 # Permission requests Ren could make
 
-Sites that kept this project out on November 28, 2026 (two batches), and what would be read if they said yes. **Nothing has been sent.** The pages stay in [data/check-by-hand.json](../data/check-by-hand.json) until a site allows reading. A yes covers terms only, not robots.txt: where robots.txt keeps out ClaudeBot or can't be read, the site would have to change the file. Virginia has its own record ([virginia-permission-request.md](virginia-permission-request.md)).
+Sites that kept this project out on November 28, 2026 (three batches), and what would be read if they said yes. **Nothing has been sent.** The pages stay in [data/check-by-hand.json](../data/check-by-hand.json) until a site allows reading. A yes covers terms only, not robots.txt: where robots.txt keeps out ClaudeBot or can't be read, the site would have to change the file. Virginia has its own record ([virginia-permission-request.md](virginia-permission-request.md)).
 
 "Who to ask" is filled in only where this repository or the page read says. It records no contact for any of these.
 
@@ -24,5 +24,12 @@ Sites that kept this project out on November 28, 2026 (two batches), and what wo
 | uwcky.org (United Way of Central Kentucky) | robots.txt couldn't be read (connection error) | Community funding pages | not recorded |
 | cumberlandvalley.coop (Cumberland Valley Electric) | Terms allow viewing and printing pages for personal use | Any community grant page | not recorded |
 | demco.org (DEMCO) | Terms bar robots and data mining, commercial use and deep links | Community grant pages | not recorded |
+| cfozarks.org (Community Foundation of the Ozarks) | Terms bar linking to or using the site without written permission | Affiliate grant pages for southern Missouri counties | not recorded |
+| occf.org (Oklahoma City Community Foundation) | robots.txt keeps ClaudeBot out | The Carolyn Watson rural grant pages | not recorded |
+| cfrichmond.org (Community Foundation for a Greater Richmond) | Terms bar robots and spiders, and commercial use | Grant pages and the counties each program serves | not recorded |
+| spec.coop (South Plains Electric Cooperative) | Terms bar reusing content for public or commercial purposes without written permission | Operation Round Up community grant pages | not recorded |
+| lcra.org (Lower Colorado River Authority) | Terms bar robots and spiders, and commercial use | Community grant program pages | not recorded |
+| uwozarks.com (United Way of the Ozarks) | robots.txt couldn't be read | Community investment pages | not recorded |
+| centrahealth.com (Centra) | robots.txt answered 403 | Community health grant pages | not recorded |
 
-Also held, not refused: **uwce.org** (United Way of the Coastal Empire) shows its terms of use only through a script, so they couldn't be read. Its counties (Bryan, Chatham, Effingham, Liberty, Long) have other entries or sources; nothing is entered from it.
+Also held, not refused: **pbaf.org** (Permian Basin Area Foundation) shows its privacy policy only through a script, and **wfacf.org** (Wichita Falls Area Community Foundation) publishes its privacy policy as a PDF, which was not opened; nothing is entered from either. **uwce.org** (United Way of the Coastal Empire) shows its terms of use only through a script, so they couldn't be read. Its counties (Bryan, Chatham, Effingham, Liberty, Long) have other entries or sources; nothing is entered from it.

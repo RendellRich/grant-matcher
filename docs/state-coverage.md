@@ -442,3 +442,7 @@ Hosts that refused or couldn't be confirmed were not read for grants and are in 
 ## (o) Louisiana by hand, November 28, 2026
 
 No list is built and no status changed: Louisiana stays `blocked`, Mississippi `html`. One statewide program a nonprofit can apply to is entered by hand for Louisiana: the Louisiana Endowment for the Humanities' Program Mini Grants (a nonprofit, not a state agency), with deadlines January 26, March 15 and April 30, 2027. No state agency site was asked again. Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
+
+## (p) Virginia, Oklahoma and Texas by hand, November 28, 2026
+
+No list is built and no status changed: Virginia and Oklahoma stay `html`, Texas `blocked`. Each gets one statewide program a nonprofit can apply to, entered by hand: Virginia Humanities' Community Action Grants (rolling), Oklahoma Humanities' Grants for Humanities Discussions (no deadline stated) and Humanities Texas' Exhibition Grants (rolling, 1:1 cost share; its mini-grants are paused). No state agency site was asked: not the Virginia Commission for the Arts, not oklahoma.gov, and neither Virginia source under the phone permission. Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).

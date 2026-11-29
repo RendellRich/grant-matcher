@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,888 of 3,134 county entries have at least one local source; 246 have none.** Only 404 have an actual grant program (entered by hand); 68 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,484 counties with a source have only funders to ask (731 of them private foundations only): that is not an open call. Among those, 202 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,913 of 3,134 county entries have at least one local source; 221 have none.** Only 541 have an actual grant program (entered by hand); 129 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,372 counties with a source have only funders to ask (679 of them private foundations only): that is not an open call. Among those, 192 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
@@ -46,19 +46,19 @@ present means at least one is held, not that the kind is complete. A statewide g
 | North Carolina | present: 1 by hand | missing | present: foundations 29; programs by hand 2 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | present: 3 listed (North Dakota, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
 | Ohio | present: 14 listed (Ohio), 6 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
-| Oklahoma | missing | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225 |
+| Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
 | Oregon | missing | missing | present: foundations 20 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | missing | missing | present: foundations 39 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
 | Rhode Island | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 2 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 2 |
 | South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
 | Tennessee | present: 12 listed (Tennessee, 1 agency) | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
-| Texas | blocked | present: programs 2; counties 1 | present: foundations 42 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 6 |
+| Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 2 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 9 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
-| Virginia | missing | missing | present: foundations 23 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323 |
+| Virginia | present: 1 by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
 | Washington | present: 12 listed (FundHubWA), 10 by hand | present: programs 4; counties 1 | present: foundations 23 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
-| West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
+| West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 2 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
 | Wisconsin | blocked | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
 | Wyoming | present: 4 listed (Wyoming, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 1; public foundations and United Ways 4; private foundations 70 |
 
@@ -102,26 +102,26 @@ present means at least one is held, not that the kind is complete. A statewide g
 | North Carolina | 100 | 100 | 42 | 58 | 8 | 0 | 0 |
 | North Dakota | 53 | 41 | 0 | 41 | 11 | 8 | 12 |
 | Ohio | 88 | 88 | 0 | 88 | 7 | 3 | 0 |
-| Oklahoma | 77 | 65 | 0 | 65 | 37 | 16 | 12 |
+| Oklahoma | 77 | 68 | 11 | 57 | 35 | 14 | 9 |
 | Oregon | 36 | 33 | 0 | 33 | 8 | 1 | 3 |
 | Pennsylvania | 67 | 66 | 1 | 65 | 7 | 1 | 1 |
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 46 | 12 | 34 | 7 | 3 | 0 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
 | Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
-| Texas | 254 | 222 | 4 | 218 | 108 | 21 | 32 |
+| Texas | 254 | 237 | 81 | 156 | 68 | 14 | 17 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
-| Virginia | 128 | 116 | 0 | 116 | 31 | 6 | 12 |
+| Virginia | 128 | 121 | 40 | 81 | 21 | 5 | 7 |
 | Washington | 39 | 35 | 1 | 34 | 5 | 1 | 4 |
-| West Virginia | 55 | 52 | 0 | 52 | 13 | 4 | 3 |
+| West Virginia | 55 | 54 | 9 | 45 | 13 | 4 | 1 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,888 | 404 | 2,484 | 731 | 202 | 246 |
+| **All** | 3,134 | 2,913 | 541 | 2,372 | 679 | 192 | 221 |
 
 ## (c) Counties with no local source
 
-246 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+221 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -133,17 +133,13 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Iowa (1): Osceola.
 - Kansas (3): Greeley, Stanton, Trego.
 - Michigan (3): Baraga, Montmorency, Oscoda.
-- Missouri (7): Carter, Dallas, Oregon, Pemiscot, Ripley, Worth, Wright.
 - Montana (2): Treasure, Wibaux.
 - Nebraska (9): Banner, Blaine, Franklin, Gosper, Grant, Keya Paha, Loup, McPherson, Wheeler.
 - Nevada (1): Eureka.
 - North Dakota (5): Adams, Grant, Logan, Oliver, Sheridan.
-- Oklahoma (6): Coal, Dewey, Ellis, Grant, Love, Roger Mills.
 - Oregon (1): Gilliam.
 - South Dakota (13): Bon Homme, Campbell, Douglas, Faulk, Gregory, Haakon, Harding, Hyde, Jones, Kingsbury, McCook, Sanborn, Sully.
-- Texas (20): Andrews, Borden, Camp, Castro, Cochran, Culberson, Delta, Fisher, Glasscock, Hudspeth, Irion, Kenedy, Kent, King, Lipscomb, Loving, Newton, Reagan, Terrell, Upton.
 - Utah (2): Beaver, Piute.
-- Virginia (5): Amelia, Craig, King and Queen, Spotsylvania, Surry.
 - Washington (1): Ferry.
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither.
@@ -151,12 +147,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Idaho (1): Cassia.
 - Kansas (1): Logan.
 - Minnesota (1): Wadena.
-- Missouri (2): Barry, Clinton.
-- Oklahoma (1): Tillman.
 - South Dakota (2): Deuel, Dewey.
-- Texas (3): Dallam, Haskell, Jones.
-- Virginia (2): Cumberland, Greensville.
-- West Virginia (1): Monroe.
 
 ### A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
@@ -167,21 +158,16 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Kansas (2): Harper, Ness.
 - Michigan (1): Luce.
 - Minnesota (1): Lincoln.
-- Missouri (8): Bates, Butler, Dunklin, Hickory, McDonald, Mississippi, St. Clair, Texas.
 - Montana (1): Roosevelt.
 - Nebraska (3): Boyd, Butler, Pierce.
 - Nevada (3): Esmeralda, Lander, Lincoln.
 - North Dakota (7): Cavalier, Dunn, Griggs, McHenry, McIntosh, Mercer, Towner.
-- Oklahoma (4): Beaver, Jackson, Jefferson, McIntosh.
 - Oregon (2): Sherman, Wheeler.
 - Pennsylvania (1): Sullivan.
 - South Dakota (14): Aurora, Beadle, Bennett, Buffalo, Clark, Fall River, Hand, Hanson, Hutchinson, Jerauld, Mellette, Miner, Tripp, Union.
-- Texas (4): Kinney, McCulloch, Mills, Sabine.
 - Utah (1): San Juan.
 - Vermont (1): Essex.
-- Virginia (5): Lunenburg, Manassas Park, Mecklenburg, Page, Westmoreland.
 - Washington (3): Pend Oreille, Skamania, Wahkiakum.
-- West Virginia (1): Pendleton.
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither. A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
@@ -189,12 +175,8 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Illinois (1): Marion.
 - Iowa (1): Adams.
 - Minnesota (1): Sibley.
-- Missouri (2): Reynolds, Scott.
 - Montana (1): Madison.
-- Oklahoma (1): Okfuskee.
 - South Dakota (1): Ziebach.
-- Texas (5): Archer, Cass, Grimes, Hamilton, Yoakum.
-- West Virginia (1): Lincoln.
 
 ### Looked for, and no source entered
 
@@ -242,6 +224,34 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Mississippi, Perry (checked 2026-11-28): The Pinebelt Foundation names the county only for an aid fund for individuals; its grants for organizations don't name it. Its county government was not researched.
 - Mississippi, Tishomingo (checked 2026-11-28): CREATE Foundation's Tishomingo affiliate was established in 2026 and its page shows no grant cycle. Its county government was not researched.
 - Mississippi, Wayne (checked 2026-11-28): The Pinebelt Foundation names the county only for an aid fund for individuals; its grants for organizations don't name it. Its county government was not researched.
+- Missouri, Barry (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. Barry Electric's Sharing Success page and service areas page name no county. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Bates (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. No other open grant page naming this county was read, and its county government and electric cooperative sites were not read.
+- Missouri, Butler (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Ozark Foothills affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Carter (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Ozark Foothills affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Clinton (checked 2026-11-28): The Community Foundation of Northwest Missouri's pages read speak of 18 counties without naming them. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Dallas (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to the United Way of the Ozarks, whose robots.txt couldn't be read. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Dunklin (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Bootheel affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Hickory (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Truman Lake affiliate. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, McDonald (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. No other open grant page naming this county was read, and its county government and electric cooperative sites were not read.
+- Missouri, Mississippi (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Bootheel affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Oregon (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. Howell-Oregon Electric's home page links no grant page. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Pemiscot (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Bootheel affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Reynolds (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Ozark Foothills affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Ripley (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Ozark Foothills affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, Scott (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Bootheel affiliate. No other funder page naming this county was read; no county government or electric cooperative site was read for it.
+- Missouri, St. Clair (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to its Truman Lake affiliate. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Texas (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to the United Way of the Ozarks, whose robots.txt couldn't be read. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Worth (checked 2026-11-28): The Community Foundation of Northwest Missouri's pages read speak of 18 counties without naming them. No other funder page naming this county was read, and its county government was not researched.
+- Missouri, Wright (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to the United Way of the Ozarks, whose robots.txt couldn't be read. No other funder page naming this county was read, and its county government was not researched.
+- Oklahoma, Coal (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. People's Electric's home page links no grant page. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Dewey (checked 2026-11-28): The Communities Foundation of Oklahoma grant pages read don't name this county. No co-op page was read for it. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Ellis (checked 2026-11-28): The Communities Foundation of Oklahoma grant pages read don't name this county. No co-op page was read for it. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Grant (checked 2026-11-28): The Communities Foundation of Oklahoma grant pages read don't name this county. No co-op page was read for it. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Jackson (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Southwest Rural Electric takes organization applications but its page names no counties it serves. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Love (checked 2026-11-28): The Southern Oklahoma Memorial Foundation funds work within 50 miles of Ardmore without naming counties. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, McIntosh (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Electric cooperative sites for the area were not read. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Okfuskee (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Electric cooperative sites for the area were not read. No funder grant page naming it was read, and its county government was not researched.
+- Oklahoma, Roger Mills (checked 2026-11-28): The Communities Foundation of Oklahoma grant pages read don't name this county. No co-op page was read for it. No funder grant page naming it was read, and its county government was not researched.
 - Tennessee, Bledsoe (checked 2026-11-28): The Community Foundation of Greater Chattanooga's terms page is closed to automated reading. No co-op page read or found by search gives an organization grant naming Bledsoe, and its county government was not researched.
 - Tennessee, Clay (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
 - Tennessee, Fayette (checked 2026-11-28): The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched.
@@ -252,6 +262,31 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Tennessee, Trousdale (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. No other funder page naming it was found, and its county government was not researched.
 - Tennessee, Van Buren (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. No co-op grant page naming it was found by search, and its county government was not researched.
 - Tennessee, Wayne (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. Meriwether Lewis Electric turned up by search for school grants only; its site was not read. Its county government was not researched.
+- Texas, Andrews (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. No other funder page naming it was read, and its county government was not researched.
+- Texas, Archer (checked 2026-11-28): The Wichita Falls Area Community Foundation's grant page names it, but its privacy policy is a PDF that wasn't opened, so nothing is entered. No other funder page naming it was read, and its county government was not researched.
+- Texas, Camp (checked 2026-11-28): An East Texas Communities Foundation nursing education grant for colleges names it; that grant isn't entered. No other funder page naming it was read, and its county government was not researched.
+- Texas, Castro (checked 2026-11-28): The Amarillo Area Foundation serves the 26 northernmost Panhandle counties but its pages read don't name them. No co-op page was read, and its county government was not researched.
+- Texas, Dallam (checked 2026-11-28): The Amarillo Area Foundation serves the 26 northernmost Panhandle counties but its pages read don't name them. No co-op page was read, and its county government was not researched.
+- Texas, Delta (checked 2026-11-28): An East Texas Communities Foundation nursing education grant for colleges names it; that grant isn't entered. No other funder page naming it was read, and its county government was not researched.
+- Texas, Glasscock (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
+- Texas, Grimes (checked 2026-11-28): No funder grant page naming it was found in search, and no co-op or county government site was read for it.
+- Texas, Hamilton (checked 2026-11-28): The Lower Colorado River Authority's terms bar automated and commercial use. No other funder page naming it was read, and its county government was not researched.
+- Texas, Irion (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
+- Texas, Kenedy (checked 2026-11-28): No funder grant page naming it was found in search, and no co-op or county government site was read for it.
+- Texas, Lipscomb (checked 2026-11-28): The Amarillo Area Foundation serves the 26 northernmost Panhandle counties but its pages read don't name them. No co-op page was read, and its county government was not researched.
+- Texas, Loving (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. No other funder page naming it was read, and its county government was not researched.
+- Texas, McCulloch (checked 2026-11-28): The San Angelo Area Foundation's pages read name no counties. The Community Foundation of Abilene's rural county list leaves it out. No other funder page naming it was read, and its county government was not researched.
+- Texas, Mills (checked 2026-11-28): The Lower Colorado River Authority's terms bar automated and commercial use. The Community Foundation of Abilene's rural county list leaves it out. No other funder page naming it was read, and its county government was not researched.
+- Texas, Reagan (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
+- Texas, Upton (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
+- Virginia, Amelia (checked 2026-11-28): The Community Foundation for a Greater Richmond's terms bar automated and commercial use. Centra's community grants could not be read (robots.txt answered 403). No other funder page naming it was read, and its county government was not researched.
+- Virginia, Cumberland (checked 2026-11-28): The Community Foundation for a Greater Richmond's terms bar automated and commercial use. Centra's community grants could not be read (robots.txt answered 403). No other funder page naming it was read, and its county government was not researched.
+- Virginia, Greensville (checked 2026-11-28): The Southeast Virginia Community Foundation's pages read don't name it, and Mecklenburg Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
+- Virginia, Lunenburg (checked 2026-11-28): The Southeast Virginia Community Foundation's pages read don't name it, and Mecklenburg Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
+- Virginia, Mecklenburg (checked 2026-11-28): The Southeast Virginia Community Foundation's pages read don't name it, and Mecklenburg Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
+- Virginia, Surry (checked 2026-11-28): The Obici Healthcare Foundation's service area page names no county in its text. No other funder page naming it was read, and its county government was not researched.
+- Virginia, Westmoreland (checked 2026-11-28): Northern Neck Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
+- West Virginia, Pendleton (checked 2026-11-28): No funder grant page naming it was found. The Parkersburg Area Community Foundation's service area leaves it out, and no county government or electric cooperative site was read for it.
 
 ### Not listed in data/counties.json.gz, so nothing can be matched to it.
 
@@ -263,7 +298,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-23 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
+20 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
 - **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
 - **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
@@ -278,18 +313,15 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Nevada**: blocked: airtable.com robots.txt disallows the state's shared grant view.
 - **New Hampshire**: blocked: nh.gov agency sites turn scripts away.
 - **New Mexico**: blocked: New Mexico Arts (Cultural Affairs terms bar reproducing its sites' content without permission).
-- **Oklahoma**: web pages only, no list built: oklahoma.gov pages (skipped by decision 2026-11-27: Tyler Technologies terms bar bots).
 - **Oregon**: no current list found: Two housing datasets on data.oregon.gov, both empty.
 - **Pennsylvania**: left out by decision: pa.gov Discover State Grants (the site's own search proxy).
 - **Rhode Island**: blocked: gn.ecivis.com robots.txt disallows all crawlers.
 - **South Dakota**: web pages only, no list built: Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov disclaimer has no readable text and the Arts Council's robots.txt couldn't be read).
-- **Texas**: blocked: txsmartbuy.gov robots.txt disallows all crawlers; no usable terms were confirmed for the eGrants page.
 - **Utah**: web pages only, no list built: Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found.
 - **Vermont**: blocked: agriculture.vermont.gov (its robots.txt disallows ClaudeBot).
-- **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (18): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), South Carolina (1 by hand), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (21): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), Oklahoma (1 by hand), South Carolina (1 by hand), Tennessee (1 agency), Texas (1 by hand), Virginia (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -322,8 +354,17 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Kentucky, statewide or regional: [United Way of Central Kentucky](https://www.uwcky.org/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
 - Kentucky, Knox County: [Cumberland Valley Electric](https://www.cumberlandvalley.coop/). Its terms allow viewing and printing pages for personal use.
 - Louisiana, St. Helena County: [DEMCO](https://demco.org/). Its terms bar robots and data mining, commercial use and deep links.
+- Missouri, statewide or regional: [Community Foundation of the Ozarks](https://www.cfozarks.org/). Its terms bar linking to or using the site without written permission.
+- Missouri, statewide or regional: [United Way of the Ozarks](https://uwozarks.com/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
 - North Carolina, statewide or regional: [North Carolina state agencies (nc.gov)](https://www.nc.gov/). The nc.gov terms allow copying for non-commercial use only.
+- Oklahoma, statewide or regional: [Oklahoma City Community Foundation (Carolyn Watson Rural Oklahoma Community Foundation)](https://occf.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
 - South Carolina, statewide or regional: [South Carolina Developmental Disabilities Council](https://scddc.sc.gov/). Its robots.txt answered 400, so what it allows can't be confirmed.
 - Tennessee, statewide or regional: [Community Foundation of Middle Tennessee](https://www.cfmt.org/). Its terms bar reproducing its content and allow personal, non-commercial use only.
+- Texas, statewide or regional: [South Plains Electric Cooperative](https://www.spec.coop/). Its terms bar reusing its content for commercial purposes without written permission.
+- Texas, statewide or regional: [Lower Colorado River Authority](https://www.lcra.org/). Its terms bar robots and spiders, and commercial use.
+- Texas, statewide or regional: [Permian Basin Area Foundation](https://pbaf.org/). Its privacy policy shows only through a script, so it couldn't be read.
+- Texas, Archer County: [Wichita Falls Area Community Foundation](https://www.wfacf.org/). Its privacy policy is a PDF that wasn't opened, and its terms links lead nowhere.
+- Virginia, statewide or regional: [Community Foundation for a Greater Richmond (River Counties and other affiliates)](https://cfrichmond.org/). Its terms bar robots and spiders, and commercial use.
+- Virginia, statewide or regional: [Centra community health grants](https://centrahealth.com/). Its robots.txt answered 403.

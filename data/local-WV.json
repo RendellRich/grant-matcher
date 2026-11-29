@@ -1,0 +1,54 @@
+{
+ "about": "West Virginia community foundation grants entered by hand from each program's own page, for the counties each names. The state's own list comes from its adapter. Not a complete list. grantmatch/local.py checks this file; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "gvcf-community-grants",
+   "title": "Community Fund Mini Grant and other community grants",
+   "agency": "Greenbrier Valley Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Greenbrier",
+    "Monroe",
+    "Pocahontas"
+   ],
+   "objectives": "Small grants to nonprofits, plus funds for work that empowers women and for arts and education.",
+   "who": "Nonprofit organizations serving Greenbrier, Monroe and Pocahontas counties; each fund sets its own focus.",
+   "requires_501c3": null,
+   "application": "Each grant has its own application on the page.",
+   "award": "The Gordon arts and education fund gives up to $2,000; the mini grant and women's fund amounts aren't stated.",
+   "opens": null,
+   "closes": "2026-12-01",
+   "deadlines": "Mini grant: June 1 and December 1. Women's Fund and Gordon arts and education fund: September 1.",
+   "url": "https://gvfoundation.org/grant-applications/",
+   "source_note": "The page gives these dates without a year. Application downloads weren't opened. The page's other funds name no county list or serve Greenbrier County only.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "tgkvf-discretionary",
+   "title": "Discretionary grants",
+   "agency": "The Greater Kanawha Valley Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Boone",
+    "Clay",
+    "Fayette",
+    "Kanawha",
+    "Lincoln",
+    "Putnam"
+   ],
+   "objectives": "Community economic development, education, health, arts and culture, and basic needs.",
+   "who": "501(c)(3) nonprofits, public schools or government entities serving these counties, with an audit, financial review or compilation.",
+   "requires_501c3": null,
+   "application": "Talk with a Program Officer first; applications are by invitation only.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "by_invitation": true,
+   "deadlines": "No deadline is stated.",
+   "url": "https://tgkvf.org/grants/our-grantmaking/",
+   "web": "https://tgkvf.org/how-to-start-the-grant-inquiry-process/",
+   "source_note": "The page's Responsive Grants link answered 404, and the Applicant Guide wasn't opened.",
+   "checked": "2026-11-28"
+  }
+ ]
+}
