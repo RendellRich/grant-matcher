@@ -533,7 +533,7 @@ def test_every_request_to_arts_ms_gov_waits_its_crawl_delay(monkeypatch):
     monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
                                                         sleep=lambda s: now.__setitem__(0, now[0] + s)))
     monkeypatch.setattr(cycles, "_robots", {})
-    monkeypatch.setattr(cycles, "_next_turn", {})
+    monkeypatch.setattr(cycles, "_last_turn", {})
     monkeypatch.setattr(cycles, "grants_page", lambda raw, base: "https://arts.ms.gov/grants/")
     page = "https://arts.ms.gov/grants-for-organizations/creative-aging-grant/"
     cycles.check(page, date(2026, 11, 27))  # the website check: robots.txt, the page, a second page
@@ -567,7 +567,7 @@ def test_mass_gov_requests_are_spaced_across_a_jobs_pages(monkeypatch):
     monkeypatch.setattr(cycles, "session", lambda: SimpleNamespace(get=get))
     monkeypatch.setattr(cycles, "time", clock)
     monkeypatch.setattr(cycles, "_robots", {})
-    monkeypatch.setattr(cycles, "_next_turn", {})
+    monkeypatch.setattr(cycles, "_last_turn", {})
     pages = list(dict.fromkeys(u for r in local.load(state="MA") for u in (r["url"], r["web"])
                                if u.startswith("https://www.mass.gov/")))
     for page in pages:
@@ -600,7 +600,7 @@ def test_volunteer_mississippi_waits_between_robots_txt_and_every_page(monkeypat
     monkeypatch.setattr(cycles, "session", lambda: SimpleNamespace(get=get))
     monkeypatch.setattr(cycles, "time", clock)
     monkeypatch.setattr(cycles, "_robots", {})
-    monkeypatch.setattr(cycles, "_next_turn", {})
+    monkeypatch.setattr(cycles, "_last_turn", {})
     monkeypatch.setattr(cycles, "grants_page", lambda raw, base: "https://www.volunteermississippi.org/grants/")
     cycles.check("https://www.volunteermississippi.org/funding-opportunities/", date(2026, 11, 27))
     assert len(asked) == 3 and all(b[0] - a[0] >= 10 for a, b in zip(asked, asked[1:]))
@@ -635,7 +635,7 @@ def test_kept_hosts_wait_the_delay_their_robots_txt_asks(monkeypatch):
     now = [1000.0]
     monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
                                                         sleep=lambda s: now.__setitem__(0, now[0] + s)))
-    monkeypatch.setattr(cycles, "_next_turn", {})
+    monkeypatch.setattr(cycles, "_last_turn", {})
     for host, delay in want.items():
         cycles.wait_turn(f"https://{host}/robots.txt")
         start = now[0]

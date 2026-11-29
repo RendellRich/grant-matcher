@@ -1,5 +1,6 @@
 """What the shipped crawlers may not read (grantmatch/cycles.py off_limits). No network: robots.txt is passed in."""
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from types import SimpleNamespace
 from urllib import robotparser
@@ -161,13 +162,62 @@ def test_the_crawl_delay_is_waited_across_redirects(monkeypatch):
     monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
                                                         sleep=lambda s: now.__setitem__(0, now[0] + s)))
     monkeypatch.setattr(cycles, "_robots", {})
-    monkeypatch.setattr(cycles, "_next_turn", {})
+    monkeypatch.setattr(cycles, "_last_turn", {})
     monkeypatch.setitem(cycles.CRAWL_DELAYS, "example.org", 10.0)
     cycles.fetch_page("http://example.org/grants")
     assert [u for _, u in asked] == ["http://example.org/robots.txt", "https://example.org/robots.txt",
                                      "http://example.org/grants", "https://www.example.org/robots.txt",
                                      "https://www.example.org/grants"]
     assert all(b[0] - a[0] >= 10 for a, b in zip(asked, asked[1:]))
+
+
+def paced(monkeypatch, robots_txt="", hops=()):
+    """A fake clock and web: returns the (time, url) of every request. `hops` maps an address to its 307 target."""
+    now, asked, hops = [1000.0], [], dict(hops)
+
+    class Session:
+        def get(self, url, **kwargs):
+            asked.append((now[0], url))
+            reply = Reply(hops.get(url), status=307 if url in hops else 200)
+            reply.text, reply.content = robots_txt, robots_txt.encode()
+            return reply
+
+    monkeypatch.setattr(cycles, "session", Session)
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
+                                                        sleep=lambda s: now.__setitem__(0, now[0] + s)))
+    monkeypatch.setattr(cycles, "_robots", {})
+    return asked
+
+
+def gaps(asked):
+    return [b[0] - a[0] for a, b in zip(asked, asked[1:])]
+
+
+def test_an_unlisted_host_gets_three_seconds_between_requests_redirects_included(monkeypatch):
+    asked = paced(monkeypatch, hops={"http://www.county.example/grants": "https://www.county.example/grants"})
+    assert "www.county.example" not in cycles.CRAWL_DELAYS
+    cycles.fetch_page("http://www.county.example/grants")
+    assert [u for _, u in asked] == ["http://www.county.example/robots.txt", "http://www.county.example/grants",
+                                     "https://www.county.example/robots.txt", "https://www.county.example/grants"]
+    assert gaps(asked) == [3, 3, 3]
+
+
+def test_a_longer_robots_delay_wins_on_every_request_to_the_host_and_its_twin(monkeypatch):
+    asked = paced(monkeypatch, "User-agent: *\nCrawl-delay: 10\n",
+                  {"https://slow.example/a": "https://www.slow.example/a"})
+    cycles.fetch_page("https://slow.example/a")
+    # the twin's robots.txt, the follow-up itself and the first page after robots.txt all wait what the host asked
+    assert len(asked) == 4 and gaps(asked) == [10, 10, 10]
+
+
+def test_parallel_workers_queue_on_one_host_and_not_across_hosts(monkeypatch):
+    slept = []
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: 1000.0, sleep=slept.append))
+    urls = ["https://one.example/a", "http://www.one.example/b", "https://one.example/c", "https://www.one.example/d",
+            "https://two.example/", "https://three.example/"]
+    with ThreadPoolExecutor(len(urls)) as pool:
+        list(pool.map(cycles.wait_turn, urls))
+    assert sorted(slept) == [3, 6, 9]
 
 
 def serving(monkeypatch, answer):
