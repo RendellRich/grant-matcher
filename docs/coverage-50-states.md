@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,849 of 3,134 county entries have at least one local source; 285 have none.** Only 264 have an actual grant program (entered by hand); 58 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,585 counties with a source have only funders to ask (774 of them private foundations only): that is not an open call. Among those, 225 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,849 of 3,134 county entries have at least one local source; 285 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 264 have a grant program entered by hand: 21 with a county government program and 243 with only city, United Way, community foundation or other entries; 10 of the 264 have a call that has opened and has a closing date ahead. The other 2,585 counties with a source have only funders to ask (774 of them private foundations only): that is not an open call. 384 of those 2,585 rest on a single funder of any kind, some of them scholarship or education-only foundations. 225 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -31,7 +31,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Louisiana | blocked | missing | present: foundations 7 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134 |
 | Maine | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
 | Maryland | present: 4 listed (Maryland, short list) | missing | present: foundations 15 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
-| Massachusetts | present: 13 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
+| Massachusetts | present: 11 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
 | Michigan | missing | missing | present: foundations 58 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290 |
 | Mississippi | present: 3 by hand | missing | present: foundations 7 | present: HUD-funded governments 6; public foundations and United Ways 12; private foundations 69 |
@@ -256,7 +256,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (17): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), South Carolina (1 by hand), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (17): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), South Carolina (1 by hand), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -265,6 +265,9 @@ Counted as present but partial, not a statewide list (17): Alabama (1 by hand), 
 - HUD-funded local government: from data/funders.json.gz. It is a funder to ask, not an open call, and a city counts only for the one county the Census file puts it in.
 - Foundation or United Way: based in the county's state, not marked preselected only, and shown to give more than half of all grants on its latest return in that state. One not shown to is left out, including a return with no recipient addresses: a grant with no state recorded is not counted as in the state. A funder that passes counts for a county when it is based there or one of its kept grants (the largest, up to 40) went to a place there. Smaller grants are not seen. A funder that serves a region across state lines can be left out of both states.
 - A grant in the past does not mean the funder takes applications or serves the whole county.
+- Choice: thin counties (225). **Recommended:** keep them counted but show them as a separate "thin" tier everywhere (this report, "thin": true in data/county-sources.json.gz, any future screen), because they are real in-state grants but not evidence that the funder takes applications. The other choice is to drop them from the with-a-source total.
+- Choice: the more-than-half-in-state rule. **Recommended:** keep it, because it stops national funders counting as local, although it also drops some regional funders that give across a state line.
+- Choice: a city program counts for its county. **Recommended:** keep it, because the entry names the city it serves.
 - A place counts only when its name is in exactly one county of the state, by the Census places file. Cities that cross county lines (New York City, Houston, Chicago and Atlanta among them) therefore place no foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a leading Mt or Ft, and a few consolidated city and county names, are read).
 - The county list has 3,134 entries against 3,143 county equivalents in the 2020 Census: 6 pairs share one entry and 3 are absent (section (c)). Connecticut is listed by its 8 former counties, not the planning regions.
 - The county government sites themselves have not been surveyed in this batch. Earlier checks of large counties are in [county-coverage.md](county-coverage.md).
@@ -278,7 +281,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Alabama, Lamar County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Florida, Charlotte County: [Charlotte County government](https://www.charlottecountyfl.gov/). Its robots.txt keeps ClaudeBot out.
-- Florida, Highlands County: [Highlands County government](https://www.highlandsfl.gov/). Its terms allow personal, educational or non-commercial use only.
+- Florida, Highlands County: [Highlands County government](https://www.highlandsfl.gov/). Its terms are an unfilled template that restricts reproduction and other use without written permission.
 - Florida, statewide or regional: [Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)](https://www.jaxcf.org/suwannee-valley-community-foundation/). The site's terms bar using it commercially without permission.
 - Georgia, statewide or regional: [Georgia Council for the Arts](https://gaarts.org/). Its robots.txt answered 403, so what it allows can't be confirmed.
 - Georgia, Dade County: [Community Foundation of Greater Chattanooga](https://www.cfgc.org/). Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed.
