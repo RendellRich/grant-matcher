@@ -10,8 +10,9 @@ from grantmatch import corporate
 def test_the_real_file_loads():
     entries = corporate.load()
     assert entries and all(len(ein) == 9 for ein in entries)
-    walmart = entries["205639919"]
-    assert walmart["serves"] == "*" and walmart["program"]["amount"] == "$250 to $5,000"
+    # the company sites are held (docs/policy-scan.md), so nothing read from them stays: labels only
+    assert entries["205639919"] == {"ein": "205639919", "company": "Walmart", "home": "AR", "serves": None}
+    assert not any(e.get("program") or e.get("serves") or e.get("counties") for e in entries.values())
 
 
 def test_bad_entries_are_named(tmp_path):
