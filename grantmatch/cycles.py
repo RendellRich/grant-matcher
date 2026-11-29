@@ -404,6 +404,8 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 # Kept host of batch 8 (robots.txt read 2026-11-29), www twin included.
                 "sdhumanities.org": 3.0, "www.sdhumanities.org": 3.0}
 MIN_DELAY = 3.0  # seconds between requests to any one host, whatever its robots.txt says or leaves out
+# A host asking more is skipped, not read faster: one such site could hold a job until its timeout.
+MAX_DELAY = 120.0
 _last_turn: dict[str, float] = {}  # host, "www." dropped -> when its latest request may go
 _turn_lock = threading.Lock()
 _local = threading.local()
@@ -549,6 +551,8 @@ def off_limits(url: str) -> str | None:
     path = (p.path or "/") + (f"?{p.query}" if p.query else "")
     if not rp.can_fetch(AGENT, url) or robots_disallows(lines, TOKEN, path):
         return "robots.txt asks automated visitors to stay out"
+    if float(rp.crawl_delay(AGENT) or 0) > MAX_DELAY:
+        return f"robots.txt asks for more than {MAX_DELAY:.0f} seconds between requests"
     for agent in ANTHROPIC_AGENTS:
         if not rp.can_fetch(agent, url) or robots_disallows(lines, agent, path):
             return f"robots.txt keeps {agent} out, which this project treats as off limits"
