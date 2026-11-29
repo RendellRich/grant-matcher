@@ -214,7 +214,11 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
     "arts.nd.gov", "tnartscommission.org", "fundhub.wa.gov", "humanitiesiowa.submittable.com",
     # batch 5 holds
     "kentcountyde.gov", "cbtrust.org", "foundationhoc.org", "cfgcr.org", "fcfpartnership.org", "safdn.org",
-    "frederickcountygives.org", "lancfound.org"])
+    "frederickcountygives.org", "lancfound.org",
+    # batch 6 holds
+    "skagway.org", "wrangell.com", "azarts.gov", "azhumanities.org", "swcommunityfoundation.org",
+    "hawaiicommunityfoundation.org", "athertonfamilyfoundation.org", "sfca.hawaii.gov", "hta.hawaii.gov",
+    "portal.ehawaii.gov", "hihumanities.org", "oha.org", "idahocf.org", "rockymountainpower.net"])
 def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
     robots(monkeypatch, "")  # fails the test if anything is requested
     for url in (f"https://{host}/grants", f"https://www.{host}/grants"):

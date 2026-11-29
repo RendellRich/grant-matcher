@@ -1,0 +1,76 @@
+{
+ "about": "Colorado grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Colorado state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "el-pomar-competitive",
+   "title": "Competitive grants",
+   "agency": "El Pomar Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "General operating support, programs and capital projects in arts and culture, civic and community, education, health and human services.",
+   "who": "501(c)(3) organizations, or organizations with a fiscal agent that has 501(c)(3) status, and government entities serving Colorado. Not individuals; K-12 schools only in limited cases.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's grant portal at least 10 weeks before a Trustee meeting.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "rolling": true,
+   "deadlines": "Accepted on a rolling basis. Trustee review dates listed: December 4, 2026; March 5, June 25, October 1 and December 3, 2027. Apply at least 10 weeks ahead.",
+   "url": "https://www.elpomar.org/grant-making/",
+   "web": "https://www.elpomar.org/grant-making/grant-process/",
+   "source_note": "A private foundation. The grant guidelines and toolkit weren't opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "el-pomar-san-luis-valley",
+   "title": "Regional Partnerships: San Luis Valley Regional Council",
+   "agency": "El Pomar Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Alamosa",
+    "Conejos",
+    "Costilla",
+    "Mineral",
+    "Rio Grande",
+    "Saguache"
+   ],
+   "objectives": "Local needs in the region: a council of community leaders recommends grants to El Pomar's Trustees.",
+   "who": "Not stated on the regional page.",
+   "requires_501c3": null,
+   "application": "The regional page doesn't say how a request reaches the council. El Pomar takes competitive applications on a rolling basis through its grant portal.",
+   "award": "Each council recommends up to $250,000 in grants a year for its whole region.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The page gives no council dates.",
+   "url": "https://www.elpomar.org/programs/regional-partnerships/",
+   "source_note": "The region's counties are as the page lists them.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "el-pomar-southwest",
+   "title": "Regional Partnerships: Southwest Regional Council",
+   "agency": "El Pomar Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Archuleta",
+    "Dolores",
+    "La Plata",
+    "Montezuma",
+    "San Juan"
+   ],
+   "objectives": "Local needs in the region: a council of community leaders recommends grants to El Pomar's Trustees.",
+   "who": "Not stated on the regional page.",
+   "requires_501c3": null,
+   "application": "The regional page doesn't say how a request reaches the council. El Pomar takes competitive applications on a rolling basis through its grant portal.",
+   "award": "Each council recommends up to $250,000 in grants a year for its whole region.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The page gives no council dates.",
+   "url": "https://www.elpomar.org/programs/regional-partnerships/",
+   "source_note": "The region's counties are as the page lists them.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

@@ -235,14 +235,16 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
     looked, by_hand_lines = [], []  # counties with a written reason; check-by-hand links
     for s in order:
         d = states[s]
-        level = Counter(e["level"] for e in d["entries"])
-        by_hand = level["State"]
+        # a program open statewide counts as statewide whoever runs it, a foundation included
+        local_only = [e for e in d["entries"] if e["level"] != "State" and e["counties"] != [local.STATEWIDE]]
+        level = Counter(e["level"] for e in local_only)
+        by_hand = len(d["entries"]) - len(local_only)
         links, reasons = d.get("links", []), d.get("reasons", {})
         state_text = state_cell(s, d["listed"], by_hand, any(not r.get("county") for r in links))
         by_hand_lines += [f"- {names[s]}, {r['county'] + ' County' if r.get('county') else 'statewide or regional'}: "
                           f"[{r['name']}]({r['url']}). {r['why']}" for r in links]
         county_programs = {c for e in d["entries"] if e["level"] == "County" for c in e["counties"] if c != local.STATEWIDE}
-        other_hand = sum(level.values()) - level["State"] - level["County"] - level["Community foundation"]
+        other_hand = len(local_only) - level["County"] - level["Community foundation"]
         matrix.append([names[s], state_text,
                        cell(("programs", level["County"]), ("counties", len(county_programs))),
                        cell(("foundations", d["passing"]["community"]), ("programs by hand", level["Community foundation"])),

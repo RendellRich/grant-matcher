@@ -1,0 +1,49 @@
+{
+ "about": "Idaho grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Idaho state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "humanities-action",
+   "title": "Action Grants",
+   "agency": "Idaho Humanities Council",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Planning and running humanities programs and projects for the public, such as exhibits, local history and discussions.",
+   "who": "Any Idaho nonprofit or government agency.",
+   "requires_501c3": null,
+   "application": "Apply online. A decision typically comes within two weeks.",
+   "award": "Up to $1,000. Projects can last up to 12 months.",
+   "opens": null,
+   "closes": null,
+   "rolling": true,
+   "deadlines": "Applications are due on the 1st of each month.",
+   "url": "https://idahohumanities.org/actiongrant/",
+   "source_note": "A humanities nonprofit, not a state agency. The guidelines (a PDF) weren't opened. The page says its target audience is currently the out-of-school adult public.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "kec-round-up",
+   "title": "Operation Round Up grants",
+   "agency": "Kootenai Electric Trust (Kootenai Electric Cooperative)",
+   "level": "Regional funder",
+   "counties": [
+    "Benewah",
+    "Bonner",
+    "Kootenai"
+   ],
+   "objectives": "Typically food, clothing, shelter, medical care and education in the cooperative's area. Not for political purposes.",
+   "who": "Organizations or individuals in need. The organization form says contributions will generally be made only to 501(c)(3) nonprofits.",
+   "requires_501c3": null,
+   "application": "Send the organizational application; the Trust Board reviews applications quarterly.",
+   "award": "Up to $2,500 per request on the organization form.",
+   "opens": null,
+   "closes": "2027-01-21",
+   "deadlines": "The next application deadline is January 21, 2027.",
+   "url": "https://www.kec.com/community/operation-round-up/",
+   "web": "https://www.kec.com/community/operation-round-up/operation-round-up-organizational-application/",
+   "source_note": "The Trust Funding Guidelines (a PDF) weren't opened. The counties are the ones the cooperative's home and application pages name; it also names Spokane County, Washington.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

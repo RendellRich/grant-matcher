@@ -472,3 +472,18 @@ One exception: if the release answers 404 for `florida.json.gz`, the job falls b
 ## (r) Delaware and Pennsylvania by hand, November 28, 2026
 
 No list is built and no status changed: Delaware stays `none`, Pennsylvania `decide`. Delaware gets two statewide programs entered by hand: the Delaware Division of the Arts' Project Support Grants (a state agency; due March 1, 2027) and the Longwood Foundation's responsive grants (a private foundation). Pennsylvania gets one: Pennsylvania Creative Industries' Creative Catalyst Grants (a state agency; next deadline February 12, 2027), read from its pa.gov pages, whose privacy and security policies were read first. The pa.gov grant search stays left out by Ren's decision and was not asked. Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
+
+## (s) Alaska, Arizona, Colorado, Hawaii and Idaho by hand, November 29, 2026
+
+No list is built and no status changed: Alaska and Hawaii stay `decide`, Arizona `none`, Colorado `blocked`, Idaho `html`. At least one statewide program a nonprofit can apply to is entered by hand for each:
+
+| State | Program | What the funder is |
+|---|---|---|
+| Alaska | Alaska Humanities Forum Dialogues Grants (December 2, 2026 to February 19, 2027) | humanities council, a nonprofit |
+| Alaska | Rasmuson Foundation Tier 1 grants (any time) | private foundation |
+| Arizona | Arizona Community Foundation competitive grants (no dated statewide cycle when read) | community foundation |
+| Colorado | El Pomar Foundation competitive grants (rolling) | private foundation |
+| Hawaii | Kosasa Foundation capital funding (due January 15, 2027) | private foundation |
+| Idaho | Idaho Humanities Council Action Grants (monthly) | humanities council, a nonprofit |
+
+No state agency's program was entered. azarts.gov's robots.txt keeps this crawler out, hawaii.gov's terms bar automated access, Colorado's colorado.gov hosts answered 403 when last asked and were not asked again, and the Idaho Commission on the Arts' grant list page was read but no program from it was entered. Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
