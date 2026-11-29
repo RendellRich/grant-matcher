@@ -43,7 +43,8 @@ def fake_data(tmp_path):
 def test_the_inventory_has_every_source_and_every_built_state():
     sources, links, _ = freshness.inventory(TODAY, no_release)
     keys = {s["key"] for s in sources}
-    assert {"federal", "foundations", "community", "corporate", "counties", "websites", "coverage"} <= keys
+    assert {"federal", "foundations", "community", "counties", "websites", "coverage"} <= keys
+    assert "corporate" not in keys  # no company program since their sites were held, so nothing to date
     built = {c for c, s in states.STATES.items() if s["status"] == "built"}
     assert {f"state:{c}" for c in built} <= keys and "state:FL" in keys
     assert {f"local:{p.stem.split('-')[1]}" for p in freshness.DATA.glob("local-??.json")} <= keys
@@ -54,6 +55,11 @@ def test_the_inventory_has_every_source_and_every_built_state():
         assert s["limit"] == freshness.MAX_DAYS[s["every"]], s["key"]
     # Florida's catalog pages are read by the Florida refresh, so they aren't opened again
     assert not [u for u in links if "searchCatalogResultsDetail" in u]
+
+
+def test_company_programs_are_a_source_when_there_are_any(tmp_path):
+    sources, links, _ = freshness.inventory(TODAY, no_release, fake_data(tmp_path))
+    assert "corporate" in {s["key"] for s in sources} and "https://sample.example.com/giving" in links
 
 
 def test_the_registry_pages_match_what_the_adapters_read():
