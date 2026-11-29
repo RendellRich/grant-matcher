@@ -347,11 +347,12 @@ The next batch of the 50-state job: every county in these five states with no lo
 
 **Entered: 20.** Arkansas 2, Kentucky 6, Louisiana 3, Mississippi 5, Tennessee 4. One is statewide: the Louisiana Endowment for the Humanities' Program Mini Grants (a nonprofit, not a state agency). The rest are community foundations and regional funders. Arkansas, Kentucky and Tennessee already have a state list, so their entries join that tab; Louisiana gets a new tab and Mississippi's now holds state and local programs.
 
-**Counties without a source: 87 before, 46 after.** Arkansas 16 to 9, Kentucky 34 to 20, Louisiana 7 to 3, Mississippi 15 to 6, Tennessee 15 to 8. Each of the 46 has its reason in `data/county-notes.json`, which also says where a county government or co-op was not researched. This is a much weaker result than the first batch: several regional funders refuse this use (the Community Foundation of Middle Tennessee above all), and many counties were reached only by web search. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
+**Counties without a source: 87 before, 48 after.** Arkansas 16 to 9, Kentucky 34 to 20, Louisiana 7 to 3, Mississippi 15 to 6, Tennessee 15 to 10. Each of the 48 has its reason in `data/county-notes.json`, which also says where a county government or co-op was not researched. This is a much weaker result than the first batch: several regional funders refuse this use (the Community Foundation of Middle Tennessee above all), and many counties were reached only by web search. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
 
 **Judgment calls a person may want to change:**
 
-- Greater Memphis says "west Tennessee, northern Mississippi and eastern Arkansas". Only the 21 counties of the West Tennessee grand division are listed; no Mississippi or Arkansas county is.
+- Greater Memphis says "west Tennessee, northern Mississippi and eastern Arkansas" without listing counties, so only Shelby County is listed.
+- Pinebelt's other open grants (Ann Morris, closing December 15, 2026, and Board Giving Circle for the arts, closing December 20, 2026) name no counties and were not entered.
 - Jackson Energy's page speaks of seven primary counties; they are read from the headings of its recipient lists, which are from past years.
 - The Arkansas Giving Tree entry lists the counties of the affiliate pages read (North Delta, Twin Lakes, Lee, Phillips, St. Francis). Which affiliates take part in the spring 2027 cycle is in a PDF that wasn't opened.
 - UCEMC Cares uses the co-op's stated main area (Jackson, Overton, Putnam, Smith and northern DeKalb).

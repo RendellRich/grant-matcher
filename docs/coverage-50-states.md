@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,890 of 3,134 county entries have at least one local source; 244 have none.** Only 424 have an actual grant program (entered by hand); 68 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,466 counties with a source have only funders to ask (716 of them private foundations only): that is not an open call. Among those, 200 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,888 of 3,134 county entries have at least one local source; 246 have none.** Only 404 have an actual grant program (entered by hand); 68 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,484 counties with a source have only funders to ask (731 of them private foundations only): that is not an open call. Among those, 202 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
@@ -13,7 +13,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 5 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
 | Alaska | missing | missing | present: foundations 2 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
 | Arizona | missing | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155 |
-| Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 2 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
+| Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 6; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | blocked | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243 |
 | Connecticut | present: 2 by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
@@ -108,7 +108,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 46 | 12 | 34 | 7 | 3 | 0 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
-| Tennessee | 95 | 87 | 51 | 36 | 17 | 5 | 8 |
+| Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
 | Texas | 254 | 222 | 4 | 218 | 108 | 21 | 32 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
@@ -117,11 +117,11 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 52 | 0 | 52 | 13 | 4 | 3 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,890 | 424 | 2,466 | 716 | 200 | 244 |
+| **All** | 3,134 | 2,888 | 404 | 2,484 | 731 | 202 | 246 |
 
 ## (c) Counties with no local source
 
-244 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+246 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -202,7 +202,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Alabama, Lamar (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
 - Arkansas, Bradley (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
 - Arkansas, Cleveland (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
-- Arkansas, Madison (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
+- Arkansas, Madison (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county for Giving Tree grants. Searches found no co-op or other grant page naming it, and its county government was not researched.
 - Arkansas, Newton (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
 - Arkansas, Perry (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. First Electric Cooperative, found by search, has terms that bar robots. Its county government was not researched.
 - Arkansas, Poinsett (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. The Community Foundation of Greater Memphis names eastern Arkansas without listing counties, so it isn't counted. Its county government was not researched.
@@ -244,6 +244,8 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Mississippi, Wayne (checked 2026-11-28): The Pinebelt Foundation names the county only for an aid fund for individuals; its grants for organizations don't name it. Its county government was not researched.
 - Tennessee, Bledsoe (checked 2026-11-28): The Community Foundation of Greater Chattanooga's terms page is closed to automated reading. No co-op page read or found by search gives an organization grant naming Bledsoe, and its county government was not researched.
 - Tennessee, Clay (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
+- Tennessee, Fayette (checked 2026-11-28): The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched.
+- Tennessee, Hardeman (checked 2026-11-28): The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched.
 - Tennessee, Houston (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. Meriwether Lewis Electric turned up by search for school grants only; its site was not read. Its county government was not researched.
 - Tennessee, Pickett (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
 - Tennessee, Stewart (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. Cumberland Electric's community programs page shows no grant for organizations. Its county government was not researched.
