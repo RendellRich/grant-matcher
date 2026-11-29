@@ -413,8 +413,6 @@ def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
         ("local-ma-tribal-land-acquisition", "2026-12-17", False),
         ("local-ma-community-transit", None, False),
         ("local-ma-coastal-resilience", None, False),
-        ("local-ma-conservation-partnership", "2026-07-13", False),
-        ("local-ma-food-security-infrastructure", "2026-05-04", False),
         ("local-ma-helping-hand-mini-grant", None, False),
         ("local-ms-sexual-risk-avoidance-education", "2026-12-10", False),
         ("local-ms-americorps-state-formula", "2027-01-15", False),
@@ -536,10 +534,11 @@ def test_mass_gov_requests_are_spaced_across_a_jobs_pages(monkeypatch):
     monkeypatch.setattr(cycles, "time", clock)
     monkeypatch.setattr(cycles, "_robots", {})
     monkeypatch.setattr(cycles, "_next_turn", {})
-    pages = [r["url"] for r in local.load(state="MA") if r["url"].startswith("https://www.mass.gov/")]
+    pages = list(dict.fromkeys(u for r in local.load(state="MA") for u in (r["url"], r["web"])
+                               if u.startswith("https://www.mass.gov/")))
     for page in pages:
         watch.read(page)  # the page watch
-    assert len(pages) == 11 and len(asked) == 12  # robots.txt and each page
+    assert len(pages) == 9 and len(asked) == 10  # robots.txt and each entry page and second page
     assert all(b[0] - a[0] >= 2.5 for a, b in zip(asked, asked[1:]))
     assert freshness.host_delay(pages[0]) == 2.5
 
