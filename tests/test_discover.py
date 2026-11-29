@@ -446,3 +446,37 @@ def test_ordinary_privacy_wording_is_not_a_bar(words):
 ])
 def test_a_policy_that_defers_to_another(words, yes):
     assert bool(discover.defers(words)) is yes
+
+
+@pytest.mark.parametrize("label", ["Legal & Policies", "Accessibility & Legal", "Legal Disclosures", "Policy Statement",
+                                   "Usage Policy", "Policies and Procedures", "Rules of Use", "Website Agreement", "T&Cs"])
+def test_terms_under_another_name_are_read_before_any_grant_page(web, tmp_path, label):
+    web.pages[HOME] = (200, home(f'<a href="/privacy">Privacy Policy</a> <a href="/p-two">{label}</a>'))
+    web.pages[f"{SITE}/p-two"] = (200, policy("Robots and spiders are not allowed on this site."))
+    result, found = visit(tmp_path)
+    assert result["verdict"] == "BAR" and not found
+
+
+def test_a_policy_in_a_frame_is_unread(web, tmp_path):
+    web.pages[PRIVACY] = (200, policy('<iframe src="/files/terms.pdf"></iframe>'))
+    result, found = visit(tmp_path)
+    assert result["verdict"] == "UNREAD" and not found
+
+
+@pytest.mark.parametrize("title", ["One moment, please", "Pardon Our Interruption"])
+def test_more_bot_checks(title):
+    assert discover.BOT_CHECK.search(title)
+
+
+@pytest.mark.parametrize("sentence", [
+    "This site is provided solely for your own information.",
+    "Content may be used with prior written permission.",
+    "The material is licensed only for your personal viewing.",
+    "Unauthorised use is a violation.",
+])
+def test_more_bar_wording(sentence):
+    assert discover.ALWAYS.search(sentence)
+
+
+def test_all_rights_reserved_alone_is_not_a_bar():
+    assert not discover.ALWAYS.search("All rights reserved.")

@@ -63,7 +63,11 @@ ALWAYS = re.compile(
     r"|\b(?:obtain|seek|request|get)\b[^.]{0,40}\b(?:permission|consent|approval)\b[^.]{0,40}"
     r"\bbefore (?:using|reusing|copying|reproducing|linking|downloading|publishing)\b"
     r"|\blink(?:s|ing)?\b[^.]{0,60}\bby (?:[\w']+ )?permission\b"
-    r"|\b(?:one|a single) (?:[\w']+ )?copy\b[^.]{0,60}\b(?:pages?|site|materials?|content|reference)\b", re.I)
+    r"|\b(?:one|a single) (?:[\w']+ )?copy\b[^.]{0,60}\b(?:pages?|site|materials?|content|reference)\b"
+    r"|\bsolely for (?:your|their) (?:own )?(?:[\w']+ )?(?:information|reference|use|viewing)\b"
+    r"|\b(?:used?|reproduced|copied) (?:only )?with (?:the )?(?:prior )?(?:express )?(?:written )?(?:permission|consent)\b"
+    r"|\blicen[sc]ed (?:only |solely )?for (?:your )?(?:own )?(?:personal )?viewing\b"
+    r"|\bunauthori[sz]ed (?:use|reproduction|copying)\b[^.]{0,60}\b(?:violation|unlawful|illegal)\b", re.I)
 # These bar only in a sentence that also restricts.
 COPYING = re.compile(
     r"\bcop(?:y|ies|ied|ying)\b|\breproduc|\bre-?publi|\bpublish|\bre-?distribut|\bdistribut|\bre-?us(?:e|ed|ing)\b"
@@ -98,7 +102,7 @@ ABOUT_SITE = re.compile(r"web ?site|\b(?:this|our|the) site\b|\bcontents?\b|\bma
 BOT_CHECK = re.compile(
     r"just a moment|verify(?:ing)? (?:that )?you(?: are|'re) (?:a )?human|checking your browser|are you a (?:human|robot)"
     r"|enable javascript and cookies|access denied|request unsuccessful|attention required|bot verification"
-    r"|complete the security check", re.I)
+    r"|complete the security check|one moment,? please|pardon our interruption", re.I)
 # A footer with nothing in it once scripts are gone is filled by script, so its policy links can't be seen.
 EMPTY_FOOTER = re.compile(r"""<(footer)\b[^>]*>\s*</\1>"""
                           r"""|<(div|section)\b[^>]*\s(?:role=["']contentinfo["']|id=["']footer["'])[^>]*>\s*</\2>""", re.I)
@@ -141,7 +145,7 @@ def defers(text: str) -> str | None:
 
 POLICY_WORDS = re.compile(
     r"\b(?:terms|privacy|disclaimers?|legal|copyright|user agreement|acceptable use|conditions of use|policies"
-    r"|(?:use|web ?site|site|web|internet|online|linking|link|cookie) polic(?:y|ies))\b", re.I)
+    r"|(?:use|web ?site|site|web|internet|online|linking|link|cookie) polic(?:y|ies))\b|rules of use|agreement|t ?& ?cs|usage polic|policy statement", re.I)
 POLICY_PATH = re.compile(r"privacy|terms|disclaimer|legal|copyright|user-?agreement|acceptable-?use|conditions-?(?:of-?)?use"
                          r"|polic(?:y|ies)", re.I)
 # Which of those links are asked for: ones that name a terms, privacy, use, legal or disclaimer page, by their words
@@ -149,7 +153,9 @@ POLICY_PATH = re.compile(r"privacy|terms|disclaimer|legal|copyright|user-?agreem
 NAMES_POLICY = re.compile(
     r"privacy|disclaimer|copyright|\bterms\b|terms ?(?:of|and)|conditions ?of ?use|user ?agreement|acceptable ?use"
     r"|\blegal ?(?:notices?|info|statement|terms|polic)|^(?:our )?(?:legal|polic(?:y|ies))$"
-    r"|\b(?:use|web ?site|site|web|internet|online|linking|link|cookie|agency|county|city) ?polic(?:y|ies)", re.I)
+    r"|\b(?:use|web ?site|site|web|internet|online|linking|link|cookie|agency|county|city) ?polic(?:y|ies)"
+    r"|\blegal\b(?! aid)|\busage polic|\bpolicy statement|\bpolicies (?:and|&) procedures|\brules of use"
+    r"|\b(?:web ?site|site|user|usage) agreement|\bt ?& ?cs\b", re.I)
 # A button or a link with no address that says this opens a policy only by script.
 SCRIPT_WORDS = re.compile(r"\b(?:privacy|terms|disclaimer|legal|user agreement|copyright (?:policy|notice)"
                           r"|cookie (?:policy|notice|statement))\b", re.I)
@@ -394,6 +400,9 @@ def key(url: str) -> tuple[str, str, str]:
     return site_of(url), p.path.rstrip("/"), p.query
 
 
+FRAME = re.compile(r"(?is)<(?:iframe|embed|object)\b[^>]*?\b(?:src|data)\s*=\s*[\"']([^\"']+)")
+
+
 def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
     """Reads the home page and every policy it leads to. Returns (home address, home HTML, policy addresses, their
     keys), or raises Stop."""
@@ -423,7 +432,7 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
         if not names_policy(link, words):
             continue
         done.add(key(link))
-        final, _, page, text = read(host, link, "policy")
+        final, body, page, text = read(host, link, "policy")
         done.add(key(final))
         own = ". ".join(s for s in text.split(". ") if s not in shared)  # without the menus and footer
         if len(own) < MIN_TEXT or re.search(r"not found|\b404\b", page.title, re.I):
@@ -435,6 +444,9 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
             if target and key(target) not in carried and (
                     is_file(target) or (re.search(r"\bhere\b", said, re.I) and site_of(target) != host.site)):
                 raise Stop("UNREAD", f"the policy page points to a file or another site that wasn't read: {target}")
+        framed = FRAME.findall(re.sub(r"(?is)<noscript\b.*?</noscript>|<!--.*?-->", " ", body))
+        if [src for src in framed if src not in FRAME.findall(raw)]:
+            raise Stop("UNREAD", f"the policy page holds a frame or embedded file that wasn't read: {final}")
         read_urls.append(final)
         queue += policy_links(page, final, in_page_ok=True)
     return home, raw, read_urls, done
