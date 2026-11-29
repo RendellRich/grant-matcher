@@ -447,6 +447,7 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
         if re.search(said, text, re.I) and not any(
                 re.search(linked, f"{u} {w}", re.I) for u, w in queue if not u or names_policy(u, w)):
             raise Stop("UNREAD", f"the home page names a {name} it doesn't link")
+    home_text = text
     shared = set(text.split(". "))
     links, read_keys, mentions = [], set(), {}  # mentions: (OWN_NAMED name, what covers it) -> the first page saying it
     while queue:
@@ -482,6 +483,10 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
             raise Stop("UNREAD", f"the policy page holds a frame or embedded file that wasn't read: {final}")
         read_urls.append(final)
         queue += policy_links(page, final, in_page_ok=True)
+    # The home page too: a footer both pages share is dropped from a policy page's own text.
+    for name, said, covers in OWN_NAMED:
+        if re.search(said, home_text, re.I):
+            mentions.setdefault((name, covers), home)
     # Checked once every link is read: a later page may be the one that covers an earlier page's mention.
     covering = [f"{words} {urlparse(u).path}" for u, words in links if key(u) in read_keys]
     covering += [urlparse(u).path for u in read_urls]

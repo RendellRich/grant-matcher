@@ -587,3 +587,12 @@ def test_a_policy_in_a_frameset_is_unread(web, tmp_path):
     web.pages[PRIVACY] = (200, policy('<frameset><frame src="/files/terms.htm"></frameset>'))
     result, found = visit(tmp_path)
     assert (result["verdict"], found) == ("UNREAD", []) and "frame" in result["reason"]
+
+
+def test_a_footer_naming_an_agreement_on_every_page_is_unread(web, tmp_path):
+    footer = "<p>All visitors accept our User Agreement. Thank you.</p>"
+    web.pages[HOME] = (200, home('<a href="/privacy">Privacy Policy</a>' + footer))
+    web.pages[PRIVACY] = (200, policy(footer))
+    result, found = visit(tmp_path)
+    assert result["verdict"] == "UNREAD" and not found
+
