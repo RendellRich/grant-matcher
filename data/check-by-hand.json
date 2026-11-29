@@ -138,6 +138,18 @@
     {"state": "HI", "county": null, "name": "Hawaii Council for the Humanities", "url": "https://hihumanities.org/", "why": "Its home page answered 500, so its policies could not be found."},
     {"state": "HI", "county": null, "name": "Office of Hawaiian Affairs", "url": "https://www.oha.org/", "why": "Its terms bar commercial use of its content."},
     {"state": "ID", "county": null, "name": "Idaho Community Foundation", "url": "https://www.idahocf.org/", "why": "Its privacy policy asks that a request be sent before publishing information from the site."},
-    {"state": "ID", "county": null, "name": "Rocky Mountain Power Foundation", "url": "https://www.rockymountainpower.net/", "why": "Its terms bar using the site's content without written permission."}
+    {"state": "ID", "county": null, "name": "Rocky Mountain Power Foundation", "url": "https://www.rockymountainpower.net/", "why": "Its terms bar using the site's content without written permission."},
+    {"state": "IN", "county": null, "name": "Indiana Humanities", "url": "https://indianahumanities.org/", "why": "Held: its privacy policy link goes nowhere, so it was not read. Only Ren can lift the hold."},
+    {"state": "IN", "county": null, "name": "Lilly Endowment", "url": "https://lillyendowment.org/", "why": "Held: its terms bar compiling its content into a database, commercial use and deep links. Only Ren can lift the hold."},
+    {"state": "IN", "county": null, "name": "Indiana Landmarks", "url": "https://www.indianalandmarks.org/", "why": "Held: its terms allow personal use only and bar bulk or commercial reproduction. Only Ren can lift the hold."},
+    {"state": "NE", "county": "McPherson", "name": "Mid-Nebraska Community Foundation", "url": "https://midnebfoundation.org/", "why": "Held: its robots.txt asks automated visitors to stay out. Only Ren can lift the hold."},
+    {"state": "NE", "county": null, "name": "Nebraska Community Foundation", "url": "https://www.nebcommfound.org/", "why": "Held: a website privacy policy it links is a PDF that was not read. Only Ren can lift the hold."},
+    {"state": "NE", "county": null, "name": "Nebraska Public Power District", "url": "https://www.nppd.com/", "why": "Held: its terms bar distributing or publishing its content and allow noncommercial use only. Only Ren can lift the hold."},
+    {"state": "NE", "county": null, "name": "Southern Public Power District", "url": "https://southernpd.com/", "why": "Held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse. Only Ren can lift the hold."},
+    {"state": "NE", "county": null, "name": "Custer Public Power District", "url": "https://www.custerpower.com/", "why": "Held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse. Only Ren can lift the hold."},
+    {"state": "NE", "county": "Keya Paha", "name": "Springview community site", "url": "https://springview-ne.com/", "why": "Held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse. Only Ren can lift the hold."},
+    {"state": "MI", "county": "Baraga", "name": "Copper Shores Community Health Foundation", "url": "https://www.coppershores.org/", "why": "Held: its privacy policy names terms of service it does not link. Only Ren can lift the hold."},
+    {"state": "NV", "county": "Lincoln", "name": "United Way of Southern Nevada", "url": "https://uwsn.org/", "why": "Held: its privacy notice names terms and conditions it does not link. Only Ren can lift the hold."},
+    {"state": "NV", "county": "Lincoln", "name": "Lincoln County government", "url": "https://lincolncountynv.org/", "why": "Held: its privacy policy and terms of service links answer 404. Only Ren can lift the hold."}
   ]
 }
