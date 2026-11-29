@@ -301,7 +301,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
     # CA, IL, NY and WA have their own adapters
-    states = ["AL", "AZ", "CT", "GA", "KS", "LA", "MA", "MS", "NC", "NV", "OK", "PA", "SC", "TX", "VA"]
+    states = ["AL", "AZ", "GA", "KS", "LA", "MA", "MS", "NC", "NV", "OK", "PA", "SC", "TX", "VA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
@@ -312,7 +312,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert meta["programs"]["AZ"]["mixed"] is False
     assert not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
-    assert not meta["programs"]["CT"]["local"] and meta["programs"]["KS"]["source"] == "state programs entered by hand"
+    assert meta["programs"]["KS"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
     assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-28T12:00+00:00"
     payload = json.loads(gzip.decompress((tmp_path / "programs-TX.json.gz").read_bytes()))
@@ -383,19 +383,16 @@ def test_words_about_a_match_agree_with_the_match_field():
                 assert re.search(r"no match required", words, re.I), r["id"]
 
 
-def test_connecticut_and_kansas_hand_entries_are_loaded_and_watched():
+def test_the_kansas_hand_entry_is_loaded_and_watched_and_connecticut_has_no_list():
     from grantmatch import freshness
 
-    ct, ks = local.load(state="CT"), local.load(state="KS")
-    assert [(r["id"], r["closes"]) for r in ct + ks] == [
-        ("local-ct-arts-endowment-fund", "2026-12-15"),
-        ("local-ct-opm-nonprofit-grant-program", "2027-01-05"),
-        ("local-ks-early-childhood-block-grant", "2027-01-08")]
-    assert all(r["level"] == "State" and len(f"fl:{r['id']}") <= 63 for r in ct + ks)
+    ks = local.load(state="KS")
+    assert [(r["id"], r["closes"]) for r in ks] == [("local-ks-early-childhood-block-grant", "2027-01-08")]
+    assert all(r["level"] == "State" and len(f"fl:{r['id']}") <= 63 for r in ks)
     watched = {(row["list"], row["key"]) for row in freshness.hand_pages(local.LOCAL)}
-    assert {("local-CT", "arts-endowment-fund"), ("local-CT", "opm-nonprofit-grant-program"),
-            ("local-KS", "early-childhood-block-grant")} <= watched
-    assert {r["id"] for r in ct + ks} <= set(local.site_targets())
+    assert ("local-KS", "early-childhood-block-grant") in watched
+    assert {r["id"] for r in ks} <= set(local.site_targets())
+    assert "CT" not in local.states()  # both entries were removed in the policy scan (docs/policy-scan.md)
 
 
 def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
@@ -460,7 +457,7 @@ def test_every_county_without_a_source_in_the_fourth_batch_has_a_reason_and_refu
 
     notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
     counts = {st: sum(n["state"] == st for n in notes) for st in ("MO", "OK", "TX", "VA", "WV")}
-    assert counts == {"MO": 19, "OK": 9, "TX": 20, "VA": 7, "WV": 2}
+    assert counts == {"MO": 19, "OK": 9, "TX": 24, "VA": 7, "WV": 2}
     for st in counts:
         path = local.file_for(st)
         rows = json.loads(path.read_text(encoding="utf-8"))["programs"] if path.exists() else []
@@ -593,7 +590,8 @@ def test_batch_states_have_a_statewide_program_and_regional_funders():
     from grantmatch import cycles
     for st in ("AL", "GA", "NC", "SC"):
         rows = local.load(state=st)
-        assert any(r["level"] == "State" and r["places"] == [] for r in rows), st
+        # North Carolina's statewide program was removed in the policy scan (docs/policy-scan.md)
+        assert st == "NC" or any(r["level"] == "State" and r["places"] == [] for r in rows), st
         assert all(r["id"].startswith(f"local-{st.lower()}-") and len(f"fl:{r['id']}") <= 63 for r in rows)
         assert not [r["url"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])], st
     for host in ("https://www.jaxcf.org/", "https://uwwa.org/", "https://www.highlandsfl.gov/"):
@@ -617,6 +615,6 @@ def test_third_batch_states_hold_local_entries_and_louisiana_a_statewide_one():
 
 def test_dates_the_page_gives_without_a_year_are_labelled():
     records = {r["id"]: r for st in ("TX", "VA") for r in local.load(state=st)}
-    for key in ("local-tx-rgec-sharing-success", "local-tx-cfa-windham-rural", "local-va-rec-power-of-change",
+    for key in ("local-tx-cfa-windham-rural", "local-va-rec-power-of-change",
                 "local-va-cfnova-community-investment"):
         assert "year not stated on the page" in records[key]["deadlines"], key

@@ -68,8 +68,8 @@ STATES: dict[str, dict] = {
     "CO": {"status": "blocked",
            "source": "colorado.gov agency sites turn scripts away; cde.state.co.us robots.txt disallows all crawlers"},
     "CT": {"status": "html",
-           "source": "OPM and Office of the Arts pages (two dated calls, one short of a list); the CTsource Bid Board is "
-                     "filled by script"},
+           "source": "OPM and Office of the Arts pages (held since the November 28 policy scan, docs/policy-scan.md); "
+                     "the CTsource Bid Board is filled by script"},
     "DE": {"status": "none", "source": "Past awards on data.delaware.gov; no open-call dataset"},
     "DC": {"status": "built", "source": "District Grants Clearinghouse (DC.gov, CC BY 3.0)",
            "file": "districtofcolumbia", "catalog": "DC Clearinghouse", "module": "districtofcolumbia",

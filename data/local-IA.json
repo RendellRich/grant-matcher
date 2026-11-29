@@ -2,29 +2,6 @@
  "about": "Iowa grant programs with their own application windows that aren't posted on IowaGrants.gov, entered by hand from each program's own page: Humanities Iowa's Mini Grants, the Iowa Arts Council's SlideRoom grants, the State Historical Society of Iowa's Historical Resource Development Program, and the Attorney General's opioid settlement and victim services grants. grantmatch/local.py checks this file and turns each entry into an Iowa program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
  "programs": [
   {
-   "slug": "humanities-iowa-mini-grants",
-   "title": "Humanities Iowa Mini Grants",
-   "agency": "Humanities Iowa",
-   "level": "State",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "Small grants for public humanities projects in Iowa that don't fit Humanities Iowa's other programs, such as talks, discussions, exhibits and local history events for out-of-school adults.",
-   "who": "Iowa nonprofit organizations serving the out-of-school adult public. The project must engage the humanities and fit Humanities Iowa's mission.",
-   "requires_501c3": false,
-   "application": "Apply on Humanities Iowa's Submittable page (humanitiesiowa.submittable.com). Staff encourage a call or email before you apply. No application fee.",
-   "award": "Up to $3,000. A 1:1 cash or in-kind match is required.",
-   "opens": null,
-   "closes": null,
-   "rolling": true,
-   "deadlines": "Rolling. Decisions take about 6 to 8 weeks, so apply at least six weeks before the project starts.",
-   "contact": "Humanities Iowa, info@humanitiesiowa.org, PO Box 881, Ames, IA 50010",
-   "subjects": "Humanities; History; Public programs; Adult education; Culture",
-   "url": "https://humanitiesiowa.submittable.com/",
-   "web": "https://www.humanitiesiowa.org/grants/",
-   "checked": "2026-11-24"
-  },
-  {
    "slug": "iac-art-project-organizations",
    "title": "Art Project Grant for Organizations",
    "agency": "Iowa Arts Council (Iowa Economic Development Authority)",
