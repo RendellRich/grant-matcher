@@ -31,7 +31,7 @@ present means at least one is held, not that the kind is complete. blocked means
 | Louisiana | blocked | missing | present: foundations 7 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134 |
 | Maine | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
 | Maryland | present: 4 listed (Maryland, short list) | missing | present: foundations 15 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
-| Massachusetts | present: 13 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
+| Massachusetts | present: 11 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
 | Michigan | missing | missing | present: foundations 58 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290 |
 | Mississippi | present: 3 by hand | missing | present: foundations 7 | present: HUD-funded governments 6; public foundations and United Ways 12; private foundations 69 |
@@ -266,7 +266,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (13): Arkansas (1 agency), Connecticut (2 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Dakota (1 agency), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (13): Arkansas (1 agency), Connecticut (2 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Dakota (1 agency), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 

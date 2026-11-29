@@ -6,7 +6,9 @@
       "title": "Pathmaker Training Provider grants (advanced manufacturing, AI, defense and robotics)",
       "agency": "Massachusetts Technology Collaborative",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Direct funding to build and expand training programs that prepare students for careers in advanced manufacturing, AI, defense and robotics. Applicants need at least one industry partner with a direct hiring need.",
       "who": "Community-based organizations (including those relying on a fiscal agent), nonprofit entities, workforce development organizations, MassHire boards and career centers, municipalities, community colleges, colleges and universities, comprehensive and vocational high schools, and for-profit companies whose training is open to the public.",
       "requires_501c3": null,
@@ -26,7 +28,9 @@
       "title": "Cyber Resilient Massachusetts Grant Program",
       "agency": "MassCyberCenter, Massachusetts Technology Collaborative",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Grants toward cybersecurity monitoring and response services (managed detection and response and related services) from CyberTrust Massachusetts.",
       "who": "Municipalities, small businesses and nonprofits in Massachusetts. Nonprofits in sectors such as health care and digital health, AI, climate technology, manufacturing and entrepreneur support are given priority.",
       "requires_501c3": null,
@@ -46,7 +50,9 @@
       "title": "Social Enterprise Operating Grant, FY2027",
       "agency": "Executive Office of Economic Development",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Grants to nonprofits that run social enterprise businesses employing, training and supporting people with significant barriers to employment. Money may go to marketing and customer acquisition, materials and supplies, and staff training.",
       "who": "Nonprofit organizations that operate social enterprise businesses.",
       "requires_501c3": null,
@@ -65,7 +71,9 @@
       "title": "Wastewater Energy Recovery Pilot Grant, 2026 to 2028",
       "agency": "Massachusetts Department of Environmental Protection",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Pilot grants for recovering heat energy from wastewater. Phase I assessment and Phase II design applications are being accepted.",
       "who": "Publicly and privately owned wastewater facilities, municipal and state buildings, public and private colleges and universities, and nonprofit and privately owned organizations.",
       "requires_501c3": null,
@@ -85,7 +93,9 @@
       "title": "MassTrails Grants, 2027 round",
       "agency": "Massachusetts Department of Conservation and Recreation",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Trail planning, design and permitting, building and maintaining trails, trailhead amenities, trail equipment and, in limited cases, buying easements or land for trails.",
       "who": "Municipalities, nonprofit organizations, federally or state-recognized tribal governments, Massachusetts departments and federal agencies.",
       "requires_501c3": null,
@@ -104,7 +114,9 @@
       "title": "Land Acquisition for Forest Reserves Grant, FY27 round",
       "agency": "Massachusetts Division of Conservation Services",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Money to permanently conserve forest land, to be passively managed so older forest can mature, by buying the land or a conservation restriction.",
       "who": "Qualified 501(c)(3) organizations formed for land conservation, municipalities, and other conservation organizations such as land banks.",
       "requires_501c3": null,
@@ -124,7 +136,9 @@
       "title": "Landscape Partnership Grant, FY27 round",
       "agency": "Massachusetts Division of Conservation Services",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Money to protect large blocks of conservation land by buying land or a conservation, agricultural preservation or watershed preservation restriction. The minimum acreage depends on the county.",
       "who": "Two or more partners applying jointly, from: municipalities, nonprofit 501(c)(3) organizations, nonprofit non-municipal public water suppliers, government agencies and tribal governments.",
       "requires_501c3": null,
@@ -144,7 +158,9 @@
       "title": "Tribal Land Acquisition Grant, FY27 round",
       "agency": "Massachusetts Division of Conservation Services",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Money to restore tribes' relationship with ancestral land: land protection projects in which a Massachusetts tribal government will own the land, kept natural, scenic or open for conservation and cultural access.",
       "who": "Massachusetts tribal governments, and nonprofit conservation organizations, municipalities and others eligible to hold conservation restrictions that support a tribe in a project in which the tribal government will own the land.",
       "requires_501c3": null,
@@ -163,7 +179,9 @@
       "title": "Community Transit Grant Program (older adults and people with disabilities)",
       "agency": "Massachusetts Department of Transportation",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Money to run transportation services, support mobility management or get wheelchair-accessible vehicles for older adults and people with disabilities. This year's operating and mobility management money may also serve people with low incomes.",
       "who": "Transit authorities, Councils on Aging, municipalities, nonprofit organizations and private operators of public transit (shared-ride) services.",
       "requires_501c3": null,
@@ -183,7 +201,9 @@
       "title": "Coastal Resilience Grant Program (through the ECO One Stop)",
       "agency": "Massachusetts Office of Coastal Zone Management",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Grants for local and regional work on coastal flooding, erosion and sea level rise, such as vulnerability assessments, public outreach and planning.",
       "who": "The 78 coastal zone municipalities, certified 501(c)(3) nonprofit organizations and Massachusetts tribal governments.",
       "requires_501c3": true,
@@ -192,51 +212,10 @@
       "match": "10% of the request, FY2027",
       "opens": null,
       "closes": null,
-      "deadlines": "The FY2028 round is expected to open in early 2027; no closing date is given yet.",
-      "source_note": "The match and the most a project can ask for are FY2027's: the FY2028 request for responses isn't out.",
+      "deadlines": "The FY2028 round is expected to open in early 2027; no closing date is given yet. The Expression of Interest period for the FY2028 ECO One Stop round closed October 16, 2026.",
+      "source_note": "The match and the most a project can ask for are FY2027's: the FY2028 request for responses isn't out. The page doesn't say whether an Expression of Interest is needed to answer the request for responses.",
       "subjects": "Coast; Climate resilience; Flooding; Environment",
       "url": "https://www.mass.gov/info-details/coastal-resilience-grant-program",
-      "checked": "2026-11-28"
-    },
-    {
-      "slug": "conservation-partnership",
-      "title": "Conservation Partnership Grant",
-      "agency": "Massachusetts Division of Conservation Services",
-      "level": "State",
-      "counties": ["Statewide"],
-      "objectives": "Helps land protection nonprofits buy land or a conservation restriction for conservation or recreation, or pay due diligence costs on donated land or restrictions.",
-      "who": "Nonprofit groups with IRS 501(c)(3) status whose mission is to protect land in perpetuity. Municipalities can't apply.",
-      "requires_501c3": true,
-      "application": "Apply through the Energy and Environmental Affairs Grant Management System. A conservation restriction must be held by a government agency or another land trust.",
-      "award": "The amount isn't stated on the pages read.",
-      "opens": null,
-      "closes": "2026-07-13",
-      "deadlines": "The FY27 round closed July 13, 2026. The program page says you may apply only at certain times of the year; no next date is given.",
-      "source_note": "The July 13 date is from the how to apply page. The bid package wasn't opened.",
-      "subjects": "Land conservation; Recreation; Environment",
-      "url": "https://www.mass.gov/info-details/conservation-partnership-grant-program",
-      "web": "https://www.mass.gov/how-to/apply-for-a-conservation-partnership-grant",
-      "checked": "2026-11-28"
-    },
-    {
-      "slug": "food-security-infrastructure",
-      "title": "Food Security Infrastructure Grant",
-      "agency": "Massachusetts Department of Agricultural Resources",
-      "level": "State",
-      "counties": ["Statewide"],
-      "objectives": "Capital equipment and building projects that strengthen how local food is grown, processed, stored, distributed and reached.",
-      "who": "Nonprofits, food banks, pantries and food rescue groups, farms and seafood businesses, processors and distributors, schools and other institutions, food retailers, municipalities and tribes. FY27 applicants needed three years of operation.",
-      "requires_501c3": null,
-      "application": "The request for responses is posted on COMMBUYS when a round is open. The page has an interest form for news of the next round.",
-      "award": "FY27: $10,000 to $500,000, paid as reimbursement.",
-      "match": "20% cash",
-      "opens": null,
-      "closes": "2026-05-04",
-      "deadlines": "The FY27 round closed May 4, 2026. The program page offers updates on the status of an FY28 round; no date is given.",
-      "source_note": "The page speaks of the status of an FY28 round, not of a set one. Dates and amounts are from the how to apply page. The FY27 request for responses on COMMBUYS wasn't opened.",
-      "subjects": "Food security; Agriculture; Hunger; Equipment",
-      "url": "https://www.mass.gov/info-details/food-security-infrastructure-grant-program",
-      "web": "https://www.mass.gov/how-to/apply-to-the-food-security-infrastructure-grant-fsig-program",
       "checked": "2026-11-28"
     },
     {
@@ -244,7 +223,9 @@
       "title": "Helping Hand Mini Grant (transportation providers)",
       "agency": "Massachusetts Department of Transportation, MArtap",
       "level": "State",
-      "counties": ["Statewide"],
+      "counties": [
+        "Statewide"
+      ],
       "objectives": "Small grants for computers, office and safety equipment, vehicle accessories and other items that improve transportation services in rural and small urban areas.",
       "who": "Regional transit authorities, Councils on Aging and friends groups, nonprofit transportation providers, Section 5311, 5310 and MAP subrecipients and other human service agencies that provide transportation. Rural and small urban agencies get priority.",
       "requires_501c3": null,
