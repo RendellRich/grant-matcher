@@ -143,6 +143,7 @@ def test_a_statewide_foundation_program_counts_as_statewide():
     text = cs.report({"GA": state}, {"2026-11-19"}, cs.date(2026, 11, 29))
     row = next(line for line in text.splitlines() if line.startswith("| Georgia |"))
     assert row.startswith("| Georgia | present: 1 by hand |") and "other programs by hand" not in row
+    assert "All 1 hold at least one statewide grant program." in text and "Reasons are from" not in text
 
 
 def test_hand_notes_are_not_sources_and_are_shown():
@@ -164,6 +165,15 @@ def test_committed_hand_notes_are_valid_and_current():
     assert links and notes
     for n in notes:  # a county that has since been given a program needs no reason
         assert not any(n["county"] in e["counties"] for e in cs.hand_entries(n["state"])), n
+
+
+def test_every_county_without_a_source_has_a_written_reason():
+    counties = json.loads(gzip.decompress(cs.OUT.read_bytes()))["counties"]  # the committed county-by-county build
+    empty = {(s, c) for s, rows in counties.items() for c, row in rows.items() if not row}
+    _, notes = cs.hand_notes(json.loads(gzip.decompress((cs.local.LOCAL / "counties.json.gz").read_bytes())))
+    noted = {(n["state"], n["county"]) for n in notes}
+    assert sorted(empty - noted) == [], "no source and no reason"
+    assert sorted(noted - empty) == [], "a reason kept for a county that has a source"
 
 
 def test_a_hand_note_for_an_unknown_county_stops_the_run(tmp_path, monkeypatch):
