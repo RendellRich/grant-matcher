@@ -198,7 +198,7 @@ Iowa agencies post their funding opportunities on [IowaGrants.gov](https://www.i
 
 ## Washington state grants
 
-**Held since November 29, 2026** ([docs/policy-scan.md](docs/policy-scan.md)). FundHubWA is a Washington Department of Commerce website, and the Department's conditions of use bar commercial use of what its websites hold, so the calls read before are removed and nothing is asked of it. `grantmatch/washington.py` is kept: while the host is on the blocklist the daily job writes an empty list. Washington has no state catalog; the two programs kept by hand in `data/local-WA.json`, the Department of Health's youth cannabis and tobacco prevention grant and the Gorge Community Foundation's grants for Klickitat and Skamania counties, have a tab of their own.
+**Held since November 29, 2026** ([docs/policy-scan.md](docs/policy-scan.md)). FundHubWA is a Washington Department of Commerce website, and the Department's conditions of use bar commercial use of what its websites hold, so the calls read before are removed and nothing is asked of it. `grantmatch/washington.py` is kept: while the host is on the blocklist the daily job writes an empty list. Washington has no state catalog; the four programs kept by hand in `data/local-WA.json` have a tab of their own: the Department of Health's youth cannabis and tobacco prevention grant, the Gorge Community Foundation's grants for Klickitat and Skamania counties, the Innovia Foundation's community grants for 10 eastern Washington counties and The Health Care Foundation's grants for Cowlitz and Wahkiakum counties.
 
 ## West Virginia state grants
 
