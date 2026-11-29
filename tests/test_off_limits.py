@@ -333,3 +333,20 @@ def test_a_host_asking_exactly_120_seconds_is_read_and_waited_for(monkeypatch):
     asked = paced(monkeypatch, "User-agent: *\nCrawl-delay: 120\n")
     cycles.fetch_page("https://limit.example/a")
     assert len(asked) == 2 and gaps(asked) == [120]
+
+
+def test_a_refused_twins_huge_delay_does_not_stall_the_other_name(monkeypatch):
+    slept = []
+    clock = [1000.0]
+
+    def sleep(s):
+        slept.append(s)
+        clock[0] += s
+
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep))
+    huge = SimpleNamespace(crawl_delay=lambda agent: 86400)
+    monkeypatch.setitem(cycles._robots, "https://www.twin.example", (huge, []))
+    cycles.wait_turn("https://www.twin.example/robots.txt")
+    cycles.wait_turn("https://twin.example/a")
+    assert slept == [cycles.MAX_DELAY]
+

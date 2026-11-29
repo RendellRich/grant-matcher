@@ -509,7 +509,8 @@ def wait_turn(url: str) -> None:
     host = (p.hostname or "").lower().removeprefix("www.")
     roots = [f"{p.scheme}://{p.netloc}"] + [f"{s}://{w}{host}" for s in ("http", "https") for w in ("", "www.")]
     asked = [float(rules[0].crawl_delay(AGENT) or 0) for root in roots if (rules := _robots.get(root))]
-    delay = max(MIN_DELAY, CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0), *asked)
+    # Never over MAX_DELAY: a twin asking more is refused itself, and mustn't stall the other name.
+    delay = min(MAX_DELAY, max(MIN_DELAY, CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0), *asked))
     with _turn_lock:
         now = time.monotonic()
         # Counted from the last request with this one's delay, so a delay robots.txt has just asked for applies at once.
@@ -651,7 +652,7 @@ def check(url: str, today: date) -> dict:
         rules = _robots.get(f"{at.scheme}://{at.netloc}")
         asked = rules[0].crawl_delay(AGENT) if rules else None
         if asked:
-            time.sleep(float(asked))
+            time.sleep(min(float(asked), MAX_DELAY))
         inner = get(inner_url)
         if inner:
             pages.append(inner)
