@@ -142,6 +142,18 @@ Alaska, Arizona, Colorado, Hawaii and Idaho ([policy-scan.md](policy-scan.md), "
 | skagway.org (Municipality of Skagway) | It answered this project's crawler with 403 | Community funding grant pages | not recorded |
 | wrangell.com (City and Borough of Wrangell) | Its robots.txt could not be read | Any community or nonprofit funding page | not recorded |
 | lapaz.gov (La Paz County government) | Its program page was read before the legal notices page it links, so it is held | Community Partners Funding Program page | not recorded |
+| indianahumanities.org (Indiana Humanities) | Its privacy policy link goes nowhere, so it was not read, so it is held | its grant pages | not recorded |
+| lillyendowment.org (Lilly Endowment) | Its terms bar compiling its content into a database, commercial use and deep links, so it is held | its grant pages | not recorded |
+| indianalandmarks.org (Indiana Landmarks) | Its terms allow personal use only and bar bulk or commercial reproduction, so it is held | its grant pages | not recorded |
+| midnebfoundation.org (Mid-Nebraska Community Foundation) | Its robots.txt asks automated visitors to stay out, so it is held | its grant pages | not recorded |
+| nebcommfound.org (Nebraska Community Foundation) | A website privacy policy it links is a PDF that was not read, so it is held | its grant pages | not recorded |
+| nppd.com (Nebraska Public Power District) | Its terms bar distributing or publishing its content and allow noncommercial use only, so it is held | its grant pages | not recorded |
+| southernpd.com (Southern Public Power District) | Its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse, so it is held | its grant pages | not recorded |
+| custerpower.com (Custer Public Power District) | Its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse, so it is held | its grant pages | not recorded |
+| springview-ne.com (Springview community site) | Its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse, so it is held | its grant pages | not recorded |
+| coppershores.org (Copper Shores Community Health Foundation) | Its privacy policy names terms of service it does not link, so it is held | its grant pages | not recorded |
+| uwsn.org (United Way of Southern Nevada) | Its privacy notice names terms and conditions it does not link, so it is held | its grant pages | not recorded |
+| lincolncountynv.org (Lincoln County government) | Its privacy policy and terms of service links answer 404, so it is held | its grant pages | not recorded |
 | azarts.gov (Arizona Commission on the Arts) | Its robots.txt asks automated visitors to stay out | Grant program pages | not recorded |
 | azhumanities.org (Arizona Humanities) | Its terms bar reproducing or distributing its content without written permission | Grant program pages | not recorded |
 | swcommunityfoundation.org (Community Foundation Serving Southwest Colorado) | Its home page names a privacy policy but links none, so no policy could be read | The policy it names, then its grant pages | not recorded |

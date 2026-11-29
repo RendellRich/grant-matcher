@@ -87,6 +87,19 @@ BLOCKED_HOSTS = {
     "pbaf.org": "held: its privacy policy was not read; only Ren can lift the hold",
     "wfacf.org": "held: its privacy policy was not read; only Ren can lift the hold",
     "cfwtx.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    # Batch 7, November 29, 2026 (docs/policy-scan.md): a bar, a policy not read, or a refusal.
+    "indianahumanities.org": "held: its privacy policy link goes nowhere, so it was not read; only Ren can lift the hold",
+    "lillyendowment.org": "held: its terms bar compiling its content into a database, commercial use and deep links; only Ren can lift the hold",
+    "indianalandmarks.org": "held: its terms allow personal use only and bar bulk or commercial reproduction; only Ren can lift the hold",
+    "midnebfoundation.org": "held: its robots.txt asks automated visitors to stay out; only Ren can lift the hold",
+    "nebcommfound.org": "held: a website privacy policy it links is a PDF that was not read; only Ren can lift the hold",
+    "nppd.com": "held: its terms bar distributing or publishing its content and allow noncommercial use only; only Ren can lift the hold",
+    "southernpd.com": "held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse; only Ren can lift the hold",
+    "custerpower.com": "held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse; only Ren can lift the hold",
+    "springview-ne.com": "held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse; only Ren can lift the hold",
+    "coppershores.org": "held: its privacy policy names terms of service it does not link; only Ren can lift the hold",
+    "uwsn.org": "held: its privacy notice names terms and conditions it does not link; only Ren can lift the hold",
+    "lincolncountynv.org": "held: its privacy policy and terms of service links answer 404; only Ren can lift the hold",
     # Policy scan, November 28, 2026 (docs/policy-scan.md): a policy not read, or read too late.
     "wacf.org": "held: its privacy, terms and cookie policies are PDFs that were not read; only Ren can lift the hold",
     "portal.ct.gov": "held: grant pages were read before one of its linked privacy pages; only Ren can lift the hold",
@@ -379,7 +392,9 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                  # Kept hosts of batch 6 (robots.txt read 2026-11-29), www twins included.
                  "alaskacf.org": 10.0, "www.alaskacf.org": 10.0, "petersburgcf.org": 10.0, "www.petersburgcf.org": 10.0,
                  "elpomar.org": 10.0, "www.elpomar.org": 10.0,
-                 "searhc.org": 10.0, "www.searhc.org": 10.0, "lakeandpen.com": 15.0, "www.lakeandpen.com": 15.0}
+                 "searhc.org": 10.0, "www.searhc.org": 10.0, "lakeandpen.com": 15.0, "www.lakeandpen.com": 15.0,
+                # Kept hosts of batch 7 (robots.txt read 2026-11-29), www twins included.
+                "mainehumanities.org": 3.0, "www.mainehumanities.org": 3.0, "michiganhumanities.org": 30.0, "www.michiganhumanities.org": 30.0, "humanitiesnebraska.org": 10.0, "www.humanitiesnebraska.org": 10.0, "otcf.org": 10.0, "www.otcf.org": 10.0, "ninapulliamtrust.org": 10.0, "www.ninapulliamtrust.org": 10.0, "nvartscouncil.org": 10.0, "www.nvartscouncil.org": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()
