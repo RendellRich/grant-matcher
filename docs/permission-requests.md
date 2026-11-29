@@ -164,6 +164,11 @@ Alaska, Arizona, Colorado, Hawaii and Idaho ([policy-scan.md](policy-scan.md), "
 | oha.org (Office of Hawaiian Affairs) | Its terms bar commercial use of its content | Grant program pages | not recorded |
 | idahocf.org (Idaho Community Foundation) | Its privacy policy asks that a request be sent before publishing information from the site | Regional grant pages and the counties each serves | not recorded |
 | rockymountainpower.net (Rocky Mountain Power Foundation) | Its terms bar using the site's content without written permission | Foundation grant pages | not recorded |
+| nhcf.org (New Hampshire Charitable Foundation) | Its terms of use allow noncommercial use only and bar copying or publishing its content | Grant program pages | not recorded |
+| nhhumanities.org (New Hampshire Humanities) | Its robots.txt can't be read (it answers with a web page) | Grant pages | not recorded |
+| rihumanities.org (Rhode Island Humanities) | Its robots.txt keeps ClaudeBot out | Grant pages | not recorded |
+| deuelcountycommunityfoundation.org (Deuel County Community Foundation) | Its home page answers 404, so its policy links couldn't be found | Its grant page | not recorded |
+| parkstonareafoundation.com (Parkston Area Foundation) | Its robots.txt can't be read (the site's certificate does not verify) | Its grant page | not recorded |
 
 ## Draft for the Florida Department of Financial Services (not sent)
 

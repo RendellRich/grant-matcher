@@ -590,3 +590,43 @@ The next batch of the 50-state job: one statewide program for each of the five s
 - `cycles.CRAWL_DELAYS` holds the delay asked by mainehumanities.org (3 seconds), michiganhumanities.org (30), humanitiesnebraska.org, otcf.org, ninapulliamtrust.org and nvartscouncil.org (10), bare and www names.
 
 **Not checked:** guideline, application, form and other linked documents (Ball's application guides, the Maine and Michigan guidelines, the foundation guidelines in Michigan, Humanities Nebraska's PDFs, the Eureka request form), so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
+
+## New Hampshire, New Mexico, Oregon, Rhode Island and South Dakota, November 29, 2026
+
+16 entries in five new files, 8 of them statewide: New Hampshire 2, New Mexico 2, Oregon 2, Rhode Island 3, South Dakota 7. New Hampshire, New Mexico and Rhode Island had no county without a source. Of Oregon's 3, Gilliam and Sherman got one and Wheeler a note. Of South Dakota's 30, 12 got a source (Beadle, Bennett, Fall River, Faulk, Gregory, Hand, Harding, Jerauld, Jones, Mellette, Sully, Tripp) and 18 a note.
+
+**Judgment calls.**
+
+- **South Dakota town funds (Beadle, Bennett, Faulk, Gregory, Hand, Jerauld).** The county is named only in the fund's list of past grants. **Recommended:** list it, limited to the town's area (`places`), with the caveat in `source_note`, as Jackson Energy's counties were. The other choice is six county notes.
+- **Four county funds in one entry** (Fall River, Harding, Jones, Mellette), and four undated town funds in another. **Recommended:** group them, because none posts a date and all follow one foundation's rules. The other choice is eight entries, past the batch's size cap. Harding's page describes no application of its own; the foundation's Local Grants page says nonprofits apply to their local fund.
+- **Wheeler County, Oregon.** The Oregon Community Foundation's statewide grant names it. **Recommended:** keep that entry statewide and give Wheeler a note. The other choice is a county entry for the same grant.
+- **Gorge Community Foundation.** Its page still says it is accepting proposals, but the deadline was April 30, 2026. **Recommended:** keep it undated, because the page calls it an annual cycle, and not call it open. The other choice is county notes for Gilliam and Sherman.
+- **New Hampshire's two statewide entries** (LCHIP and the Women's Foundation) have no 2027 date. **Recommended:** keep them, because each page shows the round comes every year. The other choice is no New Hampshire statewide source, as the New Hampshire Charitable Foundation and New Hampshire Humanities are held and nh.gov is refused.
+- **Thriving New Mexico** ("Grant cycle opens in 2027"). **Recommended:** enter it undated as the statewide entry. The other choice is to wait for dates.
+- **Rhode Island.** Three entries from one foundation. **Recommended:** keep all three, as each has its own page and date; the 1829 Legacy Fund is donor-advised and its entry says so. The other choice is the 1829 fund alone.
+- **South Dakota Fund** is marked rolling: letters of inquiry are accepted all year and every applicant is answered. **Recommended:** keep. The other choice is an undated entry.
+- **Years not on the page** (Huron January 1 to February 1, Burke May 1). **Recommended:** enter the next one, labelled "year not stated on the page". The other choice is no date.
+
+**Not entered, though looked at.**
+
+- **Oregon Community Foundation fund calls seen on its grants list only:** Better Nursing Home Care Fund (to December 1), Fairview Trust ("currently accepting"), Douglas Community Fund and Whipple Foundation Fund (from December 1), Edna E. Harrell Fund (from December 2), Creative Heights (reopens January 2027), Oregon Parks Foundation Fund (January 20 to March 4, 2027), Reed and Carolee Walker Fund (February 9 to March 9, 2027), the yearly windows of the Ben Serafin, D.E. and Jane Clark, Lilja, Gold Beach and Eastern Oregon Border Board workforce funds, and the Gray Family, Latino Partnership, Disaster Funders, PTM and Thesis cards with no window. **Recommended:** leave out until each fund page is read. The other choice is entries from the list cards.
+- **Rhode Island Foundation:** Community Partner Resilience (by invitation), June Rockwell Levy (every 2026 deadline passed) and Catalyst (closed, "anticipated to reopen in 2027"). **Recommended:** leave out until dates are open to all. The other choice is a by-invitation or undated entry. Programs marked "Application Closed" are not entered.
+- **Oregon Humanities** Public Program Grants (closed; usually opens early in the year) and Mini Grants for Libraries (page not read). **Recommended:** leave out. The other choice is an undated entry.
+- **New Mexico Humanities Council** (grants paused) and the **Vecino Fund** (closed). **Recommended:** leave out. The other choice is a closed entry.
+- **South Dakota Community Foundation** Beyond Idea, savings account challenge and community foundation challenge grants. Their pages were not read. **Recommended:** leave out. The other choice is to read them in a later pass.
+- **South Dakota town funds whose pages name no county:** Freeman (May 1 and November 1), Armour (September and March), Montrose (end of May), Salem (spring or early summer), Clark, Corsica, Herreid, Iroquois-Carthage, Alcester, Arlington, Menno-Olivet and Tyndall take or give grants with no date; the Willow Lake, Philip, Highmore, Avon and Woonsocket pages show no application. **Recommended:** a county note, because an entry names only counties the funder's page names. The other choice is to take each county from the town's location.
+
+**Not looked at.** New Hampshire Women's Foundation's two other funds, LCHIP's preservation planning and land conservation pages, county governments in Wheeler or the 18 South Dakota counties, electric cooperatives, arts councils on refused state hosts, and local funds outside the gap counties.
+
+**How it was read.** As in batch 7. No PDF or download link was requested, no form sent, no account made, no address asked twice. Web search was used to find addresses; some were typed from the funder's name. Slips are in [policy-scan.md](policy-scan.md), "Batch 8".
+
+**Requests: 106 to 21 host names**, robots.txt, policy pages and redirects included: deuelcountycommunityfoundation.org 2, www.deuelcountycommunityfoundation.org 2, gorgecf.org 3, lchip.org 6, newmexicofoundation.org 2, newmexicohumanities.org 4, nhcf.org 2, www.nhcf.org 4, nhhumanities.org 1, www.nhhumanities.org 2, nhwomensfoundation.org 3, nmcf.org 7, nmhumanities.org 2, oregoncf.org 8, oregonhumanities.org 4, parkstonareafoundation.com 1, rifoundation.org 11, rihumanities.org 1, sdcommunityfoundation.org 2, www.sdcommunityfoundation.org 37, sdhumanities.org 2.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 15 more pages on 7 hosts, plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 16 more entry pages (15 addresses), each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 15 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the 3 second delay sdhumanities.org asks (bare and www names). No host with an entry asks a delay.
+
+**Not checked:** guideline, application, form and other linked documents, so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
