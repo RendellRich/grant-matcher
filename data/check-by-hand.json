@@ -5,7 +5,7 @@
     {"state": "AL", "county": "Bibb", "name": "United Way of West Alabama", "url": "https://uwwa.org/", "why": "Its terms prohibit unauthorized reproduction of its content."},
     {"state": "AL", "county": "Lamar", "name": "United Way of West Alabama", "url": "https://uwwa.org/", "why": "Its terms prohibit unauthorized reproduction of its content."},
     {"state": "FL", "county": "Charlotte", "name": "Charlotte County government", "url": "https://www.charlottecountyfl.gov/", "why": "Its robots.txt keeps ClaudeBot out."},
-    {"state": "FL", "county": "Highlands", "name": "Highlands County government", "url": "https://www.highlandsfl.gov/", "why": "Its terms allow personal, educational or non-commercial use only."},
+    {"state": "FL", "county": "Highlands", "name": "Highlands County government", "url": "https://www.highlandsfl.gov/", "why": "Its terms are an unfilled template that restricts reproduction and other use without written permission."},
     {"state": "FL", "county": null, "name": "Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)", "url": "https://www.jaxcf.org/suwannee-valley-community-foundation/", "why": "The site's terms bar using it commercially without permission."},
     {"state": "GA", "county": null, "name": "Georgia Council for the Arts", "url": "https://gaarts.org/", "why": "Its robots.txt answered 403, so what it allows can't be confirmed."},
     {"state": "GA", "county": "Dade", "name": "Community Foundation of Greater Chattanooga", "url": "https://www.cfgc.org/", "why": "Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed."},
