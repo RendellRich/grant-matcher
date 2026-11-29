@@ -357,11 +357,11 @@ The next batch of the 50-state job: every county in these five states with no lo
 
 **Judgment calls a person may want to change:**
 
-- Greater Memphis says "west Tennessee, northern Mississippi and eastern Arkansas" without listing counties, so only Shelby County is listed.
-- Pinebelt's other open grants (Ann Morris, closing December 15, 2026, and Board Giving Circle for the arts, closing December 20, 2026) name no counties and were not entered.
-- Jackson Energy's page speaks of seven primary counties; they are read from the headings of its recipient lists, which are from past years.
-- The Arkansas Giving Tree is two entries covering the affiliate pages read: a dated one for Twin Lakes and Phillips, and an undated one for North Delta, Lee and St. Francis. Which affiliates take part in the spring 2027 cycle is in a PDF that wasn't opened.
-- UCEMC Cares uses the co-op's stated main area (Jackson, Overton, Putnam, Smith and northern DeKalb).
+- Greater Memphis says "west Tennessee, northern Mississippi and eastern Arkansas" without listing counties, so only Shelby County is listed. **Recommended:** keep Shelby only, because that is the only county the entry can name from the page. The other choice is to add counties in the three areas by assumption.
+- Pinebelt's other open grants (Ann Morris, closing December 15, 2026, and Board Giving Circle for the arts, closing December 20, 2026) name no counties and were not entered. **Recommended:** keep them out, because they name no counties. The other choice is to enter them under the counties of Members Helping Members.
+- Jackson Energy's page speaks of seven primary counties; they are read from the headings of its recipient lists, which are from past years. **Recommended:** keep the seven counties, with the caveat that they come from past recipient lists, because the co-op's own page heads those lists with them and the entry says so. The other choice is to leave the entry out until the page names its counties.
+- The Arkansas Giving Tree is two entries covering the affiliate pages read: a dated one for Twin Lakes and Phillips, and an undated one for North Delta, Lee and St. Francis. Which affiliates take part in the spring 2027 cycle is in a PDF that wasn't opened. **Recommended:** keep two entries, because the dated window comes from the Twin Lakes and Phillips pages and should not be shown for affiliates whose pages give none. The other choice is one entry for all these counties with no dates.
+- UCEMC Cares uses the co-op's stated main area (Jackson, Overton, Putnam, Smith and northern DeKalb). **Recommended:** keep it, because the co-op itself says its members are mainly there and the entry says so. The other choice is to leave it out until a page names the grant area.
 
 **Not entered, though looked at:** Foundation for Appalachian Kentucky's Thompson regranting (Bell, Clay, Laurel, Leslie; closed May 31, 2026, no next round shown) and Civic Experiment programs; Green River Area Community Foundation (no open way to apply); E.O. Robinson Mountain Fund (counties not named on its web pages); Community Foundation of North Louisiana (competitive grants limited to Caddo and Bossier); Community Foundation of West Tennessee (no current grant page found; /grants answered 404); Mississippi Gulf Coast Community Foundation (its district has no gap county); Greater New Orleans and Baton Rouge Area Foundations (no open program naming a gap parish); Louisiana Endowment for the Humanities Rebirth Grants (2026 closed, no next round stated).
 
@@ -376,7 +376,7 @@ The next batch of the 50-state job: every county in these five states with no lo
 **What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
 
 - Page watch (Thursdays): 22 more pages on 16 hosts, plus robots.txt once a host and any redirects.
-- Website check (Wednesdays): 19 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
+- Website check (Wednesdays): 20 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
 - Freshness check (with the page watch): the 22 pages join its link pool; its cap of 150 pages a run is unchanged.
 - `cycles.CRAWL_DELAYS` holds the 10 seconds asked by cfgm.org, www.pinebeltfoundation.org and www.clcf.net.
 
