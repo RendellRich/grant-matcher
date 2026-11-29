@@ -41,7 +41,7 @@ Per host, enforced in code:
 | UNREAD | A file, a script-only or near-empty page, a footer filled by script, a dead or off-site link, a policy that defers to another, a policy page that links a file or has a "here" link to another site (unless the home page carries the same link), a policy page with a frame, frameset or embedded file the home page doesn't have, a policy page that names terms no page read covers, a policy link that reads as a grants link, a bot check (home, policy or grant page), too many policies for the cap | nothing more |
 | REFUSED | robots.txt, 401, 403, 429, or a crawl delay over 120 seconds | nothing more |
 
-Requests: at most 8 per host (robots.txt not counted), one at a time, at least 2.5 seconds apart, longer if robots.txt or `cycles.CRAWL_DELAYS` asks, shared by a host and its `www.` twin. Redirects are checked one at a time and never followed off the seed's site. Files are not requested. An address already in the cache is not asked again for 30 days (robots.txt: one day), so no verdict rests on an older policy.
+Requests: at most 8 per host (robots.txt not counted), one at a time, at least 3 seconds apart, longer if robots.txt or `cycles.CRAWL_DELAYS` asks, shared by a host and its `www.` twin. Redirects are checked one at a time and never followed off the seed's site. Files are not requested. An address already in the cache is not asked again for 30 days (robots.txt: one day), so no verdict rests on an older policy.
 
 ## Limits
 
