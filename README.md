@@ -323,7 +323,7 @@ Deploying `eto-signin` (by hand, like ingest; it is not in the Deploy functions 
 supabase functions deploy eto-signin --project-ref lthfecwgvpekrjjqszof
 ```
 
-It uses the function environment's own `SUPABASE_URL` and service role key, and `ALLOWED_ORIGINS` as the search function does. To rotate ETO's signing key, replace the key (and its `kid`) in `_shared/eto-assertion.ts` in step with ETO, then redeploy.
+It uses the function environment's own `SUPABASE_URL` and service role key, and `ALLOWED_ORIGINS` as the search function does. To rotate ETO's signing key, replace the key (and its `kid`) in `_shared/eto-assertion.ts` in step with ETO, then redeploy. Guard ETO's private key closely: anyone holding it could sign in as any matcher account, paid ones included.
 
 Google setup (done Nov 2026): the Google Cloud project "Grant Matcher" (`grant-matcher-515400`) belongs to ren@solutionsbyrich.com, a free Cloud Identity account on the verified solutionsbyrich.com domain. Its web OAuth client "Grant Matcher web" has one redirect URI, `https://lthfecwgvpekrjjqszof.supabase.co/auth/v1/callback`, and no JavaScript origins, since sign-in goes through Supabase. The client ID and secret live only in Supabase (Authentication, Sign In / Providers, Google). Supabase's Site URL is `https://rendellrich.github.io/grant-matcher/` and `https://rendellrich.github.io/grant-matcher/**` is its only redirect URL.
 
