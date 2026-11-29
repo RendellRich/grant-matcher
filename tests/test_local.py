@@ -300,15 +300,15 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
-    # CA, IL and NY have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
-    states = ["AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN",
-              "TX", "VA", "WA"]
+    # CA, IL and NY have their own adapters
+    states = ["AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MA", "ME", "MI", "MS", "NC", "NE",
+              "NV", "OK", "PA", "SC", "TN", "TX", "VA", "WA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
-    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "LA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA")
+    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "LA", "MI", "MS", "NC", "NV", "OK", "PA", "SC", "TN", "TX", "VA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert not export_web.is_mixed([{"level": "County"}, {"level": "City"}])
@@ -337,7 +337,7 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
     assert not export_web.has_local(export_web.hand_kept("OH"))
     # King County's programs were removed (docs/policy-scan.md): Washington's one entry is a state call
     assert export_web.hand_kept("WA") and not export_web.has_local(export_web.hand_kept("WA"))
-    assert export_web.hand_kept("NV") == [] and "NV" not in local.states()
+    assert export_web.hand_kept("NH") == [] and "NH" not in local.states()
 
 
 def test_a_required_match_costs_points_when_you_cant_cost_share():
@@ -698,3 +698,39 @@ def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_
         named = {c for e in entries for c in e["counties"]}
         noted = {n["county"] for n in notes if n["state"] == st}
         assert counties - named == noted, st
+
+
+def test_batch_seven_states_have_a_statewide_program_and_every_county_a_source_or_a_reason():
+    from grantmatch import cycles
+
+    by_state = {st: local.load(state=st) for st in ("IN", "ME", "MI", "NE", "NV")}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 1, "ME": 2, "MI": 7, "NE": 1, "NV": 2}
+    rows = [r for state_rows in by_state.values() for r in state_rows]
+    assert {r["id"] for r in rows} <= set(local.site_targets())
+    assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
+    assert not [r["id"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])]
+    for st, state_rows in by_state.items():
+        assert any(r["area"].startswith("all of ") for r in state_rows), st
+    # the counties that had no source of any kind before this batch (docs/coverage-50-states.md section (c))
+    gaps = {"IN": set(), "ME": set(), "MI": {"Baraga", "Luce", "Montmorency", "Oscoda"},
+            "NE": {"Banner", "Blaine", "Boyd", "Butler", "Franklin", "Gosper", "Grant", "Keya Paha", "Loup",
+                   "McPherson", "Pierce", "Wheeler"},
+            "NV": {"Esmeralda", "Eureka", "Lander", "Lincoln"}}
+    notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
+    for st, counties in gaps.items():
+        entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
+        named = {c for e in entries for c in e["counties"]}
+        noted = {n["county"] for n in notes if n["state"] == st}
+        assert counties - named == noted, st
+
+
+def test_false_501c3_only_where_the_page_says_no_status_is_needed():
+    """False means the page says no status is needed, or individuals or unincorporated groups may apply. A fiscal
+    sponsor, another 501(c) type or a government is null. Add an id here only after reading its page. Entries
+    checked before November 25, 2026 predate the null value and are not covered."""
+    stated = {"sumter-emc-foundation-grants",  # "Tax-exempt status is not required"
+              "amh-community-regrants"}  # unincorporated groups and individuals may apply
+    false = {e["slug"] for st in local.states()
+             for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
+             if e["requires_501c3"] is False and e["checked"] >= "2026-11-25"}
+    assert false == stated

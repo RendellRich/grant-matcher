@@ -186,13 +186,18 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Hawaii | 1 | 1 | 0 | none |
 | Idaho | 2 | 1 | 1 | Benewah 1, Bonner 1, Kootenai 1 |
 | Illinois | 12 | 9 | 3 | Cook 3 |
+| Indiana | 1 | 1 | 0 | none |
 | Iowa | 3 | 3 | 0 | none |
 | Kansas | 1 | 1 | 0 | none |
 | Kentucky | 5 | 0 | 5 | 29 counties |
 | Louisiana | 3 | 1 | 2 | 20 counties |
+| Maine | 2 | 2 | 0 | none |
 | Maryland | 3 | 0 | 3 | Anne Arundel 1, Caroline 1, Dorchester 1, Kent 1, Queen Anne's 1, Talbot 1, Washington 1 |
 | Massachusetts | 11 | 11 | 0 | none |
+| Michigan | 7 | 1 | 6 | 15 counties |
 | Mississippi | 8 | 3 | 5 | 43 counties |
+| Nebraska | 1 | 1 | 0 | none |
+| Nevada | 2 | 1 | 1 | Eureka 1 |
 | New Jersey | 3 | 0 | 3 | 14 counties |
 | New York | 6 | 0 | 6 | 17 counties |
 | North Carolina | 1 | 0 | 1 | 41 counties |
@@ -206,9 +211,9 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Washington | 1 | 1 | 0 | none |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
 
-Hawaii, Iowa, Kansas, Massachusetts, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
+Hawaii, Indiana, Iowa, Kansas, Maine, Massachusetts, Nebraska, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Kansas, Massachusetts and, since November 29, Washington have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Kansas, Massachusetts and, since November 29, Washington have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. Since batch 7, Michigan's and Nevada's lists, and Indiana's (one private foundation's statewide program), get the same tab and note, and Maine's (two state calls) and Nebraska's (one) get Kansas's. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -537,3 +542,52 @@ The next batch of the 50-state job: one statewide program for each of the five s
 - `cycles.CRAWL_DELAYS` holds the delay asked by alaskacf.org, petersburgcf.org, elpomar.org and searhc.org (10 seconds), and lakeandpen.com (15), bare and www names. No delay is kept for lapaz.gov (20 seconds), which is held.
 
 **Not checked:** guideline, application, form and other linked documents (the Aleutians East policy and form, Petersburg's guidelines, El Pomar's guidelines and toolkit, the Idaho Humanities guidelines, Kootenai's funding guidelines, the Alaska Humanities Forum's guidelines, the Arizona Community Foundation's, ACF's Standard Eligibility Requirements), so matches, tax status rules or county limits written only there may be missing; and terms beyond a search for automation, linking, copying, reuse and publishing wording followed by a reading of what it found. It is not legal advice.
+
+## Indiana, Maine, Michigan, Nebraska and Nevada, November 29, 2026
+
+The next batch of the 50-state job: one statewide program for each of the five states, and every county in them with no local source was looked at. Counts are in [coverage-50-states.md](coverage-50-states.md).
+
+**Entered: 13.** Indiana 1, Maine 2, Michigan 7, Nebraska 1, Nevada 2. Six are statewide, at least one for each state ([state-coverage.md](state-coverage.md), section (t)). By kind: 5 state arts or humanities council programs, 5 community foundation programs, 2 regional funders (a private foundation and an electric cooperative's foundation), 1 county board.
+
+**The 20 counties that had no source** (Indiana and Maine had none without one). 4 now have one: Montmorency (Community Foundation for Northeast Michigan), Oscoda (its North Central Michigan affiliate) and Luce (Cloverland Cares, food banks only), Michigan; Eureka (Recreation Board donations), Nevada. 16 have a written reason in `data/county-notes.json`: Baraga, Michigan; Banner, Blaine, Boyd, Butler, Franklin, Gosper, Grant, Keya Paha, Loup, McPherson, Pierce and Wheeler, Nebraska; Esmeralda, Lander and Lincoln, Nevada. "Has a source" is not "has an open call".
+
+**Judgment calls a person may want to change:**
+
+- **Indiana's statewide entry.** Ball Brothers Foundation takes applications from anywhere in Indiana but says funding outside East Central Indiana is rare. **Recommended:** keep it, saying so on the card, because Indiana Humanities, Lilly Endowment and Indiana Landmarks are held and the state arts commission is on in.gov. The other choice is to leave Indiana with no statewide entry.
+- **Nevada's statewide entry is between rounds** (Project Grants closed February 3, 2026), while the same council's Arts Learning Express Cycle B is open to nonprofits (from November 2, 2026). **Recommended:** keep Project Grants, naming Cycle B in its note, and enter Cycle B once its guidelines page has been read: it was not, and the council's grants FAQ leaves Express off its list of FY27 grants for nonprofits while the offerings page includes them. The other choice is to enter Cycle B now from the offerings page alone, which would give Nevada an open statewide call.
+- **Nevada Arts Council kept.** It is a state agency linking no website policy. **Recommended:** keep it, because no refused host or policy covers it as far as its pages show. The other choice is to hold it, which leaves Nevada with no statewide entry.
+- **Cloverland Cares for Luce.** It funds food banks only. **Recommended:** enter it, saying so, because its page names Luce. The other choice is a county note.
+- **Eureka Recreation Board.** Donations toward events; the page does not say who may ask. **Recommended:** keep it, labelled a donation program, as Aleutians East's was. The other choice is a county note.
+- **Baraga.** The Keweenaw foundation's page names it only for a one-time grant that closed November 1. **Recommended:** a county note. The other choice is a closed, one-time entry.
+- **Two entries for Community Foundation for Northeast Michigan** (Vision and Community Grants) and one for each of its three affiliates' community grants. **Recommended:** keep them apart, because each has its own date. The other choice is one entry.
+- **Years not on the page** (Ball February 15, Vision December 1, Community July 15, affiliates May 1, June 1 and June 30, Humanities Nebraska January 1). **Recommended:** enter the next one, labelled "year not stated on the page", as earlier batches did. The other choice is no date.
+- **Michigan Humanities Gathering Grants marked rolling.** "Rolling" is inferred: the page gives an opening date (November 2, 2026) and no closing date, and says applicants are notified within two weeks. **Recommended:** keep it rolling, for those reasons. The other choice is to leave it undated, which the site shows as between rounds.
+
+**Not entered, though looked at.** Open or upcoming calls seen on the pages read, and other funders looked at:
+
+- **Michigan Humanities touring grants, Bridging Michigan Grants (up to $2,500) and Humanities Grants.** The grants page gives one line each and no date; the humanities grants page read lists past awards only, and the other two programs' pages were not read. **Recommended:** leave out until each page is read. The other choice is an undated entry from the one line.
+- **Community Foundation for Northeast Michigan: Women's Giving Circle (July 1) and youth advisory council grants** (Northeast Michigan January 15 and October 15, Iosco February 1, North Central December 15, Straits March 15). The deadlines page gives a name and a date, not what is funded or who may apply. **Recommended:** leave out until the guidelines are read. The other choice is dated entries saying "Not stated on the page". Its Urgent Needs Grants appear as a menu link only: same recommendation.
+- **Cloverland Donations and Sponsorships** ($500 at most, no date). **Recommended:** leave out, as a small sponsorship request, not a grant round. The other choice is an entry for the cooperative's service area, which would give Luce a source beyond food banks.
+- **Nevada Arts Council Arts Learning Express Cycle B:** see the judgment call above. **Recommended:** enter it once its guidelines page is read. The other choice is to enter it now.
+- **Nevada Arts Council Target of Opportunity** (while funds last, for "Agency Initiatives"; no amount or applicant stated). **Recommended:** leave out. The other choice is an entry saying who may ask is not stated. Its Professional Development and Folklife Artist grants are for individuals. **Recommended:** leave out. The other choice is none for a nonprofit search.
+- **Maine Arts & Humanities Grants.** The pages read give no upcoming date. **Recommended:** leave out until its page is read. The other choice is an undated entry.
+- **Ball Brothers Rapid Grants** (February 1 to November 30). **Recommended:** keep inside the General Grants entry's dates. The other choice is a second entry, mostly for Muncie and Delaware County.
+- **Humanities Nebraska media grants** (January 15 and June 15). **Recommended:** keep in the program grants entry's note. The other choice is a separate entry once dated.
+- **Oregon Trail Community Foundation** (requests due February 1, June 1 and October 1). Its pages read name no county. **Recommended:** leave out until a page names the counties served. The other choice is to enter it with counties taken from elsewhere.
+- **Nina Mason Pulliam Charitable Trust** (Indiana): no unsolicited applications, and mostly Marion County. **Recommended:** leave out. The other choice is a by-invitation entry.
+- **Nevada Humanities** (grants suspended) and **Keweenaw Community Foundation** (both fall 2026 cycles closed). **Recommended:** leave out. The other choice is a closed entry.
+
+**Not looked at.** No grant page was asked of: Maine Community Foundation, Nebraska Arts Council (on nebraska.gov), Indiana Arts Commission (on in.gov), Nevada Community Foundation, the county governments of Baraga, Esmeralda or the 12 Nebraska counties, or any other regional program covering many counties (none was found cheaply).
+
+**How it was read.** As in batch 6, with one more check: the script also refuses a grant page while a policy-like link on a saved page of the site is unread. No PDF or download link was requested, no form sent, no account made, no address asked twice. Web search was used only to find addresses. Slips are in [policy-scan.md](policy-scan.md), "Batch 7".
+
+**Requests: 118 to 31 host names**, robots.txt, policy pages and redirects included: www.ballfdn.org 6, www.cfnem.org 8, cloverland.com 2, www.cloverland.com 8, cms1files.revize.com 1, www.coppershores.org 3, www.custerpower.com 2, www.eurekacountynv.gov 6, humanitiesnebraska.org 3, indianahumanities.org 2, www.indianalandmarks.org 4, keweenawcommunityfoundation.org 2, www.keweenawcommunityfoundation.org 5, www.landercountynv.org 2, lillyendowment.org 6, lincolncountynv.org 5, www.mainehumanities.org 6, michiganhumanities.org 2, www.michiganhumanities.org 6, midnebfoundation.org 1, mnbf.example.invalid 1, www.nebcommfound.org 5, www.nevadahumanities.org 4, ninapulliamtrust.org 2, www.ninapulliamtrust.org 4, www.nppd.com 4, www.nvartscouncil.org 7, www.otcf.org 4, southernpd.com 2, springview-ne.com 2, uwsn.org 3.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 12 more pages on 8 hosts, plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 13 more entry pages (10 addresses), each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 12 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the delay asked by mainehumanities.org (3 seconds), michiganhumanities.org (30), humanitiesnebraska.org, otcf.org, ninapulliamtrust.org and nvartscouncil.org (10), bare and www names.
+
+**Not checked:** guideline, application, form and other linked documents (Ball's application guides, the Maine and Michigan guidelines, the foundation guidelines in Michigan, Humanities Nebraska's PDFs, the Eureka request form), so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
