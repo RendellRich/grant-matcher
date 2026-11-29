@@ -480,3 +480,10 @@ def test_more_bar_wording(sentence):
 
 def test_all_rights_reserved_alone_is_not_a_bar():
     assert not discover.ALWAYS.search("All rights reserved.")
+
+
+def test_a_policy_in_an_unquoted_frame_is_unread(web, tmp_path):
+    web.pages[PRIVACY] = (200, policy("<iframe src=/files/terms.pdf></iframe>"))
+    result, found = visit(tmp_path)
+    assert result["verdict"] == "UNREAD" and not found
+
