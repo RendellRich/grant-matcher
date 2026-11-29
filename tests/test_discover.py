@@ -211,6 +211,18 @@ def test_www_twins_share_one_delay_and_the_projects_own_delays_count(web, tmp_pa
     assert len(web.slept) == 4 and all(29 < s <= 30 for s in web.slept)
 
 
+def test_the_delay_is_waited_between_an_http_307_and_its_https_follow_up(web, tmp_path):
+    plain = "http://county.example"
+    web.pages[HOME] = (307, "", {"location": plain + "/home"})
+    web.pages[plain + "/robots.txt"] = (307, "", {"location": ROBOTS + "?plain"})
+    web.pages[ROBOTS + "?plain"] = web.pages[ROBOTS]
+    web.pages[plain + "/home"] = (307, "", {"location": f"{SITE}/home"})
+    web.pages[f"{SITE}/home"] = (200, home(""))
+    visit(tmp_path)
+    assert f"{SITE}/home" in web.asked
+    assert len(web.slept) == len(web.asked) - 1 and all(1.5 < s <= 2.5 for s in web.slept)
+
+
 def test_an_absurd_crawl_delay_refuses_rather_than_waits(web, tmp_path):
     web.pages[ROBOTS] = (200, "User-agent: *\nCrawl-delay: 86400\n")
     assert visit(tmp_path)[0]["verdict"] == "REFUSED" and web.asked == [ROBOTS]
