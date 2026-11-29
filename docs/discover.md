@@ -101,3 +101,50 @@ Michigan, community foundations only (no Census file was at hand), 5 hosts, 17 r
 No host was classified ALLOWED, so that verdict has not been tried on a real site.
 
 **Before any live run:** use `--persist-refusals` and commit `data/refused-hosts.json`, or a refusal is forgotten by the next folder. **Recommended:** keep the flag in every example. The other choice is to copy refusals by hand.
+
+## Run log
+
+### 2026-11-29: Kentucky, run plan steps 1 and 2
+
+Both runs used Kentucky, the Census Government Units listing, one shared cache and `--persist-refusals`. The pilot was `--limit 5 --max-requests 60`; the state run was `--limit 25 --max-requests 400`. Neither reached its budget. The crawler cannot pick seeds by kind, so the "county government" pilot was 3 county sites and 2 community foundations. KY has 91 gap counties and 59 seed sites; 29 sites have not been asked. No other state was run.
+
+| Run | Hosts visited | Requests | NO-POLICY | ALLOWED | BAR | UNREAD | REFUSED | Candidate pages |
+|---|---|---|---|---|---|---|---|---|
+| Pilot | 5 | 9 | 0 | 0 | 0 | 2 | 3 | 0 |
+| State | 25 (the 5 pilot hosts skipped unasked) | 68 | 2 | 2 | 2 | 7 | 12 | 2 |
+
+Requests are the uncached ones the budget counts. The Census zip and the community foundation release file are outside it.
+
+Each host's requests, verdict and reason are in [the pilot's evidence](discover-runs/2026-11-29-KY-pilot-evidence.json) and [the state run's evidence](discover-runs/2026-11-29-KY-evidence.json). The cache file names in them point to saved pages that are not in the repository. One `?t=` cache stamp was cut from a file address in the pilot's evidence.
+
+By kind: 23 county government hosts, 56 requests, 0 candidate pages; 7 community foundations, 21 requests, candidate pages on 1.
+
+- NO-POLICY: brackencounty.ky.gov, hancockky.us.
+- ALLOWED: christiancountyky.gov, impact100owensboro.org (both candidate pages are on this one; one says its 2026 window is closed).
+- BAR: hopkinscounty.ky.gov, horizoncfnky.org.
+- UNREAD: appalachianky.org, boonecountyky.org, cflouisville.org, clarkcoky.com, flemingcountyky.org, franklincounty.ky.gov, grantcounty.ky.gov, hcky.org, jessamineco.com.
+- REFUSED: adairconnections.com, bgcf.org, boyleky.com, breckinridgecoky.gov, caldwellcounty.ky.gov, campbellcountyky.org, cflouisville.com, cfwestky.org, cumberlandcounty.ky.gov, daviessky.org, garrardcounty.ky.gov, greencounty.ky.gov, harrisoncountyfiscalcourt.com, hendersoncounty.ky.gov, johnsoncountyky.com.
+
+**Classifier check** (offline, the saved pages of the four NO-POLICY and ALLOWED hosts, by script and reading). No terms text or bar was found that it missed. Pages it never asked for were not checked.
+
+Scope of this check: the 9 UNREAD hosts were not hand-checked, apart from Grant County's deferral sentence; the Hopkins and Horizon bar sentences were also read. Franklin County looks like a fourth false stop (legal notice news posts read as policy pages); **Recommended:** keep the refusal until a person has looked.
+
+- Possible miss, for a person: brackencounty.ky.gov has a footer link worded "policy" (`href="#"`, class `privacy-link`). The classifier ignored it because "policy" alone is not in `SCRIPT_WORDS`. The saved HTML cannot show whether a script opens anything from it.
+- Wrong label, no harm to the verdict's effect: christiancountyky.gov is ALLOWED on a "Legal Records" page, which is the county clerk's deeds office, not a policy. It should read NO-POLICY.
+- False bar (safe direction): hopkinscounty.ky.gov, a no-warranty sentence read as a bar.
+- False bar (safe direction): horizoncfnky.org, "does not sell, rent, trade" donor lists, the same template as in the first pilot.
+- False deferral (safe direction): grantcounty.ky.gov, notice that data "becomes subject to a different Privacy Policy" after a sale.
+
+**Refusals.** 14 of the 26 hosts turned down are in `data/refused-hosts.json`: the robots.txt rule (daviessky.org), the 403s, the bars and the unread ones, false stops included. Only Ren takes one of these out.
+
+**Transport error, not asked.** The other 12 are not listed, because no site said no. Their robots.txt request failed, so nothing else was asked of them:
+
+- SSL error (8): caldwellcounty.ky.gov, cflouisville.com, cumberlandcounty.ky.gov, garrardcounty.ky.gov, greencounty.ky.gov, harrisoncountyfiscalcourt.com, hendersoncounty.ky.gov, johnsoncountyky.com. The certificate failures are unchecked and may be this PC.
+- Connection error (3): adairconnections.com, boyleky.com, breckinridgecoky.gov.
+- A 308 redirect off the site (1): campbellcountyky.org.
+
+Three addresses from the Census listing redirect to another host: campbellcountyky.org, hcky.org and jessamineco.com. The county sites behind them (campbellcountyky.gov, hardincountyky.gov, jessamineky.gov) were never asked. A run with `--persist-refusals` would still add a transport error to the list.
+
+**Shelved (2026-11-29).** The crawler is shelved as built and hand batches continue: no second state and no foundation-only rerun. Step 3 of the run plan (a person reads 10 NO-POLICY home pages) is moot; only 2 hosts came out NO-POLICY (brackencounty.ky.gov, hancockky.us), and christiancountyky.gov is in effect a third.
+
+**Next hand batch.** Check Impact 100 Owensboro with the normal flow, policy first. Enter it only if it has a current or next window.

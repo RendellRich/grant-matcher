@@ -471,9 +471,10 @@ def robots_disallows(lines: list[str], token: str, path: str) -> bool:
 
 
 def wait_turn(url: str) -> None:
-    """Hold a request to a CRAWL_DELAYS host until its delay has passed since the last one, across threads."""
-    host = (urlparse(url).hostname or "").lower()
-    delay = CRAWL_DELAYS.get(host)
+    """Hold a request to a CRAWL_DELAYS host until its delay has passed since the last one, across threads. A host and
+    its www. twin, over http or https, share one clock, so a redirect between them waits too."""
+    host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    delay = max(CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0))
     if not delay:
         return
     with _turn_lock:
@@ -495,10 +496,15 @@ def _robots_for(root: str) -> tuple[robotparser.RobotFileParser, list[str]] | No
             return _robots[root]
     lines = None
     try:
-        wait_turn(root)
-        # Asked for as text: some servers answer 406 to a request for HTML.
-        r = session().get(root + "/robots.txt", timeout=TIMEOUT, allow_redirects=True,
-                          headers={"Accept": "text/plain,*/*;q=0.8"})
+        url = root + "/robots.txt"
+        # Redirects are followed here, one at a time, so each waits its turn; requests would send it at once.
+        for _ in range(MAX_REDIRECTS + 1):
+            wait_turn(url)
+            # Asked for as text: some servers answer 406 to a request for HTML.
+            r = session().get(url, timeout=TIMEOUT, allow_redirects=False, headers={"Accept": "text/plain,*/*;q=0.8"})
+            if not r.is_redirect:
+                break
+            url = urljoin(url, r.headers["location"])
         if r.status_code in (404, 410):
             lines = []
         elif r.status_code == 200 and len(r.content) <= MAX_ROBOTS_BYTES:
