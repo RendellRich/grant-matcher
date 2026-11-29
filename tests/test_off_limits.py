@@ -350,3 +350,39 @@ def test_a_refused_twins_huge_delay_does_not_stall_the_other_name(monkeypatch):
     cycles.wait_turn("https://twin.example/a")
     assert slept == [cycles.MAX_DELAY]
 
+
+KINDS = {"terms bar", "site said no", "site error", "program could not read"}
+
+
+def test_every_host_in_the_held_file_is_refused_without_a_request_and_no_entry_points_at_one(monkeypatch):
+    robots(monkeypatch, "")  # fails the test if anything is requested
+    for host, held in cycles.HELD_HOSTS.items():
+        assert host == host.lower().removeprefix("www.") and held["kind"] in KINDS, host
+        assert held["why"].startswith("held: ") and held["why"].endswith("; only Ren can lift the hold"), host
+        for url in (f"https://{host}/x", f"https://www.{host}/x", f"http://a.b.{host}/x"):
+            assert cycles.blocked_by_terms(url) and cycles.off_limits(url), url
+    for path in local.LOCAL.glob("local-??.json"):
+        for e in json.loads(path.read_text(encoding="utf-8"))["programs"]:
+            for url in filter(None, (e.get("url"), e.get("web"))):
+                labels = urlparse(url).hostname.split(".")
+                assert not any(".".join(labels[i:]) in cycles.HELD_HOSTS for i in range(len(labels))), (path.name, url)
+
+
+def test_a_held_file_entry_covers_subdomains_and_whole_names_only(monkeypatch):
+    monkeypatch.setattr(cycles, "HELD_HOSTS", {"held.example": {"why": "held: x; only Ren can lift the hold"}})
+    for url in ("https://held.example/", "https://WWW.Held.Example./a", "https://give.apply.held.example/"):
+        assert cycles.blocked_by_terms(url) == "held: x; only Ren can lift the hold", url
+    assert cycles.blocked_by_terms("https://notheld.example/") is None
+    assert cycles.blocked_by_terms("https://held.example.org/") is None
+
+
+@pytest.mark.parametrize("text", [
+    None, "", "{", "[]", "{}", '{"hosts": {}}', '{"hosts": {"a.example": {"why": "held"}}}',
+    '{"hosts": {"A.Example": {"why": "only Ren can lift the hold"}}}', '{"hosts": {"a.example": "x"}}',
+], ids=["missing", "empty", "cut-off", "a-list", "no-hosts", "none-held", "no-wording", "capitals", "not-a-record"])
+def test_a_missing_or_broken_held_file_stops_the_program(tmp_path, text):
+    path = tmp_path / "held-hosts.json"
+    if text is not None:
+        path.write_text(text, encoding="utf-8")
+    with pytest.raises((OSError, ValueError, KeyError, TypeError, AttributeError)):
+        cycles.load_held(path)

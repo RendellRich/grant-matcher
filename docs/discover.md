@@ -19,7 +19,7 @@ Written to `--out`: `candidates.json` (state, counties, host, address, title, gr
 
 Seeds are county governments' own websites in the Census Government Units listing and community foundations' websites in the `community-<ST>` release files, each with its gap counties (from `data/county-sources.json.gz`). Foundations are placed in counties by the same rules as the coverage report.
 
-Not visited at all: hosts in `cycles.BLOCKED_HOSTS` (holds included), paused hosts, hosts in `data/check-by-hand.json`, hosts in `data/refused-hosts.json` (subdomains included), hosts only part of which may be read (`cycles.ONLY_UNDER`: the crawl starts at the site root, which is outside that part, so not even robots.txt is asked), hosts an earlier run in the same `--out` folder turned down, and pages on another company's platform.
+Not visited at all: hosts in `cycles.BLOCKED_HOSTS` or `data/held-hosts.json` (holds included), paused hosts, hosts in `data/check-by-hand.json`, hosts in `data/refused-hosts.json` (subdomains included), hosts only part of which may be read (`cycles.ONLY_UNDER`: the crawl starts at the site root, which is outside that part, so not even robots.txt is asked), hosts an earlier run in the same `--out` folder turned down, and pages on another company's platform.
 
 `data/refused-hosts.json` is the tracked list of hosts a read was refused, barred or unreadable on. It was seeded from the refusals recorded in the docs and the first pilot. A run adds to it only with `--persist-refusals`.
 
