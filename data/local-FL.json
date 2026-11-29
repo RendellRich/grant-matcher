@@ -1,5 +1,5 @@
 {
-  "about": "Florida programs with their own application windows, entered by hand from each program's own page: county and city grants, children's services council and United Way calls, state agency calls not in the state catalog (federal money the state passes through, and statewide councils), and community foundation grant cycles. grantmatch/local.py checks this file and turns each entry into a Florida program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "about": "Florida programs with their own application windows, entered by hand from each program's own page: county and city grants, United Way calls, state agency calls not in the state catalog (federal money the state passes through, and statewide councils), and community foundation grant cycles. grantmatch/local.py checks this file and turns each entry into a Florida program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
   "programs": [
     {
       "slug": "manatee-childrens",
@@ -39,29 +39,6 @@
       "contact": "Manatee County Community and Veterans Services staff, listed on the county's page",
       "subjects": "Health; Mental health; Disabilities; Food security; Housing; Homelessness; Employment; Aging; Reentry",
       "url": "https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-human-services-funding",
-      "checked": "2026-11-18"
-    },
-    {
-      "slug": "pinellas-jwb-community-events",
-      "title": "Community Event Funding",
-      "agency": "Juvenile Welfare Board of Pinellas County",
-      "level": "County",
-      "counties": [
-        "Pinellas"
-      ],
-      "objectives": "Small awards for one-time education and community resource events for children and families, local conferences on children and families, and community distribution of school supplies, emergency supplies, food or other basic needs in Pinellas County. Not for fundraising events, events held more than once a year, school-sponsored events, sports leagues, salaries, administrative costs or capital costs.",
-      "who": "Organizations registered as a 501(c)(3), or government entities, whose activity benefits Pinellas County children and families and fits the Juvenile Welfare Board's strategic goals. One award per fiscal year (October 1 to September 30).",
-      "requires_501c3": true,
-      "application": "Send a signed letter on the organization's letterhead 60 to 180 days before the event, describing the activity, its budget, other funding and the amount requested, with a completed W-9, to the address in the application packet.",
-      "award": "$500 to $3,000. Awards are approved by the Juvenile Welfare Board's Chief Executive Officer or designee.",
-      "opens": null,
-      "closes": null,
-      "rolling": true,
-      "deadlines": "Rolling: the request must arrive 60 to 180 days before the event.",
-      "contact": "",
-      "subjects": "Children; Families; Community events; School supplies; Basic needs; Education",
-      "url": "https://www.jwbpinellas.org/wp-content/uploads/2025/10/Updated-09_25-Procedures-and-Community-Funding-Application-Packet-Revised.Final_.pdf",
-      "web": "https://www.jwbpinellas.org/about/funding-opportunities/",
       "checked": "2026-11-18"
     },
     {
@@ -125,68 +102,6 @@
       "checked": "2026-11-19"
     },
     {
-      "slug": "hillsborough-historic-preservation",
-      "title": "Historic Preservation Challenge Grant",
-      "agency": "Hillsborough County",
-      "level": "County",
-      "counties": [
-        "Hillsborough"
-      ],
-      "objectives": "County grants for projects that preserve historic resources in Hillsborough County.",
-      "who": "Nonprofit organizations or private parties with a historic preservation project in Hillsborough County. Government agencies are not eligible.",
-      "requires_501c3": false,
-      "application": "Apply through the county's program page, which posts the guidelines and form for each cycle.",
-      "award": "Amount varies; see the current guidelines.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. The 2026 deadline was May 1, 2026; the 2027 date is not posted yet.",
-      "contact": ",",
-      "subjects": "Historic preservation; History; Architecture; Community development",
-      "url": "https://hcfl.gov/HPCG",
-      "checked": "2026-11-19"
-    },
-    {
-      "slug": "hillsborough-opioid-settlement",
-      "title": "Opioid Settlement Fund Request for Applications",
-      "agency": "Hillsborough County",
-      "level": "County",
-      "counties": [
-        "Hillsborough"
-      ],
-      "objectives": "Hillsborough County awards its share of Florida opioid settlement money to programs that address opioid use disorder through prevention, treatment and recovery.",
-      "who": "Organizations serving Hillsborough County residents. See each RFA for eligibility.",
-      "requires_501c3": false,
-      "application": "Submissions go through e2Hillsborough when a cycle is open. Email the county to get notice of the next RFA.",
-      "award": "Set in each RFA.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "The 2025 RFA has closed. The county expects the next cycle in late 2026 or early 2027.",
-      "contact": "",
-      "subjects": "Substance use; Opioids; Behavioral health; Prevention; Treatment; Recovery",
-      "url": "https://hcfl.gov/residents/health-care-plan/opioid-use-disorder-resources/opioid-settlement-fund-rfa-information",
-      "checked": "2026-11-19"
-    },
-    {
-      "slug": "hillsborough-childrens-board-emerging-needs",
-      "title": "Emerging Needs Grant",
-      "agency": "Children's Board of Hillsborough County (Children's Services Council)",
-      "level": "County",
-      "counties": [
-        "Hillsborough"
-      ],
-      "objectives": "One-time funding for community needs that could not be foreseen when the Children's Board adopted its yearly budget. The need must fit the board's focus areas, such as children being healthy and safe and developmentally on track. Board policy limits funded work to 18 months.",
-      "who": "Nonprofit or government organizations legally operating in Florida that serve Hillsborough County children and families. Board documents focus on pregnant women and children from birth to age 8 and their families; a later webinar described children from birth to 18.",
-      "requires_501c3": false,
-      "application": "See the Children's Board funding opportunities page and register there for notice of future funding.",
-      "award": "$5,000 to $75,000, one time.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Not accepting applications for fiscal year 2027: the board stopped taking Emerging Needs applications on August 31, 2026 after an overwhelming response. Watch for the next fiscal year.",
-      "subjects": "Children; Families; Early childhood; Maternal health; Child safety",
-      "url": "https://childrensboard.org/budgeting/revenues-and-expenditures/funding-opportunities",
-      "checked": "2026-11-20"
-    },
-    {
       "slug": "tampa-cdbg-public-services",
       "title": "CDBG Public Services Request for Applications",
       "agency": "City of Tampa",
@@ -226,27 +141,6 @@
       "url": "https://www.tampa.gov/TPDcares",
       "checked": "2026-11-20",
       "contact": "Jamel Michini,,"
-    },
-    {
-      "slug": "pinellas-alcohol-drug-trust-fund",
-      "title": "Alcohol and Drug Abuse Trust Fund",
-      "agency": "Pinellas County Human Services",
-      "level": "County",
-      "counties": [
-        "Pinellas"
-      ],
-      "objectives": "One-time special projects for substance use services in Pinellas County, such as equipment, training, renovations and prevention. Food and drink costs are not allowed. The Substance and Alcohol Abuse Advisory Board recommends awards and the Board of County Commissioners approves them.",
-      "who": "501(c)(3) nonprofits incorporated in Florida for at least one year, licensed under Chapter 397, Florida Statutes, with a service location in Pinellas County.",
-      "requires_501c3": true,
-      "application": "Apply through Neighborly from the Pinellas County Human Services site (www.pinellascounty.org/humanservices). Funded projects run October 1 to September 30.",
-      "award": "$35,000 available in total; awards of $1,000 to $10,000.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. The FY27 window was May 20 to June 17, 2026 at 2 p.m.; expect the next one in spring 2027.",
-      "contact": "Amanda Craft,,",
-      "subjects": "Substance use; Behavioral health; Prevention; Equipment; Training",
-      "url": "https://pinellas.gov/wp-content/uploads/2026/05/FY27-Trust-Fund-Application-Instructions-Final-5.8.26.pdf",
-      "checked": "2026-11-19"
     },
     {
       "slug": "pinellas-arts-tourism",
@@ -410,88 +304,6 @@
       "checked": "2026-11-19"
     },
     {
-      "slug": "sarasota-contracted-human-services",
-      "title": "Contracted Human Services",
-      "agency": "Sarasota County Health and Human Services",
-      "level": "County",
-      "counties": [
-        "Sarasota"
-      ],
-      "objectives": "Each year Sarasota County accepts applications from nonprofit agencies to provide human services that county residents need, judged as critical or strategically effective for the community. The Human Services Advisory Council and the Behavioral Health Advisory Council, made up of residents, review and score applications against priorities set by the Board of County Commissioners.",
-      "who": "Nonprofit agencies serving Sarasota County residents.",
-      "requires_501c3": true,
-      "application": "Register and apply through e-CImpact, the county's online system for applications, reports and documents. Registered agencies get funding announcements and council meeting notices. An FY27 agency training manual is posted on the county page.",
-      "award": "Set per contract; the county page does not state a total.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. Register in e-CImpact to get the application announcement.",
-      "subjects": "Human services; Behavioral health; Mental health; Substance use; Families",
-      "url": "https://www.scgov.net/government/health-and-human-services/contracted-human-services",
-      "checked": "2026-11-24",
-      "contact": "Sharon Marchese, Contract Supervisor,,"
-    },
-    {
-      "slug": "sarasota-tourist-cultural-arts",
-      "title": "Tourist Development Cultural/Arts Program",
-      "agency": "Arts and Cultural Alliance of Sarasota County, for Sarasota County",
-      "level": "County",
-      "counties": [
-        "Sarasota"
-      ],
-      "objectives": "Fee-for-service funding from the county's tourist development tax for performances, exhibitions and events that draw visitors to Sarasota County. Projects are judged on tourist appeal, artistic or cultural purpose and administrative ability.",
-      "who": "Arts and cultural organizations with at least one year of stable arts or cultural programming.",
-      "requires_501c3": false,
-      "application": "The Alliance issues a request for proposals and a panel reviews applications. The Tourist Development Council recommends awards and the County Commission approves them. Contracts for 2027 added new terms tied to a state law, so read the current terms before applying.",
-      "award": "Varies by project; about $2.1 million in total for FY2026.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. Applications are usually due in spring, with county approval in July.",
-      "subjects": "Arts; Culture; Tourism; Events",
-      "url": "https://www.sarasotaarts.org/tourist-development-cultural-arts-program/",
-      "checked": "2026-11-19"
-    },
-    {
-      "slug": "pasco-opioid-fund",
-      "title": "Opioid Treatment, Prevention and Recovery Fund",
-      "agency": "Pasco County Opioid Task Force",
-      "level": "County",
-      "counties": [
-        "Pasco"
-      ],
-      "objectives": "Opioid settlement grants for evidence-based treatment, prevention and recovery from substance use disorders in Pasco County.",
-      "who": "Community-based organizations serving Pasco County.",
-      "requires_501c3": false,
-      "application": "Attend a virtual information session to get the application link. The task force recommends awards and the Board of County Commissioners approves them.",
-      "award": "Varies; earlier rounds awarded more than $8 million across projects.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "The Year Four window (June 10 to July 10, 2026) was paused on May 20, 2026 while the community reviews a USF gap analysis. New dates are pending.",
-      "subjects": "Substance use; Opioids; Behavioral health; Prevention; Treatment; Recovery",
-      "url": "https://cms1files.revize.com/pasco/Documents/Government/Advisory%20Boards%20And%20Committees/Proposed%20Abatement%20Plan_FINAL%20Draft%20%28Clean%20-%20REVISED%204-16-25%29.pdf",
-      "checked": "2026-11-19"
-    },
-    {
-      "slug": "polk-cdbg-esg-services",
-      "title": "CDBG and ESG Public and Homeless Services RFA",
-      "agency": "Polk County Housing and Neighborhood Development",
-      "level": "County",
-      "counties": [
-        "Polk"
-      ],
-      "objectives": "Federal CDBG and ESG funds for public services and homeless services in Polk County. Priority needs have included serving people with disabilities, preventing child abuse or neglect, serving homeless people and assisting victims.",
-      "who": "Nonprofit organizations serving Polk County.",
-      "requires_501c3": true,
-      "application": "Yearly RFA submitted through Neighborly Software, with a technical assistance workshop.",
-      "award": "Set in each RFA.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. The 2026-27 portal was open February 24 to March 24, 2026; expect the next RFA in February 2027.",
-      "contact": ",",
-      "subjects": "Homelessness; Human services; Disability; Child abuse prevention; Victim services",
-      "url": "https://www.polkfl.gov/services/housing-and-neighborhood-development/",
-      "checked": "2026-11-19"
-    },
-    {
       "slug": "lakeland-public-services",
       "title": "Public Service Grants (CDBG)",
       "agency": "City of Lakeland, Community and Economic Development",
@@ -553,47 +365,6 @@
       "checked": "2026-11-19"
     },
     {
-      "slug": "pinellas-housing-community-development",
-      "title": "Housing and Community Development Funding (CDBG, HOME, ESG)",
-      "agency": "Pinellas County Housing and Community Development Department",
-      "level": "County",
-      "counties": [
-        "Pinellas"
-      ],
-      "objectives": "One yearly application for federal, state and local housing and community development money. CDBG public service and operating funds go to programs for low- and moderate-income residents, including mental and behavioral health services, homeless shelters and services, and special needs services. ESG funds homelessness prevention, rapid rehousing, shelter operations and street outreach. Projects must fit the county's Consolidated Plan.",
-      "who": "Nonprofit 501(c)(3) agencies serving residents of the Pinellas Urban County. CDBG excludes St. Petersburg, Clearwater, Largo, Pinellas Park, Belleair Shore and Redington Beach, which run their own programs; ESG excludes St. Petersburg.",
-      "requires_501c3": true,
-      "application": "Apply through the county's online application portal; the application must be in Application Submitted status by the deadline. Housing development applications are accepted all year.",
-      "award": "FY 2026-2027 estimates: CDBG $2,339,516, HOME $1,924,297 and ESG $205,566 in total, plus state and local housing funds.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. The FY 2026-2027 window was January 23 to February 27, 2026 at 5 p.m.; expect the next one in late January 2027.",
-      "contact": "Pinellas County Community Development,",
-      "subjects": "Housing; Homelessness; Behavioral health; Mental health; Special needs; Low income; Community development",
-      "url": "https://pinellas.gov/notice-of-funding-availability-nofa-consolidated-submission-for-2026-2027-federal-state-and-local-housing-and-community-development-programs/",
-      "checked": "2026-11-20"
-    },
-    {
-      "slug": "bradenton-police-forfeiture",
-      "title": "Florida Contraband Forfeiture Grant Program",
-      "agency": "City of Bradenton, Bradenton Police Department",
-      "level": "City",
-      "counties": [
-        "Manatee"
-      ],
-      "objectives": "Bradenton Police Department grants from asset forfeiture funds for projects that improve neighborhood safety and promote crime prevention, drug prevention, drug education, drug treatment services or school resource programs. The committee prefers to spread money across several organizations or projects, and proposals can be a whole project, part of a larger one, or an ongoing program or regular event.",
-      "who": "Community groups, associations and organizations serving residents within Bradenton city limits. Churches may not apply directly, but a church's subordinate organization can if it is a recognized charitable organization.",
-      "requires_501c3": false,
-      "application": "Download the application and information sheet from the program page.",
-      "award": "No matching funds required and no set limit on the request. More than $156,650 awarded since 2018.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly; earlier rounds were announced in early summer. See the program page for the current round.",
-      "subjects": "Public safety; Crime prevention; Substance use; Drug prevention; Youth; Schools",
-      "url": "https://www.bradentonpd.com/forfeituregrantprogram",
-      "checked": "2026-11-20"
-    },
-    {
       "slug": "largo-cdbg-public-services",
       "title": "CDBG Subrecipient Applications",
       "agency": "City of Largo, Housing Division",
@@ -612,26 +383,6 @@
       "contact": ",",
       "subjects": "Homelessness; Special needs; Eviction prevention; Housing; Low income; Public services",
       "url": "https://www.largo.com/services/residents/housing_assistance/subrecipient_applications.php",
-      "checked": "2026-11-20"
-    },
-    {
-      "slug": "pasco-community-development-public-services",
-      "title": "Community Development Public Services Funding",
-      "agency": "Pasco County Community Development",
-      "level": "County",
-      "counties": [
-        "Pasco"
-      ],
-      "objectives": "Pasco County Community Development receives state and federal money each year to help very low- to moderate-income residents, including funding public services, homelessness initiatives and not-for-profit agency housing development.",
-      "who": "Not-for-profit agencies serving very low- to moderate-income Pasco County residents. See the current request for applications for eligibility.",
-      "requires_501c3": true,
-      "application": "Watch the Community Development page and Pasco County public notices for the yearly request for applications.",
-      "award": "Set in each year's request for applications.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly; the department page does not post dates. Check it, or ask the department, early in the year.",
-      "subjects": "Housing; Homelessness; Low income; Public services; Community development",
-      "url": "https://www.pascocountyfl.gov/services/community_development/index.php",
       "checked": "2026-11-20"
     },
     {
@@ -674,48 +425,6 @@
       "contact": ",",
       "subjects": "Youth; Violence prevention; Public safety; Mentoring",
       "url": "https://ocfl.net/familieshealthsocialsvcs/CitizensCommissionforChildren/grantfunding.aspx",
-      "checked": "2026-11-20"
-    },
-    {
-      "slug": "orlando-community-investment",
-      "title": "Community Investment Program Grant",
-      "agency": "City of Orlando",
-      "level": "City",
-      "counties": [
-        "Orange"
-      ],
-      "objectives": "City grants for nonprofit programs serving people who live within Orlando city limits. Focus areas: housing-focused services for people experiencing homelessness, economic stability and mobility, domestic violence, support of seniors, and access to healthy foods.",
-      "who": "501(c)(3) nonprofits with at least 12 months of operating history in Orlando, yearly operating income at least three times the request, no more than 20% of the award on administrative costs, and E-Verify for new hires. Pass-through organizations, fiscal agents, government agencies and fundraising-only foundations are not eligible.",
-      "requires_501c3": true,
-      "application": "Keep a reviewed profile on the Central Florida Foundation's Nonprofit Search, then apply online during the yearly window. One application per organization per year; grant terms run January 1 to December 31.",
-      "award": "Not stated on the page; partial awards are common.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly, in late winter. The FY27 cycle closed March 27, 2026; expect the next one to open around February 2027.",
-      "contact": ",",
-      "subjects": "Homelessness; Housing; Economic mobility; Domestic violence; Seniors; Food access",
-      "url": "https://www.orlando.gov/Our-Government/Get-Involved/Non-Profits-and-Community-Organizations/Community-Investment-Grant",
-      "checked": "2026-11-20"
-    },
-    {
-      "slug": "fort-myers-arts-culture",
-      "title": "Arts and Culture Grant Program",
-      "agency": "City of Fort Myers, Grants and Special Projects Division",
-      "level": "City",
-      "counties": [
-        "Lee"
-      ],
-      "objectives": "City grants for arts and culture organizations, groups and individual artists whose projects benefit Fort Myers. City Council set aside $150,000 for the FY26 round.",
-      "who": "Arts organizations with an established business within Fort Myers city limits, groups of at least two people, and individual artists who live in the city.",
-      "requires_501c3": false,
-      "application": "Online application after the yearly informational webinar; a scoring committee recommends awards to City Council.",
-      "award": "FY26 maximums: $8,000 for organizations, $5,000 for groups, $1,500 for individuals; $150,000 in total.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly, in spring. The FY26 window ran April 15 to May 15, 2026; expect the next one in April 2027.",
-      "contact": "Jessica McElwee,",
-      "subjects": "Arts; Culture; Music; Theatre; Public art",
-      "url": "https://www.fortmyers.gov/2155/Arts-Culture-Grant-Program",
       "checked": "2026-11-20"
     },
     {
@@ -782,27 +491,6 @@
       "checked": "2026-11-20"
     },
     {
-      "slug": "citrus-tourist-development-grants",
-      "title": "Tourist Development Council Grants",
-      "agency": "Citrus County Tourist Development Council and Visitors and Convention Bureau",
-      "level": "County",
-      "counties": [
-        "Citrus"
-      ],
-      "objectives": "Tourist development tax grants that promote Citrus County to visitors. FY 2027 guidelines cover a Special Event Marketing Grant, a Collateral Materials Grant and a Capital Projects Funding Grant.",
-      "who": "Organizations running events, projects or materials that draw visitors to Citrus County; see the guidelines for each grant.",
-      "requires_501c3": false,
-      "application": "Grants are paid as reimbursements after the post-event forms.",
-      "award": "Set in each grant's guidelines; earlier rounds required a dollar-for-dollar cash match for most grants.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly; the county posts the schedule on its Tourist Development page. Earlier rounds were due in late January or early April.",
-      "contact": "Auvis Cole,",
-      "subjects": "Tourism; Events; Arts; Culture; Recreation",
-      "url": "https://s3.us-east-1.amazonaws.com/crystalriver-2019/images/FY2027-Special-Event-Marketing-Grant.pdf",
-      "checked": "2026-11-20"
-    },
-    {
       "slug": "lee-opioid-abatement",
       "title": "Opioid Abatement Plan Request for Applications",
       "agency": "Lee County Human and Veteran Services",
@@ -848,54 +536,6 @@
       "subjects": "Economic opportunity; Environment; Health; Mental health; Education; Youth; Community",
       "url": "https://www.cftampabay.org/annual-competitive-grants",
       "web": "https://www.cftampabay.org/nonprofits",
-      "checked": "2026-11-21"
-    },
-    {
-      "slug": "gulf-coast-community-grants",
-      "title": "Community Grants (program support and event sponsorship)",
-      "agency": "Gulf Coast Community Foundation",
-      "level": "Community foundation",
-      "counties": [
-        "Sarasota",
-        "Charlotte",
-        "DeSoto"
-      ],
-      "objectives": "Program and event funding for nonprofits in the foundation's service area, across arts and culture, civic and economic development, education, environment, and health and human services.",
-      "who": "IRS public charities actively serving Sarasota, Charlotte or DeSoto County, Boca Grande, Lakewood Ranch or Longboat Key. For education, only the Sarasota, Charlotte and DeSoto County school districts may apply, not individual schools, classrooms or booster clubs. Faith-based nonprofits may apply for work aligned with the foundation's priorities. Confirm in the current grant guidelines.",
-      "requires_501c3": true,
-      "application": "Apply online through Gulf Coast's grantee platform during an application period, after reading the grant guidelines.",
-      "award": "Up to $25,000 per nonprofit per fiscal year (July 1 to June 30), across program support and event sponsorship grants combined.",
-      "opens": "2026-10-15",
-      "closes": "2026-12-31",
-      "deadlines": "Four windows a fiscal year. For July 2026 to June 2027: October 15 to December 31, 2026 (decisions February 2027) and January 15 to March 30, 2027 (decisions May 2027); the summer and fall 2026 windows have closed.",
-      "contact": "",
-      "subjects": "Arts; Education; Environment; Health; Human services; Civic and economic development; Events",
-      "url": "https://gulfcoastcf.org/community-impact/grants/apply",
-      "web": "https://gulfcoastcf.org/community-impact/grants/apply",
-      "checked": "2026-11-21"
-    },
-    {
-      "slug": "gulf-coast-catalytic-grants",
-      "title": "Catalytic Grants",
-      "agency": "Gulf Coast Community Foundation",
-      "level": "Community foundation",
-      "counties": [
-        "Sarasota",
-        "Charlotte",
-        "DeSoto"
-      ],
-      "objectives": "Larger grants for bold, collaborative projects that create lasting regional impact, judged on impact, readiness and the ability to attract other funders or partners.",
-      "who": "IRS public charities actively serving Sarasota, Charlotte or DeSoto County, Boca Grande, Lakewood Ranch or Longboat Key. Confirm in the current grant guidelines.",
-      "requires_501c3": true,
-      "application": "Submit a letter of inquiry through Gulf Coast's grantee platform; selected organizations are invited to send a full proposal.",
-      "award": "Typically more than $25,000.",
-      "opens": null,
-      "closes": "2027-03-15",
-      "deadlines": "Two rounds a year. Next: letter of inquiry due March 15, 2027 and invited applications due April 20, 2027, with decisions in June 2027. The fall 2026 round closed October 20, 2026.",
-      "contact": "",
-      "subjects": "Collaboration; Regional projects; Arts; Education; Environment; Health; Economic development",
-      "url": "https://gulfcoastcf.org/community-impact/grants/apply",
-      "web": "https://gulfcoastcf.org/community-impact/grants/apply",
       "checked": "2026-11-21"
     },
     {
@@ -963,183 +603,6 @@
       "url": "https://www.volunteerflorida.org/volunteer-florida-announces-2026-2027-volunteer-generation-fund-grant-opportunity/",
       "web": "https://www.volunteerflorida.org/",
       "checked": "2026-11-21"
-    },
-    {
-      "slug": "fldoe-21st-cclc",
-      "title": "21st Century Community Learning Centers",
-      "agency": "Florida Department of Education, Bureau of Family and Community Outreach",
-      "level": "State",
-      "counties": [
-        "Statewide"
-      ],
-      "objectives": "Federal money the state awards for before-school, after-school and summer programs that give academic enrichment to students in pre-kindergarten through grade 12, mainly at high-poverty and low-performing schools, plus literacy and education activities for their families.",
-      "who": "Organizations that will operate the program themselves (an entity can't apply on behalf of another), serving schools on the state's list of eligible schools. Nonprofits, faith-based and community organizations, school districts and others may apply.",
-      "requires_501c3": false,
-      "application": "Apply through the department's online application during an open Request for Proposals, following that year's RFP and question-and-answer document.",
-      "award": "The 2026-27 statewide round made $25,000,000 available, for programs running August 1, 2026 to July 31, 2027, with continuation in later years.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Statewide competitions are not held every year. The 2026-27 statewide proposals were due May 11, 2026. Watch the department's 21st CCLC page for the next one.",
-      "contact": "",
-      "subjects": "After school; Summer learning; Education; Literacy; Youth; Families",
-      "url": "https://www.fldoe.org/schools/family-community/activities-programs/21st-century-community-learning-center/rfp.stml",
-      "web": "https://www.fldoe.org/schools/family-community/activities-programs/21st-century-community-learning-center/",
-      "checked": "2026-11-24"
-    },
-    {
-      "slug": "oag-voca-victim-assistance",
-      "title": "Victims of Crime Act (VOCA) Victim Assistance Grants",
-      "agency": "Office of the Attorney General, Bureau of Advocacy and Grants Management",
-      "level": "State",
-      "counties": [
-        "Statewide"
-      ],
-      "objectives": "Federal VOCA money the state awards to programs that respond to the emotional and physical needs of crime victims, help them stabilize their lives, understand and take part in the justice system, and stay safe.",
-      "who": "Victim assistance programs run by state or local government agencies or by not-for-profit corporations registered in Florida.",
-      "requires_501c3": false,
-      "application": "Apply through the Attorney General's electronic grants system (EGrants) under the current Notice of VOCA Grant Funds Availability.",
-      "award": "Depends on Florida's yearly federal allocation, which the office has warned can fall sharply from one cycle to the next.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "The office announces each funding cycle in a Notice of VOCA Grant Funds Availability. No cycle dates were posted when this was checked.",
-      "contact": ",",
-      "subjects": "Crime victims; Domestic violence; Sexual assault; Child abuse; Legal advocacy",
-      "url": "https://www.myfloridalegal.com/advocacy-grants",
-      "web": "https://www.myfloridalegal.com/advocacy-grants",
-      "checked": "2026-11-24"
-    },
-    {
-      "slug": "pinellas-social-action-funding",
-      "title": "Social Action Funding",
-      "agency": "Pinellas County Human Services",
-      "level": "County",
-      "counties": [
-        "Pinellas"
-      ],
-      "objectives": "Yearly competitive grants from the Board of County Commissioners for five priorities: food and nutrition services, homeless and housing services, health care for disadvantaged residents, supportive services for an aging population, and human services for disadvantaged residents. The FY27 round had up to $1,705,610.",
-      "who": "501(c)(3) organizations with at least one year of 501(c)(3) status and Florida incorporation before the deadline, signing the contract as the legal entity, with programs serving only Pinellas County residents. Faith-based organizations must offer secular programs open to all residents. Not open to organizations in poor standing with the county, on its suspended vendor list, or debarred on SAM.gov.",
-      "requires_501c3": true,
-      "application": "Apply online through the county's Neighborly system, linked from the Human Services page; first-time users create a free account. One application per agency. Applications are checked for completeness and finances, then scored by the Social Action Funding Advisory Board; an average of 80 points moves an application to committee deliberation.",
-      "award": "Requests of $10,000 to $150,000: five large awards of $100,000 to $150,000, the rest small awards of $10,000 to $99,999. Paid by reimbursement, monthly to quarterly, for a one-year contract starting October 1.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Yearly. The FY27 round was open March 2 to March 26, 2026, with awards for October 1, 2026 to September 30, 2027. Watch the county page for the FY28 round.",
-      "subjects": "Food; Nutrition; Homelessness; Housing; Health; Seniors; Human services",
-      "url": "https://pinellas.gov/fy2026-27-social-action-funding-application-instructions/",
-      "checked": "2026-11-23",
-      "contact": "Amanda Craft, Pinellas County Human Services,,"
-    },
-    {
-      "slug": "childrens-board-aso-flexible-funds",
-      "title": "ASO Flexible Funds for Non-Children's Board Programs",
-      "agency": "Children's Board of Hillsborough County",
-      "level": "Children's services council",
-      "counties": [
-        "Hillsborough"
-      ],
-      "objectives": "Access to the Children's Board's flexible funds for case management programs it does not already fund. Through its Administrative Services Organization, the money pays community providers for supports and services named in a family's own support plan, as a payment of last resort, for pregnant women and families with children from birth through 18.",
-      "who": "Not-for-profit corporations and government organizations legally operating in Florida that run case management for Hillsborough County families, do not have a current Children's Board contract, and lack enough flexible funding for client needs. Individualized family support plans must be part of the program, and staff must attend the Children's Board's ASO training.",
-      "requires_501c3": false,
-      "application": "Download the RFA and application from the Children's Board funding page, then email a signed electronic copy to the Director of the ASO. Use PRO 2027-02 in the subject line.",
-      "award": "Up to $40,000 per agency at first, from a $500,000 pool. The money stays with the ASO, which pays providers for each family's approved services.",
-      "opens": "2026-09-01",
-      "closes": "2027-04-01",
-      "deadlines": "Open from September 1, 2026 through April 1, 2027, or until the $500,000 is used up, whichever comes first.",
-      "subjects": "Children; Families; Case management; Family support; Maternal health",
-      "url": "https://childrensboard.org/budgeting/revenues-and-expenditures/funding-opportunities",
-      "checked": "2026-11-23",
-      "contact": "Kelly Hickman, Director of the ASO,"
-    },
-    {
-      "slug": "pinellas-jwb-program-funding",
-      "title": "Program Funding (Competitive Procurements)",
-      "agency": "Juvenile Welfare Board of Pinellas County",
-      "level": "Children's services council",
-      "counties": [
-        "Pinellas"
-      ],
-      "objectives": "Pinellas County's children's services council invests property tax dollars in programs for children and families in five result areas: early childhood development, school readiness, school success, prevention of child abuse and neglect, and strengthening community. Most money goes out through competitive procurements tied to its strategic plan.",
-      "who": "Nonprofits and service providers with programs for Pinellas County children and families. Each procurement sets its own eligibility; some, such as capital calls, are only for current JWB-funded programs.",
-      "requires_501c3": false,
-      "application": "No call is open on the funding page right now. Sign up for JWB funding notices from the page to hear when a procurement is released, and read JWB's funding principles before applying.",
-      "award": "Set by each procurement.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "No open call as of November 2026. Procurements are announced through JWB's funding notices.",
-      "subjects": "Children; Families; Early childhood; School readiness; Education; Child abuse prevention; Community",
-      "url": "https://www.jwbpinellas.org/?p=535",
-      "checked": "2026-11-23",
-      "contact": ","
-    },
-    {
-      "slug": "uws-summer-care-2027",
-      "title": "Summer Care 2027 Partner Funding",
-      "agency": "United Way Suncoast",
-      "level": "United Way",
-      "counties": [
-        "DeSoto",
-        "Hillsborough",
-        "Manatee",
-        "Pinellas",
-        "Sarasota"
-      ],
-      "objectives": "Scholarships for children in pre-kindergarten through 5th grade to attend high-quality summer camps in summer 2027, to keep and build literacy skills and prevent summer learning loss. Optional but recommended: tutoring for struggling readers and a summer book curriculum for all campers.",
-      "who": "501(c)(3) organizations, or groups with an established nonprofit fiscal agent, running summer programs for pre-K through 5th grade in DeSoto, Hillsborough, Manatee, Pinellas or Sarasota County. All scholarships go to children in ALICE households (working families with little or no savings), at least 75% of them in United Way Suncoast's focus zip codes. Partners must work with other community organizations and share end-of-summer results.",
-      "requires_501c3": false,
-      "application": "Apply in United Way Suncoast's eCImpact grant portal: create or sign in to the agency account, find the Summer Care stream under Open Opportunities, and submit by the deadline. No paper copies.",
-      "award": "Set by the per-child scholarship cost in the application. Funds may only pay for enrolling students, not other program costs.",
-      "opens": "2026-11-16",
-      "closes": "2026-12-18",
-      "deadlines": "Applications open November 16, 2026 at 9:00 a.m. and close December 18, 2026 at 6:00 p.m. Awards are announced in April 2027.",
-      "subjects": "Summer programs; Literacy; Education; Youth; Children; Early learning",
-      "url": "https://unitedwaysuncoast.org/event1/summer-care-camp-partner-application-process-nov-16-dec-18/",
-      "web": "https://agency.e-cimpact.com/login.aspx?org=11435F",
-      "checked": "2026-11-23",
-      "contact": ""
-    },
-    {
-      "slug": "uwcf-george-jenkins-youth-opportunity",
-      "title": "George Jenkins Foundation Youth Opportunity Grant",
-      "agency": "United Way of Central Florida",
-      "level": "United Way",
-      "counties": [
-        "Polk"
-      ],
-      "objectives": "Educational programs for Polk County Public Schools students in Title I schools, on or off campus. Preference goes to programs for kindergarten through 8th grade, and priority to proposals with measurable effects on absenteeism, suspensions, behavior or academic results. Funded by the George Jenkins Foundation and run by United Way of Central Florida.",
-      "who": "Organizations that partner with Polk County Title I schools; a letter of support from each participating school is required.",
-      "requires_501c3": false,
-      "application": "Submit the online application form linked from United Way of Central Florida's announcement. Awards are announced by email.",
-      "award": "Up to $20,000 per organization, spent within the school year.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "The 2025 round was announced May 8, 2025, closed May 16, 2025, and notified awardees July 7, 2025, with funds spent by May 28, 2026. Watch United Way of Central Florida for the next round.",
-      "subjects": "Education; Youth; Schools; Attendance; Behavior; Academic achievement",
-      "url": "https://uwcf.org/?p=19916",
-      "checked": "2026-11-23",
-      "contact": "Rod Crowley,"
-    },
-    {
-      "slug": "hfuw-partner-inquiry",
-      "title": "Partner Agency Inquiry",
-      "agency": "Heart of Florida United Way",
-      "level": "United Way",
-      "counties": [
-        "Orange",
-        "Osceola",
-        "Seminole"
-      ],
-      "objectives": "Heart of Florida United Way funds partner nonprofits in Orange, Osceola and Seminole counties. It posts no open call or application window; nonprofits that want to be considered as partners submit an interest form.",
-      "who": "Nonprofits serving Orange, Osceola or Seminole County.",
-      "requires_501c3": false,
-      "application": "Fill out the partnership inquiry form linked from the Investments page under Partner with Us. Heart of Florida United Way follows up on fit.",
-      "award": "Not stated.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "No open call as of November 2026. Interest forms are taken any time.",
-      "subjects": "Human services; Basic needs; Education; Financial stability; Health",
-      "url": "https://www.hfuw.org/our-impact/investments/",
-      "checked": "2026-11-23",
-      "contact": "Heart of Florida United Way,"
     },
     {
       "slug": "doh-cinotti-screening-grants",
@@ -1311,27 +774,6 @@
       "deadlines": "FY 2026-2027 applications closed March 12, 2026. No next date is published.",
       "subjects": "Arts; Culture",
       "url": "https://www.miamidadearts.org/hannibal-cox-jr-hcj-cultural-grants-program",
-      "checked": "2026-11-25"
-    },
-    {
-      "slug": "broward-csc-sponsorships",
-      "title": "Sponsorships",
-      "agency": "Children's Services Council of Broward County",
-      "level": "Children's services council",
-      "counties": [
-        "Broward"
-      ],
-      "objectives": "Sponsorship of events that support Broward children and families: service or cultural fairs, conferences, training scholarships for children, workshops for child-serving professionals and large community events. Not fundraisers, award banquets, concerts or school field trips.",
-      "who": "Organizations registered as 501(c)(3) charities, or governments, working in Broward County for children and families. Individuals are not eligible.",
-      "requires_501c3": true,
-      "application": "Use the Apply here link on the page. Send a signed letter, the activity and its budget, a W-9 and the IRS determination letter.",
-      "award": "Up to $2,000 a request (high-traffic events at the Council's discretion), one award a fiscal year. The Council will not be an event's only funder.",
-      "opens": null,
-      "closes": null,
-      "rolling": true,
-      "deadlines": "Any time: send at least 60 days, and no more than 180 days, before the event. Reviewed first come, first served.",
-      "subjects": "Children; Families",
-      "url": "https://www.cscbroward.org/categories/funding-opportunity/sponsorships/",
       "checked": "2026-11-25"
     },
     {

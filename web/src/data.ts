@@ -34,8 +34,8 @@ export interface Meta {
   /** States besides Florida with their own programs file: its name, its source and when it was fetched.
    *  who_listed is false when the state's list never says who may apply. local_only is true for a state with no
    *  state catalog whose file holds only hand-kept county and city programs; local is true when any state's file
-   *  holds some of those; mixed is true for a local_only list that also holds statewide or other programs. paused is true while reading that state's list is paused (grantmatch/states.py). */
-  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: boolean }>;
+   *  holds some of those; mixed is true for a local_only list that also holds statewide or other programs. paused says why while reading that state's list is paused (grantmatch/states.py). */
+  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: string }>;
   /** Every state's catalog status from grantmatch/states.py: built, next, decide, html, blocked, none or unchecked. */
   catalogs?: Record<string, { status: string; source: string }>;
   /** The local funder directory (funders.ts): which states have a funders-ST.json file, and its sources. */
@@ -154,7 +154,7 @@ export const grantsPhrase = (state: string, name: string) => `${name} ${state ==
 /** The line above a state's open calls: how many, from where, how fresh, and what isn't covered. Programs kept by
  *  hand (they have a level) aren't the state's list, and some are between rounds, so they are counted apart. */
 export function callsTally(state: string, name: string, records: { nonprofit_eligible: boolean; applicant_types?: string; level?: string }[],
-                           info: { source?: string; who_listed?: boolean; paused?: boolean } | undefined, updated: string): string {
+                           info: { source?: string; who_listed?: boolean; paused?: string } | undefined, updated: string): string {
   const count = (n: number) => n.toLocaleString("en-US");
   const dc = state === "DC";
   const calls = records.filter((r) => !r.level);
@@ -176,7 +176,7 @@ export function callsTally(state: string, name: string, records: { nonprofit_eli
   const plus = hand ? ` Plus ${count(hand)} ${hand === 1 ? "program" : "programs"} entered by hand from ${hand === 1 ? "its own page" : "their own pages"}.` : "";
   // A paused list (grantmatch/states.py) is old data: say so, with the date it was read.
   const paused = info?.paused
-    ? ` Reading the ${name} state list is paused until the state gives its OK${updated ? `, so these state calls are as read on ${updated}` : ""}. Newer calls aren't here, and a call may have changed or closed since.`
+    ? ` Reading the ${name} state list is paused ${info.paused}${updated ? `, so these state calls are as read on ${updated}` : ""}. Newer calls aren't here, and a call may have changed or closed since.`
     : "";
   if (dc) return line + plus;
   const cover = local

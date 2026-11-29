@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-29; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,881 of 3,134 county entries have at least one local source; 253 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 420 have a grant program entered by hand: 20 with a county government program and 400 with only city, United Way, community foundation or other entries; 25 of the 420 have a call that has opened and has a closing date ahead. The other 2,461 counties with a source have only funders to ask (723 of them private foundations only): that is not an open call. 362 of those 2,461 rest on a single funder of any kind, some of them scholarship or education-only foundations. 207 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,881 of 3,134 county entries have at least one local source; 253 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 408 have a grant program entered by hand: 14 with a county government program and 394 with only city, United Way, community foundation or other entries; 19 of the 408 have a call that has opened and has a closing date ahead. The other 2,473 counties with a source have only funders to ask (723 of them private foundations only): that is not an open call. 363 of those 2,473 rest on a single funder of any kind, some of them scholarship or education-only foundations. 207 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -14,18 +14,18 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Alaska | missing | missing | present: foundations 2 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
 | Arizona | missing | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
-| California | present: 157 listed (Grants Portal) | present: programs 6; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
+| California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | blocked | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243 |
 | Connecticut | check by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
 | Delaware | missing | missing | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33 |
 | District of Columbia | present: 8 listed (DC Clearinghouse) | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 28 |
-| Florida | present: 200 programs nonprofits can apply to (CSFA), 7 by hand | present: programs 32; counties 11 | present: foundations 35; programs by hand 3 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 23 |
+| Florida | present: 200 programs nonprofits can apply to (CSFA), 5 by hand | present: programs 19; counties 7 | present: foundations 35; programs by hand 1 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 14 |
 | Georgia | present: 1 by hand | missing | present: foundations 43; programs by hand 1 | present: HUD-funded governments 28; public foundations and United Ways 50; private foundations 297; other programs by hand 5 |
 | Hawaii | missing | missing | present: foundations 3 | present: HUD-funded governments 4; public foundations and United Ways 11; private foundations 127 |
 | Idaho | missing | missing | present: foundations 1 | present: HUD-funded governments 9; public foundations and United Ways 12; private foundations 81 |
-| Illinois | present: 83 listed (Illinois NOFO, reading paused), 10 by hand | present: programs 3; counties 1 | present: foundations 28 | present: HUD-funded governments 50; public foundations and United Ways 97; private foundations 656 |
+| Illinois | present: 83 listed (Illinois NOFO, reading paused), 9 by hand | present: programs 3; counties 1 | present: foundations 28 | present: HUD-funded governments 50; public foundations and United Ways 97; private foundations 656 |
 | Indiana | blocked | missing | present: foundations 73 | present: HUD-funded governments 26; public foundations and United Ways 65; private foundations 323 |
-| Iowa | present: 19 listed (IowaGrants), 5 by hand | missing | present: foundations 34 | present: HUD-funded governments 12; public foundations and United Ways 34; private foundations 318 |
+| Iowa | present: 19 listed (IowaGrants), 3 by hand | missing | present: foundations 34 | present: HUD-funded governments 12; public foundations and United Ways 34; private foundations 318 |
 | Kansas | present: 1 by hand | missing | present: foundations 32 | present: HUD-funded governments 9; public foundations and United Ways 39; private foundations 302 |
 | Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 1 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
@@ -38,26 +38,26 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Missouri | present: 8 listed (Missouri, 3 agencies) | missing | present: foundations 16 | present: HUD-funded governments 16; public foundations and United Ways 45; private foundations 307 |
 | Montana | present: 3 listed (Montana, 1 agency) | missing | present: foundations 18 | present: HUD-funded governments 4; public foundations and United Ways 10; private foundations 119 |
 | Nebraska | blocked | missing | present: foundations 25 | present: HUD-funded governments 4; public foundations and United Ways 23; private foundations 175 |
-| Nevada | blocked | present: programs 1; counties 1 | present: foundations 4 | present: HUD-funded governments 7; public foundations and United Ways 9; private foundations 72 |
+| Nevada | check by hand | missing | present: foundations 4 | present: HUD-funded governments 7; public foundations and United Ways 9; private foundations 72 |
 | New Hampshire | blocked | missing | present: foundations 3 | present: HUD-funded governments 5; public foundations and United Ways 6; private foundations 134 |
 | New Jersey | present: 31 listed (New Jersey) | missing | present: foundations 6 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339 |
 | New Mexico | blocked | missing | present: foundations 8 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
-| New York | present: 36 listed (NY SFS) | missing | present: foundations 43 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
+| New York | present: 36 listed (NY SFS) | missing | present: foundations 43 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 2 |
 | North Carolina | check by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
-| North Dakota | present: 3 listed (North Dakota, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
-| Ohio | present: 14 listed (Ohio), 6 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
+| North Dakota | present: 3 listed (North Dakota, 1 agency, reading paused) | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
+| Ohio | present: 14 listed (Ohio), 1 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
 | Oregon | missing | missing | present: foundations 20 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | missing | missing | present: foundations 39 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
 | Rhode Island | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 1 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 1 |
 | South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
-| Tennessee | present: 12 listed (Tennessee, 1 agency) | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
-| Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 1 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 8 |
+| Tennessee | present: 12 listed (Tennessee, 1 agency, reading paused) | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
+| Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 1 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 7 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
 | Virginia | check by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
-| Washington | present: 12 listed (FundHubWA), 10 by hand | present: programs 4; counties 1 | present: foundations 23 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
+| Washington | present: 12 listed (FundHubWA), 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
 | West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 1 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
 | Wisconsin | blocked | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
 | Wyoming | present: 4 listed (Wyoming, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 1; public foundations and United Ways 4; private foundations 70 |
@@ -75,7 +75,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
 | Delaware | 3 | 3 | 0 | 3 | 0 | 0 | 0 |
 | District of Columbia | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
-| Florida | 67 | 65 | 33 | 32 | 6 | 1 | 2 |
+| Florida | 67 | 65 | 27 | 38 | 6 | 1 | 2 |
 | Georgia | 159 | 139 | 54 | 85 | 33 | 11 | 20 |
 | Hawaii | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | Idaho | 44 | 39 | 0 | 39 | 11 | 5 | 5 |
@@ -94,11 +94,11 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Missouri | 114 | 95 | 0 | 95 | 51 | 16 | 19 |
 | Montana | 56 | 52 | 0 | 52 | 23 | 5 | 4 |
 | Nebraska | 93 | 81 | 0 | 81 | 27 | 9 | 12 |
-| Nevada | 17 | 13 | 1 | 12 | 6 | 4 | 4 |
+| Nevada | 17 | 13 | 0 | 13 | 6 | 4 | 4 |
 | New Hampshire | 10 | 10 | 0 | 10 | 1 | 0 | 0 |
 | New Jersey | 21 | 21 | 0 | 21 | 1 | 0 | 0 |
 | New Mexico | 33 | 33 | 0 | 33 | 9 | 0 | 0 |
-| New York | 62 | 62 | 5 | 57 | 6 | 1 | 0 |
+| New York | 62 | 62 | 2 | 60 | 6 | 1 | 0 |
 | North Carolina | 100 | 99 | 41 | 58 | 8 | 0 | 1 |
 | North Dakota | 53 | 41 | 0 | 41 | 11 | 8 | 12 |
 | Ohio | 88 | 88 | 0 | 88 | 7 | 3 | 0 |
@@ -109,15 +109,15 @@ present means at least one is held, not that the kind is complete. A statewide g
 | South Carolina | 46 | 44 | 7 | 37 | 8 | 3 | 2 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
 | Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
-| Texas | 254 | 230 | 49 | 181 | 83 | 20 | 24 |
+| Texas | 254 | 230 | 48 | 182 | 83 | 20 | 24 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
 | Virginia | 128 | 121 | 40 | 81 | 21 | 5 | 7 |
-| Washington | 39 | 35 | 1 | 34 | 5 | 1 | 4 |
+| Washington | 39 | 35 | 0 | 35 | 5 | 1 | 4 |
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,881 | 420 | 2,461 | 723 | 207 | 253 |
+| **All** | 3,134 | 2,881 | 408 | 2,473 | 723 | 207 | 253 |
 
 ## (c) Counties with no local source
 
@@ -382,12 +382,38 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Alabama, Lamar County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Alabama, statewide or regional: [Walker Area Community Foundation](https://www.wacf.org/). Its privacy, terms and cookie policies are PDFs that weren't opened. Only Ren can lift the hold.
 - Arkansas, statewide or regional: [First Electric Cooperative](https://firstelectric.coop/). Its terms of service bar robots and spiders, and commercial use.
+- California, statewide or regional: [Los Angeles County Justice, Care and Opportunities Department](https://jcod.lacounty.gov/program/care-first-community-investment-cfci-year-5-care-grants/). Its terms take in County policies it doesn't link, which weren't read. Only Ren can lift the hold.
 - Connecticut, statewide or regional: [Connecticut state agency grant pages (portal.ct.gov)](https://portal.ct.gov/). Grant pages were read before one of its linked privacy pages had been. Only Ren can lift the hold.
 - Florida, Charlotte County: [Charlotte County government](https://www.charlottecountyfl.gov/). Its robots.txt keeps ClaudeBot out.
 - Florida, Highlands County: [Highlands County government](https://www.highlandsfl.gov/). Its terms are an unfilled template that restricts reproduction and other use without written permission.
 - Florida, statewide or regional: [Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)](https://www.jaxcf.org/suwannee-valley-community-foundation/). The site's terms bar using it commercially without permission.
 - Florida, statewide or regional: [Community Foundation of North Florida](https://www.cfnf.org/). Its privacy and cookie policies weren't read. Only Ren can lift the hold.
 - Florida, statewide or regional: [Collier County government](https://www.collier.gov/). Division pages were requested before its privacy policy and disclaimer. Only Ren can lift the hold.
+- Florida, statewide or regional: [Juvenile Welfare Board of Pinellas County](https://www.jwbpinellas.org/about/funding-opportunities/). Its terms allow personal, non-commercial use only. Only Ren can lift the hold.
+- Florida, statewide or regional: [Hillsborough County](https://hcfl.gov/HPCG). Its privacy notice names an External Link Policy it doesn't link, which wasn't read. Only Ren can lift the hold.
+- Florida, statewide or regional: [Hillsborough County](https://hcfl.gov/residents/health-care-plan/opioid-use-disorder-resources/opioid-settlement-fund-rfa-information). Its privacy notice names an External Link Policy it doesn't link, which wasn't read. Only Ren can lift the hold.
+- Florida, statewide or regional: [Children's Board of Hillsborough County (Children's Services Council)](https://childrensboard.org/budgeting/revenues-and-expenditures/funding-opportunities). Its robots.txt keeps Claude-Web out. Only Ren can lift the hold.
+- Florida, statewide or regional: [Pinellas County Human Services](https://pinellas.gov/wp-content/uploads/2026/05/FY27-Trust-Fund-Application-Instructions-Final-5.8.26.pdf). Its user agreement says electronic data harvesting that hurts performance may end access. Only Ren can lift the hold.
+- Florida, statewide or regional: [Sarasota County Health and Human Services](https://www.scgov.net/government/health-and-human-services/contracted-human-services). Its robots.txt answered 403. Only Ren can lift the hold.
+- Florida, statewide or regional: [Arts and Cultural Alliance of Sarasota County, for Sarasota County](https://www.sarasotaarts.org/tourist-development-cultural-arts-program/). Its linked privacy policy answers 404, so it wasn't read. Only Ren can lift the hold.
+- Florida, statewide or regional: [Pasco County Opioid Task Force](https://cms1files.revize.com/pasco/Documents/Government/Advisory%20Boards%20And%20Committees/Proposed%20Abatement%20Plan_FINAL%20Draft%20%28Clean%20-%20REVISED%204-16-25%29.pdf). Its robots.txt asks automated visitors to stay out. Only Ren can lift the hold.
+- Florida, statewide or regional: [Polk County Housing and Neighborhood Development](https://www.polkfl.gov/services/housing-and-neighborhood-development/). Its terms bar reproducing or copying any part of the service without written permission. Only Ren can lift the hold.
+- Florida, statewide or regional: [Pinellas County Housing and Community Development Department](https://pinellas.gov/notice-of-funding-availability-nofa-consolidated-submission-for-2026-2027-federal-state-and-local-housing-and-community-development-programs/). Its user agreement says electronic data harvesting that hurts performance may end access. Only Ren can lift the hold.
+- Florida, statewide or regional: [City of Bradenton, Bradenton Police Department](https://www.bradentonpd.com/forfeituregrantprogram). Its robots.txt keeps ClaudeBot out. Only Ren can lift the hold.
+- Florida, statewide or regional: [Pasco County Community Development](https://www.pascocountyfl.gov/services/community_development/index.php). Its legal disclaimer says electronic data harvesting that hurts performance may end access. Only Ren can lift the hold.
+- Florida, statewide or regional: [City of Orlando](https://www.orlando.gov/Our-Government/Get-Involved/Non-Profits-and-Community-Organizations/Community-Investment-Grant). Its robots.txt closes the legal notice, so the terms can't be read. Only Ren can lift the hold.
+- Florida, statewide or regional: [City of Fort Myers, Grants and Special Projects Division](https://www.fortmyers.gov/2155/Arts-Culture-Grant-Program). Its policies say copyright material may not be copied without permission. Only Ren can lift the hold.
+- Florida, statewide or regional: [Citrus County Tourist Development Council and Visitors and Convention Bureau](https://s3.us-east-1.amazonaws.com/crystalriver-2019/images/FY2027-Special-Event-Marketing-Grant.pdf). Its robots.txt answered 403. Only Ren can lift the hold.
+- Florida, statewide or regional: [Gulf Coast Community Foundation](https://gulfcoastcf.org/community-impact/grants/apply). Its privacy policy limits reuse of text to non-commercial or personal use. Only Ren can lift the hold.
+- Florida, statewide or regional: [Florida Department of Education, Bureau of Family and Community Outreach](https://www.fldoe.org/schools/family-community/activities-programs/21st-century-community-learning-center/rfp.stml). Its robots.txt answered 403. Only Ren can lift the hold.
+- Florida, statewide or regional: [Office of the Attorney General, Bureau of Advocacy and Grants Management](https://www.myfloridalegal.com/advocacy-grants). Its robots.txt answered 403. Only Ren can lift the hold.
+- Florida, statewide or regional: [Pinellas County Human Services](https://pinellas.gov/fy2026-27-social-action-funding-application-instructions/). Its user agreement says electronic data harvesting that hurts performance may end access. Only Ren can lift the hold.
+- Florida, statewide or regional: [Juvenile Welfare Board of Pinellas County](https://www.jwbpinellas.org/?p=535). Its terms allow personal, non-commercial use only. Only Ren can lift the hold.
+- Florida, statewide or regional: [United Way Suncoast](https://unitedwaysuncoast.org/event1/summer-care-camp-partner-application-process-nov-16-dec-18/). Its robots.txt keeps ClaudeBot out. Only Ren can lift the hold.
+- Florida, statewide or regional: [United Way of Central Florida](https://uwcf.org/?p=19916). Its terms allow private, personal, non-commercial use only. Only Ren can lift the hold.
+- Florida, statewide or regional: [Heart of Florida United Way](https://www.hfuw.org/our-impact/investments/). Its terms bar using site materials without written permission. Only Ren can lift the hold.
+- Florida, statewide or regional: [Children's Services Council of Broward County](https://www.cscbroward.org/categories/funding-opportunity/sponsorships/). Its website privacy policy is a PDF that wasn't opened. Only Ren can lift the hold.
+- Florida, statewide or regional: [United Way Suncoast application site](https://agency.e-cimpact.com/login.aspx?org=11435F). Its robots.txt can't be read (it redirects to a sign-in page). Only Ren can lift the hold.
 - Georgia, statewide or regional: [Georgia Council for the Arts](https://gaarts.org/). Its robots.txt answered 403, so what it allows can't be confirmed.
 - Georgia, Dade County: [Community Foundation of Greater Chattanooga](https://www.cfgc.org/). Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed.
 - Georgia, Meriwether County: [Diverse Power](https://www.diversepower.com/). Its robots.txt keeps ClaudeBot out.
@@ -396,7 +422,9 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Georgia, statewide or regional: [Meadows New Foundation](https://meadowsnewfoundation.org/). Its privacy and terms buttons lead nowhere without a script, so neither has been read. Only Ren can lift the hold.
 - Georgia, statewide or regional: [Coastal Electric Cooperative](https://coastalelectric.coop/). Its terms were read but its privacy policy wasn't. Only Ren can lift the hold.
 - Georgia, statewide or regional: [Community Foundation of South Georgia](https://cfsga.net/). Its cookie notice links a privacy policy that wasn't read. Only Ren can lift the hold.
+- Illinois, statewide or regional: [Illinois State Library (Illinois Secretary of State)](https://www.ilsos.gov/departments/library/literacy/adultvolunteer.html). Its robots.txt timed out. Only Ren can lift the hold.
 - Iowa, statewide or regional: [Humanities Iowa application site](https://humanitiesiowa.submittable.com/). The site's terms page sits behind a bot check, so it hasn't been read. Only Ren can lift the hold.
+- Iowa, statewide or regional: [Iowa Attorney General (Iowa Department of Justice)](https://www.iowaattorneygeneral.gov/for-crime-victims/grants/victimservices-funding-opportunities). The server dropped the connection on its privacy statement, so it wasn't read. Only Ren can lift the hold.
 - Kentucky, Breckinridge County: [Central Kentucky Community Foundation](https://ckcf4people.org/). Its privacy policy bars links that use its content without written consent.
 - Kentucky, Larue County: [Central Kentucky Community Foundation](https://ckcf4people.org/). Its privacy policy bars links that use its content without written consent.
 - Kentucky, statewide or regional: [United Way of Central Kentucky](https://www.uwcky.org/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
@@ -405,9 +433,16 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Louisiana, St. Helena County: [DEMCO](https://demco.org/). Its terms bar robots and data mining, commercial use and deep links.
 - Missouri, statewide or regional: [Community Foundation of the Ozarks](https://www.cfozarks.org/). Its terms bar linking to or using the site without written permission.
 - Missouri, statewide or regional: [United Way of the Ozarks](https://uwozarks.com/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
+- Nevada, statewide or regional: [Clark County Social Service](https://www.clarkcountynv.gov/residents/assistance_programs/outside-agency-grant). Its policy links appear only by script, so none was read. Only Ren can lift the hold.
+- New York, statewide or regional: [New York City Council](https://council.nyc.gov/budget/fy2027-discretionary-funding-expense-application-filing-period/). Its privacy statement points to the nyc.gov policy, which wasn't read (nyc.gov robots.txt answered 403). Only Ren can lift the hold.
 - North Carolina, statewide or regional: [North Carolina state agencies (nc.gov)](https://www.nc.gov/). The nc.gov terms allow copying for non-commercial use only.
 - North Carolina, statewide or regional: [North Carolina Humanities](https://nchumanities.org/). A grant page was requested in the same step as its privacy policy. Only Ren can lift the hold.
 - North Carolina, statewide or regional: [Community Foundation of the Dan River Region](https://www.cfdrr.org/). One of its linked privacy policies wasn't read, and a grant page was requested in the same step as the other. Only Ren can lift the hold.
+- North Dakota, statewide or regional: [North Dakota Council on the Arts](https://www.arts.nd.gov/grants). A linked nd.gov policy page was read after the grant pages. Only Ren can lift the hold.
+- Ohio, statewide or regional: [Ohio Commission on Minority Health](https://mih.ohio.gov/grant-opportunities/public-funding-notices-and-current-grant-opportunities). Its home page answers 404, so its policy links couldn't be found. Only Ren can lift the hold.
+- Ohio, statewide or regional: [Ohio Commission on Minority Health](https://mih.ohio.gov/grant-opportunities/annual-grants). Its home page answers 404, so its policy links couldn't be found. Only Ren can lift the hold.
+- Ohio, statewide or regional: [Ohio History Connection](https://www.ohiohistory.org/preserving-ohio/ohio-history-fund-grant/apply-for-a-grant/). Its robots.txt keeps ClaudeBot out. Only Ren can lift the hold.
+- Ohio, statewide or regional: [Ohio Attorney General, Crime Victim Services Section](https://www.ohioattorneygeneral.gov/Individuals-and-Families/Victims/VOCA-SVAA-Grants-for-Advocates). Its only privacy statement is a PDF that wasn't read. Only Ren can lift the hold.
 - Oklahoma, statewide or regional: [Oklahoma City Community Foundation (Carolyn Watson Rural Oklahoma Community Foundation)](https://occf.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
@@ -415,13 +450,28 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - South Carolina, statewide or regional: [Coastal Community Foundation](https://coastalcommunityfoundation.org/). A grant page was requested in the same step as its privacy policy. Only Ren can lift the hold.
 - South Carolina, statewide or regional: [Little River Electric Cooperative](https://lreci.coop/). A grant page was requested before its privacy policy. Only Ren can lift the hold.
 - Tennessee, statewide or regional: [Community Foundation of Middle Tennessee](https://www.cfmt.org/). Its terms bar reproducing its content and allow personal, non-commercial use only.
+- Tennessee, statewide or regional: [Tennessee Arts Commission](https://tnartscommission.org/grants/). The tn.gov privacy statement its policy points to was never read. Only Ren can lift the hold.
 - Texas, statewide or regional: [South Plains Electric Cooperative](https://www.spec.coop/). Its terms bar reusing its content for commercial purposes without written permission.
 - Texas, statewide or regional: [Lower Colorado River Authority](https://www.lcra.org/). Its terms bar robots and spiders, and commercial use.
 - Texas, statewide or regional: [Permian Basin Area Foundation](https://pbaf.org/). Its privacy policy shows only through a script, so it couldn't be read.
 - Texas, statewide or regional: [Wichita Falls Area Community Foundation](https://www.wfacf.org/). Its privacy policy is a PDF that wasn't opened, and its terms links lead nowhere.
 - Texas, statewide or regional: [Community Foundation of West Texas](https://www.cfwtx.org/). Its privacy policy is a .doc file that was never requested, so it hasn't been read.
 - Texas, statewide or regional: [Rio Grande Electric Cooperative](https://www.riogrande.coop/). Its terms were read but its privacy policy wasn't. Only Ren can lift the hold.
+- Texas, statewide or regional: [City of Dallas Office of Arts and Culture](https://dallascityhall.com/departments/arts-culture/Pages/artsactivate.aspx). Its policy links appear only by script, so none was read. Only Ren can lift the hold.
 - Virginia, statewide or regional: [Community Foundation for a Greater Richmond (River Counties and other affiliates)](https://cfrichmond.org/). Its terms bar robots and spiders, and commercial use.
 - Virginia, statewide or regional: [Centra community health grants](https://centrahealth.com/). Its robots.txt answered 403.
 - Virginia, statewide or regional: [Virginia Humanities](https://virginiahumanities.org/). It says it follows the University of Virginia's privacy policy, which wasn't read. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Community Jobs program](https://www.commerce.wa.gov/funding/commerce-workfirst-service-providers/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Behavioral Health Facilities program](https://www.commerce.wa.gov/funding/the-behavioral-health-facilities-bhf-closure-prevention-program-is-now-accepting-applications-for-capital-projects-to-preserve-behavioral-health-facilities-through-critical-repairs-or-upgrades-nece/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Community Capital Facilities](https://www.commerce.wa.gov/capital-facilities/bcf/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Community Capital Facilities](https://www.commerce.wa.gov/capital-facilities/yrf/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Community Capital Facilities](https://www.commerce.wa.gov/capital-facilities/bfa/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Office of Crime Victims Advocacy (OCVA)](https://www.commerce.wa.gov/ocva/ocva-funding/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Arts Commission (ArtsWA)](https://www.arts.wa.gov/aie-project-grant/). Its agency policies say to ask its webmaster before using any content. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Arts Commission (ArtsWA)](https://www.arts.wa.gov/grants-to-organizations/). Its agency policies say to ask its webmaster before using any content. Only Ren can lift the hold.
+- Washington, statewide or regional: [Washington State Department of Commerce, Community Capacity Initiative](https://www.commerce.wa.gov/cci/). Its conditions of use bar exploiting its information for commercial purposes. Only Ren can lift the hold.
+- Washington, statewide or regional: [4Culture (King County's cultural funding agency)](https://www.4culture.org/grants/art-projects/). Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read. Only Ren can lift the hold.
+- Washington, statewide or regional: [4Culture (King County's cultural funding agency)](https://www.4culture.org/grants/heritage-projects/). Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read. Only Ren can lift the hold.
+- Washington, statewide or regional: [4Culture (King County's cultural funding agency)](https://www.4culture.org/grants/open-4culture/). Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read. Only Ren can lift the hold.
+- Washington, statewide or regional: [4Culture (King County's cultural funding agency)](https://www.4culture.org/grants/project-development/). Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read. Only Ren can lift the hold.
 - West Virginia, statewide or regional: [Greenbrier Valley Community Foundation](https://gvfoundation.org/). Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold.

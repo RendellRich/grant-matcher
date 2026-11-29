@@ -12,6 +12,9 @@ statewide tn.gov statement that isn't requested, since tn.gov turns scripts away
 
 Records use the same fields as Ohio's (grantmatch/ohio.py), so the same scorer reads them.
 
+While the registry marks the state "paused" (grantmatch/states.py), the command asks the agency nothing and
+republishes its last published files unchanged (illinois.keep_published), old date and all.
+
 Run:  python -m grantmatch.tennessee --out data/tennessee.json.gz [--skipped build/skipped-tennessee.json.gz]
       add --dir <folder> to read saved copies (grants.html and one <last part of the program's address>.html each)
 """
@@ -23,8 +26,9 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-from . import webpages
+from . import illinois, webpages
 from .minnesota import _lines
+from .states import STATES
 
 LIST = "https://tnartscommission.org/grants/"
 AGENCY = "Tennessee Arts Commission"
@@ -185,6 +189,9 @@ def build_records(rows: list[dict], today: str | None = None, skips: list[dict] 
 
 
 def build(out: Path, skipped_out: Path | None = None, saved: Path | None = None) -> int:
+    if STATES["TN"].get("paused") and not saved:  # held: republish the last files, ask the agency nothing
+        return illinois.keep_published(out, skipped_out, "TN")
+
     def read_saved(name: str) -> str:
         return (saved / f"{name}.html").read_text(encoding="utf-8", errors="replace")
 

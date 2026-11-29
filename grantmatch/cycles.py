@@ -46,7 +46,7 @@ TOKEN = "grant-matcher"  # the name robots.txt rules would use for this crawler
 ANTHROPIC_AGENTS = ("ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai")
 # Hosts whose terms forbid automated reading or commercial reuse (Grant Matcher is a paid product), or whose terms
 # can't be read to find out. robots.txt doesn't say this, so the list is kept by hand: add a host with its reason
-# when a terms page says so. A host covers its subdomains. Last reviewed November 28, 2026.
+# when a terms page says so. A host covers its subdomains. Last reviewed November 29, 2026.
 BLOCKED_HOSTS = {
     "surveymonkey.com": "its Acceptable Uses Policy bars automated extraction without written permission",
     "eunasolutions.com": "the Euna Supplier Network terms bar screen scraping without a license",
@@ -103,6 +103,42 @@ BLOCKED_HOSTS = {
     "lreci.coop": "held: a grant page was asked for before its privacy policy; only Ren can lift the hold",
     "riogrande.coop": "held: its privacy policy was not read; only Ren can lift the hold",
     "virginiahumanities.org": "held: the University of Virginia privacy policy it follows was not read; only Ren can lift the hold",
+    # Second policy pass, November 29, 2026 (docs/policy-scan.md): a bar, a policy not read, or a refusal.
+    "arts.wa.gov": "held: its agency policies say to ask its webmaster before using any content; only Ren can lift the hold",
+    "commerce.wa.gov": "held: its conditions of use bar exploiting its information for commercial purposes; only Ren can lift the hold",
+    "fortmyers.gov": "held: its policies say copyright material may not be copied without permission; only Ren can lift the hold",
+    "gulfcoastcf.org": "held: its privacy policy limits reuse of text to non-commercial or personal use; only Ren can lift the hold",
+    "hfuw.org": "held: its terms bar using site materials without written permission; only Ren can lift the hold",
+    "jwbpinellas.org": "held: its terms allow personal, non-commercial use only; only Ren can lift the hold",
+    "polkfl.gov": "held: its terms bar reproducing or copying any part of the service without written permission; only Ren can lift the hold",
+    "uwcf.org": "held: its terms allow private, personal, non-commercial use only; only Ren can lift the hold",
+    "pinellas.gov": "held: its user agreement says electronic data harvesting that hurts performance may end access; only Ren can lift the hold",
+    "pascocountyfl.gov": "held: its legal disclaimer says electronic data harvesting that hurts performance may end access; only Ren can lift the hold",
+    "4culture.org": "held: its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read; only Ren can lift the hold",
+    "clarkcountynv.gov": "held: its policy links appear only by script, so none was read; only Ren can lift the hold",
+    "council.nyc.gov": "held: its privacy statement points to the nyc.gov policy, which wasn't read (nyc.gov robots.txt answered 403); only Ren can lift the hold",
+    "cscbroward.org": "held: its website privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
+    "dallascityhall.com": "held: its policy links appear only by script, so none was read; only Ren can lift the hold",
+    "hcfl.gov": "held: its privacy notice names an External Link Policy it doesn't link, which wasn't read; only Ren can lift the hold",
+    "iowaattorneygeneral.gov": "held: the server dropped the connection on its privacy statement, so it wasn't read; only Ren can lift the hold",
+    "jcod.lacounty.gov": "held: its terms take in County policies it doesn't link, which weren't read; only Ren can lift the hold",
+    "mih.ohio.gov": "held: its home page answers 404, so its policy links couldn't be found; only Ren can lift the hold",
+    "ohioattorneygeneral.gov": "held: its only privacy statement is a PDF that wasn't read; only Ren can lift the hold",
+    "sarasotaarts.org": "held: its linked privacy policy answers 404, so it wasn't read; only Ren can lift the hold",
+    "agency.e-cimpact.com": "held: its robots.txt can't be read (it redirects to a sign-in page); only Ren can lift the hold",
+    "bradentonpd.com": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "childrensboard.org": "held: its robots.txt keeps Claude-Web out; only Ren can lift the hold",
+    "cms1files.revize.com": "held: its robots.txt asks automated visitors to stay out; only Ren can lift the hold",
+    "fldoe.org": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "ilsos.gov": "held: its robots.txt timed out; only Ren can lift the hold",
+    "myfloridalegal.com": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "scgov.net": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "s3.us-east-1.amazonaws.com": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "ohiohistory.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "unitedwaysuncoast.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "orlando.gov": "held: its robots.txt closes the legal notice, so the terms can't be read; only Ren can lift the hold",
+    "arts.nd.gov": "held: a linked nd.gov policy page was read after the grant pages; only Ren can lift the hold",
+    "tnartscommission.org": "held: the tn.gov privacy statement its policy points to was never read; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable

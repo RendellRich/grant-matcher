@@ -35,7 +35,7 @@ arkansas.py, kentucky.py, maryland.py, missouri.py, montana.py, northdakota.py, 
 that requires its own words wherever its listings show goes in web/src/disclaimers.json (Missouri).
 
 To pause a built state's reads, give its entry "paused": {"why": ..., "hosts": [...]}. Nothing then asks those hosts for
-anything: the adapter republishes its last published files unchanged (grantmatch/illinois.py), the page watch, the
+anything: the adapter republishes its last published files unchanged (illinois.keep_published), the page watch, the
 freshness check and the website check treat the hosts as off limits without a request (cycles.off_limits), the data
 keeps its old date, and the state's tab says reading is paused (export_web.py). Remove the key to resume.
 """
@@ -156,7 +156,9 @@ STATES: dict[str, dict] = {
     "ND": {"status": "built", "source": "North Dakota Council on the Arts pages only (one agency, not a statewide list)",
            "file": "northdakota", "catalog": "North Dakota, 1 agency", "module": "northdakota",
            "report": "North Dakota Council on the Arts", "refresh": None, "in_skip_report": False,
-           "pages": ["https://www.arts.nd.gov/grants"]},
+           "pages": ["https://www.arts.nd.gov/grants"],
+           # Paused and held 2026-11-29 (docs/policy-scan.md): only Ren lifts it, with cycles.BLOCKED_HOSTS.
+           "paused": {"why": "while this project has a hold on the agency's website", "hosts": ["arts.nd.gov"]}},
     "OH": {"status": "built", "source": "Ohio Grants Partnership", "file": "ohio", "catalog": "Ohio", "module": "ohio",
            "report": "Ohio Grants Partnership", "refresh": "daily",
            "pages": ["https://grants.ohio.gov/funding-opportunities/find-current-opportunities"]},
@@ -174,7 +176,9 @@ STATES: dict[str, dict] = {
     "TN": {"status": "built", "source": "Tennessee Arts Commission grant pages only (one agency, not a statewide list)",
            "file": "tennessee", "catalog": "Tennessee, 1 agency", "module": "tennessee",
            "report": "Tennessee Arts Commission", "refresh": None, "in_skip_report": False,
-           "pages": ["https://tnartscommission.org/grants/"]},
+           "pages": ["https://tnartscommission.org/grants/"],
+           # Paused and held 2026-11-29 (docs/policy-scan.md): only Ren lifts it, with cycles.BLOCKED_HOSTS.
+           "paused": {"why": "while this project has a hold on the agency's website", "hosts": ["tnartscommission.org"]}},
     "TX": {"status": "blocked",
            "source": "txsmartbuy.gov robots.txt disallows all crawlers; no usable terms were confirmed for the eGrants page"},
     "UT": {"status": "html",

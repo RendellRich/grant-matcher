@@ -221,5 +221,5 @@ def test_the_export_marks_the_paused_state_and_keeps_its_data_date(tmp_path, mon
     monkeypatch.setattr(sys, "argv", ["export_web", str(tmp_path), "--local"])
     export_web.main()
     info = json.loads((tmp_path / "meta.json").read_text(encoding="utf-8"))["programs"]
-    assert info["IL"]["paused"] is True and info["IL"]["updated"] == FETCHED
+    assert info["IL"]["paused"] == "pending the state's written OK" and info["IL"]["updated"] == FETCHED
     assert not [s for s, i in info.items() if s != "IL" and "paused" in i]

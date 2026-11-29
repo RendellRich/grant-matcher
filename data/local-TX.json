@@ -98,31 +98,6 @@
    "checked": "2026-11-25"
   },
   {
-   "slug": "dallas-artsactivate-2027-r3",
-   "title": "ArtsActivate 2027, Round 3",
-   "agency": "City of Dallas Office of Arts and Culture",
-   "level": "City",
-   "counties": [
-    "Dallas"
-   ],
-   "area": "Dallas",
-   "places": [
-    "Dallas"
-   ],
-   "objectives": "Project-based cultural funding; each proposal needs a public event.",
-   "who": "Nonprofit arts and cultural organizations, social service organizations, individual artists, artist collectives and other eligible nonprofits.",
-   "requires_501c3": null,
-   "application": "Apply through the portal linked on the page.",
-   "award": "Not stated on the page.",
-   "opens": "2027-02-09",
-   "closes": "2027-03-01",
-   "deadlines": "Round 3 opens February 9, 2027 and closes March 1, 2027.",
-   "subjects": "Arts; Culture",
-   "url": "https://dallascityhall.com/departments/arts-culture/Pages/artsactivate.aspx",
-   "source_note": "The guidelines weren't read (their host's robots.txt can't be read), so check them for matching funds and tax status rules.",
-   "checked": "2026-11-25"
-  },
-  {
    "slug": "tarrant-cdbg-ps-py2027",
    "title": "CDBG Public Service Projects (PY2027)",
    "agency": "Tarrant County Community Development",

@@ -66,6 +66,9 @@ def test_a_page_off_limits_is_not_read(tmp_path, monkeypatch):
     assert done == [c for c in CODES if c != "MN"] and "ClaudeBot" in failed["MN"]
     assert not (tmp_path / "minnesota.json.gz").exists()
     for code in CODES:  # every address an adapter reads is checked first
+        if states.STATES[code].get("paused"):  # held: nothing is read, so nothing is checked or asked
+            assert not [u for u in asked if states.paused_host(u)]
+            continue
         module = importlib.import_module(f"grantmatch.{states.STATES[code]['module']}")
         for attr in refresh_states.ADDRESSES:
             if hasattr(module, attr):
