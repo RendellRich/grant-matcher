@@ -41,6 +41,8 @@ These entries were already in the lists. Their pages can't be rechecked automati
 
 Ren's decision, 2026-11-25: these entries stay. The weekly freshness report names each one under "Check by hand" so a person rechecks it in a browser ([freshness.md](freshness.md)).
 
+**Since November 29** every entry in this table has been removed and its site held ([policy-scan.md](policy-scan.md)). The table is the record of November 25; the pages are now check-by-hand links.
+
 The weekly website check also stops reading these, so a website status it recorded before (for example "applications are open") drops off at its next run. For a program with no dates, that can move it to "Between rounds".
 
 One more was in this table until the November 28 policy scan removed it: the Humanities Iowa mini grants, whose application site's terms can't be confirmed ([policy-scan.md](policy-scan.md)).
@@ -89,6 +91,8 @@ How a place is matched: the card says "Funds work in <area>" when one of the pro
 | `local-TX.json` (8) | Houston Arts Alliance (4); Dallas ArtsActivate; Tarrant County CDBG and ESG; San Antonio arts operating grants |
 | `local-WA.json` (+4) | 4Culture (King County) |
 
+**Since November 29** the Nevada file, the Broward and Dallas entries, the 4Culture and Care First entries and the City Council entry named above are removed ([policy-scan.md](policy-scan.md)).
+
 **The seven held Florida entries** were loaded on 2026-11-25, on Ren's approval, after each was rechecked against its live page and guidelines with the crawling rule. All seven were still supported; none was dropped. What the recheck changed:
 
 - **Tax status.** All seven had said no 501(c)(3) was needed, which was wrong. Cultural Advancement, Cultural Development and the Broward sponsorships require it (`true`). Community Grants, Developing Arts in Neighborhoods, Festivals and Hannibal Cox allow a fiscal agent or another 501(c) type, or ask only for a Florida not-for-profit (`null`).
@@ -136,30 +140,30 @@ The list of counties is the research's; the population order was not rechecked. 
 
 | County | Loaded | Notes |
 |---|---|---|
-| Los Angeles, CA | 3 | County arts and justice grants |
+| Los Angeles, CA | 2 | County arts grants |
 | Cook, IL | 3 | County programs |
 | Harris, TX | 4 | City of Houston arts only; no county program |
 | Maricopa, AZ | 3 | County programs |
 | San Diego, CA | 0 | Not read: sandiegocounty.gov timed out, robots.txt included |
 | Orange, CA | 0 | None found on the county pages looked at |
 | Miami-Dade, FL | 6 | County Cultural Affairs grants |
-| Dallas, TX | 1 | City of Dallas arts only |
-| Kings, NY | 2 | City Council and Borough President |
+| Dallas, TX | 0 | City of Dallas entry removed; its site is held |
+| Kings, NY | 1 | Borough President; the City Council's site is held |
 | Riverside, CA | 0 | Blocked: rivco.gov robots.txt keeps out ClaudeBot |
-| Clark, NV | 1 | County program |
-| Queens, NY | 2 | City Council and Borough President |
-| King, WA | 4 | 4Culture; kingcounty.gov is blocked by its terms |
+| Clark, NV | 0 | The county program was removed; its site is held |
+| Queens, NY | 1 | Borough President; the City Council's site is held |
+| King, WA | 0 | 4Culture's site is held; kingcounty.gov is blocked by its terms |
 | San Bernardino, CA | 1 | County CDBG |
 | Tarrant, TX | 2 | County programs |
 | Bexar, TX | 1 | City of San Antonio only; bexar.org answered with a bot check |
-| Broward, FL | 1 | Children's Services Council sponsorships; broward.org robots.txt keeps out ClaudeBot |
+| Broward, FL | 0 | The Children's Services Council's site is held; broward.org robots.txt keeps out ClaudeBot |
 | Santa Clara, CA | 0 | Blocked: the county's sites answer with a bot check |
 | Wayne, MI | 0 | Blocked for Detroit by its terms; no county nonprofit grant found |
 | Alameda, CA | 1 | County arts |
-| New York, NY | 1 | City Council |
+| New York, NY | 0 | The City Council's site is held |
 | Middlesex, MA | 0 | Blocked for Cambridge by its terms; no county program page found |
 | Sacramento, CA | 1 | County program |
-| Hillsborough, FL | 11 | Already in `local-FL.json`; 2 of them can no longer be rechecked automatically |
+| Hillsborough, FL | 6 | Already in `local-FL.json` |
 | Philadelphia, PA | 2 | Philadelphia Cultural Fund; phila.gov is blocked by its terms |
 
 San Diego, Orange, Riverside, Santa Clara, Bexar and the other "not read" notes come from the research and were not tried again. This is what one pass found, not a full inventory of any county: library, parks, tourism, opioid settlement, senior services and city CDBG rounds are mostly unswept.
@@ -173,32 +177,31 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Alabama | 5 | 1 | 4 | 30 counties |
 | Arizona | 3 | 0 | 3 | Maricopa 3 |
 | Arkansas | 3 | 0 | 3 | 12 counties |
-| California | 6 | 0 | 6 | Los Angeles 3, Alameda 1, Sacramento 1, San Bernardino 1 |
-| Florida | 65 | 7 | 58 | 33 counties |
+| California | 5 | 0 | 5 | Los Angeles 2, Alameda 1, Sacramento 1, San Bernardino 1 |
+| Florida | 39 | 5 | 34 | 27 counties |
 | Georgia | 7 | 1 | 6 | 54 counties |
-| Illinois | 13 | 10 | 3 | Cook 3 |
-| Iowa | 5 | 5 | 0 | none |
+| Illinois | 12 | 9 | 3 | Cook 3 |
+| Iowa | 3 | 3 | 0 | none |
 | Kansas | 1 | 1 | 0 | none |
 | Kentucky | 5 | 0 | 5 | 29 counties |
 | Louisiana | 3 | 1 | 2 | 20 counties |
 | Massachusetts | 11 | 11 | 0 | none |
 | Mississippi | 8 | 3 | 5 | 43 counties |
-| Nevada | 1 | 0 | 1 | Clark 1 |
-| New York | 3 | 0 | 3 | Kings 2, Queens 2, Bronx 1, New York 1, Richmond 1 |
+| New York | 2 | 0 | 2 | Kings 1, Queens 1 |
 | North Carolina | 1 | 0 | 1 | 41 counties |
-| Ohio | 6 | 6 | 0 | none |
+| Ohio | 1 | 1 | 0 | none |
 | Oklahoma | 3 | 1 | 2 | 11 counties |
 | Pennsylvania | 2 | 0 | 2 | Philadelphia 2 |
 | South Carolina | 3 | 1 | 2 | Beaufort 1, Cherokee 1, Colleton 1, Hampton 1, Jasper 1, Spartanburg 1, Union 1 |
 | Tennessee | 4 | 0 | 4 | 31 counties |
-| Texas | 12 | 1 | 11 | 49 counties |
+| Texas | 11 | 1 | 10 | 48 counties |
 | Virginia | 4 | 0 | 4 | 40 counties |
-| Washington | 14 | 10 | 4 | King 4 |
+| Washington | 1 | 1 | 0 | none |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
 
-Iowa, Kansas, Massachusetts and Ohio have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
+Iowa, Kansas, Massachusetts, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona, Nevada and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina and Texas have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's and Virginia's lists get the same tab and note, though since the November 28 policy scan neither holds a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina and Texas have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's and Virginia's lists get the same tab and note, though since the November 28 policy scan neither holds a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -321,7 +324,7 @@ The first batch of the 50-state job: every county in these five states with no l
 
 **Counties still without a source: 6** (Bibb and Lamar, Alabama; Candler, Dade, Meriwether and Wayne, Georgia), each with its reason in `data/county-notes.json`. Florida, South Carolina and North Carolina have none left. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
 
-**After the policy scan (November 28).** 12 of the 30 were removed, because their site's policy was not read, or not read in time ([policy-scan.md](policy-scan.md)): 18 remain (Florida 2, Georgia 7, Alabama 5, South Carolina 3, North Carolina 1; 3 statewide). Counties without a source in these five states: 28 (Florida 2, Georgia 20, Alabama 3, South Carolina 2, North Carolina 1), not 6.
+**After the policy scan (November 28; later removals are in [policy-scan.md](policy-scan.md)).** 12 of the 30 were removed, because their site's policy was not read, or not read in time ([policy-scan.md](policy-scan.md)): 18 remain (Florida 2, Georgia 7, Alabama 5, South Carolina 3, North Carolina 1; 3 statewide). Counties without a source in these five states: 28 (Florida 2, Georgia 20, Alabama 3, South Carolina 2, North Carolina 1), not 6.
 
 **Not entered, though looked at:**
 

@@ -32,6 +32,7 @@ from urllib.parse import parse_qs, urljoin, urlparse
 
 import requests
 
+from .display import STATE_NAMES
 from .export_web import LOCAL, RELEASE
 from .states import STATES, paused_host
 
@@ -289,20 +290,21 @@ def published(name: str) -> bytes | None:
     return path.read_bytes() if path.exists() else None
 
 
-def keep_published(out: Path, skipped_out: Path | None = None) -> int:
-    """The paused refresh: write the last published files unchanged, old fetched_at and all. Nothing is written
+def keep_published(out: Path, skipped_out: Path | None = None, state: str = "IL") -> int:
+    """The paused refresh, for Illinois or another paused state: write the last published files unchanged, old fetched_at and all. Nothing is written
     unless every file the job uploads could be had."""
-    raw = published("illinois.json.gz")
+    file, name = STATES[state]["file"], STATE_NAMES[state]
+    raw = published(f"{file}.json.gz")
     if not raw:
-        raise RuntimeError("Illinois reads are paused and there is no published illinois.json.gz to keep")
+        raise RuntimeError(f"{name} reads are paused and there is no published {file}.json.gz to keep")
     payload = json.loads(gzip.decompress(raw))
     if not payload.get("programs") or not payload.get("fetched_at"):
-        raise RuntimeError("The published illinois.json.gz holds no calls or no date; leaving the release as it is")
-    skipped = published("skipped-illinois.json.gz") if skipped_out is not None else None
+        raise RuntimeError(f"The published {file}.json.gz holds no calls or no date; leaving the release as it is")
+    skipped = published(f"skipped-{file}.json.gz") if skipped_out is not None else None
     if skipped is not None:  # a cut-off or wrong file must not replace the release's copy
         listed = json.loads(gzip.decompress(skipped))
         if not (isinstance(listed, dict) and isinstance(listed.get("rows"), list)):
-            raise RuntimeError("The published skipped-illinois.json.gz isn't a skipped list; leaving the release as it is")
+            raise RuntimeError(f"The published skipped-{file}.json.gz isn't a skipped list; leaving the release as it is")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(raw)
     if skipped_out is not None:
@@ -312,7 +314,7 @@ def keep_published(out: Path, skipped_out: Path | None = None) -> int:
         else:  # none was ever published, so an empty list replaces nothing
             from .fetch import write_skips
             write_skips(skipped_out, [])
-    print(f"Illinois reads are paused {STATES['IL']['paused']['why']}: nothing was asked of an Illinois host. "
+    print(f"{name} reads are paused {STATES[state]['paused']['why']}: nothing was asked of its hosts. "
           f"Kept the {len(payload['programs'])} calls read {payload['fetched_at']} in {out}")
     return len(payload["programs"])
 

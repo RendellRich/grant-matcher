@@ -203,11 +203,19 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
     # the policy scan of November 28 (docs/policy-scan.md)
     "wacf.org", "plantersemc.com", "cfnf.org", "ngcf.org", "meadowsnewfoundation.org", "coastalelectric.coop",
     "riogrande.coop", "cfsga.net", "cfdrr.org", "coastalcommunityfoundation.org", "nchumanities.org", "lreci.coop",
-    "collier.gov", "portal.ct.gov", "virginiahumanities.org"])
+    "collier.gov", "portal.ct.gov", "virginiahumanities.org",
+    # the second policy pass of November 29 (docs/policy-scan.md)
+    "arts.wa.gov", "commerce.wa.gov", "fortmyers.gov", "gulfcoastcf.org", "hfuw.org", "jwbpinellas.org",
+    "polkfl.gov", "uwcf.org", "pinellas.gov", "pascocountyfl.gov", "4culture.org", "clarkcountynv.gov",
+    "council.nyc.gov", "cscbroward.org", "dallascityhall.com", "hcfl.gov", "iowaattorneygeneral.gov",
+    "jcod.lacounty.gov", "mih.ohio.gov", "ohioattorneygeneral.gov", "sarasotaarts.org", "agency.e-cimpact.com",
+    "bradentonpd.com", "childrensboard.org", "cms1files.revize.com", "fldoe.org", "ilsos.gov", "myfloridalegal.com",
+    "scgov.net", "s3.us-east-1.amazonaws.com", "ohiohistory.org", "unitedwaysuncoast.org", "orlando.gov",
+    "arts.nd.gov", "tnartscommission.org"])
 def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
     robots(monkeypatch, "")  # fails the test if anything is requested
     for url in (f"https://{host}/grants", f"https://www.{host}/grants"):
-        assert "only Ren can lift the hold" in cycles.off_limits(url)
+        assert "only Ren can lift the hold" in cycles.blocked_by_terms(url) and cycles.off_limits(url)
     for path in local.LOCAL.glob("local-??.json"):
         for e in json.loads(path.read_text(encoding="utf-8"))["programs"]:
             for url in filter(None, (e.get("url"), e.get("web"))):

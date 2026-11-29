@@ -239,7 +239,7 @@ def test_every_county_and_city_file_is_clean():
     import re
     from grantmatch import cycles
     email = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-    for st in ("AZ", "CA", "NV", "NY", "PA", "TX", "IL", "WA"):
+    for st in ("AZ", "CA", "NY", "PA", "TX", "IL"):
         rows = [r for r in local.load(state=st) if r["level"] != "State"]
         assert rows, st
         for r in rows:
@@ -259,8 +259,9 @@ def test_the_seven_rechecked_florida_entries_are_loaded_with_what_their_guidelin
 
     assert not (Path(local.LOCAL) / "pending").exists()
     records = {r["id"]: r for r in local.load()}
-    new = {i: r for i, r in records.items() if "miami-dade-" in i or i == "local-broward-csc-sponsorships"}
-    assert len(new) == 7
+    # the seventh, Broward's sponsorships, was removed in the second policy pass (docs/policy-scan.md)
+    new = {i: r for i, r in records.items() if "miami-dade-" in i}
+    assert len(new) == 6
     assert {i: r["requires_501c3"] for i, r in new.items()} == {
         "local-miami-dade-community-grants": None,        # a 501(c)(3) fiscal agent or another 501(c) type will do
         "local-miami-dade-cultural-advancement": True,
@@ -268,17 +269,15 @@ def test_the_seven_rechecked_florida_entries_are_loaded_with_what_their_guidelin
         "local-miami-dade-developing-arts": None,         # not-for-profit, or through a fiscal agent
         "local-miami-dade-festivals-events": None,        # other 501(c) types case by case
         "local-miami-dade-hannibal-cox": None,            # other 501(c) types case by case
-        "local-broward-csc-sponsorships": True,
     }
-    assert all(r["match"].startswith("100%") for i, r in new.items() if "miami-dade-" in i)
-    assert "match" not in new["local-broward-csc-sponsorships"]  # its pages don't state one
+    assert all(r["match"].startswith("100%") for r in new.values())
     assert [i for i, r in records.items() if r.get("by_invitation")] == ["local-miami-dade-cultural-advancement"]
     assert local.check(entry(by_invitation="yes"), COUNTIES) == ["by_invitation must be true or false"]
     assert "by_invitation" not in local.to_record(entry(by_invitation=False), COUNTIES)
     cg = new["local-miami-dade-community-grants"]
     assert (cg["opens"], cg["closes"]) == ("2027-01-22", "2027-02-18")  # not open on the day it was checked
     day = date(2026, 11, 25)
-    assert not rank_more.between_rounds(cg, day) and not rank_more.between_rounds(new["local-broward-csc-sponsorships"], day)
+    assert not rank_more.between_rounds(cg, day)
     assert rank_more.between_rounds(new["local-miami-dade-cultural-advancement"], day)
     email = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
     for r in new.values():
@@ -300,8 +299,8 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
-    # CA, IL, NY and WA have their own adapters
-    states = ["AL", "AZ", "GA", "KS", "LA", "MA", "MS", "NC", "NV", "OK", "PA", "SC", "TX", "VA"]
+    # CA, IL, NY and WA have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
+    states = ["AL", "AZ", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TX", "VA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
@@ -323,10 +322,13 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
 def test_a_built_states_hand_kept_programs_join_its_tab():
     from grantmatch import export_web
-    for st, n in (("IL", 3), ("WA", 4), ("CA", 6), ("NY", 3)):
+    for st, n in (("IL", 3), ("CA", 5), ("NY", 2)):
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert not export_web.has_local(export_web.hand_kept("OH"))
+    # King County's programs were removed (docs/policy-scan.md): Washington's one entry is a state call
+    assert export_web.hand_kept("WA") and not export_web.has_local(export_web.hand_kept("WA"))
+    assert export_web.hand_kept("NV") == [] and "NV" not in local.states()
 
 
 def test_a_required_match_costs_points_when_you_cant_cost_share():

@@ -1284,7 +1284,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           <ul>
             <li>Iowa applications go through <a href="https://www.iowagrants.gov" target="_blank" rel="noopener">IowaGrants.gov</a>. Register for an account well before the deadline.</li>
             <li>Iowa's listing doesn't say who may apply, so it is read from each description. When a grant says "read the notice", check the RFP before you start.</li>
-            <li>Programs that apply outside IowaGrants, such as the Iowa Arts Council's grants and the Attorney General's opioid settlement grants, are entered by hand from each program's page, with the date they were checked.</li>
+            <li>Programs that apply outside IowaGrants, such as the Iowa Arts Council's grants and the State Historical Society's Historical Resource Development Program, are entered by hand from each program's page, with the date they were checked.</li>
           </ul>
         </>
       ) : null}
@@ -1294,7 +1294,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           <ul>
             <li>Most Ohio state grants are applied for through the Ohio Grants Portal with an OH|ID account. Create one at <a href="https://ohid.ohio.gov" target="_blank" rel="noopener">ohid.ohio.gov</a> before the deadline week.</li>
             <li>Each opportunity has its own window and rules. Open the opportunity from each grant for the current version.</li>
-            <li>Programs that don't post to the state's list, such as the Commission on Minority Health's grants, the Attorney General's crime victim funds and the Ohio History Fund, are entered by hand from each program's page, with the date they were checked.</li>
+            <li>Programs that don't post to the state's list, such as the OneOhio Recovery Foundation's regional grants, are entered by hand from each program's page, with the date they were checked.</li>
           </ul>
         </>
       ) : null}
@@ -1302,7 +1302,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
         <>
           <h3>For Washington state grants</h3>
           <ul>
-            <li>Most come from FundHubWA, which lists mostly climate, clean energy, resilience and land and water funding. Calls it leaves out, such as Commerce's social service and capital grants and ArtsWA's, are entered by hand from each program's page, with the date they were checked.</li>
+            <li>Most come from FundHubWA, which lists mostly climate, clean energy, resilience and land and water funding. A call it leaves out, the Department of Health's youth cannabis and tobacco prevention grant, is entered by hand from its page, with the date it was checked.</li>
             <li>Many pay by reimbursement, and some are rebates or incentives rather than grants. Open each listing for its current rules.</li>
           </ul>
         </>
@@ -1376,7 +1376,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
         <>
           <h3>For North Dakota state grants</h3>
           <ul>
-            <li>This isn't a statewide list. Only the North Dakota Council on the Arts' grant pages are read, one agency; other North Dakota agencies post calls on their own pages.</li>
+            <li>This isn't a statewide list. Only the North Dakota Council on the Arts' grant pages are listed, one agency, and they are not being reread for now; other North Dakota agencies post calls on their own pages.</li>
             <li>Some grants must be applied for at least six weeks before your project starts. The date on the card is when applications close for the year.</li>
           </ul>
         </>
@@ -1385,7 +1385,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
         <>
           <h3>For Tennessee state grants</h3>
           <ul>
-            <li>This isn't a statewide list. Only the Tennessee Arts Commission's grant pages are read, one agency; other Tennessee agencies post calls on their own pages.</li>
+            <li>This isn't a statewide list. Only the Tennessee Arts Commission's grant pages are listed, one agency, and they are not being reread for now; other Tennessee agencies post calls on their own pages.</li>
             <li>Operating support grants have entry rules, some with earlier dates; "Who can apply" on the card lists them. Most grants pay by reimbursement.</li>
           </ul>
         </>

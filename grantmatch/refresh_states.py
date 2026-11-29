@@ -36,7 +36,8 @@ def refresh_one(code: str, out: Path, allowed=None) -> None:
     allowed = allowed or off_limits
     spec = STATES[code]
     adapter = importlib.import_module(f"grantmatch.{spec['module']}")
-    for name in ADDRESSES:
+    # A paused state's adapter republishes its last files and asks its host nothing, so there is no address to check.
+    for name in () if spec.get("paused") else ADDRESSES:
         url = getattr(adapter, name, None)
         why = allowed(url) if url else None
         if why:
