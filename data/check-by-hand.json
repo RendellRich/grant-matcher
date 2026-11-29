@@ -123,6 +123,18 @@
     {"state": "PA", "county": null, "name": "Scranton Area Community Foundation", "url": "https://safdn.org/", "why": "Held: its privacy policy shows only through a script, so it couldn't be read."},
     {"state": "NY", "county": null, "name": "Community Foundation for South Central New York", "url": "https://cfscny.org/", "why": "Its robots.txt keeps ClaudeBot out."},
     {"state": "PA", "county": "Sullivan", "name": "Endless Mountains Visitors Bureau", "url": "https://endlessmountains.org/", "why": "Its robots.txt answered 403."},
-    {"state": "PA", "county": null, "name": "The Pittsburgh Foundation", "url": "https://pittsburghfoundation.org/", "why": "Its home page answered 403."}
+    {"state": "PA", "county": null, "name": "The Pittsburgh Foundation", "url": "https://pittsburghfoundation.org/", "why": "Its home page answered 403."},
+    {"state": "AK", "county": "Skagway", "name": "Municipality of Skagway", "url": "https://www.skagway.org/", "why": "It answered this project's crawler with 403."},
+    {"state": "AK", "county": "Wrangell", "name": "City and Borough of Wrangell", "url": "https://wrangell.com/", "why": "Its robots.txt could not be read."},
+    {"state": "AZ", "county": null, "name": "Arizona Commission on the Arts", "url": "https://azarts.gov/", "why": "Its robots.txt asks automated visitors to stay out."},
+    {"state": "AZ", "county": null, "name": "Arizona Humanities", "url": "https://azhumanities.org/", "why": "Its terms bar reproducing or distributing its content without written permission."},
+    {"state": "CO", "county": null, "name": "Community Foundation Serving Southwest Colorado", "url": "https://www.swcommunityfoundation.org/", "why": "Its home page names a privacy policy but links none, so no policy could be read."},
+    {"state": "HI", "county": null, "name": "Hawaii Community Foundation", "url": "https://www.hawaiicommunityfoundation.org/", "why": "Its terms allow personal, noncommercial use only and bar robots and scrapers."},
+    {"state": "HI", "county": null, "name": "Atherton Family Foundation", "url": "https://www.athertonfamilyfoundation.org/", "why": "Its pages appear to be run by the Hawaii Community Foundation, whose terms bar robots."},
+    {"state": "HI", "county": null, "name": "State Foundation on Culture and the Arts", "url": "https://sfca.hawaii.gov/", "why": "The State of Hawaii's terms bar automated access to hawaii.gov sites and commercial use."},
+    {"state": "HI", "county": null, "name": "Hawaii Council for the Humanities", "url": "https://hihumanities.org/", "why": "Its home page answered 500, so its policies could not be found."},
+    {"state": "HI", "county": null, "name": "Office of Hawaiian Affairs", "url": "https://www.oha.org/", "why": "Its terms bar commercial use of its content."},
+    {"state": "ID", "county": null, "name": "Idaho Community Foundation", "url": "https://www.idahocf.org/", "why": "Its privacy policy asks that a request be sent before publishing information from the site."},
+    {"state": "ID", "county": null, "name": "Rocky Mountain Power Foundation", "url": "https://www.rockymountainpower.net/", "why": "Its terms bar using the site's content without written permission."}
   ]
 }

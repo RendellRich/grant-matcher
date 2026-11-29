@@ -442,3 +442,72 @@ Social media, accessibility, translation, nondiscrimination and whistleblower pa
 - **sussexcountyde.gov: PASS.** Its privacy page's source holds a link to a Sussex County Linking Policy inside an HTML comment, so no visitor sees it, and it was not read. **Recommended:** keep it, because a commented-out link is not linked. The other choice is to hold it until that policy is read, which removes two Delaware entries.
 - **www.pa.gov: PASS.** Not read: the information technology policies its security policy points to, any added agency privacy policy (its privacy policy says some agencies publish one), the "Policies" page in the arts council's section, and the translation disclaimer. **Recommended:** keep it and have a person check the arts council's Policies page in a browser, because the technology policies read as security rules for the state's systems, as data.ca.gov's manual sections did, and the footer's privacy link is the one that was read. The other choice is to hold it, which removes Pennsylvania's one statewide entry.
 - **www.aacounty.org: PASS.** Its terms say the site is for "viewing and retrieving information only". **Recommended:** keep it, because nothing there bars automated reading, linking or reuse. The other choice is to read that line as a bar, as pascocountyfl.gov's intended-use clause was, and hold it.
+
+## Batch 6
+
+Alaska, Arizona, Colorado, Hawaii and Idaho, November 29. Each host got robots.txt and its home page, then every linked terms, privacy or use policy, then a verdict, then grant pages (where that order slipped is below). 166 requests to 44 host names (38 sites), copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). Policy text was printed and searched by script; a wider search for reuse wording was added after the first one missed idahocf.org's. A log shows a request, not that a page was read.
+
+**Result.** 15 PASS, 7 PASS-NONE, 14 held, 2 not assessed.
+
+| Host | Result | Evidence |
+|---|---|---|
+| rasmuson.org | PASS | Privacy policy; no bar |
+| www.akhf.org | PASS | Privacy policy; no bar |
+| www.aleutianseast.org | PASS | Site policies; no bar |
+| www.azfoundation.org | PASS | Privacy policy; no bar. A cookie consent script is commented out of the page |
+| www.elpomar.org | PASS | Privacy policy; no bar |
+| www.kec.com | PASS | Terms of use and privacy policy; only the trademarks need permission |
+| www.lapaz.gov | PASS | Copyright notice says all rights reserved and no more. "Legal Notices & Required Links", read late (below), holds statutory notices; no bar |
+| www.healthfirstforall.org | PASS | Privacy policy; no bar |
+| arts.idaho.gov | PASS | Terms of use, and the idaho.gov policies it links; no bar |
+| idaho.gov | PASS | Legal notices, privacy and security policies; no bar |
+| uec.coop | PASS | Terms of use and privacy policy; only the trademarks need permission |
+| www.rrelectric.com | PASS | Terms of use and privacy policy; only the trademarks need permission |
+| inl.gov | PASS | Privacy and accessibility page with its disclaimer; no bar |
+| nazunitedway.org | PASS | Privacy policy; no bar. No grant page was linked or asked for |
+| searhc.org | PASS | Website privacy policy; no bar |
+| alaskacf.org | PASS-NONE | No terms, privacy or use policy linked |
+| petersburgcf.org | PASS-NONE | No terms, privacy or use policy linked |
+| idahohumanities.org | PASS-NONE | No terms, privacy or use policy linked |
+| coloradohumanities.org | PASS-NONE | No terms, privacy or use policy linked |
+| kosasafoundation.org | PASS-NONE | No terms, privacy or use policy linked |
+| bbedc.com | PASS-NONE | No website policy linked (the PDFs named "policy" are program documents) |
+| www.lakeandpen.com | PASS-NONE | No terms, privacy or use policy linked |
+| www.skagway.org | **held, refused** | The home page answered 403 |
+| wrangell.com | **held, robots unread** | robots.txt got no answer |
+| azarts.gov | **held, robots** | robots.txt asks automated visitors to stay out |
+| azhumanities.org | **FAIL-BAR** | Terms: no reproducing or distributing content without prior written permission |
+| www.hawaiicommunityfoundation.org | **FAIL-BAR** | Terms of use: personal and noncommercial use only; no robots, spiders or scrapers |
+| www.athertonfamilyfoundation.org | **held, in doubt** | No policy linked, but the page titles itself as the Hawaii Community Foundation's |
+| sfca.hawaii.gov | **FAIL-BAR** | Links the State's terms of use: no automated access, no commercial use of content |
+| portal.ehawaii.gov | **FAIL-BAR** | Holds those terms; they cover every hawaii.gov and eHawaii.gov address |
+| hta.hawaii.gov | **FAIL-BAR** | Same terms (slip 1) |
+| hihumanities.org | **FAIL-UNREAD** | Home page answered 500, so no policy could be found |
+| www.oha.org | **FAIL-BAR** | Terms of use: no commercial use of the services or content |
+| www.idahocf.org | **FAIL-BAR** | Privacy policy: to publish information found on the site, send a request |
+| www.swcommunityfoundation.org | **FAIL-UNREAD** | The home page names a Privacy Policy but its link goes nowhere |
+| www.rockymountainpower.net | **FAIL-BAR** | Terms of use: content may not be used unless permitted in writing |
+| www.hawaiitourismauthority.org | not assessed | robots.txt and one redirect to hta.hawaii.gov |
+| walker-foundation.org | not assessed | robots.txt and home page of an unrelated foundation (slip 4) |
+
+The held sites are in `cycles.BLOCKED_HOSTS` (hawaii.gov and ehawaii.gov as whole domains), with check-by-hand links and rows in [permission-requests.md](permission-requests.md). No entry or note uses anything from them beyond why they are held.
+
+**Judgment calls.**
+
+- **idahocf.org: Held.** **Recommended:** hold it, because "If you would like to publish information that you find on our website, please send your request" asks for permission before the thing Grant Matcher does, as arts.wa.gov's policy did. The other choice is to read it as being about reprinting text and images and keep it, which would likely give some of Idaho's uncovered counties a source.
+- **hawaii.gov and ehawaii.gov: Held as whole domains.** **Recommended:** hold both, because the terms name every address containing them. The other choice is to hold only the hosts seen to link the terms.
+- **athertonfamilyfoundation.org: Held.** **Recommended:** hold it, because it appears to be run by the Hawaii Community Foundation, whose terms bar robots, and when in doubt the site is held. The other choice is PASS-NONE, as its own home page links no policy.
+- **swcommunityfoundation.org: Held.** **Recommended:** hold it, because a policy named but not linked is unread, as with cfgcr.org. The other choice is to treat the placeholder link as no policy. San Juan County has another source either way.
+- **hihumanities.org: Held.** **Recommended:** hold it, as mih.ohio.gov was for a home page that answered 404. The other choice is to try again another day.
+- **Trademark wording on kec.com, uec.coop and rrelectric.com: Kept.** **Recommended:** keep them, because the permission asked for is for the trademarks, not the content. The other choice is to hold them, which removes the one Idaho local entry.
+- **kosasafoundation.org: Kept despite slip 2.** **Recommended:** keep it, because its home page had been read, in an earlier command, and linked no policy. The other choice is to hold it, which leaves Hawaii with no statewide entry.
+- **www.lapaz.gov: Kept despite slip 3.** **Recommended:** keep it, because the page read late holds no website terms. The other choice is to hold it, which leaves La Paz County with no source.
+
+**Slips.**
+
+1. hta.hawaii.gov was asked for robots.txt and its home page, over http and then https (4 requests), after the State's terms barring automated access to hawaii.gov had been read: www.hawaiitourismauthority.org redirected there and the script had no block for the domain yet. Nothing from it is used; the block was added right after.
+2. kosasafoundation.org's verdict was recorded in the same command that then asked for its grant pages; the rule is two commands.
+3. www.lapaz.gov links a "Legal Notices & Required Links" page from its site map and program page (not its home page). It was read only after both.
+4. walker-foundation.org, a Pennsylvania foundation, was asked for robots.txt and its home page: a search result had mixed it up with Wrangell's Walker Foundation. Nothing further was asked.
+5. searhc.org's robots.txt and privacy policy were asked for over plain http, the address its page gives.
+6. Five local, read-only commands (file reads and a read of saved pages) got no verdict from the auto mode classifier because a hook rewrites their input or another call's. Each was sent again unchanged, as the message instructed, and passed. No command that asks a site was affected.
