@@ -1,5 +1,7 @@
 """grantmatch/discover.py with made-up sites. No network: every answer is passed in, and an unlisted address fails."""
 import json
+import os
+import time
 from datetime import date
 
 import pytest
@@ -62,10 +64,12 @@ def web(monkeypatch):
         def get(self, url, **kwargs):
             assert kwargs.get("allow_redirects") is False
             self.asked.append(url)
+            if url == ROBOTS:
+                self.headers.append(kwargs["headers"]["User-Agent"])
             return Answer(*self.pages[url])
 
     fake = Web()
-    fake.pages, fake.asked, fake.slept = dict(Web.pages), [], []
+    fake.pages, fake.asked, fake.slept, fake.headers = dict(Web.pages), [], [], []
     monkeypatch.setattr(cycles, "_robots", {})
     monkeypatch.setattr(cycles, "session", lambda: fake)
     monkeypatch.setattr(discover.time, "sleep", fake.slept.append)
@@ -265,13 +269,120 @@ def test_seeds_are_gap_counties_one_per_website():
     units = [{"state": "GA", "kind": "county", "web": "www.bibb.example", "county_area": "BIBB", "name": "Bibb"},
              {"state": "GA", "kind": "county", "web": "clarke.example", "county_area": "CLARKE", "name": "Clarke"},
              {"state": "GA", "kind": "municipal", "web": "athens.example", "county_area": "CLARKE", "name": "Athens"}]
-    fund = {"ein": "1", "kind": "Community foundation", "state": "GA", "city": "Macon", "website": "WWW.CF.EXAMPLE",
+    fund = {"ein": "1", "kind": "Community foundation", "state": "GA", "city": "Macon", "website": "WWW.CF.EXAMPLE/GRANTS",
             "recipient_states": {"GA": 3}, "grant_count": 3, "sample_grants": []}
     got = discover.seeds("GA", {"Bibb"}, places, units, [fund, {**fund, "ein": "2", "kind": "Public foundation",
                                                                "website": "public.example"}])
     assert [(s["url"], s["counties"], s["kinds"]) for s in got] == [
         ("https://www.bibb.example/", ["Bibb"], ["county government"]),
         ("https://www.cf.example/", ["Bibb"], ["community foundation"])]
+
+
+SEED = {"state": "GA", "site": "county.example", "url": HOME, "counties": ["Bibb"], "kinds": []}
+
+
+@pytest.mark.parametrize("link", ['<a href="/grants/policies">Grant Policies and Deadlines</a>',
+                                  '<a href="/legal-aid-grants">Legal Aid Grants</a>'])
+def test_a_grant_link_is_never_asked_for_as_a_policy(web, tmp_path, link):
+    web.pages[HOME] = (200, home('<a href="/privacy">Privacy Policy</a> ' + link))
+    result, found = visit(tmp_path)
+    assert (result["verdict"], found, web.asked) == ("UNREAD", [], [ROBOTS, HOME, PRIVACY])
+    # A listed grants path is read as the site root, and a home page that redirects to one is not followed.
+    web.asked.clear()
+    web.pages[HOME] = (301, "", {"location": "/grants/home"})
+    result = visit(tmp_path / "other", url=f"{SITE}/grants/apply")[0]
+    assert (result["verdict"], web.asked) == ("UNREAD", [ROBOTS, HOME])
+
+
+def test_only_links_that_name_a_policy_page_are_asked_for(web, tmp_path):
+    web.pages[HOME] = (200, home('<a href="/illegal-dumping">Illegal dumping</a> <a href="/legal-aid">Legal aid</a> '
+                                 '<a href="/board-policies">Board policies</a>'))
+    web.pages[GRANTS] = web.pages[GRANTS][0], GRANT.replace("</body>", '<a href="/illegal-dumping">Dumping</a></body>')
+    result, found = visit(tmp_path)
+    assert result["verdict"] == "NO-POLICY" and found and web.asked == [ROBOTS, HOME, GRANTS]
+    for url, words in ((PRIVACY, ""), (f"{SITE}/x", "Terms of Use"), (f"{SITE}/legal", ""),
+                       (f"{SITE}/x", "Disclaimer"), (f"{SITE}/termsofuse.php", ""), (f"{SITE}/policies", "")):
+        assert discover.names_policy(url, words), (url, words)
+
+
+def test_the_verdict_is_on_disk_before_the_first_grant_request(web, tmp_path):
+    seen = []
+
+    def get(url, **kwargs):
+        if url == GRANTS:
+            seen.extend(json.loads((tmp_path / "evidence.json").read_text(encoding="utf-8")))
+            raise KeyError("boom")
+        return Answer(*web.pages[url])
+
+    web.get = get
+    visited = discover.run([SEED], 1, tmp_path, TODAY)[0]
+    assert [(r["verdict"], r["policy_urls"]) for r in seen] == [("ALLOWED", [PRIVACY])]
+    assert len(visited) == 1 and visited[0]["verdict"] == "UNREAD" and "boom" in visited[0]["reason"]
+
+
+def test_a_bot_check_in_a_grant_page_body_stops_the_host(web, tmp_path):
+    web.pages[GRANTS] = (200, page("<p>Please verify you are a human to apply for grants.</p>", "county.example"))
+    result, found = visit(tmp_path)
+    assert (result["verdict"], found) == ("UNREAD", [])
+
+
+def test_refused_hosts_are_never_asked_again(web, tmp_path, monkeypatch):
+    for host in ("broward.org", "nyc.gov", "www.library.ca.gov", "phila.gov", "crt.louisiana.gov", "aaacf.org"):
+        assert discover.skip_reason(f"https://{host}/", set()), host
+    listed = tmp_path / "refused-hosts.json"
+    listed.write_text('{"hosts": {}}', encoding="utf-8")
+    monkeypatch.setattr(discover, "REFUSED_HOSTS", listed)
+    web.pages[HOME] = (403, "")
+    discover.run([SEED], 1, tmp_path / "out", TODAY)
+    web.asked.clear()
+    web.pages[HOME] = (200, home())
+    # The same folder honours it without being told, and keeps the record.
+    visited, _, refused = discover.run([SEED], 1, tmp_path / "out", TODAY)
+    assert (visited, web.asked) == ([], []) and [r["verdict"] for r in refused] == ["REFUSED"]
+    assert json.loads((tmp_path / "out" / "evidence.json").read_text(encoding="utf-8"))[0]["host"] == "county.example"
+    # Once persisted, so does any other folder.
+    discover.persist(refused, TODAY)
+    visited, _, refused = discover.run([SEED], 1, tmp_path / "new", TODAY)
+    assert (visited, web.asked, refused[0]["verdict"]) == ([], [], "SKIPPED")
+
+
+# Shapes from held hosts: a .doc behind "here" (cfwtx), a footer filled by script (clarkcountynv, dallascityhall).
+@pytest.mark.parametrize("changes", [
+    {PRIVACY: (200, policy('You can find our Privacy Policy <a href="/_files/a.doc?dn=Privacy%20Policy.doc">here</a>.'))},
+    {PRIVACY: (200, policy('Our terms are available <a href="https://parent.example/x">here</a>.'))},
+    {PRIVACY: (200, policy('<a href="/files/full.pdf">The whole statement</a>'))},
+    {HOME: (200, home("") + "<footer></footer><script src=/f.js></script>")},
+    {HOME: (200, home("") + '<div class="mp-footer" id="dch-footer" role="contentinfo">  </div>')},
+    {HOME: (200, home() + "<footer><script>draw()</script></footer>")},
+])
+def test_a_policy_that_may_be_unseen_stops_the_host(web, tmp_path, changes):
+    web.pages.update(changes)
+    result, found = visit(tmp_path)
+    assert (result["verdict"], found) == ("UNREAD", []) and GRANTS not in web.asked
+
+
+def test_a_file_in_the_site_menu_does_not_stop_a_policy(web, tmp_path):
+    report = '<a href="/files/annual.pdf">Annual report</a>'
+    web.pages[HOME] = (200, home('<a href="/privacy">Privacy Policy</a> ' + report))
+    web.pages[PRIVACY] = (200, policy(report))
+    assert visit(tmp_path)[0]["verdict"] == "ALLOWED"
+
+
+def test_a_cached_policy_expires(web, tmp_path):
+    visit(tmp_path)
+    old = time.time() - 31 * 24 * 3600
+    for path in (tmp_path / "cache").iterdir():
+        os.utime(path, (old, old))
+    web.asked.clear()
+    visit(tmp_path)
+    assert web.asked == [ROBOTS, HOME, PRIVACY, GRANTS]
+
+
+def test_the_agent_says_what_this_crawl_is_and_robots_rules_still_match_it(web, tmp_path):
+    assert "discovery check of public grant pages" in discover.AGENT and "RendellRich/grant-matcher" in discover.AGENT
+    web.pages[ROBOTS] = (200, "User-agent: grant-matcher\nDisallow: /\n")
+    assert visit(tmp_path)[0]["verdict"] == "REFUSED"
+    assert web.headers == [discover.AGENT]
 
 
 # The kinds of wording that got hosts removed or held (docs/policy-scan.md, grantmatch/cycles.py BLOCKED_HOSTS).
@@ -298,6 +409,14 @@ def test_seeds_are_gap_counties_one_per_website():
     "Use the site only for its lawful, intended purposes.",
     "Deep linking is forbidden.",
     "Users may not harvest or collect e-mail addresses.",
+    "Any other use requires the express written permission of the County.",
+    "Users are not to copy any material from this site.",
+    "It is unlawful to copy this content.",
+    "The use of any device to monitor or gather content from this site is not allowed.",
+    "Please obtain our approval before using photographs or text.",
+    "Linking to this website is by permission.",
+    "You may print one copy of any page for your own reference.",
+    "You may not: access the site in any manner that sends more requests than a human can.",
 ])
 def test_bar_wording(words):
     assert discover.barred("Welcome to our site. " + words + " Thank you.")

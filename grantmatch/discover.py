@@ -1,8 +1,9 @@
 """Find CANDIDATE county government and community foundation grant pages for counties with no hand-kept program.
 
-Nothing here is a source. It writes a list for a person to check by hand and never touches data/. See docs/discover.md.
+Nothing here is a source. It writes a list for a person to check by hand and writes nothing in data/, except
+data/refused-hosts.json when asked to with --persist-refusals. See docs/discover.md.
 
-Order per host, enforced in Host.page: robots.txt, home page, every policy link on it (and on those pages), a verdict,
+Order per host, enforced in Host.page: robots.txt, the site root, every policy link on it (and on those pages), a verdict,
 and only then grant pages. A program can't judge terms as a person does, so this only ever refuses: anything unsure
 is BAR or UNREAD, and after BAR, UNREAD or a refusal nothing more is asked of the host.
 
@@ -27,10 +28,14 @@ import requests
 from . import county_sources, cycles, export_web, funders, local
 from .states import paused_host
 
+# This crawl's own agent; robots.txt rules for "grant-matcher" match it as they match cycles.AGENT.
+AGENT = "grant-matcher/1.0 (+https://github.com/RendellRich/grant-matcher; discovery check of public grant pages)"
+REFUSED_HOSTS = local.LOCAL / "refused-hosts.json"
 CAP = 8  # requests per host, redirects included, robots.txt not
 MIN_DELAY, MAX_DELAY = 2.5, 120.0
 MIN_TEXT = 500  # fewer characters than this is a script shell or a stub
 ROBOTS_AGE = 24 * 3600  # RFC 9309: don't use a cached robots.txt for longer
+PAGE_AGE = 30 * 24 * 3600  # an older cached page is asked again, so no verdict rests on an old policy
 ALLOW = ("ALLOWED", "NO-POLICY")
 PLATFORMS = ("sites.google.com", "x.com")  # besides what cycles.SKIP_LINK names
 
@@ -40,6 +45,7 @@ RESTRICT = re.compile(
     r"without (?:[\w']+[ ,]+){0,5}?(?:permission|consent|authori[sz]ation|approval|licen[sc]e)\b|prohibit|forbid"
     r"|\b(?:may|must|shall|can|should|will|do|does) not\b|\bcannot\b|\bnot (?:be )?(?:permitted|allowed|authori[sz]ed)\b"
     r"|\bagrees? not to\b|\bunauthori[sz]ed\b|\bnever\b|\bonly\b|\brestricted\b|\bno (?:part|portion|material|content)\b"
+    r"|\b(?:is|are) not to\b|\bunlawful\b|\billegal to\b"
     r"|\b(?:permission|consent|authori[sz]ation|licen[sc]e)\b[^.]{0,40}\b(?:required|needed|necessary|must)\b"
     r"|\b(?:requires?|obtain\w*|seek|request)\b[^.]{0,40}\b(?:permission|consent)\b", re.I)
 # Words that bar on their own: automated reading, non-commercial or personal use, asking first.
@@ -53,7 +59,11 @@ ALWAYS = re.compile(
     r" (?:(?:and|or) )?)*(?:use|purposes?)\b"
     r"|\b(?:lawful|intended)[, ]+(?:and )?(?:intended|lawful) purposes?\b"
     r"|\b(?:ask|contact|e-?mail|notify)\b[^.]{0,60}\bbefore (?:using|reusing|copying|reproducing|linking)\b"
-    r"|\bpermission (?:to|before) (?:use|reuse|copy|copying|reproduce|reprint|link|linking)\b", re.I)
+    r"|\bpermission (?:to|before) (?:use|reuse|copy|copying|reproduce|reprint|link|linking)\b"
+    r"|\b(?:obtain|seek|request|get)\b[^.]{0,40}\b(?:permission|consent|approval)\b[^.]{0,40}"
+    r"\bbefore (?:using|reusing|copying|reproducing|linking|downloading|publishing)\b"
+    r"|\blink(?:s|ing)?\b[^.]{0,60}\bby (?:[\w']+ )?permission\b"
+    r"|\b(?:one|a single) (?:[\w']+ )?copy\b[^.]{0,60}\b(?:pages?|site|materials?|content|reference)\b", re.I)
 # These bar only in a sentence that also restricts.
 COPYING = re.compile(
     r"\bcop(?:y|ies|ied|ying)\b|\breproduc|\bre-?publi|\bpublish|\bre-?distribut|\bdistribut|\bre-?us(?:e|ed|ing)\b"
@@ -65,7 +75,9 @@ COPYING = re.compile(
     r"|tool|program|process|software|method|device|script|extraction|collection|retrieval)"
     r"|\bsystematic\w* (?:retriev|download|extract|collect)"
     r"|\b(?:link\w*|fram(?:e|ed|es|ing))\b[^.]{0,30}?\b(?:this|our|the) (?:[\w']+ )?(?:web ?site|site|pages?)\b(?! of)"
-    r"|\bmay not (?:[\w']+ ){0,4}?(?:link|frame)\b", re.I)
+    r"|\bmay not (?:[\w']+ ){0,4}?(?:link|frame)\b|\b(?:other|further) use\b[^.]{0,60}\b(?:permission|consent|prohibit)"
+    r"|\b(?:monitor|gather|collect|extract)\w* (?:[\w']+ ){0,3}?(?:content|materials?)\b"
+    r"|\baccess(?:ing)? (?:the|this|our) (?:web ?)?site (?:in (?:any|a) (?:manner|way)|by|through|using|with)\b", re.I)
 # A sentence about the visitor's own data is not about reusing the site. Applies to COPYING only.
 ABOUT_VISITOR = re.compile(
     r"\byour (?:prior |express |written )?(?:consent|permission)\b|\bcookies?\b"
@@ -87,6 +99,9 @@ BOT_CHECK = re.compile(
     r"just a moment|verify(?:ing)? (?:that )?you(?: are|'re) (?:a )?human|checking your browser|are you a (?:human|robot)"
     r"|enable javascript and cookies|access denied|request unsuccessful|attention required|bot verification"
     r"|complete the security check", re.I)
+# A footer with nothing in it once scripts are gone is filled by script, so its policy links can't be seen.
+EMPTY_FOOTER = re.compile(r"""<(footer)\b[^>]*>\s*</\1>"""
+                          r"""|<(div|section)\b[^>]*\s(?:role=["']contentinfo["']|id=["']footer["'])[^>]*>\s*</\2>""", re.I)
 
 
 def sentences(text: str) -> list[str]:
@@ -113,6 +128,10 @@ def site_notice(text: str) -> str | None:
     return barred(" ".join(s for s in sentences(text) if ABOUT_SITE.search(s)))
 
 
+def bot_check(title: str, text: str) -> bool:
+    return bool(BOT_CHECK.search(title) or (len(text) < 3000 and BOT_CHECK.search(text)))
+
+
 def defers(text: str) -> str | None:
     m = DEFERS.search(text)
     return cycles.snippet(text, m.start(), m.end()) if m else None
@@ -125,6 +144,12 @@ POLICY_WORDS = re.compile(
     r"|(?:use|web ?site|site|web|internet|online|linking|link|cookie) polic(?:y|ies))\b", re.I)
 POLICY_PATH = re.compile(r"privacy|terms|disclaimer|legal|copyright|user-?agreement|acceptable-?use|conditions-?(?:of-?)?use"
                          r"|polic(?:y|ies)", re.I)
+# Which of those links are asked for: ones that name a terms, privacy, use, legal or disclaimer page, by their words
+# or a part of their path. "Grant policies", "legal aid" and "illegal dumping" don't.
+NAMES_POLICY = re.compile(
+    r"privacy|disclaimer|copyright|\bterms\b|terms ?(?:of|and)|conditions ?of ?use|user ?agreement|acceptable ?use"
+    r"|\blegal ?(?:notices?|info|statement|terms|polic)|^(?:our )?(?:legal|polic(?:y|ies))$"
+    r"|\b(?:use|web ?site|site|web|internet|online|linking|link|cookie|agency|county|city) ?polic(?:y|ies)", re.I)
 # A button or a link with no address that says this opens a policy only by script.
 SCRIPT_WORDS = re.compile(r"\b(?:privacy|terms|disclaimer|legal|user agreement|copyright (?:policy|notice)"
                           r"|cookie (?:policy|notice|statement))\b", re.I)
@@ -179,6 +204,17 @@ class Page(HTMLParser):
             tag, href, said = self._open
             self.links.append((tag, href, " ".join(" ".join(said).split())))
             self._open = None
+
+
+def names_policy(url: str, words: str) -> bool:
+    parts = [re.sub(r"[-_ ]+|%20", " ", p.rsplit(".", 1)[0]) for p in urlparse(url).path.split("/") if p]
+    return any(NAMES_POLICY.search(s) for s in [words, *parts])
+
+
+def grantish(url: str, words: str = "") -> bool:
+    """Whether the words or path read as a grants link, which is never asked for before the verdict."""
+    p = urlparse(url)
+    return bool(cycles.GRANT_LINK.search(words + " " + re.sub(r"[-_/.=&+]|%20", " ", f"{p.path} {p.query}")))
 
 
 def policy_links(page: Page, base: str, in_page_ok: bool = False) -> list[tuple[str, str]]:
@@ -239,9 +275,9 @@ class Host:
         self.last = None
 
     def ask(self, url: str, kind: str) -> dict:
-        """One request, or its cached answer: no address is asked twice (robots.txt again after a day)."""
+        """One request, or its cached answer (robots.txt for a day, anything else for 30)."""
         path = self.cache / (hashlib.sha256(url.encode()).hexdigest() + ".json")
-        cached = path.exists() and (kind != "robots" or time.time() - path.stat().st_mtime < ROBOTS_AGE)
+        cached = path.exists() and time.time() - path.stat().st_mtime < (ROBOTS_AGE if kind == "robots" else PAGE_AGE)
         if cached:
             got = json.loads(path.read_text(encoding="utf-8"))
         else:
@@ -251,7 +287,7 @@ class Host:
             try:
                 accept = {"Accept": "text/plain,*/*;q=0.8"} if kind == "robots" else {}
                 with cycles.session().get(url, timeout=cycles.TIMEOUT, stream=True, allow_redirects=False,
-                                          headers=accept) as r:
+                                          headers={"User-Agent": AGENT, **accept}) as r:
                     got.update(status=r.status_code, type=r.headers.get("content-type", "").lower(),
                                location=r.headers.get("location", "") if r.is_redirect else "")
                     if r.status_code == 200 and (kind == "robots" or "html" in got["type"]):  # no file is downloaded
@@ -323,6 +359,8 @@ class Host:
                 raise Stop("UNREAD", f"a {kind} address is off the seed's site: {url}")
             if is_file(address):
                 raise Stop("UNREAD", f"a {kind} address is a file: {address}")
+            if kind != "grant" and grantish(address):  # redirects included
+                raise Stop("UNREAD", f"a {kind} address reads as a grants page, so it isn't asked for: {address}")
             self.rules(address)
             if why := cycles.off_limits(address):
                 raise Stop("REFUSED", f"{why} ({address})")
@@ -344,7 +382,7 @@ def read(host: Host, url: str, kind: str) -> tuple[str, str, Page, str]:
         raise Stop("UNREAD", f"the {kind} page could not be read ({what}): {final}")
     raw = got["text"]
     page, text = Page(raw), cycles.page_text(raw)
-    if BOT_CHECK.search(page.title) or (len(text) < 3000 and BOT_CHECK.search(text)):
+    if bot_check(page.title, text):
         raise Stop("UNREAD", f"bot check on {final}")
     if why := (barred if kind == "policy" else site_notice)(text):
         raise Stop("BAR", f"{final}: {why}")
@@ -362,12 +400,16 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
     home, raw, page, text = read(host, url, "home")
     if len(text) < MIN_TEXT or len(page.links) < 5:
         raise Stop("UNREAD", f"the home page is script-only or near-empty: {home}")
+    if EMPTY_FOOTER.search(re.sub(r"(?is)<(script|noscript)\b.*?</\1>|<!--.*?-->", " ", raw)):
+        raise Stop("UNREAD", f"the home page's footer is filled by script, so its links can't be seen: {home}")
     queue = policy_links(page, home)
+    carried = {key(urljoin(urljoin(home, page.base), href)) for _, href, _ in page.links if href}
     done, read_urls = {key(home), key(url)}, []
     if any(link and key(link) in done for link, _ in queue):
         raise Stop("UNREAD", f"a policy link on the home page leads back to the home page: {home}")
     for name, said, linked in NAMED:
-        if re.search(said, text, re.I) and not any(re.search(linked, f"{u} {w}", re.I) for u, w in queue):
+        if re.search(said, text, re.I) and not any(
+                re.search(linked, f"{u} {w}", re.I) for u, w in queue if not u or names_policy(u, w)):
             raise Stop("UNREAD", f"the home page names a {name} it doesn't link")
     shared = set(text.split(". "))
     while queue:
@@ -375,6 +417,10 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
         if not link:
             raise Stop("UNREAD", f'a policy opens only by script ("{words[:60]}")')
         if key(link) in done:
+            continue
+        if grantish(link, words):
+            raise Stop("UNREAD", f'a policy link reads as a grants link, so it isn\'t asked for ("{words[:60]}": {link})')
+        if not names_policy(link, words):
             continue
         done.add(key(link))
         final, _, page, text = read(host, link, "policy")
@@ -384,18 +430,29 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
             raise Stop("UNREAD", f"the policy page is script-only, near-empty or missing: {final}")
         if why := defers(own):
             raise Stop("UNREAD", f"it defers to another policy ({final}): {why}")
+        for _, href, said in page.links:
+            target = clean(urljoin(urljoin(final, page.base), href)) if href else None
+            if target and key(target) not in carried and (
+                    is_file(target) or (re.search(r"\bhere\b", said, re.I) and site_of(target) != host.site)):
+                raise Stop("UNREAD", f"the policy page points to a file or another site that wasn't read: {target}")
         read_urls.append(final)
         queue += policy_links(page, final, in_page_ok=True)
     return home, raw, read_urls, done
 
 
-def visit(seed: dict, cache: Path, today: date, cap: int = CAP) -> tuple[dict, list[dict]]:
-    """(what happened at one host, its candidate grant pages)."""
+def visit(seed: dict, cache: Path, today: date, cap: int = CAP, note=lambda result: None) -> tuple[dict, list[dict]]:
+    """(what happened at one host, its candidate grant pages). `note` gets the record as soon as there is a verdict,
+    before any grant page is asked for."""
     host = Host(seed["site"], cache, cap)
     found, urls, reason = [], [], ""
+    result = {"state": seed["state"], "host": seed["site"], "seed": seed["url"], "counties": seed["counties"],
+              "kinds": seed["kinds"], "verdict": None, "reason": "", "policy_urls": [], "delay": host.delay,
+              "events": host.events}
     try:
-        home, raw, urls, done = policies(host, seed["url"])
+        home, raw, urls, done = policies(host, urljoin(seed["url"], "/"))  # the site root, whatever path was listed
         host.verdict = "ALLOWED" if urls else "NO-POLICY"
+        result.update(verdict=host.verdict, policy_urls=urls, delay=host.delay)
+        note(result)
         base, seen = home, {key(home)} | done
         for _ in range(2):  # the home page's grants page, then that page's
             link = cycles.grants_page(raw, base)
@@ -414,11 +471,12 @@ def visit(seed: dict, cache: Path, today: date, cap: int = CAP) -> tuple[dict, l
                 raise Stop("UNREAD", f"a grant page answered {got.get('error') or got['status']}: {base}")
             raw = got["text"]
             page, text = Page(raw), cycles.page_text(raw)
-            if BOT_CHECK.search(page.title):
+            if bot_check(page.title, text):
                 raise Stop("UNREAD", f"bot check on {base}")
             if why := site_notice(text):
                 raise Stop("BAR", f"{base}: {why}")
-            new = [u or w for u, w in policy_links(page, base, in_page_ok=True) if not u or key(u) not in done]
+            new = [u or w for u, w in policy_links(page, base, in_page_ok=True)
+                   if not u or (key(u) not in done and (names_policy(u, w) or grantish(u, w)))]
             if new:
                 raise Stop("UNREAD", f"a grant page links a policy the home page didn't lead to: {new[0][:200]}")
             words = sorted({w.lower() for w in cycles.GRANT_LINK.findall(text)})
@@ -428,11 +486,10 @@ def visit(seed: dict, cache: Path, today: date, cap: int = CAP) -> tuple[dict, l
                               "found": cycles.classify(text, today), "verdict": host.verdict, "policy_urls": urls})
     except Stop as e:
         host.verdict, reason, found = e.verdict, e.reason, []
-    except ValueError as e:  # one malformed address never stops the run
-        host.verdict, reason, found = "UNREAD", f"a malformed address or page: {e}", []
-    return ({"state": seed["state"], "host": seed["site"], "seed": seed["url"], "counties": seed["counties"],
-             "kinds": seed["kinds"], "verdict": host.verdict, "reason": reason, "policy_urls": urls,
-             "delay": host.delay, "events": host.events}, found)
+    except Exception as e:  # one odd page never stops the run or loses the host's record
+        host.verdict, reason, found = "UNREAD", f"{type(e).__name__}: {e}", []
+    result.update(verdict=host.verdict, reason=reason, policy_urls=urls, delay=host.delay)
+    return result, found
 
 
 # ---------------- seeds and the run ----------------
@@ -452,6 +509,9 @@ def skip_reason(url: str, by_hand: set[str]) -> str | None:
             return why
     if any(host == h or host.endswith("." + h) for h in by_hand):
         return "listed in data/check-by-hand.json"
+    for refused, why in json.loads(REFUSED_HOSTS.read_text(encoding="utf-8"))["hosts"].items():
+        if host == refused or host.endswith("." + refused):
+            return f"in data/refused-hosts.json: {why}"
     return None
 
 
@@ -462,6 +522,7 @@ def seeds(state: str, gaps: set[str], places: funders.Places, units: list[dict],
 
     def add(web: str, counties, kind: str) -> None:
         url = clean(re.sub(r"^http://", "https://", web, flags=re.I)) if web else None
+        url = url and urljoin(url, "/")
         counties = set(counties) & gaps
         if url and counties:
             seed = out.setdefault(site_of(url), {"state": state, "site": site_of(url), "url": url, "counties": set(),
@@ -485,20 +546,37 @@ def run(found_seeds: list[dict], limit: int, out: Path, today: date) -> tuple[li
     """Visits up to `limit` hosts, rewriting the three files after each. Returns (visited, candidates, refused)."""
     out.mkdir(parents=True, exist_ok=True)
     by_hand = check_by_hand()
-    visited, candidates, refused = [], [], []
+
+    def saved(name: str) -> list[dict]:
+        path = out / f"{name}.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+
+    # A host an earlier run in this folder turned down stays turned down, and its records are kept.
+    refused = [r for r in saved("refused") if r["verdict"] != "SKIPPED"]
+    held = {r["host"] for r in refused}
+    earlier = [r for r in saved("evidence") if r["host"] in held]
+    visited, candidates = [], []
 
     def write() -> None:
-        for name, rows in (("evidence", visited), ("candidates", candidates), ("refused", refused)):
+        for name, rows in (("evidence", earlier + visited), ("candidates", candidates), ("refused", refused)):
             (out / f"{name}.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
 
+    def note(result: dict) -> None:
+        visited.append(result)
+        write()
+
     for seed in found_seeds:
+        if seed["site"] in held:
+            print(f"{seed['site']}: turned down by an earlier run in this folder, not asked", flush=True)
+            continue
         why = skip_reason(seed["url"], by_hand)
         if why:
             refused.append({"state": seed["state"], "host": seed["site"], "url": seed["url"],
                             "counties": seed["counties"], "verdict": "SKIPPED", "reason": why})
         elif len(visited) < limit:
-            result, found = visit(seed, out / "cache", today)
-            visited.append(result)
+            result, found = visit(seed, out / "cache", today, note=note)
+            if not visited or visited[-1] is not result:  # no verdict was reached, so note() never ran
+                visited.append(result)
             candidates += found
             if result["verdict"] not in ALLOW:
                 refused.append({"state": seed["state"], "host": seed["site"], "url": seed["url"],
@@ -509,6 +587,15 @@ def run(found_seeds: list[dict], limit: int, out: Path, today: date) -> tuple[li
     return visited, candidates, refused
 
 
+def persist(refused: list[dict], today: date) -> None:
+    """Adds the hosts turned down on a visit to the tracked list, which every --out folder honours."""
+    data = json.loads(REFUSED_HOSTS.read_text(encoding="utf-8"))
+    for r in refused:
+        if r["verdict"] != "SKIPPED":
+            data["hosts"].setdefault(r["host"], f"{r['verdict']} {today}: {r['reason'][:200]}")
+    REFUSED_HOSTS.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--state", required=True)
@@ -516,6 +603,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", type=Path, required=True, help="a folder for candidates, refusals, evidence and cache")
     ap.add_argument("--census", type=Path, help="a saved copy of the Census Government Units zip")
     ap.add_argument("--download", action="store_true", help="download that zip into --out")
+    ap.add_argument("--persist-refusals", action="store_true",
+                    help="add the hosts this folder turned down to data/refused-hosts.json")
     args = ap.parse_args(argv)
     if args.limit < 1:
         ap.error("--limit must be at least 1")
@@ -538,6 +627,8 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(f"no community foundation file for {state}")
     found = seeds(state, gaps, funders.Places(counties), units, json.loads(gzip.decompress(raw))["foundations"])
     visited, candidates, refused = run(found, args.limit, args.out, date.today())
+    if args.persist_refusals:
+        persist(refused, date.today())
     tally: dict[str, int] = {}
     for r in visited:
         tally[r["verdict"]] = tally.get(r["verdict"], 0) + 1
