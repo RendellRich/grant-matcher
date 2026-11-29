@@ -1,0 +1,44 @@
+{
+  "about": "Minnesota grant programs entered by hand from each program's own page: regional funders for the counties each names. The state's own calls come from two agencies' pages (grantmatch/minnesota.py). No county list here is complete. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "programs": [
+    {
+      "slug": "llec-operation-round-up",
+      "title": "Operation Round Up grants",
+      "agency": "Lyon-Lincoln Electric Cooperative (Lyon-Lincoln Electric Trust)",
+      "level": "Regional funder",
+      "counties": ["Lincoln", "Lyon"],
+      "objectives": "Community projects and charities.",
+      "who": "Not stated on the page.",
+      "requires_501c3": null,
+      "application": "Send the Operation RoundUp grant application; the trustees review applications quarterly.",
+      "award": "Not stated on the page.",
+      "rolling": true,
+      "opens": null,
+      "closes": null,
+      "deadlines": "No deadline stated; the trustees meet quarterly to review applications.",
+      "url": "https://www.llec.coop/operation-roundup",
+      "web": "https://www.llec.coop/about-us",
+      "source_note": "Taking applications at any time is inferred from the quarterly review. The Round Up page names no county; the cooperative's About page names Lyon and Lincoln counties in its history, and it may serve only parts of them. The application form (PDF) was not opened.",
+      "checked": "2026-11-29"
+    },
+    {
+      "slug": "ifound-grants",
+      "title": "Initiative Foundation grants",
+      "agency": "Initiative Foundation",
+      "level": "Regional funder",
+      "counties": ["Benton", "Cass", "Chisago", "Crow Wing", "Isanti", "Kanabec", "Mille Lacs", "Morrison", "Pine", "Sherburne", "Stearns", "Todd", "Wadena", "Wright"],
+      "objectives": "Capacity building for nonprofits, local governments, schools and economic and workforce development in Central Minnesota.",
+      "who": "Nonprofits, local units of government, schools, and economic and workforce development initiatives in the 14 counties and two Native nations.",
+      "requires_501c3": null,
+      "application": "Apply through the foundation's grant portal, which needs an account.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "All 2026 grant rounds have closed; the page says to check back in early 2027.",
+      "url": "https://ifound.org/grants/grants-available/",
+      "web": "https://ifound.org/about/",
+      "source_note": "The counties are named on the About page. The partner funds on the grants page have their own areas and dates and are not entered.",
+      "checked": "2026-11-29"
+    }
+  ]
+}

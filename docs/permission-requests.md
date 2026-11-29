@@ -192,3 +192,31 @@ Reading the Catalog of State Financial Assistance is paused ([policy-scan.md](po
 > Subject: Permission to list the programs in the Catalog of State Financial Assistance
 >
 > Hello. I run Grant Matcher, a tool that helps small nonprofits find funding they can apply to. It has paid plans, and its code is public. It has listed the programs in your Catalog of State Financial Assistance, read from apps.fldfs.com about once a week: each program's title, agency, number, objectives, applicant types, restrictions, application and award steps, deadlines and contact, some of them shortened, with a link to its catalog page. Your Terms of Site Use bar copying and republishing, so I am stopping the weekly read. The copy read before is still shown, marked with its date. May I read the catalog again and show those fields? May I keep showing the earlier copy in the meantime? If you would prefer that I show less, use a data file you provide, or only link to the catalog, that works too. If the answer is no, I will take the catalog's programs down. Thank you.
+
+## Sites held in batch 10, November 29
+
+Connecticut's replacement source and the county pass ([policy-scan.md](policy-scan.md), "Batch 10"). **Nothing has been sent.** The draft above can be adjusted for each.
+
+| Site | What it refused | What we would want to read | Who to ask |
+|---|---|---|---|
+| cthumanities.org (CT Humanities) | A policy it gives as a PDF was not read, so it is held | Grant pages | not recorded |
+| cthealth.org (Connecticut Health Foundation) | Its terms bar reproducing or copying its content | Grant pages | not recorded |
+| ctbarfdn.org (Connecticut Bar Foundation) | Its policy allows personal use only and bars reproducing its materials | Grant pages | not recorded |
+| southeasternillinois.org (listed by search as the Southeastern Illinois Community Foundation) | Its robots.txt keeps ClaudeBot out | Grant pages | not recorded |
+| landmarks.org (Landmarks Illinois) | It names reuse terms it does not link, so it is held | The terms, then its grant pages | not recorded |
+| danehansenfoundation.org (Dane G. Hansen Foundation) | Its robots.txt asks automated visitors to stay out | Grant pages and the counties served | not recorded |
+| heartlandcommunityfoundation.org (Heartland Community Foundation) | Its privacy policy is a PDF that was not read | Grant pages | not recorded |
+| gnwkcf.org (Greater Northwest Kansas Community Foundation) | A disclosure statement in its legal links is a PDF that was not read | Grant pages and county funds | not recorded |
+| mwenergy.com (Midwest Energy) | Its terms allow personal, non-commercial viewing only | Community fund grant page | not recorded |
+| swifoundation.org (Southwest Initiative Foundation) | Its terms and privacy pages are loaded by a script, so they were not read | Grant pages and the counties served | not recorded |
+| smifoundation.org (Southern Minnesota Initiative Foundation) | Its policy allows personal use only and bars reproducing its materials | Grant pages | not recorded |
+| mvec.net (Minnesota Valley Electric Cooperative) | Its terms bar reproducing or distributing its materials | Operation Round Up page | not recorded |
+| cfsww.org (Community Foundation for Southwest Washington) | Its privacy statement names terms of use it does not link | Grant pages | not recorded |
+
+## Draft for CT Humanities (not sent)
+
+**Nothing has been sent,** and no address is recorded here: Ren would find the contact in a browser.
+
+> Subject: Permission to list your grant programs
+>
+> Hello. I run Grant Matcher, a tool that helps small nonprofits find funding they can apply to. It has paid plans, and its code is public. I would like to list your open grant programs: each program's title, who may apply, amounts, match and deadlines, in plain words, with a link to your page, read by an automated visitor that names itself, about once a week. One of your policies is given as a PDF, which I have not read, so I have stopped reading your site and removed the three programs I had listed. May I read your grant and policy pages and list the programs? If you would rather I only link to your site, that works too. Thank you.

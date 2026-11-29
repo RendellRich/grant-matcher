@@ -651,13 +651,13 @@ The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows 
 
 Connecticut, North Carolina, North Dakota, Tennessee, Utah, Vermont, Virginia and Wisconsin, with Impact 100 Owensboro's hand check, November 29. Each host got robots.txt and its home page, then its linked terms, privacy or use policies, then a recorded verdict, then grant pages. The script refused a grant page while any policy-like link on a saved page of that site was unread and not set aside with a reason. 141 to 37 host names (26 sites; one row below each, as two sites redirect to a second name), copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). Policy sentences were found by script and the matching passages read.
 
-**Result.** 9 PASS, 8 PASS-NONE, 8 held and 1 parked domain. No entry or link in `data/` is on a held host outside `data/check-by-hand.json`.
+**Result.** 8 PASS, 8 PASS-NONE, 9 held and 1 parked domain (cthumanities.org was counted as PASS until batch 10). No entry or link in `data/` is on a held host outside `data/check-by-hand.json`.
 
 **Assumptions.** A page labelled accessibility, a grant agreement or enrollment form, a utility service or line extension policy, or another company's privacy policy is not a terms, privacy or use policy of the site. A policy link added only by a script would not be seen.
 
 | Host | Entries | Result | Evidence | Recommended |
 |---|---|---|---|---|
-| cthumanities.org | 3 | PASS | Privacy policy and an intellectual property policy about grant-funded products; no bar. Its two PDF copies and explainer were not opened. 10 second delay kept | **Recommended:** keep, because the policies read have no bar. The other choice: hold it until the PDFs are read, which removes three Connecticut entries. |
+| cthumanities.org | 0 (3 removed in batch 10) | **FAIL-UNREAD** (changed in batch 10) | It rests on a policy given as a PDF that was never opened, which counts as unread. It was recorded as PASS here by mistake | **Recommended:** keep it held, because what could not be read is not taken as allowing it. The other choice: a person reads the PDF and Ren lifts the hold. |
 | nccommunityfoundation.org | 1 | PASS | Privacy policy; no bar. Google's and Stripe's policies not read | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read the policy in a browser. |
 | leachfoundation.org | 1 | PASS | Privacy policy; no bar. Google's reCAPTCHA policies not read | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read the policy in a browser. |
 | morgransou.com | 1 | PASS | Legal information (privacy statement, disclaimer) and electric service terms; no bar | **Recommended:** keep, because the policies read have no bar. The other choice: hold it until a person has read them in a browser. |
@@ -691,3 +691,53 @@ The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows 
 1. Five local, read-only commands early in the batch got no verdict from the auto mode classifier, because a hook rewrites their input or another call's. No request to a site was involved. Three were sent again unchanged and alone, as the message instructed. Two were not: the view of `data/refused-hosts.json` and `data/check-by-hand.json` was sent trimmed (`head -c 6000` for `head -c 8000`, without the last `head` command), and the printing of the first part of `docs/policy-scan.md` was dropped, so that part was not read. The brief says a denied command is never reworded.
 2. ndhumanities.org was typed from the funder's name and is a parked domain.
 3. Request times in the log are to the second, so some gaps read as 2 seconds; the script waits 2.6 seconds after each answer.
+4. cthumanities.org was recorded as PASS and 3 entries were taken from it although a policy it gives as a PDF was never opened. Found at review; held and the entries removed in batch 10.
+5. nplains.com's robots.txt and legal information page were each asked twice, once at the bare name and once at www (nplains.com and www.nplains.com).
+
+## Batch 10
+
+Connecticut's replacement statewide source and the county pass for the 27 counties with neither a source nor a written reason (Illinois 9, Kansas 6, Montana 4, Minnesota 3, Washington 3, Iowa 2), November 29. Same method as batch 9, with 3.1 seconds between requests. 129 requests to 35 host names (26 sites), copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). Policy sentences were found by script and the matching passages read.
+
+**Result.** 5 PASS, 8 PASS-NONE, 12 held and 1 not assessed (e-co-op.com). cthumanities.org is held too, from the batch 9 review, with no new request. No entry or link in `data/` is on a held host outside `data/check-by-hand.json`.
+
+**Assumptions.** A page labelled accessibility, a grant's terms and conditions for recipients, by-laws, an investment or affiliate policy, a state charity solicitation disclosure written in HTML, a county's public notices or another company's policy is not a terms, privacy or use policy of the site. A policy link added only by a script would not be seen.
+
+| Host | Entries | Result | Evidence | Recommended |
+|---|---|---|---|---|
+| ifound.org | 1 | PASS | Privacy statement; no bar. Its donation disclosures page, read later, is state solicitation notices | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read it in a browser. |
+| desmoinesfoundation.org | 0 | PASS | Privacy policy; no bar | **Recommended:** keep it unheld. The other choice: hold it, which removes nothing. |
+| mtcf.org | 4 | PASS | Privacy statement and state nonprofit disclosures; no bar. Its affiliate policy manual is a governance paper and was not read | **Recommended:** keep, because the pages read have no bar. The other choice: hold it, which removes the four Montana entries. |
+| adamscountyiowa.com | 1 | PASS | Privacy policy; no bar. Google's terms not read | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read it in a browser. |
+| westerncoop.com | 1 | PASS | Terms and conditions of use and privacy policy; no bar | **Recommended:** keep, because the policies read have no bar. The other choice: hold it until a person has read them in a browser. |
+| preservationct.org | 1 | PASS-NONE | No terms, privacy or use policy linked | **Recommended:** keep, because none is linked or named. The other choice: hold it, leaving Connecticut with no statewide program. |
+| sicf.org | 0 | PASS-NONE | No policy linked. Its "Standard Grant Terms & Conditions" are for grant recipients. The home page carries hidden links to casino sites, which look injected | **Recommended:** keep it unheld with nothing entered or linked. The other choice: hold it until the site is cleaned. |
+| wkcf.org | 1 | PASS-NONE | No terms, privacy or use policy linked (a "Values Aligned Statement" is not one) | **Recommended:** keep, because none is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| harpercofoundation.org | 1 | PASS-NONE | No terms, privacy or use policy linked | **Recommended:** keep, because none is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| innovia.org | 1 | PASS-NONE | No terms, privacy or use policy linked. 10 second delay kept | **Recommended:** keep, because none is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| osceolacountyia.gov | 1 | PASS-NONE | An accessibility statement and public notices only | **Recommended:** keep, because no terms or privacy policy is linked. The other choice: hold it until a person confirms that in a browser. |
+| thehealthcarefoundation.org | 1 | PASS-NONE | No terms or privacy policy. Its "Legal" footer links by-laws and an investment policy, both PDFs, not opened | **Recommended:** keep, because both are the foundation's governance papers, not rules for using the site. The other choice: hold it, which removes the only Wahkiakum source. |
+| llec.coop | 1 | PASS-NONE | No terms, privacy or use policy linked | **Recommended:** keep, because none is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| cthealth.org | 0 | **FAIL-BAR** | Terms of use: users agree not to reproduce, copy or resell the website's content; conditions on linking | **Recommended:** keep it held, because its own terms bar this use. The other choice: ask for permission. |
+| ctbarfdn.org | 0 | **FAIL-BAR** | Materials for personal use only; reproduction needs written permission | **Recommended:** keep it held, because its own terms bar this use. The other choice: ask for permission. |
+| smifoundation.org | 0 | **FAIL-BAR** | The same wording: personal use only, no reproduction without written permission | **Recommended:** keep it held, because its own terms bar this use. The other choice: ask for permission. |
+| mvec.net | 0 | **FAIL-BAR** | Terms: no reproducing, modifying or distributing its materials without written permission | **Recommended:** keep it held, because its own terms bar this use. The other choice: ask for permission. |
+| mwenergy.com | 0 | **FAIL-BAR** | Terms: personal, non-commercial viewing only; no copying or commercial use | **Recommended:** keep it held, because its own terms bar this use. The other choice: ask for permission. |
+| swifoundation.org | 0 | **FAIL-UNREAD** | Its terms page is loaded by a script (Termageddon), so the words were not read | **Recommended:** keep it held. The other choice: a person reads it in a browser and Ren lifts the hold. |
+| heartlandcommunityfoundation.org | 0 | **FAIL-UNREAD** | Its privacy policy is a PDF | **Recommended:** keep it held. The other choice: a person reads it and Ren lifts the hold. |
+| gnwkcf.org | 0 | **FAIL-UNREAD** | A "Disclosure Statement" in its legal links is a PDF | **Recommended:** keep it held, because it may state terms of the site. The other choice: a person reads it and Ren lifts the hold. |
+| cfsww.org | 0 | **FAIL-UNREAD** | Its privacy statement names "Terms and Conditions of Use of this website" and links none | **Recommended:** keep it held. The other choice: a person confirms there are no such terms and Ren lifts the hold. |
+| landmarks.org | 0 | **FAIL-UNREAD** | Its footer names "terms or reuse guidelines" that are given by telephone, not linked | **Recommended:** keep it held. The other choice: ask for them. |
+| danehansenfoundation.org | 0 | **held, robots** | robots.txt keeps automated visitors out | **Recommended:** keep it held, because the site asks it. The other choice: ask for permission. |
+| southeasternillinois.org | 0 | **held, robots** | robots.txt keeps ClaudeBot out | **Recommended:** keep it held, because the site asks it. The other choice: ask for permission. |
+| e-co-op.com | 0 | **not assessed** | Home page, mobile app privacy policy and the policy manual page read; the manual is a PDF, not opened. No grant link was seen, so no grant page was asked and no verdict recorded | **Recommended:** nothing to hold, because nothing is taken from it. The other choice: hold it. |
+
+The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows in [permission-requests.md](permission-requests.md). No entry or note uses anything from them beyond why they are held. Search result summaries that mentioned held sites were seen and not used. portal.ct.gov and the other refused state hosts were not asked.
+
+**Slips.**
+
+1. cthumanities.org: see batch 9 slip 4.
+2. desmoinesfoundation.org redirected both robots.txt and the home page to plain http (`http://www.desmoinesfoundation.org/`) and the script followed; each redirected back to https.
+3. sicf.org's "terms & conditions" link was found on its grants page, so it was read after that page. The script first refused it as a program page; it was then set aside and fetched as one, in the same command as the service area page. A semicolon in that command also cut the recorded reason short.
+4. ifound.org's donation disclosures link was set aside before its grants page was asked, and read only later.
+5. Four local, read-only commands got no verdict from the auto mode classifier, because a hook rewrites their input or another call's. Each was sent again unchanged and alone, as the message instructed, and passed, although the task says a denied action is stopped. No request to a site was involved. One task list update was refused by a hook and not sent again.
+6. The first full test run was not cut off from the network, and one test read the project's own release on GitHub (as in batch 9 slip 1). Later runs and the web data export ran with the network blocked, where that test is skipped.

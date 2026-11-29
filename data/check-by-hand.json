@@ -163,6 +163,19 @@
     {"state": "ND", "county": null, "name": "North Dakota Community Foundation", "url": "https://www.ndcf.net/", "why": "Held: its terms allow personal use only and bar reproducing its materials. Only Ren can lift the hold."},
     {"state": "ND", "county": null, "name": "Bush Foundation", "url": "https://bushfoundation.org/", "why": "Held: its robots.txt keeps ClaudeBot out. Only Ren can lift the hold."},
     {"state": "ND", "county": null, "name": "Otto Bremer Trust", "url": "https://ottobremer.org/", "why": "Held: its terms of use bar robots, copying and deep links. Only Ren can lift the hold."},
-    {"state": "UT", "county": null, "name": "Community Foundation of Utah", "url": "https://utahcf.org/", "why": "Held: its privacy policy is a PDF that was not read. Only Ren can lift the hold."}
+    {"state": "UT", "county": null, "name": "Community Foundation of Utah", "url": "https://utahcf.org/", "why": "Held: its privacy policy is a PDF that was not read. Only Ren can lift the hold."},
+    {"state": "CT", "county": null, "name": "CT Humanities", "url": "https://cthumanities.org/", "why": "Held: a policy it gives only as a PDF was not read. Only Ren can lift the hold."},
+    {"state": "CT", "county": null, "name": "Connecticut Health Foundation", "url": "https://www.cthealth.org/", "why": "Held: its terms of use bar reproducing or copying its content. Only Ren can lift the hold."},
+    {"state": "CT", "county": null, "name": "Connecticut Bar Foundation", "url": "https://www.ctbarfdn.org/", "why": "Held: its policy allows personal use only and bars reproducing its materials. Only Ren can lift the hold."},
+    {"state": "IL", "county": null, "name": "Southeastern Illinois Community Foundation (as listed by search)", "url": "https://southeasternillinois.org/", "why": "Held: its robots.txt keeps ClaudeBot out. Only Ren can lift the hold."},
+    {"state": "IL", "county": null, "name": "Landmarks Illinois", "url": "https://www.landmarks.org/", "why": "Held: it names reuse terms that it does not link. Only Ren can lift the hold."},
+    {"state": "KS", "county": null, "name": "Dane G. Hansen Foundation", "url": "https://danehansenfoundation.org/", "why": "Held: its robots.txt asks automated visitors to stay out. Only Ren can lift the hold."},
+    {"state": "KS", "county": null, "name": "Heartland Community Foundation", "url": "https://heartlandcommunityfoundation.org/", "why": "Held: its privacy policy is a PDF that was not read. Only Ren can lift the hold."},
+    {"state": "KS", "county": null, "name": "Greater Northwest Kansas Community Foundation", "url": "https://gnwkcf.org/", "why": "Held: a disclosure statement in its legal links is a PDF that was not read. Only Ren can lift the hold."},
+    {"state": "KS", "county": null, "name": "Midwest Energy", "url": "https://www.mwenergy.com/", "why": "Held: its terms allow personal, non-commercial viewing only. Only Ren can lift the hold."},
+    {"state": "MN", "county": null, "name": "Southwest Initiative Foundation", "url": "https://swifoundation.org/", "why": "Held: its terms and privacy pages are loaded by a script, so they were not read. Only Ren can lift the hold."},
+    {"state": "MN", "county": null, "name": "Southern Minnesota Initiative Foundation", "url": "https://smifoundation.org/", "why": "Held: its policy allows personal use only and bars reproducing its materials. Only Ren can lift the hold."},
+    {"state": "MN", "county": null, "name": "Minnesota Valley Electric Cooperative", "url": "https://www.mvec.net/", "why": "Held: its terms bar reproducing or distributing its materials. Only Ren can lift the hold."},
+    {"state": "WA", "county": null, "name": "Community Foundation for Southwest Washington", "url": "https://www.cfsww.org/", "why": "Held: its privacy statement names terms of use that it does not link. Only Ren can lift the hold."}
   ]
 }

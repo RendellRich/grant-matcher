@@ -66,6 +66,42 @@
    "url": "https://history.iowa.gov/resources/grants/historical-resource-development-program",
    "web": "https://history.iowa.gov/about-us/about/grants",
    "checked": "2026-11-24"
+  },
+  {
+   "slug": "adams-community-foundation",
+   "title": "Adams Community Foundation grants",
+   "agency": "Adams Community Foundation",
+   "level": "Community foundation",
+   "counties": ["Adams"],
+   "objectives": "Community projects that make a difference for Adams County residents.",
+   "who": "Local nonprofits and governmental entities. A group that is not a 501(c)(3) needs a fiscal sponsor.",
+   "requires_501c3": null,
+   "application": "Use the form for requests under or over $5,000.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-01-04",
+   "deadlines": "Due by noon January 4, 2027 and June 4, 2027.",
+   "url": "https://www.adamscountyiowa.com/community/adams-community-foundation/",
+   "source_note": "The application forms (PDF) hold further rules and were not opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "osceola-community-foundation",
+   "title": "Community Foundation of Osceola County grants",
+   "agency": "Community Foundation of Osceola County",
+   "level": "Community foundation",
+   "counties": ["Osceola"],
+   "objectives": "Quality of life in Osceola County, through grants to area nonprofits.",
+   "who": "Area nonprofits.",
+   "requires_501c3": null,
+   "application": "Use the application form on the county's page; applications go to the Community Foundation of Greater Des Moines for approval.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "No dates stated on the page; a 2026-2027 application form is linked.",
+   "url": "https://osceolacountyia.gov/living-here/community-foundation-of-osceola-county/",
+   "source_note": "The application form (a document download) was not opened, so dates and rules are unchecked.",
+   "checked": "2026-11-29"
   }
  ]
 }
