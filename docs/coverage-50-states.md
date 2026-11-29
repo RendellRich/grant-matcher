@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-29; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,905 of 3,134 county entries have at least one local source; 229 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 512 have a grant program entered by hand: 20 with a county government program and 492 with only city, United Way, community foundation or other entries; 32 of the 512 have a call that has opened and has a closing date ahead. The other 2,393 counties with a source have only funders to ask (712 of them private foundations only): that is not an open call. 359 of those 2,393 rest on a single funder of any kind, some of them scholarship or education-only foundations. 203 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,907 of 3,134 county entries have at least one local source; 227 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 515 have a grant program entered by hand: 20 with a county government program and 495 with only city, United Way, community foundation or other entries; 32 of the 515 have a call that has opened and has a closing date ahead. The other 2,392 counties with a source have only funders to ask (711 of them private foundations only): that is not an open call. 359 of those 2,392 rest on a single funder of any kind, some of them scholarship or education-only foundations. 203 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -51,13 +51,13 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Pennsylvania | present: 1 by hand | missing | present: foundations 39; programs by hand 1 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
 | Rhode Island | present: 3 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 1 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 1 |
-| South Dakota | present: 1 by hand | missing | present: foundations 6; programs by hand 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
+| South Dakota | present: 1 by hand | missing | present: foundations 6; programs by hand 7 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
 | Tennessee | check by hand | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
 | Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 1 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 7 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
 | Virginia | check by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
-| Washington | present: 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
+| Washington | present: 1 by hand | missing | present: foundations 23; programs by hand 1 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
 | West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 1 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
 | Wisconsin | blocked | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
 | Wyoming | present: 4 listed (Wyoming, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 1; public foundations and United Ways 4; private foundations 70 |
@@ -107,21 +107,21 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Pennsylvania | 67 | 66 | 7 | 59 | 6 | 1 | 1 |
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 44 | 7 | 37 | 8 | 3 | 2 |
-| South Dakota | 66 | 48 | 12 | 36 | 16 | 10 | 18 |
+| South Dakota | 66 | 49 | 13 | 36 | 16 | 10 | 17 |
 | Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
 | Texas | 254 | 230 | 48 | 182 | 83 | 20 | 24 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
 | Virginia | 128 | 121 | 40 | 81 | 21 | 5 | 7 |
-| Washington | 39 | 35 | 0 | 35 | 5 | 1 | 4 |
+| Washington | 39 | 36 | 2 | 34 | 4 | 1 | 3 |
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,905 | 512 | 2,393 | 712 | 203 | 229 |
+| **All** | 3,134 | 2,907 | 515 | 2,392 | 711 | 203 | 227 |
 
 ## (c) Counties with no local source
 
-229 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+227 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -147,7 +147,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - North Dakota (7): Cavalier, Dunn, Griggs, McHenry, McIntosh, Mercer, Towner.
 - Utah (1): San Juan.
 - Vermont (1): Essex.
-- Washington (3): Pend Oreille, Skamania, Wahkiakum.
+- Washington (2): Pend Oreille, Wahkiakum.
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither. A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
@@ -283,8 +283,8 @@ present means at least one is held, not that the kind is complete. A statewide g
 - South Carolina, Allendale (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
 - South Carolina, McCormick (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
 - South Dakota, Aurora (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
-- South Dakota, Bon Homme (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The Tyndall fund page names no county as the area served or among past grants, the Avon fund page shows no grant details, and the Scotland fund page was not read. No other funder page naming this county was read, and its county government was not researched.
-- South Dakota, Buffalo (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Bon Homme (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The Tyndall fund page names no county as the area served (its 2024 grants name Bon Homme groups without saying county), the Avon fund page shows no grant details, and the Scotland fund page was not read. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Buffalo (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The Wessington Springs fund's past grants include one to the Jerauld/Buffalo Counties 4-H Clubs; its entry is limited to the Wessington Springs area, so it is not listed for this county. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Campbell (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Herreid) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Clark (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Clark and Willow Lake) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Deuel (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The Deuel County Community Foundation's own site is held: its home page answers 404, so its policies could not be found. No other funder page naming this county was read, and its county government was not researched.
@@ -293,9 +293,8 @@ present means at least one is held, not that the kind is complete. A statewide g
 - South Dakota, Haakon (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Philip) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Hanson (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Hutchinson (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Freeman and Menno-Olivet) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched. The Parkston Area Foundation's site is held: its robots.txt could not be read.
-- South Dakota, Hyde (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Highmore) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Hyde (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Highmore) names no county as the area served or among past grants. The Miller fund's past grants include one to the Hyde/Hand 4-H Rodeo Association; its entry is limited to the Miller area, so it is not listed for this county. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Kingsbury (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Arlington and Iroquois-Carthage) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
-- South Dakota, McCook (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Salem and Montrose) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Miner (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Sanborn (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. Its Woonsocket fund page shows no grant details. No other funder page naming this county was read, and its county government was not researched.
 - South Dakota, Union (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Alcester) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
