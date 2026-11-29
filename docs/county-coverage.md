@@ -476,3 +476,16 @@ The next batch of the 50-state job. These states' counties mostly had only funde
 - `cycles.CRAWL_DELAYS` holds the delay asked by sussexcountyde.gov and cfnj.org (10 seconds), cendelfoundation.org and tfec.org (3 seconds), bare and www names.
 
 **Not checked:** guideline, application and other linked documents (Mid-Shore, Longwood, Washington County, Anne Arundel, Buffalo, Pennsylvania Creative Industries, the Delaware arts and others), so matches, tax status rules or county limits written only there may be missing; and terms beyond a search for automation, linking, copying and reuse wording followed by a reading of what it found. It is not legal advice.
+
+## Policy pass follow-ups, November 29, 2026
+
+Verdicts and choices are in [policy-scan.md](policy-scan.md). Held: the 10 company program hosts (their 10 programs are removed from `data/corporate.json`), pahumanities.org and grants.ca.gov. No entry, county count or county note changed. 155 entries; 452 counties have a program entered by hand; 253 have no local source.
+
+**Requests: 74 to 19 host names**, robots.txt, home pages, policy pages and redirects only.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 10 fewer rows (219 to 209), 10 fewer pages (196 to 186) on 10 fewer hosts (117 to 107).
+- Website check (Wednesdays): the same entry pages. A foundation website on a newly held domain is no longer read.
+- Freshness check: the 10 company links leave its pool, and nothing on grants.ca.gov is asked.
+- `cycles.CRAWL_DELAYS` no longer lists nchumanities.org or lreci.coop; both are held, so nothing changes. No delay was added for albertsonscompanies.com (60 seconds), which is held.
