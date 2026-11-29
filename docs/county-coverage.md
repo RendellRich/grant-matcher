@@ -561,6 +561,7 @@ The next batch of the 50-state job: one statewide program for each of the five s
 - **Baraga.** The Keweenaw foundation's page names it only for a one-time grant that closed November 1. **Recommended:** a county note. The other choice is a closed, one-time entry.
 - **Two entries for Community Foundation for Northeast Michigan** (Vision and Community Grants) and one for each of its three affiliates' community grants. **Recommended:** keep them apart, because each has its own date. The other choice is one entry.
 - **Years not on the page** (Ball February 15, Vision December 1, Community July 15, affiliates May 1, June 1 and June 30, Humanities Nebraska January 1). **Recommended:** enter the next one, labelled "year not stated on the page", as earlier batches did. The other choice is no date.
+- **Michigan Humanities Gathering Grants marked rolling.** "Rolling" is inferred: the page gives an opening date (November 2, 2026) and no closing date, and says applicants are notified within two weeks. **Recommended:** keep it rolling, for those reasons. The other choice is to leave it undated, which the site shows as between rounds.
 
 **Not entered, though looked at.** Open or upcoming calls seen on the pages read, and other funders looked at:
 
