@@ -1,11 +1,9 @@
 host,unanswered_request,error
-1819johnf.kennedyboulevard,robots.txt,ConnectionError
 1sthomefoundation.org,robots.txt,SSLError
 5forthefight.org,robots.txt,ConnectionError
 5promiseswv.org,robots.txt,ConnectionError
 7hourplancrashtrail.com,robots.txt,ConnectionError
 91foundation.org,robots.txt,SSLError
-aasrmi.orgcmsdonate,robots.txt,ConnectionError
 abckitefestival.org,robots.txt,ConnectTimeout
 absherfoundation.com,robots.txt,SSLError
 accessstrategies.org,robots.txt,SSLError
@@ -36,14 +34,12 @@ amandakfoundation.org,robots.txt,SSLError
 amblertrust.org,robots.txt,ConnectionError
 americanfoundationofutah.org,robots.txt,SSLError
 americanslavicassociation.org,robots.txt,SSLError
-amucu.orgsponsorships,robots.txt,ConnectionError
 anacorteskiwanis.org,robots.txt,SSLError
 analog.com,robots.txt,ReadTimeout
 andersonchildrenfoundation.org,robots.txt,ConnectionError
 andis.org,robots.txt,SSLError
 andrewnormanfoundation.org,robots.txt,ConnectionError
 angelsontrack.org,robots.txt,SSLError
-anniefalk.comourfoundation,robots.txt,ConnectionError
 apkarianfoundation.org,robots.txt,SSLError
 aplaceforgrace.org,robots.txt,SSLError
 apogeestrongfoundation.org,robots.txt,SSLError
@@ -154,7 +150,6 @@ cisekds.org,robots.txt,ConnectionError
 cjberry.org,robots.txt,ConnectionError
 claneilfoundation.org,robots.txt,SSLError
 clearwatersuperboat.com,robots.txt,SSLError
-clowesfund.orgorguidestar,robots.txt,ConnectionError
 clydendayfoundation.org,robots.txt,ConnectionError
 cmcapitalfoundation.com,robots.txt,ConnectionError
 cohentrust.org,robots.txt,ConnectionError
@@ -176,7 +171,6 @@ cpw.state.co.us,robots.txt,ConnectionError
 creditunionskidsatheart.org,robots.txt,ConnectionError
 crowngrants.com,robots.txt,ConnectionError
 csr.moodys.io,robots.txt,SSLError
-cuadrascholarship.wixsite.comhome,robots.txt,ConnectionError
 cvofut.com,robots.txt,SSLError
 cybercenturyforum.org,robots.txt,ConnectTimeout
 d3charity.org,robots.txt,ConnectTimeout
@@ -279,7 +273,6 @@ frueaufffoundation.com,robots.txt,ConnectionError
 fundacaofaialense.org,robots.txt,ConnectionError
 futuregoalsfoundation.org,robots.txt,ConnectionError
 gaeafoundation.org,robots.txt,ConnectionError
-galavante.comphilanthropy,robots.txt,ConnectionError
 gameaudiodiversityalliance.org,robots.txt,SSLError
 gamegivers.info,robots.txt,ConnectionError
 garneauiconff.org,robots.txt,ConnectionError
@@ -314,7 +307,6 @@ greencountyfoundation.org,robots.txt,ConnectionError
 greenleefamilyfoundation.org,robots.txt,ConnectionError
 greywolffoundation.org,robots.txt,SSLError
 groundswellcharitable.foundation,robots.txt,ConnectionError
-guidestar.com,robots.txt,ConnectionError
 gundfoundation.org,robots.txt,SSLError
 habershamunitedway.org,robots.txt,ConnectionError
 hagenfamilyfoundation.org,robots.txt,SSLError
@@ -354,7 +346,6 @@ howardhunterfoundation.org,robots.txt,ConnectionError
 hrblockfoundation.org,robots.txt,ConnectTimeout
 hsiaofamily.org,robots.txt,ConnectionError
 hspafoundation.org,robots.txt,SSLError
-htttpskinthisengfamilysf.wixsite.comkinthisengfamilysf,robots.txt,ConnectionError
 hudson-webber.org,robots.txt,ConnectionError
 huiskingfoundation.org,robots.txt,ConnectTimeout
 hummingbirdmusicandarts.org,robots.txt,ConnectionError
@@ -382,7 +373,6 @@ jeanethomsonfoundation.org,robots.txt,SSLError
 jeremiah2911inc.org,robots.txt,SSLError
 jessicaskids.net,robots.txt,ConnectionError
 jewishfederationcapecod.com,robots.txt,ConnectionError
-jflongproperties.comfoundation,robots.txt,ConnectionError
 jlasfoundation.com,robots.txt,ConnectionError
 jlweigand.org,robots.txt,ConnectionError
 johnmarshallmemorialpark.org,robots.txt,ConnectTimeout
@@ -419,7 +409,6 @@ knoxwhitenfoundation.com,robots.txt,ConnectionError
 kongchow0la.org,robots.txt,ConnectionError
 kreutermemorial.org,robots.txt,ReadTimeout
 ksadamsjrfoundation.org,robots.txt,ConnectionError
-ksudeltachi.orgfoundation,robots.txt,ConnectionError
 kublyfamilyfoundation.org,robots.txt,ConnectionError
 kunf.org,robots.txt,SSLError
 lagunabeachcf.org,robots.txt,ReadTimeout
@@ -451,7 +440,6 @@ linkfound.org,robots.txt,SSLError
 linkfoundation.org,robots.txt,ConnectTimeout
 linkprogramphilly.org,robots.txt,SSLError
 linnrl.k12.mo.us,robots.txt,ConnectionError
-lionsyouthexchange.orgdistrict19b.htm,robots.txt,ConnectionError
 littlejimmybook.com,robots.txt,ConnectTimeout
 livefortj.org,robots.txt,SSLError
 livingstonmemorialfoundation.org,robots.txt,SSLError
@@ -467,7 +455,6 @@ lvvcf.com,robots.txt,ConnectionError
 lymebenefitfund.org,robots.txt,ConnectionError
 lynchfoundationforchildren.org,robots.txt,SSLError
 m2hfoundation.org,robots.txt,ConnectionError
-magellanhealth.comaboutmagellancares,robots.txt,ConnectionError
 maia-foundation.org,robots.txt,ConnectionError
 maineveted.org,robots.txt,ConnectionError
 majesticfoundation.org,robots.txt,SSLError
@@ -544,7 +531,6 @@ necommunityfoundation.org,robots.txt,SSLError
 nectcharity.org,robots.txt,ConnectionError
 nelsonfamilyfoundation.net,robots.txt,ConnectionError
 newenglandhearingsociety.org,robots.txt,SSLError
-newhoperesearch.orgfinancial,robots.txt,ConnectionError
 nhaveronjobhaines.org,robots.txt,ConnectionError
 njosteo.com,robots.txt,ConnectionError
 nmpct.org,robots.txt,ConnectionError
@@ -662,11 +648,9 @@ sandyhillfoundation.org,robots.txt,ConnectTimeout
 sandyhookschoolfoundation.org,robots.txt,SSLError
 sanjuanopen.com,robots.txt,ConnectionError
 santacruzrotary.org,robots.txt,ConnectionError
-sarahmullenbach.comfoundation,robots.txt,ConnectionError
 savusavucommunityfoundation.org,robots.txt,SSLError
 scaife.com,robots.txt,SSLError
 scholarship.utma.com,robots.txt,ConnectionError
-schopfpatrick.wix.comwhorizon,robots.txt,ConnectionError
 schwinger-foundation.org,robots.txt,ConnectionError
 scienceunboundfoundation.org,robots.txt,ConnectionError
 scrlc.org,robots.txt,SSLError
@@ -684,7 +668,6 @@ shiawasseecommunityfoundation.org,robots.txt,ConnectionError
 shoshanafoundation.org,robots.txt,SSLError
 shumakerfamiyfoundation.org,robots.txt,ConnectionError
 signalpeakfoundation.com,robots.txt,SSLError
-sites.google.comsitepcmfoundation,robots.txt,ConnectionError
 sjcdsa.org,robots.txt,ConnectionError
 skatefundraising.com,robots.txt,SSLError
 skrungloofarm.org,robots.txt,SSLError
@@ -762,7 +745,6 @@ therseafoundation.org,robots.txt,ConnectionError
 thesequorfoundation.org,robots.txt,SSLError
 thetaumsaukfund.org,robots.txt,ConnectionError
 thetodayfoundation.org,robots.txt,SSLError
-thetorocompany.comcommunity,robots.txt,ConnectionError
 thetroyfoundation.com,robots.txt,SSLError
 thewetlandfoundation.org,robots.txt,ConnectionError
 theyakichfoundation.org,robots.txt,ConnectionError

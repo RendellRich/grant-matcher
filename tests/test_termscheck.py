@@ -1,4 +1,5 @@
 """grantmatch/termscheck.py with made-up sites. No network: test_discover's pretend web answers."""
+import csv
 import gzip
 import hashlib
 import json
@@ -205,3 +206,41 @@ def test_a_comment_closed_with_a_bang_and_hidden_characters_do_not_hide_anything
     web.pages = {**web.pages, HOME: (200, hidden), PRIVACY: (200, policy("Pages are for per&shy;sonal use only."))}
     result = check(tmp_path)
     assert result["verdict"] == "FAIL-BAR" and PRIVACY in web.asked
+
+
+def test_junk_last_labels_and_every_reference_site_are_left_off_the_list(tmp_path):
+    # made-up names
+    junk = ["sample.orgdonate", "sample.comfoundation", "sample.netscholarship", "sample.mainstreetboulevard",
+            "sample.orgpage.htm"]
+    real = ["sample.org", "sample.com", "sample.net", "sample.foundation", "sample.community", "sample.company",
+            "sample.network", "sample.travelersinsurance", "sample.xn--p1ai"]
+    values = [*junk, *real, "www.guidestar.com", "guidestar.com/profile/1"]
+    records = [{"ein": str(i), "state": "GA", "website": v} for i, v in enumerate(values)]
+    (tmp_path / "foundations-GA.json.gz").write_bytes(gzip.compress(json.dumps({"records": records}).encode()))
+    rows, counts = termscheck.build_list(tmp_path)
+    assert sorted(h for h, _ in rows) == sorted(real)
+    assert counts["not a host name"] == len(junk) and counts["reference site"] == 1  # one host, listed twice
+
+
+def test_the_held_file_is_the_results_tables_fail_bar_and_unread_rows_and_holds_no_transport_host():
+    with (termscheck.DOCS / "terms-check-results.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    held = {r["host"]: r["hold_kind"] for r in rows if r["verdict"] in ("FAIL-BAR", "UNREAD")}
+    assert held == {host: v["kind"] for host, v in cycles.HELD_HOSTS.items()}
+    unanswered = [r["host"] for r in rows if r["verdict"] == "TRANSPORT"]
+    assert unanswered and not [h for h in unanswered if cycles.blocked_by_terms(f"https://{h}/")]
+
+
+def test_the_bar_evidence_has_one_row_per_hand_read_site_and_a_reason_for_every_cleared_bar():
+    def table(name):
+        with (termscheck.DOCS / name).open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    verdicts = {r["host"]: r["verdict"] for r in table("terms-check-results.csv")}
+    rows = table("terms-check-bars.csv")
+    assert len({r["host"] for r in rows}) == len(rows)
+    for r in rows:  # no reason: a real bar. A reason: a false one, held as unread
+        assert verdicts[r["host"]] == ("UNREAD" if r["reason_cleared"] else "FAIL-BAR"), r["host"]
+        quote = [w for w in r["bar_sentence"].split() if w != "..."]
+        assert 0 < len(quote) <= 14 and "@" not in r["bar_sentence"] and "?" not in r["page_path"], r["host"]
+    assert {h for h, v in verdicts.items() if v == "FAIL-BAR"} <= {r["host"] for r in rows}

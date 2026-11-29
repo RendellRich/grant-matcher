@@ -37,7 +37,21 @@ SEED = 20261129
 # Read with no policy bar or link in the first discovery pilot (docs/discover.md), before the request log was kept.
 PILOT_RECORDS = {"4ccf.org", "barrycf.org"}
 # Reference sites that returns give as a website. Left out of the check, subdomains included.
-REFERENCE = ("irs.gov", "candid.org", "propublica.org", "guidestar.org")
+REFERENCE = ("irs.gov", "candid.org", "propublica.org", "guidestar.org", "guidestar.com")
+# Real top-level domains that begin like "com", "org" or "net", or run past 13 letters.
+LONG_OR_ALIKE = {"community", "company", "computer", "compare", "comcast", "commbank", "comsec", "organic", "network",
+                 "netbank", "netflix", "americanexpress", "americanfamily", "bananarepublic", "cancerresearch",
+                 "cookingchannel", "kerrylogistics", "kerryproperties", "northwesternmutual", "sandvikcoromant",
+                 "travelersinsurance", "weatherchannel", "afamilycompany"}
+
+
+def junk(site: str) -> bool:
+    """Whether the last label is no top-level domain: words run onto "com", "org" or "net" ("sample.orgdonate"), a
+    file's ending, or longer than words used as one. For the list only: such a value is typed text, not a host."""
+    last = site.rsplit(".", 1)[-1]
+    if last in LONG_OR_ALIKE or last.startswith("xn--"):
+        return False
+    return last in ("htm", "html") or len(last) > 13 or len(last) > 3 and last.startswith(("com", "org", "net"))
 
 
 def recorded() -> set[str]:
@@ -69,7 +83,8 @@ def build_list(export: Path) -> tuple[list[tuple[str, str]], Counter]:
                    "refused-hosts.json" if why.startswith("in data/refused") else
                    "check-by-hand.json" if why.startswith("listed in") else
                    "paused" if why.startswith("reading ") else "blocked or partly read"] += 1
-        elif not HOSTNAME.match(site) or site in GLUED or MAILBOX.search(site) or all(glued(r["website"]) for r in recs):
+        elif (not HOSTNAME.match(site) or junk(site) or site in GLUED or MAILBOX.search(site)
+              or all(glued(r["website"]) for r in recs)):
             counts["not a host name"] += 1
         elif any(site == r or site.endswith("." + r) for r in REFERENCE):
             counts["reference site"] += 1
