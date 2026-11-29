@@ -17,6 +17,7 @@
    "match": "1:1 in cash or in-kind",
    "opens": "2026-11-02",
    "closes": null,
+   "rolling": true,
    "deadlines": "Applications open November 2, 2026; the page gives no closing date. Projects must be finished within one year of the award.",
    "url": "https://www.michiganhumanities.org/gathering-grants/",
    "source_note": "The general guidelines and sample application weren't opened.",
