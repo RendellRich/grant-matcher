@@ -244,7 +244,7 @@ Of the Florida, California and Ohio hosts, the adapters asked apps.fldfs.com, da
 
 **Judgment calls and slips.**
 
-- data.ca.gov: its Open Data Policy cites State Administrative Manual sections on dgs.ca.gov, which were not read. They were taken as rules for state departments, not terms for visitors. **Recommended:** keep New Jersey and have a person check the Treasury page for its own policy link in a browser, because the legal statement allows copying and no grant page was opened. The other choice is to pause New Jersey until then.
+- data.ca.gov: its Open Data Policy cites State Administrative Manual sections on dgs.ca.gov, which were not read. They were taken as rules for state departments, not terms for visitors. **Recommended:** keep California, because the manual sections read as rules for state departments, not terms for visitors. The other choice is to hold data.ca.gov until a person has read them on dgs.ca.gov.
 - www.nj.gov: its legal statement says each department "may have additional privacy and use policies". The page the adapter reads is the Treasury's, and no grant page was opened to see whether it links one. **Recommended:** keep New Jersey and have a person check the Treasury page for its own policy link in a browser, because the legal statement allows copying and no grant page was opened. The other choice is to pause New Jersey until then.
 - api.obm.ohio.gov: REFUSED follows the rule's wording ("cannot be read"), though nothing there refused this project. **Recommended:** keep this as written and let a person confirm it in a browser, because nothing more can be read without a new request. The other choice is to hold the host until then.
 - data.ca.gov's accessibility page was asked for too, though it is not a terms, privacy or use policy. **Recommended:** leave accessibility pages out of later reads, because they are not terms, privacy or use policies. The other choice is to count them as policy pages.
@@ -407,6 +407,8 @@ Times are the log's, November 28. "removed" marks an entry taken out.
 | www.wacf.org | `walker-area-cf-competitive-grants` (AL) removed | FAIL-UNREAD | Home links privacy, terms and cookie policies, all PDFs, never requested. /grants/ and four more pages were requested. |
 
 ## Batch 5
+
+One slip: lancfound.org's /grants/, /grant/passion-grants/ and /eligibility-requirements/ were requested while the Terms of Use its privacy policy names had not been read. The entry is removed and the host held.
 
 The 17 hosts of the Delaware, Maryland, New Jersey, New York and Pennsylvania entries (November 28), scanned offline on November 29 by the same method, from that batch's request log, terms record and saved pages. The saved policy pages were read for bars and for other policies they name. No site was asked anything. The batch's requests are already in [policy-scan-log.jsonl](policy-scan-log.jsonl). Times are the log's, November 28.
 
