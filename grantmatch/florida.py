@@ -5,6 +5,9 @@ lists every state program that gives money to local governments, nonprofits, and
 It is a catalog of programs, not a list of open calls: each entry says who can apply and how,
 and the agency announces its own application windows.
 
+While the registry marks Florida "paused" (grantmatch/states.py), the command asks the Department of Financial
+Services nothing and republishes the last published file unchanged (illinois.keep_published).
+
 Run:  python -m grantmatch.florida --out data/florida.json.gz
 """
 from __future__ import annotations
@@ -20,6 +23,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
+
+from .illinois import keep_published
+from .states import STATES
 
 BASE = "https://apps.fldfs.com/fsaa/"
 LABELS = [
@@ -131,6 +137,8 @@ def normalize(pid: str, f: dict, year_label: str) -> dict:
 
 
 def build(out: Path, limit: int | None = None) -> int:
+    if STATES["FL"].get("paused"):
+        return keep_published(out, state="FL")
     code, label = fiscal_year_code()
     ids = list_ids(code)
     if limit:
