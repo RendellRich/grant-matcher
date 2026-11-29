@@ -198,22 +198,27 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Mississippi | 8 | 3 | 5 | 43 counties |
 | Nebraska | 1 | 1 | 0 | none |
 | Nevada | 2 | 1 | 1 | Eureka 1 |
+| New Hampshire | 2 | 2 | 0 | none |
 | New Jersey | 3 | 0 | 3 | 14 counties |
+| New Mexico | 2 | 1 | 1 | Colfax 1, Guadalupe 1, Harding 1, Mora 1, Quay 1, San Miguel 1, Union 1 |
 | New York | 6 | 0 | 6 | 17 counties |
 | North Carolina | 1 | 0 | 1 | 41 counties |
 | Ohio | 1 | 1 | 0 | none |
 | Oklahoma | 3 | 1 | 2 | 11 counties |
+| Oregon | 2 | 1 | 1 | Gilliam 1, Hood River 1, Sherman 1, Wasco 1 |
 | Pennsylvania | 4 | 1 | 3 | Philadelphia 2, Cumberland 1, Dauphin 1, Franklin 1, Lebanon 1, Perry 1, York 1 |
+| Rhode Island | 3 | 3 | 0 | none |
 | South Carolina | 3 | 1 | 2 | Beaufort 1, Cherokee 1, Colleton 1, Hampton 1, Jasper 1, Spartanburg 1, Union 1 |
+| South Dakota | 8 | 1 | 7 | 13 counties |
 | Tennessee | 4 | 0 | 4 | 31 counties |
 | Texas | 11 | 1 | 10 | 48 counties |
 | Virginia | 4 | 0 | 4 | 40 counties |
-| Washington | 1 | 1 | 0 | none |
+| Washington | 2 | 1 | 1 | Klickitat 1, Skamania 1 |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
 
-Hawaii, Indiana, Iowa, Kansas, Maine, Massachusetts, Nebraska, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
+Hawaii, Indiana, Iowa, Kansas, Maine, Massachusetts, Nebraska, New Hampshire, Ohio and Rhode Island have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Kansas, Massachusetts and, since November 29, Washington have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. Since batch 7, Michigan's and Nevada's lists, and Indiana's (one private foundation's statewide program), get the same tab and note, and Maine's (two state calls) and Nebraska's (one) get Kansas's. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. Since batch 7, Michigan's and Nevada's lists, and Indiana's (one private foundation's statewide program), get the same tab and note, and Maine's (two state calls) and Nebraska's (one) get Kansas's. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Since batch 8, the lists of New Hampshire, New Mexico, Oregon, Rhode Island, South Dakota and Washington get that tab and note too. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -591,3 +596,46 @@ The next batch of the 50-state job: one statewide program for each of the five s
 - `cycles.CRAWL_DELAYS` holds the delay asked by mainehumanities.org (3 seconds), michiganhumanities.org (30), humanitiesnebraska.org, otcf.org, ninapulliamtrust.org and nvartscouncil.org (10), bare and www names.
 
 **Not checked:** guideline, application, form and other linked documents (Ball's application guides, the Maine and Michigan guidelines, the foundation guidelines in Michigan, Humanities Nebraska's PDFs, the Eureka request form), so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
+
+## New Hampshire, New Mexico, Oregon, Rhode Island and South Dakota, November 29, 2026
+
+18 entries, 8 of them statewide: New Hampshire 2, New Mexico 2, Oregon 2, Rhode Island 3 and South Dakota 8 in five new files, and 1 in Washington's list (the Gorge Community Foundation, for Klickitat and Skamania counties). New Hampshire, New Mexico and Rhode Island had no county without a source. Of Oregon's 3, Gilliam and Sherman got one and Wheeler a note. Of South Dakota's 30, 13 got a source (Beadle, Bennett, Fall River, Faulk, Gregory, Hand, Harding, Jerauld, Jones, McCook, Mellette, Sully, Tripp) and 17 a note.
+
+**Judgment calls.**
+
+- **South Dakota town funds (Beadle, Bennett, Faulk, Gregory, Hand, Jerauld, McCook).** The county is named only in the fund's list of past grants. **Recommended:** list it, limited to the town's area (`places`), with the caveat in `source_note`, as Jackson Energy's counties were. The other choice is seven county notes. Counties that appear only in donors' names (a Campbell, Clark or Douglas County business or group) are not counted.
+- **A second county in one past grant** (Wessington Springs: Jerauld/Buffalo Counties 4-H Clubs; Miller: Hyde/Hand 4-H Rodeo Association). **Recommended:** keep Buffalo and Hyde as county notes that say so, because one shared grant doesn't show the town fund serves that county, and the entry's `places` would match no place in it. The other choice is to add both counties to the town funds entry.
+- **Bon Homme County.** The Tyndall page's 2024 grants name Bon Homme groups (baseball, scholarships, teacher of the year) without saying county, and "Bon Homme County" appears only as a donor's name. **Recommended:** keep the note. The other choice is a Tyndall entry for Bon Homme with the past-grant caveat.
+- **Four county funds in one entry** (Fall River, Harding, Jones, Mellette), and five undated town funds (Martin, Faulkton, Miller, Wessington Springs, Gregory) in another. **Recommended:** group them, because none posts a date and all follow one foundation's rules. The other choice is nine entries, past the batch's size cap. Harding's page describes no application of its own; the foundation's Local Grants page says nonprofits apply to their local fund.
+- **Wheeler County, Oregon.** The Oregon Community Foundation's statewide grant names it. **Recommended:** keep that entry statewide and give Wheeler a note. The other choice is a county entry for the same grant.
+- **Gorge Community Foundation.** Its page still says it is accepting proposals, but the deadline was April 30, 2026. **Recommended:** keep it undated, because the page calls it an annual cycle, and not call it open. The other choice is county notes for Gilliam and Sherman.
+- **Gorge counties in Washington.** The home page names Skamania and Klickitat. **Recommended:** keep them in `local-WA.json` with the same caveat, as the entry rules allow it; Washington's tab then holds state or local programs, not state programs only. The other choice is to leave Washington's list state only.
+- **New Hampshire's two statewide entries** (LCHIP and the Women's Foundation) have no 2027 date. **Recommended:** keep them, because each page shows the round comes every year. The other choice is no New Hampshire statewide source, as the New Hampshire Charitable Foundation and New Hampshire Humanities are held and nh.gov is refused.
+- **Thriving New Mexico** ("Grant cycle opens in 2027"). **Recommended:** enter it undated as the statewide entry. The other choice is to wait for dates.
+- **Rhode Island.** Three entries from one foundation. **Recommended:** keep all three, as each has its own page and date; the 1829 Legacy Fund is donor-advised and its entry says so. The other choice is the 1829 fund alone.
+- **South Dakota Fund** is marked rolling: letters of inquiry are accepted all year and every applicant is answered. **Recommended:** keep. The other choice is an undated entry.
+- **Years not on the page** (Huron January 1 to February 1, Burke May 1). **Recommended:** enter the next one, labelled "year not stated on the page". The other choice is no date.
+
+**Not entered, though looked at.**
+
+- **Oregon Community Foundation fund calls seen on its grants list only:** Better Nursing Home Care Fund (to December 1), Fairview Trust ("currently accepting"), Douglas Community Fund and Whipple Foundation Fund (from December 1), Edna E. Harrell Fund (from December 2), Creative Heights (reopens January 2027), Oregon Parks Foundation Fund (January 20 to March 4, 2027), Reed and Carolee Walker Fund (February 9 to March 9, 2027), the yearly windows of the Ben Serafin, D.E. and Jane Clark, Lilja, Gold Beach and Eastern Oregon Border Board workforce funds, and the Gray Family, Latino Partnership, Disaster Funders, PTM and Thesis cards with no window. **Recommended:** leave out until each fund page is read. The other choice is entries from the list cards.
+- **Rhode Island Foundation:** Community Partner Resilience (by invitation), June Rockwell Levy (every 2026 deadline passed) and Catalyst (closed, "anticipated to reopen in 2027"). **Recommended:** leave out until dates are open to all. The other choice is a by-invitation or undated entry. Programs marked "Application Closed" are not entered.
+- **Oregon Humanities** Public Program Grants (closed; usually opens early in the year) and Mini Grants for Libraries (page not read). **Recommended:** leave out. The other choice is an undated entry.
+- **New Mexico Humanities Council** (grants paused) and the **Vecino Fund** (closed). **Recommended:** leave out. The other choice is a closed entry.
+- **South Dakota Community Foundation** Beyond Idea, savings account challenge and community foundation challenge grants. Their pages were not read. **Recommended:** leave out. The other choice is to read them in a later pass.
+- **South Dakota town funds whose pages name no county:** Freeman (May 1 and November 1), Armour (September and March), Montrose (end of May), Clark, Corsica, Herreid, Iroquois-Carthage, Alcester, Arlington, Menno-Olivet and Tyndall take or give grants with no date; the Willow Lake, Philip, Highmore, Avon and Woonsocket pages show no application. **Recommended:** a county note, because an entry names only counties the funder's page names. The other choice is to take each county from the town's location. Montrose gives only a Montrose, SD address and is not in the Salem entry; McCook has that entry, so no note records Montrose.
+
+**Not looked at.** New Hampshire Women's Foundation's two other funds, LCHIP's preservation planning and land conservation pages, county governments in Wheeler or the 18 South Dakota counties, electric cooperatives, arts councils on refused state hosts, and local funds outside the gap counties.
+
+**How it was read.** As in batch 7. No PDF or download link was requested, no form sent, no account made, no address asked twice. Web search was used to find addresses; some were typed from the funder's name. Slips are in [policy-scan.md](policy-scan.md), "Batch 8".
+
+**Requests: 106 to 21 host names**, robots.txt, policy pages and redirects included: deuelcountycommunityfoundation.org 2, www.deuelcountycommunityfoundation.org 2, gorgecf.org 3, lchip.org 6, newmexicofoundation.org 2, newmexicohumanities.org 4, nhcf.org 2, www.nhcf.org 4, nhhumanities.org 1, www.nhhumanities.org 2, nhwomensfoundation.org 3, nmcf.org 7, nmhumanities.org 2, oregoncf.org 8, oregonhumanities.org 4, parkstonareafoundation.com 1, rifoundation.org 11, rihumanities.org 1, sdcommunityfoundation.org 2, www.sdcommunityfoundation.org 37, sdhumanities.org 2.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 16 more pages on 7 hosts, plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 18 more entry pages (16 addresses), each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 16 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the 3 second delay sdhumanities.org asks (bare and www names). No host with an entry asks a delay.
+
+**Not checked:** guideline, application, form and other linked documents, so matches, tax status rules or county limits written only there may be missing. It is not legal advice.

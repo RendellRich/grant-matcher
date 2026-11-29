@@ -610,3 +610,39 @@ The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows 
 2. The first full test run was not cut off from the network, and `test_a_built_states_hand_kept_programs_join_its_tab` reads the project's own release on GitHub. Later runs and the data export ran with the network blocked.
 3. cfnem.org's Policies page and eurekacountynv.gov's Recreation Board page (and its robots.txt) were asked for over plain http, the address their pages give; both redirected to https.
 4. Six local, read-only commands (file reads and searches of saved pages) got no verdict from the auto mode classifier because a hook rewrites their input or another call's. The batch worker sent each of its six again unchanged, as the message instructed, and each passed. The batch 7 reviewer also got no-verdict answers: it sent some commands again unchanged, and for others read the same local files with a different command (the saved Cloverland, Humanities Nebraska, Nevada, Eureka and CFNEM page reads). No command that asks a site was affected.
+
+## Batch 8
+
+New Hampshire, New Mexico, Oregon, Rhode Island and South Dakota, November 29. Each host got robots.txt and its home page, then its linked terms, privacy or use policies, then a recorded verdict, then grant pages. The script refused a grant page while any policy-like link on a saved page of that site was unread and not set aside with a reason. 106 requests to 21 host names (17 sites; 15 rows below, as two sites redirect to a second name), copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). Policy sentences were found by script and the matching passages read.
+
+**Result.** 5 PASS, 5 PASS-NONE, 5 held. No entry or link in `data/` is on a held host outside `data/check-by-hand.json`.
+
+**Assumptions.** A page labelled accessibility, investment policy, grant form, gift agreement, Facebook comment rules or another company's privacy policy is not a terms, privacy or use policy of the site. A policy link added only by a script would not be seen.
+
+| Host | Entries | Result | Evidence | Recommended |
+|---|---|---|---|---|
+| sdcommunityfoundation.org | 8 | PASS | Privacy policy (its "Terms of Service" link goes to the same page); no bar. A Facebook Comment Policy PDF linked under it was not opened | **Recommended:** keep, because that PDF is about comments on the foundation's Facebook page, not use of the website. The other choice: hold it until the PDF is read, which removes eight South Dakota entries. |
+| oregoncf.org | 1 | PASS | Privacy and cookie policies; no bar. Facebook's and Microsoft's own pages not read | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read the policy in a browser. |
+| rifoundation.org | 3 | PASS | Website privacy statement; no bar. An accessibility page and Google's and Microsoft's own policies not read | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read the policy in a browser. |
+| newmexicohumanities.org (and nmhumanities.org, which redirects to it) | 0 | PASS | Privacy policy and general terms of use; no bar. Its grant program is paused | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read the policy in a browser. |
+| gorgecf.org | 2 | PASS | A cookie privacy overview written on the home page (nothing clicked); no bar. Its investment policy PDF was not opened | **Recommended:** keep, because the notice read has no bar and the PDF is a governance paper. The other choice: hold it until a person has read the policy in a browser. |
+| nmcf.org (newmexicofoundation.org redirects to it) | 2 | PASS-NONE | No terms, privacy or use policy linked | **Recommended:** keep, because no website policy is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| lchip.org | 1 | PASS-NONE | No website terms or privacy policy linked; its "Policies, Annual Reports, and Publications" page was read and holds none | **Recommended:** keep, because no website policy is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| nhwomensfoundation.org | 1 | PASS-NONE | No terms, privacy or use policy linked | **Recommended:** keep, because no website policy is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| oregonhumanities.org | 0 | PASS-NONE | No terms, privacy or use policy linked; robots.txt answers 404. An accessibility guide on Google Docs not opened | **Recommended:** keep, because no website policy is linked or named. The other choice: hold it until a person confirms that in a browser. |
+| sdhumanities.org | 0 | PASS-NONE | No policy linked. robots.txt closes every address with a query string, which is the address of its Grants page, so that page was not asked | **Recommended:** take nothing from it, because its grants page is closed. The other choice: read its We the People page, which robots.txt allows. |
+| nhcf.org | 0 | **FAIL-BAR** | Terms of use: noncommercial use of pages; no copying, publishing or distributing the content | **Recommended:** keep it held, because its own terms bar this use. The other choice: ask for permission and lift the hold only on a yes. |
+| rihumanities.org | 0 | **held, robots** | robots.txt keeps ClaudeBot out | **Recommended:** keep it held, because the site asks it. The other choice: ask for permission. |
+| nhhumanities.org | 0 | **held, robots** | robots.txt answers with a web page, so the rules can't be read | **Recommended:** keep it held, because what could not be read is not taken as allowing it. The other choice: a person reads it in a browser and Ren lifts the hold. |
+| deuelcountycommunityfoundation.org | 0 | **FAIL-UNREAD** | Home page answers 404, so policy links couldn't be found | **Recommended:** keep it held, because what could not be read is not taken as allowing it. The other choice: a person reads it in a browser and Ren lifts the hold. |
+| parkstonareafoundation.com | 0 | **held, robots** | robots.txt couldn't be asked: the certificate does not verify | **Recommended:** keep it held, because what could not be read is not taken as allowing it. The other choice: a person reads it in a browser and Ren lifts the hold. |
+
+The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows in [permission-requests.md](permission-requests.md). No entry or note uses anything from them beyond why they are held. nh.gov, gn.ecivis.com, New Mexico Arts and sd.gov were not asked.
+
+**Slips.**
+
+1. The first run of `tests/test_local.py` and `tests/test_off_limits.py` was not cut off from the network, and `test_a_built_states_hand_kept_programs_join_its_tab` reads the project's own release on GitHub. Later runs and the data export ran with the network blocked.
+2. Four local, read-only commands (file reads and listings) got no verdict from the auto mode classifier because a hook rewrites their input or another call's. Each was sent again as the message instructed and passed. No command that asks a site was affected.
+3. Copying the batch 7 script with `sed` broke its held-host line. It was repaired and checked before the first request.
+4. nhhumanities.org's robots.txt redirected to plain http (`http://www.nhhumanities.org/robots.txt`) and the script followed; that address redirected back to https. No other request in the batch's log used, or was redirected to, plain http.
+5. In the review fixes, one read of the saved Gorge pages got no verdict from the auto mode classifier. It was sent again unchanged and alone, as the message instructed, and passed. No request was made in the review fixes.

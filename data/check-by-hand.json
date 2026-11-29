@@ -150,6 +150,11 @@
     {"state": "NE", "county": "Keya Paha", "name": "Springview community site", "url": "https://springview-ne.com/", "why": "Held: its footer gives the copyright to the Nebraska Public Power District, whose terms bar reuse. Only Ren can lift the hold."},
     {"state": "MI", "county": "Baraga", "name": "Copper Shores Community Health Foundation", "url": "https://www.coppershores.org/", "why": "Held: its privacy policy names terms of service it does not link. Only Ren can lift the hold."},
     {"state": "NV", "county": "Lincoln", "name": "United Way of Southern Nevada", "url": "https://uwsn.org/", "why": "Held: its privacy notice names terms and conditions it does not link. Only Ren can lift the hold."},
-    {"state": "NV", "county": "Lincoln", "name": "Lincoln County government", "url": "https://lincolncountynv.org/", "why": "Held: its privacy policy and terms of service links answer 404. Only Ren can lift the hold."}
+    {"state": "NV", "county": "Lincoln", "name": "Lincoln County government", "url": "https://lincolncountynv.org/", "why": "Held: its privacy policy and terms of service links answer 404. Only Ren can lift the hold."},
+    {"state": "NH", "county": null, "name": "New Hampshire Charitable Foundation", "url": "https://www.nhcf.org/", "why": "Held: its terms of use allow noncommercial use only and bar copying or publishing its content. Only Ren can lift the hold."},
+    {"state": "NH", "county": null, "name": "New Hampshire Humanities", "url": "https://www.nhhumanities.org/", "why": "Held: its robots.txt can't be read (it answers with a web page). Only Ren can lift the hold."},
+    {"state": "RI", "county": null, "name": "Rhode Island Humanities", "url": "https://rihumanities.org/", "why": "Held: its robots.txt keeps ClaudeBot out. Only Ren can lift the hold."},
+    {"state": "SD", "county": "Deuel", "name": "Deuel County Community Foundation", "url": "https://www.deuelcountycommunityfoundation.org/", "why": "Held: its home page answers 404, so its policy links couldn't be found. Only Ren can lift the hold."},
+    {"state": "SD", "county": "Hutchinson", "name": "Parkston Area Foundation", "url": "https://parkstonareafoundation.com/", "why": "Held: its robots.txt can't be read (the site's certificate does not verify). Only Ren can lift the hold."}
   ]
 }
