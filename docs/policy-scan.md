@@ -702,6 +702,8 @@ Connecticut's replacement statewide source and the county pass for the 27 counti
 
 **Assumptions.** A page labelled accessibility, a grant's terms and conditions for recipients, by-laws, an investment or affiliate policy, a state charity solicitation disclosure written in HTML, a county's public notices or another company's policy is not a terms, privacy or use policy of the site. A policy link added only by a script would not be seen.
 
+**Which pages count as site policies.** Grant-recipient terms (sicf.org) and charity solicitation disclosures (ifound.org) were not treated as website policies. **Recommended:** keep that reading, because neither sets rules for using the site. The other choice is to count them, and hold sicf.org and ifound.org (removing one entry) as read out of order.
+
 | Host | Entries | Result | Evidence | Recommended |
 |---|---|---|---|---|
 | ifound.org | 1 | PASS | Privacy statement; no bar. Its donation disclosures page, read later, is state solicitation notices | **Recommended:** keep, because the policy read has no bar. The other choice: hold it until a person has read it in a browser. |
@@ -729,7 +731,7 @@ Connecticut's replacement statewide source and the county pass for the 27 counti
 | landmarks.org | 0 | **FAIL-UNREAD** | Its footer names "terms or reuse guidelines" that are given by telephone, not linked | **Recommended:** keep it held. The other choice: ask for them. |
 | danehansenfoundation.org | 0 | **held, robots** | robots.txt keeps automated visitors out | **Recommended:** keep it held, because the site asks it. The other choice: ask for permission. |
 | southeasternillinois.org | 0 | **held, robots** | robots.txt keeps ClaudeBot out | **Recommended:** keep it held, because the site asks it. The other choice: ask for permission. |
-| e-co-op.com | 0 | **not assessed** | Home page, mobile app privacy policy and the policy manual page read; the manual is a PDF, not opened. No grant link was seen, so no grant page was asked and no verdict recorded | **Recommended:** nothing to hold, because nothing is taken from it. The other choice: hold it. |
+| e-co-op.com | 0 | **not assessed** | Home page, mobile app privacy policy and the policy manual page read; the manual is a PDF, not opened. No grant link was seen, so no grant page was asked and no verdict recorded | **Recommended:** nothing to hold, because only the Calhoun note uses it, for what its home page links. The other choice: hold it. |
 
 The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows in [permission-requests.md](permission-requests.md). No entry or note uses anything from them beyond why they are held. Search result summaries that mentioned held sites were seen and not used. portal.ct.gov and the other refused state hosts were not asked.
 
