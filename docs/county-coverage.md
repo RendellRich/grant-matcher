@@ -169,7 +169,7 @@ San Diego, Orange, Riverside, Santa Clara, Bexar and the other "not read" notes 
 |---|---|---|---|---|
 | Alabama | 6 | 1 | 5 | 34 counties |
 | Arizona | 3 | 0 | 3 | Maricopa 3 |
-| Arkansas | 2 | 0 | 2 | 12 counties |
+| Arkansas | 3 | 0 | 3 | 12 counties |
 | California | 6 | 0 | 6 | Los Angeles 3, San Bernardino 1, Alameda 1, Sacramento 1 |
 | Connecticut | 2 | 2 | 0 | none |
 | Florida | 67 | 7 | 60 | Pinellas 15, Hillsborough 11, Miami-Dade 6, Manatee 5, Sarasota 5, Polk 5, Orange 4, Hernando 4, Pasco 3, DeSoto 3, Lee 2, Citrus 2, Charlotte 2, Osceola 1, Seminole 1, Broward 1, and the counties of the four entries added November 28 |
@@ -345,7 +345,7 @@ The first batch of the 50-state job: every county in these five states with no l
 
 The next batch of the 50-state job: every county in these five states with no local source was looked at, and Louisiana got a statewide program. Counts are in [coverage-50-states.md](coverage-50-states.md).
 
-**Entered: 20.** Arkansas 2, Kentucky 6, Louisiana 3, Mississippi 5, Tennessee 4. One is statewide: the Louisiana Endowment for the Humanities' Program Mini Grants (a nonprofit, not a state agency). The rest are community foundations and regional funders. Arkansas, Kentucky and Tennessee already have a state list, so their entries join that tab; Louisiana gets a new tab and Mississippi's now holds state and local programs.
+**Entered: 21.** Arkansas 3, Kentucky 6, Louisiana 3, Mississippi 5, Tennessee 4. One is statewide: the Louisiana Endowment for the Humanities' Program Mini Grants (a nonprofit, not a state agency). The rest are community foundations and regional funders. Arkansas, Kentucky and Tennessee already have a state list, so their entries join that tab; Louisiana gets a new tab and Mississippi's now holds state and local programs.
 
 **Counties without a source: 87 before, 48 after.** Arkansas 16 to 9, Kentucky 34 to 20, Louisiana 7 to 3, Mississippi 15 to 6, Tennessee 15 to 10. Each of the 48 has its reason in `data/county-notes.json`, which also says where a county government or co-op was not researched. This is a much weaker result than the first batch: several regional funders refuse this use (the Community Foundation of Middle Tennessee above all), and many counties were reached only by web search. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
 
@@ -354,7 +354,7 @@ The next batch of the 50-state job: every county in these five states with no lo
 - Greater Memphis says "west Tennessee, northern Mississippi and eastern Arkansas" without listing counties, so only Shelby County is listed.
 - Pinebelt's other open grants (Ann Morris, closing December 15, 2026, and Board Giving Circle for the arts, closing December 20, 2026) name no counties and were not entered.
 - Jackson Energy's page speaks of seven primary counties; they are read from the headings of its recipient lists, which are from past years.
-- The Arkansas Giving Tree entry lists the counties of the affiliate pages read (North Delta, Twin Lakes, Lee, Phillips, St. Francis). Which affiliates take part in the spring 2027 cycle is in a PDF that wasn't opened.
+- The Arkansas Giving Tree is two entries covering the affiliate pages read: a dated one for Twin Lakes and Phillips, and an undated one for North Delta, Lee and St. Francis. Which affiliates take part in the spring 2027 cycle is in a PDF that wasn't opened.
 - UCEMC Cares uses the co-op's stated main area (Jackson, Overton, Putnam, Smith and northern DeKalb).
 - Hayswood's deadline is August 1 or the next business day, so 2027 is entered as August 2.
 
