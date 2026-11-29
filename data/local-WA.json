@@ -1,5 +1,5 @@
 {
-  "about": "Washington state calls with their own application windows that FundHubWA leaves out, entered by hand from each program's own page: the Department of Health's youth cannabis and tobacco prevention grant. grantmatch/local.py checks this file and turns each entry into a Washington program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "about": "Washington grant programs entered by hand from each program's own page: the Department of Health's youth cannabis and tobacco prevention grant, a state call FundHubWA leaves out, and the Gorge Community Foundation's grants for Klickitat and Skamania counties. grantmatch/local.py checks this file and turns each entry into a Washington program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
   "programs": [
     {
       "slug": "doh-youth-cannabis-tobacco-prevention",
@@ -22,6 +22,27 @@
       "url": "https://theathenaforum.org/node/12668",
       "web": "https://theathenaforum.org/",
       "checked": "2026-11-24"
+    },
+    {
+      "slug": "gorge-cf-community-grants",
+      "title": "GCF Community Grants",
+      "agency": "Gorge Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Klickitat",
+        "Skamania"
+      ],
+      "objectives": "Flexible funding for the needs of nonprofits in the Columbia River Gorge, not limited to one focus area.",
+      "who": "A wide range of nonprofit organizations. The foundation says it serves Hood River, Wasco, Sherman and Gilliam counties in Oregon and Skamania and Klickitat counties in Washington.",
+      "requires_501c3": null,
+      "application": "Submit a proposal as the foundation's guidelines describe.",
+      "award": "Requests up to the $18,800 available in the 2026 cycle; past awards $650 to $4,000.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "An annual cycle. The last deadline posted was April 30, 2026; the next is not posted.",
+      "url": "https://gorgecf.org/grants/community-grants/",
+      "source_note": "The page still says it is accepting proposals, but its deadline has passed. The service counties are named on the home page. The guidelines were not opened.",
+      "checked": "2026-11-29"
     }
   ]
 }

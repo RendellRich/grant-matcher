@@ -49,11 +49,12 @@
   {
    "slug": "sdcf-town-savings-grants",
    "title": "Local community savings account grants (town funds)",
-   "agency": "South Dakota Community Foundation local funds: Martin, Faulkton, Miller and Wessington Springs area foundations",
+   "agency": "South Dakota Community Foundation local funds: Martin, Faulkton, Miller and Wessington Springs area foundations; First Fidelity Bank & Gregory Community Foundation",
    "level": "Community foundation",
    "counties": [
     "Bennett",
     "Faulk",
+    "Gregory",
     "Hand",
     "Jerauld"
    ],
@@ -61,9 +62,10 @@
     "Martin",
     "Faulkton",
     "Miller",
-    "Wessington Springs"
+    "Wessington Springs",
+    "Gregory"
    ],
-   "area": "the Martin, Faulkton, Miller and Wessington Springs areas",
+   "area": "the Martin, Faulkton, Miller, Wessington Springs and Gregory areas",
    "objectives": "Nonprofit and community projects in and around the town.",
    "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
    "requires_501c3": null,
@@ -71,7 +73,7 @@
    "award": "Not stated on the pages.",
    "opens": null,
    "closes": null,
-   "deadlines": "No dates are posted for these four funds.",
+   "deadlines": "No dates are posted for these five funds.",
    "url": "https://www.sdcommunityfoundation.org/grants/local-grants",
    "source_note": "Each fund serves its town's area; the county names come from its list of past grants (pages under https://www.sdcommunityfoundation.org/local-impact/community-foundations). The linked forms were not opened.",
    "checked": "2026-11-29"
@@ -160,6 +162,30 @@
    "closes": "2027-05-01",
    "deadlines": "Deadlines May 1 and November 1; grants in May and November (year not stated on the page). The next is taken as May 1, 2027.",
    "url": "https://www.sdcommunityfoundation.org/local-impact/community-foundations/burke",
+   "source_note": "The county name comes from the list of past grants.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "salem-area-foundation-grants",
+   "title": "Salem Area Foundation grants",
+   "agency": "Salem Area Foundation (a South Dakota Community Foundation local fund)",
+   "level": "Community foundation",
+   "counties": [
+    "McCook"
+   ],
+   "places": [
+    "Salem"
+   ],
+   "area": "the Salem area",
+   "objectives": "Charitable and nonprofit purposes in and around Salem.",
+   "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
+   "requires_501c3": null,
+   "application": "Contact the fund for information or a grant application form.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Grants are generally awarded in the spring or early summer each year; no deadline is posted.",
+   "url": "https://www.sdcommunityfoundation.org/local-impact/community-foundations/salem",
    "source_note": "The county name comes from the list of past grants.",
    "checked": "2026-11-29"
   }
