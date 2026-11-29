@@ -160,6 +160,22 @@ BLOCKED_HOSTS = {
     "fcfpartnership.org": "held: its privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
     "lancfound.org": "held: its privacy policy names Terms of Use it doesn't link, which weren't read; only Ren can lift the hold",
     "safdn.org": "held: its privacy policy shows only through a script; only Ren can lift the hold",
+    # Company foundation pages, PA Humanities and the California portal, November 29, 2026 (docs/policy-scan.md).
+    "walmart.org": "held: the Terms of Use it links (corporate.walmart.com) allow personal, non-commercial use only and bar robots; only Ren can lift the hold",
+    "walmart.com": "held: its terms allow personal, non-commercial use only and bar robots; only Ren can lift the hold",
+    "publixcharities.org": "held: the Publix terms it links allow personal, noncommercial use only; only Ren can lift the hold",
+    "publix.com": "held: its terms allow personal, noncommercial use only and bar republishing; only Ren can lift the hold",
+    "truistfoundation.org": "held: the Truist terms it links bar copying or redistributing without written consent; only Ren can lift the hold",
+    "truist.com": "held: its terms bar copying or redistributing without written consent; only Ren can lift the hold",
+    "td.com": "held: the Digital Platforms Terms of Use that govern it are a PDF that wasn't opened; only Ren can lift the hold",
+    "albertsonscompanies.com": "held: its terms bar robots, scraping and commercial use; only Ren can lift the hold",
+    "thekrogerco.com": "held: its terms bar reproducing or republishing without written permission; only Ren can lift the hold",
+    "duke-energy.com": "held: its terms bar robots and reproducing or publishing its content; only Ren can lift the hold",
+    "mosaicco.com": "held: its Terms and Conditions are a PDF that wasn't opened; only Ren can lift the hold",
+    "target.com": "held: its terms bar scraping, robots and commercial use; only Ren can lift the hold",
+    "bankofamerica.com": "held: the Cookie Policy its privacy notice sends readers to is a PDF that wasn't opened; only Ren can lift the hold",
+    "pahumanities.org": "held: its privacy policy names its Terms of Use, whose link goes to another company's page that wasn't read; only Ren can lift the hold",
+    "grants.ca.gov": "held: its privacy and use policies are on library.ca.gov, whose robots.txt answered 403; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -334,7 +350,7 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "www.mass.gov": 2.5,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
                 "cfcga.org": 10.0, "blackbeltfound.org": 10.0,
-                "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
+                "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
                 "www.clcf.net": 10.0,
                 # Kept hosts of the second policy pass (robots.txt read 2026-11-29).
                 "arts.alamedacountyca.gov": 10.0, "www.floridahealth.gov": 10.0, "humanitiesiowa.org": 10.0,

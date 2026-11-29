@@ -354,9 +354,9 @@ def inventory(today: date, release=None, data_dir: Path = DATA) -> tuple[list[di
     programs = [(f, f["program"]) for f in firms if f.get("program")]
     checked = sorted(str(p.get("checked") or "") for _, p in programs)
     old = sum(1 for _, p in programs if (age(p.get("checked"), today) or 0) > MAX_DAYS["by hand"])
-    add("corporate", "Company programs (data/corporate.json)", "by hand", checked[0] if checked else None,
-        "repository copy", today,
-        notes=[_count(len(programs), "program", "programs") + (f", {old} checked over 90 days ago" if old else "")])
+    if programs:  # none since the company sites were held: an empty list has no date to go stale
+        add("corporate", "Company programs (data/corporate.json)", "by hand", checked[0], "repository copy", today,
+            notes=[_count(len(programs), "program", "programs") + (f", {old} checked over 90 days ago" if old else "")])
     for f, p in programs:
         link(p.get("url"), f"corporate: {f.get('company')}")
     return sources, links, past_deadlines(entries, sites, today)
