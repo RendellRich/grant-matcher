@@ -1,5 +1,5 @@
 {
- "about": "Illinois grant programs with their own application windows that aren't posted to the state's GATA list of funding notices, entered by hand from each program's own page: the Illinois Arts Council's Salesforce grants, Illinois Humanities' grants, the Illinois State Library's adult literacy grants, and the Attorney General's crime victim grants. Also Cook County programs. grantmatch/local.py checks this file and turns each entry into an Illinois program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "about": "Illinois grant programs with their own application windows that aren't posted to the state's GATA list of funding notices, entered by hand from each program's own page: the Illinois Arts Council's Salesforce grants, Illinois Humanities' grants, and the Attorney General's crime victim grants. Also Cook County programs. grantmatch/local.py checks this file and turns each entry into an Illinois program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
  "programs": [
   {
    "slug": "iac-general-operating-support",
@@ -131,28 +131,6 @@
    "subjects": "Humanities; Arts; Criminal justice; Reentry; Media; Community dialogue",
    "url": "https://ilhumanities.org/grants/envisioning-justice-grants-organizations",
    "web": "https://ilhumanities.org/grants",
-   "checked": "2026-11-24"
-  },
-  {
-   "slug": "isl-adult-volunteer-literacy",
-   "title": "Adult Volunteer Literacy Grant Program",
-   "agency": "Illinois State Library (Illinois Secretary of State)",
-   "level": "State",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "Projects that use trained volunteer tutors to help adults who read below a ninth grade level, or speak English at a beginning level, improve their reading, writing, math and English.",
-   "who": "Agencies running volunteer tutor literacy programs in Illinois, including nonprofits (attach the IRS determination letter). One project per applicant. See the page for the full eligibility rules.",
-   "requires_501c3": false,
-   "application": "Download the application and forms from the program page. At least three letters of support and signed statements from participating agencies are required.",
-   "award": "Up to $100,000; first-year grants are capped at $25,000.",
-   "opens": null,
-   "closes": null,
-   "deadlines": "Once a year; applications are offered before the state budget passes. The program page gives no date when checked, so call before planning around it.",
-   "contact": "Illinois State Library literacy grants, 217-785-6921",
-   "subjects": "Adult literacy; Adult education; English language learning; Volunteers",
-   "url": "https://www.ilsos.gov/departments/library/literacy/adultvolunteer.html",
-   "web": "https://www.ilsos.gov/departments/library/literacy/adultlit-grants-overview.html",
    "checked": "2026-11-24"
   },
   {

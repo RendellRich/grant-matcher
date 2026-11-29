@@ -422,7 +422,7 @@ def main() -> None:
                                                   # a list that never says who may apply (grantmatch/states.py)
                                                   **({"who_listed": False} if spec.get("who_listed") is False else {}),
                                                   # reads paused (grantmatch/states.py): the tab says so, with the date
-                                                  **({"paused": True} if STATES[state].get("paused") else {}),
+                                                  **({"paused": STATES[state]["paused"]["why"]} if STATES[state].get("paused") else {}),
                                                   **({"local": True} if has_local(extra) else {})}
 
     write_local_only(out, meta, links)
