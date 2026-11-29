@@ -115,6 +115,10 @@ Both runs used Kentucky, the Census Government Units listing, one shared cache a
 
 Requests are the uncached ones the budget counts. The Census zip and the community foundation release file are outside it.
 
+Each host's requests, verdict and reason are in [the pilot's evidence](discover-runs/2026-11-29-KY-pilot-evidence.json) and [the state run's evidence](discover-runs/2026-11-29-KY-evidence.json). The cache file names in them point to saved pages that are not in the repository. One `?t=` cache stamp was cut from a file address in the pilot's evidence.
+
+By kind: 23 county government hosts, 56 requests, 0 candidate pages; 7 community foundations, 21 requests, candidate pages on 1.
+
 - NO-POLICY: brackencounty.ky.gov, hancockky.us.
 - ALLOWED: christiancountyky.gov, impact100owensboro.org (both candidate pages are on this one; one says its 2026 window is closed).
 - BAR: hopkinscounty.ky.gov, horizoncfnky.org.
@@ -129,13 +133,16 @@ Requests are the uncached ones the budget counts. The Census zip and the communi
 - False bar (safe direction): horizoncfnky.org, "does not sell, rent, trade" donor lists, the same template as in the first pilot.
 - False deferral (safe direction): grantcounty.ky.gov, notice that data "becomes subject to a different Privacy Policy" after a sale.
 
-**Refusals to review.** All 26 hosts turned down are now in `data/refused-hosts.json`. 11 of them are only "robots.txt could not be read" from a connection error (3) or an SSL error (8), which may be passing or may be this PC; campbellcountyky.org is a twelfth with that reason, from a 308 redirect. The false bars and the false deferral are listed too. Only Ren takes a host out.
+**Refusals.** 14 of the 26 hosts turned down are in `data/refused-hosts.json`: the robots.txt rule (daviessky.org), the 403s, the bars and the unread ones, false stops included. Only Ren takes one of these out.
 
-**NO-POLICY sample.** The run plan asks for 10 home pages. Only 2 hosts came out NO-POLICY, so the sample cannot be filled and **step 3 is not done: no next state.** For a person to read (cache files are in the run's temporary `discover/cache` folder):
+**Transport error, not asked.** The other 12 are not listed, because no site said no. Their robots.txt request failed, so nothing else was asked of them:
 
-| Home page | Cache file |
-|---|---|
-| https://www.brackencounty.ky.gov/ | `2d8243addd2321f689badafebf3a15aedb740d9bfb8d7efe9fba32b327ba4037.json` |
-| https://hancockky.us/ | `74e66487495d0ebacfca2b257540beac327cb7347701be525acde483f650792a.json` |
+- SSL error (8): caldwellcounty.ky.gov, cflouisville.com, cumberlandcounty.ky.gov, garrardcounty.ky.gov, greencounty.ky.gov, harrisoncountyfiscalcourt.com, hendersoncounty.ky.gov, johnsoncountyky.com. The certificate failures are unchecked and may be this PC.
+- Connection error (3): adairconnections.com, boyleky.com, breckinridgecoky.gov.
+- A 308 redirect off the site (1): campbellcountyky.org.
 
-christiancountyky.gov (`408302a5dc3fca6d0810c780a160310fbf23fa86dcaf65d1f88e09bc4c04a816.json`) is in effect a third.
+Three addresses from the Census listing redirect to another host: campbellcountyky.org, hcky.org and jessamineco.com. The county sites behind them (campbellcountyky.gov, hardincountyky.gov, jessamineky.gov) were never asked. A run with `--persist-refusals` would still add a transport error to the list.
+
+**Shelved (2026-11-29).** The crawler is shelved as built and hand batches continue: no second state and no foundation-only rerun. Step 3 of the run plan (a person reads 10 NO-POLICY home pages) is moot; only 2 hosts came out NO-POLICY (brackencounty.ky.gov, hancockky.us), and christiancountyky.gov is in effect a third.
+
+**Next hand batch.** Check Impact 100 Owensboro with the normal flow, policy first. Enter it only if it has a current or next window.
