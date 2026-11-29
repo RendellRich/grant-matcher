@@ -383,6 +383,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Alabama, statewide or regional: [Walker Area Community Foundation](https://www.wacf.org/). Its privacy, terms and cookie policies are PDFs that weren't opened. Only Ren can lift the hold.
 - Arkansas, statewide or regional: [First Electric Cooperative](https://firstelectric.coop/). Its terms of service bar robots and spiders, and commercial use.
 - California, statewide or regional: [Los Angeles County Justice, Care and Opportunities Department](https://jcod.lacounty.gov/program/care-first-community-investment-cfci-year-5-care-grants/). Its terms take in County policies it doesn't link, which weren't read. Only Ren can lift the hold.
+- California, statewide or regional: [California Grants Portal](https://www.grants.ca.gov/). Held: its privacy and use policies are on library.ca.gov, whose robots.txt answered 403. Only Ren can lift the hold.
 - Connecticut, statewide or regional: [Connecticut state agency grant pages (portal.ct.gov)](https://portal.ct.gov/). Grant pages were read before one of its linked privacy pages had been. Only Ren can lift the hold.
 - Delaware, statewide or regional: [Delaware Community Foundation](https://delcf.org/). Its policies page bars using its website's content without written consent.
 - Delaware, Kent County: [Kent County government](https://www.kentcountyde.gov/). Held: its robots.txt keeps automated visitors off the disclaimer page, so its terms couldn't be read.
@@ -468,6 +469,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Pennsylvania, statewide or regional: [Scranton Area Community Foundation](https://safdn.org/). Held: its privacy policy shows only through a script, so it couldn't be read.
 - Pennsylvania, Sullivan County: [Endless Mountains Visitors Bureau](https://endlessmountains.org/). Its robots.txt answered 403.
 - Pennsylvania, statewide or regional: [The Pittsburgh Foundation](https://pittsburghfoundation.org/). Its home page answered 403.
+- Pennsylvania, statewide or regional: [PA Humanities](https://pahumanities.org/). Held: its privacy policy names Terms of Use that weren't read. Only Ren can lift the hold.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
 - South Carolina, statewide or regional: [South Carolina Developmental Disabilities Council](https://scddc.sc.gov/). Its robots.txt answered 400, so what it allows can't be confirmed.
