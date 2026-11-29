@@ -140,6 +140,26 @@ BLOCKED_HOSTS = {
     "arts.nd.gov": "held: a linked nd.gov policy page was read after the grant pages; only Ren can lift the hold",
     "tnartscommission.org": "held: the tn.gov privacy statement its policy points to was never read; only Ren can lift the hold",
     "fundhub.wa.gov": "held: the Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes; only Ren can lift the hold",
+    "delcf.org": "its policies page bars using its content without written consent",
+    "cfes.org": "its terms allow personal, non-commercial use only and bar reproducing its content",
+    "adkcommunityfoundation.org": "its privacy policy limits use of its text to non-commercial or personal use",
+    "adirondackfoundation.org": "it redirects to adkcommunityfoundation.org, whose privacy policy bars commercial use",
+    "racf.org": "its terms bar scraping, copying and linking without permission",
+    "cnycf.org": "its privacy policy bars copying or reproducing its material for commercial purposes",
+    "communityfoundationshv.org": "its terms allow personal, noncommercial use only and bar linking that uses its content",
+    "communityfund.org": "its privacy policy bars links that use its content without written consent",
+    "pacf.org": "its policy bars reproducing its content for any commercial purpose",
+    "cfalleghenies.org": "its privacy policy bars copying or reposting its material for commercial purposes",
+    "csgiving.org": "its terms bar using its content for commercial purposes without written permission",
+    "centrefoundation.org": "its terms bar scraping, copying and republishing its content",
+    "kentcountyde.gov": "held: its robots.txt keeps automated visitors off the disclaimer page; only Ren can lift the hold",
+    "cbtrust.org": "held: its privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
+    "foundationhoc.org": "held: its terms and privacy policy show only through a script; only Ren can lift the hold",
+    "cfgcr.org": "held: its home page names a privacy policy but links none; only Ren can lift the hold",
+    "frederickcountygives.org": "held: its privacy policy is a PDF that was never requested; only Ren can lift the hold",
+    "fcfpartnership.org": "held: its privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
+    "lancfound.org": "held: its privacy policy names Terms of Use it doesn't link, which weren't read; only Ren can lift the hold",
+    "safdn.org": "held: its privacy policy shows only through a script; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -320,7 +340,11 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "arts.alamedacountyca.gov": 10.0, "www.floridahealth.gov": 10.0, "humanitiesiowa.org": 10.0,
                 "www.humanitiesiowa.org": 10.0, "www.leefl.gov": 10.0, "www.maricopa.gov": 10.0,
                 "miamidadearts.org": 10.0, "www.miamidadearts.org": 10.0, "www.queensbp.nyc.gov": 10.0,
-                "www.tarrantcountytx.gov": 30.0, "tarrantcountytx.gov": 30.0}
+                "www.tarrantcountytx.gov": 30.0, "tarrantcountytx.gov": 30.0,
+                 # Kept hosts of batch 5 (robots.txt read 2026-11-28), www twins included.
+                 "cendelfoundation.org": 3.0, "www.cendelfoundation.org": 3.0, "sussexcountyde.gov": 10.0, "www.sussexcountyde.gov": 10.0,
+                 "tfec.org": 3.0, "www.tfec.org": 3.0,
+                 "cfnj.org": 10.0, "www.cfnj.org": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()
