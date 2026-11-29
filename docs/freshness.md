@@ -11,11 +11,11 @@ The page watch writes its own report and readings first. If the freshness check 
 | Source | Date read from | Refreshed by | Old after |
 |---|---|---|---|
 | Federal grants | `opportunities.json.gz` `fetched_at` | `refresh-data.yml`, twice a day | 3 days |
-| California, Illinois, Iowa, Ohio, Washington | each state file's `fetched_at` | its own daily job | 3 days |
+| California, Illinois, Iowa, Ohio | each state file's `fetched_at` | its own daily job | 3 days |
 | Florida catalog | `florida.json.gz` `fetched_at` | `refresh-florida.yml`, weekly | 10 days |
 | West Virginia, New Jersey | each state file's `fetched_at` | `refresh-states.yml`, weekly | 10 days |
 | New York, District of Columbia, Minnesota | each state file's `fetched_at` | `refresh-states.yml`, weekly, as on main since November 25 (the registry still says no refresh job; the committed snapshots ship until a run publishes their files) | 14 days |
-| Arkansas, Kentucky, Maryland, Missouri, Montana, North Dakota, Tennessee, Wyoming | each state file's `fetched_at` | `refresh-states.yml` once on main (the registry says no refresh job until its first run) | 14 days |
+| Arkansas, Kentucky, Maryland, Missouri, Montana, Wyoming | each state file's `fetched_at` | `refresh-states.yml` once on main (the registry says no refresh job until its first run) | 14 days |
 | Funder website check | `cycles.json.gz` `checked_at` | `refresh-websites.yml`, weekly | 10 days |
 | Private and community foundations | the oldest state file's `fetched_at` | `refresh-foundations.yml`, monthly | 45 days |
 | Foundation coverage numbers | `coverage.json` `made_at` | `refresh-foundations.yml`, monthly | 45 days |
@@ -24,6 +24,8 @@ The page watch writes its own report and readings first. If the freshness check 
 | County and place names | the 2020 census file | a person, once a census | 4,018 days (about 11 years) |
 
 Illinois is paused (grantmatch/states.py, "paused"): its daily job keeps republishing the last files unchanged, so its date stops moving and it is flagged as old after 3 days. The report says the pause is why. See [state-coverage.md](state-coverage.md) section (f).
+
+Florida and Ohio are paused the same way ([state-coverage.md](state-coverage.md) section (q)): Ohio is flagged as old after 3 days and the Florida catalog after 10.
 
 A source with no readable date counts as old. A release file whose read failed, or was skipped because the 90 seconds for reading the release ran out, is reported as "could not read": it is not counted as old, and the older copy in `data/` is not read in its place. The built states and their limits come from the registry (`grantmatch/states.py`), so a new state joins with no change here.
 
@@ -34,7 +36,7 @@ A source with no readable date counts as old. A release file whose read failed, 
 | ok | the page answers 2xx | no |
 | dead | 404 or 410, or unreachable (a timeout, a refused connection, a 5xx) on two checks in a row, on separate days. It stays dead until it answers 2xx | yes |
 | unreachable | unreachable once | not yet; it is asked for first next week |
-| blocked | robots.txt keeps this crawler or an Anthropic agent out, robots.txt couldn't be read, the host's terms forbid automation, or the host's state is paused (omb.illinois.gov and il.amplifund.com; not even robots.txt is asked for) | never; not asked for |
+| blocked | robots.txt keeps this crawler or an Anthropic agent out, robots.txt couldn't be read, the host's terms forbid automation, or the host's state is paused (omb.illinois.gov, il.amplifund.com, apps.fldfs.com, myfloridacfo.com, api.obm.ohio.gov, grants.ohio.gov and grantsportal.ohio.gov; not even robots.txt is asked for) | never; not asked for |
 | refused | any other answer that isn't 2xx, 404, 410 or 5xx (400, 401, 403, 405, 406, 429, 451 and so on) | never, unless it was already dead |
 
 Every request goes through the project's crawling rule (`off_limits` in `grantmatch/cycles.py`), redirects included, with the project's own user agent. Only the status is read, not the page. Requests to one host are 2 seconds apart, 10 for communityaffairs.dc.gov, and longer when robots.txt asks. One run asks for at most 150 pages, 20 from one host, and starts no request after 150 seconds of link checking. What doesn't fit waits for a later week, longest unchecked first. With the links in `data/` and the release on November 25, the links it may open come round about every two to three weeks (estimate).
@@ -46,7 +48,7 @@ Every request goes through the project's crawling rule (`off_limits` in `grantma
 ### Not link-checked
 
 - **Federal grant links.** No job opens them: the Grants.gov refresh reads the API, not the grant pages.
-- **Florida catalog links.** The weekly Florida refresh reads the catalog pages, but no link result is recorded.
+- **Florida catalog links.** No link result is recorded. While Florida is paused, nothing reads the catalog pages at all.
 - **Foundation websites.** The weekly website check reads them, but no link result is recorded.
 - **Local funder directory websites.** About 1,200 government sites. Nothing opens them: checking them every week would lengthen the paid weekly job. Only the directory's two source pages are checked, which adds 2 pages to a run.
 - **Off-limits hosts**, and pages that turn scripts away.
@@ -63,7 +65,7 @@ A company program's page that didn't open is noted in the card's details. The fi
 
 The report is the second part of the weekly `page-watch` issue. A finding is listed in full the first time it appears; after that it is only counted under "Still open from earlier reports" (old sources are also named there), and of the freshness findings only new ones count toward posting a comment. So work from the report that first listed it. The keys of what has been reported are in `watch-state.json.gz` under `_freshness`. The source table shows only sources that are new or changed.
 
-1. **Data that is old or missing:** open that source's refresh job and see why it didn't run or publish. For New York, DC and Minnesota, check that "Refresh state lists" has run and published their files (a snapshot can be remade with `python -m grantmatch.newyork --out data/newyork.json.gz`, and the same for the others). For Arkansas, Kentucky, Maryland, Missouri, Montana, North Dakota, Tennessee and Wyoming, a run that fails usually means the page changed shape: read the page, update the adapter.
+1. **Data that is old or missing:** open that source's refresh job and see why it didn't run or publish. For New York, DC and Minnesota, check that "Refresh state lists" has run and published their files (a snapshot can be remade with `python -m grantmatch.newyork --out data/newyork.json.gz`, and the same for the others). For Arkansas, Kentucky, Maryland, Missouri, Montana and Wyoming, a run that fails usually means the page changed shape: read the page, update the adapter.
 2. **Dead links:** open the page in a browser. If it moved, update the entry's `url` in `data/local-<ST>.json` or `data/corporate.json`, or the adapter and the registry's `pages` for a state. If a program is gone, remove its entry. A state call with a dead link is the state's list to fix; `hide` it in `data/skip-review.csv` if it shouldn't show.
 3. **Closing date passed, no next round entered:** read the program's page. Enter the next window, mark it `rolling`, leave it (it ranks as "Between rounds" when it comes round each year), or remove it. It is listed once, then counted until its dates change.
 4. **Didn't open once:** nothing yet.
@@ -84,7 +86,7 @@ The job is in use for West Virginia, New Jersey, New York, DC and Minnesota: on 
 
 ## Web-page states added November 26 and 27
 
-`grantmatch/refresh_states.py` also runs Arkansas, Kentucky, Maryland, Missouri, Montana, North Dakota, Tennessee and Wyoming (their registry entries have no refresh set, which the driver includes), so the job on main starts reading them once this code is merged, with no workflow change. After their first successful run on main, set `"refresh": "weekly"` for them. The proposed [skipped-report.yml.txt](proposed-workflows/skipped-report.yml.txt) adds their skipped lists to the Friday report and is not in use; copying it over `.github/workflows/skipped-report.yml` is Ren's call, and after it their `"in_skip_report": False` can be removed. [proposed-workflows/refresh-states.yml.txt](proposed-workflows/refresh-states.yml.txt) differs from the file in use only in its comments. The minutes they add are estimated in [state-coverage.md](state-coverage.md) section (d): about 8 to 20 billed minutes a month for the six of November 26 and about 9 to 15 more for Kentucky and Missouri, mostly on the weekly refresh. The table below does not include them.
+`grantmatch/refresh_states.py` also runs Arkansas, Kentucky, Maryland, Missouri, Montana and Wyoming (their registry entries have no refresh set, which the driver includes), so the job on main starts reading them once this code is merged, with no workflow change. After their first successful run on main, set `"refresh": "weekly"` for them. The proposed [skipped-report.yml.txt](proposed-workflows/skipped-report.yml.txt) adds their skipped lists to the Friday report and is not in use; copying it over `.github/workflows/skipped-report.yml` is Ren's call, and after it their `"in_skip_report": False` can be removed. [proposed-workflows/refresh-states.yml.txt](proposed-workflows/refresh-states.yml.txt) differs from the file in use only in its comments. The minutes they add are estimated in [state-coverage.md](state-coverage.md) section (d): about 8 to 20 billed minutes a month for the six of November 26 and about 9 to 15 more for Kentucky and Missouri, mostly on the weekly refresh. The table below does not include them. North Dakota, Tennessee and Washington are held since November 29 ([policy-scan.md](policy-scan.md)) and are not watched. `refresh-washington.yml` still runs daily and now publishes an empty list; turning it off is Ren's call.
 
 ## Actions minutes
 

@@ -34,6 +34,8 @@ LOCAL = Path(__file__).resolve().parent.parent / "data"
 
 # The states come from the registry (grantmatch/states.py), so a new state's adapter joins the report with no edit here.
 STATE_SOURCES = [r["source"] for code, r in REPORT.items() if code != "FL"]
+# Held states (docs/policy-scan.md): the Friday workflow still names them, so their option is accepted and unused.
+HELD_SOURCES = ("washington", "northdakota", "tennessee")
 SOURCES = {
     "federal": "Federal (Grants.gov)",
     **{r["source"]: r["label"] for code, r in REPORT.items() if code != "FL"},
@@ -298,7 +300,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--parts", type=Path, required=True, help="folder holding the skipped-*.json(l).gz files")
     ap.add_argument("--florida", type=Path)
-    for src in STATE_SOURCES:  # --california, --illinois, ...: each state's programs file
+    for src in (*STATE_SOURCES, *HELD_SOURCES):  # --california, --illinois, ...: each state's programs file
         ap.add_argument(f"--{src}", type=Path)
     ap.add_argument("--previous", type=Path, help="last report's CSV, for first-seen dates and what is new")
     ap.add_argument("--decisions", type=Path, help="review decisions (default data/skip-review.csv)")

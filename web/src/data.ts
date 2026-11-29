@@ -30,12 +30,14 @@ export interface Meta {
   states: string[];
   federal?: string;
   florida?: string;
+  /** Why reading Florida's catalog is paused (grantmatch/states.py), while it is. */
+  florida_paused?: string;
   coverage?: boolean;
   /** States besides Florida with their own programs file: its name, its source and when it was fetched.
    *  who_listed is false when the state's list never says who may apply. local_only is true for a state with no
    *  state catalog whose file holds only hand-kept county and city programs; local is true when any state's file
-   *  holds some of those; mixed is true for a local_only list that also holds statewide or other programs. paused is true while reading that state's list is paused (grantmatch/states.py). */
-  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: boolean }>;
+   *  holds some of those; mixed is true for a local_only list that also holds statewide or other programs. paused says why while reading that state's list is paused (grantmatch/states.py). */
+  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: string }>;
   /** Every state's catalog status from grantmatch/states.py: built, next, decide, html, blocked, none or unchecked. */
   catalogs?: Record<string, { status: string; source: string }>;
   /** The local funder directory (funders.ts): which states have a funders-ST.json file, and its sources. */
@@ -139,7 +141,7 @@ export function noCatalogNote(meta: Meta | null, state: string, name: string): s
     : "";
   const partial = !localOnly ? ""
     : meta.programs?.[state]?.mixed
-      ? ` The ${name} programs tab has only programs entered by hand from each program's own page, state and local: a partial list.`
+      ? ` The ${name} programs tab has only programs entered by hand from each program's own page, state or local: a partial list.`
       : meta.programs?.[state]?.local
       ? ` The ${name} local programs tab has county and city programs only, entered by hand from each program's own page: a partial list, not every county or city.`
       : ` The ${name} programs tab has state programs only, entered by hand from each program's own page: not a statewide list.`;
@@ -151,10 +153,14 @@ export const localTally = (name: string, count: number, local = true) =>
 /** "Ohio state grants", but "District of Columbia grants": the District isn't a state. */
 export const grantsPhrase = (state: string, name: string) => `${name} ${state === "DC" ? "" : "state "}grants`;
 
+/** A paused list (grantmatch/states.py) is old data: say so and why, with the date it was read. */
+export const pausedNote = (name: string, why: string, updated: string, what = "call") =>
+  ` Reading the ${name} state list is paused ${why}.${updated ? ` These state ${what}s are as read on ${updated}.` : ""} Newer ${what}s aren't here, and a ${what} may have changed or closed since.`;
+
 /** The line above a state's open calls: how many, from where, how fresh, and what isn't covered. Programs kept by
  *  hand (they have a level) aren't the state's list, and some are between rounds, so they are counted apart. */
 export function callsTally(state: string, name: string, records: { nonprofit_eligible: boolean; applicant_types?: string; level?: string }[],
-                           info: { source?: string; who_listed?: boolean; paused?: boolean } | undefined, updated: string): string {
+                           info: { source?: string; who_listed?: boolean; paused?: string } | undefined, updated: string): string {
   const count = (n: number) => n.toLocaleString("en-US");
   const dc = state === "DC";
   const calls = records.filter((r) => !r.level);
@@ -174,10 +180,7 @@ export function callsTally(state: string, name: string, records: { nonprofit_eli
       ? `${listed}; ${count(unstated)} more ${unstated === 1 ? "doesn't" : "don't"} say who may apply.${source ? ` ${source[0].toUpperCase()}${source.slice(1)}.` : ""}`
       : `${listed}${from}${when}.`;
   const plus = hand ? ` Plus ${count(hand)} ${hand === 1 ? "program" : "programs"} entered by hand from ${hand === 1 ? "its own page" : "their own pages"}.` : "";
-  // A paused list (grantmatch/states.py) is old data: say so, with the date it was read.
-  const paused = info?.paused
-    ? ` Reading the ${name} state list is paused until the state gives its OK${updated ? `, so these state calls are as read on ${updated}` : ""}. Newer calls aren't here, and a call may have changed or closed since.`
-    : "";
+  const paused = info?.paused ? pausedNote(name, info.paused, updated) : "";
   if (dc) return line + plus;
   const cover = local
     ? `County and city programs are only partly covered for ${name}: ${count(local)} of those ${local === 1 ? "is a county or city program" : "are county or city programs"}.`

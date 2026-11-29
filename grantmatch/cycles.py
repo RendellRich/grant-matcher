@@ -46,13 +46,13 @@ TOKEN = "grant-matcher"  # the name robots.txt rules would use for this crawler
 ANTHROPIC_AGENTS = ("ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai")
 # Hosts whose terms forbid automated reading or commercial reuse (Grant Matcher is a paid product), or whose terms
 # can't be read to find out. robots.txt doesn't say this, so the list is kept by hand: add a host with its reason
-# when a terms page says so. A host covers its subdomains. Last reviewed November 28, 2026.
+# when a terms page says so. A host covers its subdomains. Last reviewed November 29, 2026.
 BLOCKED_HOSTS = {
     "surveymonkey.com": "its Acceptable Uses Policy bars automated extraction without written permission",
     "eunasolutions.com": "the Euna Supplier Network terms bar screen scraping without a license",
     "gobonfire.com": "the Euna Supplier Network terms bar screen scraping without a license",
     "bonfirehub.com": "the Euna Supplier Network terms bar screen scraping without a license",
-    "submittable.com": "its terms page sits behind a bot check, so permission can't be established",
+    "submittable.com": "its terms page sits behind a bot check, so permission can't be established; only Ren can lift the hold",
     "in.gov": "its terms bar putting its content into an information retrieval system",
     "nc.gov": "its terms allow copying for non-commercial use only",
     "wisconsin.gov": "its site policy limits the material to noncommercial use",
@@ -87,6 +87,59 @@ BLOCKED_HOSTS = {
     "pbaf.org": "held: its privacy policy was not read; only Ren can lift the hold",
     "wfacf.org": "held: its privacy policy was not read; only Ren can lift the hold",
     "cfwtx.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    # Policy scan, November 28, 2026 (docs/policy-scan.md): a policy not read, or read too late.
+    "wacf.org": "held: its privacy, terms and cookie policies are PDFs that were not read; only Ren can lift the hold",
+    "portal.ct.gov": "held: grant pages were read before one of its linked privacy pages; only Ren can lift the hold",
+    "cfnf.org": "held: its privacy and cookie policies were not read; only Ren can lift the hold",
+    "collier.gov": "held: division pages were asked for before its privacy policy and disclaimer; only Ren can lift the hold",
+    "plantersemc.com": "held: its privacy statement and terms PDF was not read; only Ren can lift the hold",
+    "ngcf.org": "held: its privacy policy link opens only by script and was not read; only Ren can lift the hold",
+    "meadowsnewfoundation.org": "held: its privacy and terms buttons open only by script and were not read; only Ren can lift the hold",
+    "coastalelectric.coop": "held: its privacy policy was not read; only Ren can lift the hold",
+    "cfsga.net": "held: its privacy policy was not read; only Ren can lift the hold",
+    "nchumanities.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
+    "cfdrr.org": "held: a linked privacy policy was not read, and a grant page was asked for with another; only Ren can lift the hold",
+    "coastalcommunityfoundation.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
+    "lreci.coop": "held: a grant page was asked for before its privacy policy; only Ren can lift the hold",
+    "riogrande.coop": "held: its privacy policy was not read; only Ren can lift the hold",
+    "virginiahumanities.org": "held: the University of Virginia privacy policy it follows was not read; only Ren can lift the hold",
+    # Second policy pass, November 29, 2026 (docs/policy-scan.md): a bar, a policy not read, or a refusal.
+    "arts.wa.gov": "held: its agency policies say to ask its webmaster before using any content; only Ren can lift the hold",
+    "commerce.wa.gov": "held: its conditions of use bar exploiting its information for commercial purposes; only Ren can lift the hold",
+    "fortmyers.gov": "held: its policies say copyright material may not be copied without permission; only Ren can lift the hold",
+    "gulfcoastcf.org": "held: its privacy policy limits reuse of text to non-commercial or personal use; only Ren can lift the hold",
+    "hfuw.org": "held: its terms bar using site materials without written permission; only Ren can lift the hold",
+    "jwbpinellas.org": "held: its terms allow personal, non-commercial use only; only Ren can lift the hold",
+    "polkfl.gov": "held: its terms bar reproducing or copying any part of the service without written permission; only Ren can lift the hold",
+    "uwcf.org": "held: its terms allow private, personal, non-commercial use only; only Ren can lift the hold",
+    "pinellas.gov": "held: its user agreement says electronic data harvesting that hurts performance may end access; only Ren can lift the hold",
+    "pascocountyfl.gov": "held: its legal disclaimer says electronic data harvesting that hurts performance may end access; only Ren can lift the hold",
+    "4culture.org": "held: its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read; only Ren can lift the hold",
+    "clarkcountynv.gov": "held: its policy links appear only by script, so none was read; only Ren can lift the hold",
+    "council.nyc.gov": "held: its privacy statement points to the nyc.gov policy, which wasn't read (nyc.gov robots.txt answered 403); only Ren can lift the hold",
+    "cscbroward.org": "held: its website privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
+    "dallascityhall.com": "held: its policy links appear only by script, so none was read; only Ren can lift the hold",
+    "hcfl.gov": "held: its privacy notice names an External Link Policy it doesn't link, which wasn't read; only Ren can lift the hold",
+    "iowaattorneygeneral.gov": "held: the server dropped the connection on its privacy statement, so it wasn't read; only Ren can lift the hold",
+    "jcod.lacounty.gov": "held: its terms take in County policies it doesn't link, which weren't read; only Ren can lift the hold",
+    "mih.ohio.gov": "held: its home page answers 404, so its policy links couldn't be found; only Ren can lift the hold",
+    "ohioattorneygeneral.gov": "held: its only privacy statement is a PDF that wasn't read; only Ren can lift the hold",
+    "sarasotaarts.org": "held: its linked privacy policy answers 404, so it wasn't read; only Ren can lift the hold",
+    "agency.e-cimpact.com": "held: its robots.txt can't be read (it redirects to a sign-in page); only Ren can lift the hold",
+    "bradentonpd.com": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "childrensboard.org": "held: its robots.txt keeps Claude-Web out; only Ren can lift the hold",
+    "cms1files.revize.com": "held: its robots.txt asks automated visitors to stay out; only Ren can lift the hold",
+    "fldoe.org": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "ilsos.gov": "held: its robots.txt timed out; only Ren can lift the hold",
+    "myfloridalegal.com": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "scgov.net": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "s3.us-east-1.amazonaws.com": "held: its robots.txt answered 403; only Ren can lift the hold",
+    "ohiohistory.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "unitedwaysuncoast.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "orlando.gov": "held: its robots.txt closes the legal notice, so the terms can't be read; only Ren can lift the hold",
+    "arts.nd.gov": "held: a linked nd.gov policy page was read after the grant pages; only Ren can lift the hold",
+    "tnartscommission.org": "held: the tn.gov privacy statement its policy points to was never read; only Ren can lift the hold",
+    "fundhub.wa.gov": "held: the Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes; only Ren can lift the hold",
     "delcf.org": "its policies page bars using its content without written consent",
     "cfes.org": "its terms allow personal, non-commercial use only and bar reproducing its content",
     "adkcommunityfoundation.org": "its privacy policy limits use of its text to non-commercial or personal use",
@@ -105,6 +158,7 @@ BLOCKED_HOSTS = {
     "cfgcr.org": "held: its home page names a privacy policy but links none; only Ren can lift the hold",
     "frederickcountygives.org": "held: its privacy policy is a PDF that was never requested; only Ren can lift the hold",
     "fcfpartnership.org": "held: its privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
+    "lancfound.org": "held: its privacy policy names Terms of Use it doesn't link, which weren't read; only Ren can lift the hold",
     "safdn.org": "held: its privacy policy shows only through a script; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
@@ -279,10 +333,18 @@ ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grant
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
                 "www.mass.gov": 2.5,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
-                "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
+                "cfcga.org": 10.0, "blackbeltfound.org": 10.0,
                 "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
-                "www.clcf.net": 10.0, "sussexcountyde.gov": 10.0, "cendelfoundation.org": 3.0, "www.tfec.org": 3.0,
-                "cfnj.org": 10.0}
+                "www.clcf.net": 10.0,
+                # Kept hosts of the second policy pass (robots.txt read 2026-11-29).
+                "arts.alamedacountyca.gov": 10.0, "www.floridahealth.gov": 10.0, "humanitiesiowa.org": 10.0,
+                "www.humanitiesiowa.org": 10.0, "www.leefl.gov": 10.0, "www.maricopa.gov": 10.0,
+                "miamidadearts.org": 10.0, "www.miamidadearts.org": 10.0, "www.queensbp.nyc.gov": 10.0,
+                "www.tarrantcountytx.gov": 30.0, "tarrantcountytx.gov": 30.0,
+                 # Kept hosts of batch 5 (robots.txt read 2026-11-28), www twins included.
+                 "cendelfoundation.org": 3.0, "www.cendelfoundation.org": 3.0, "sussexcountyde.gov": 10.0, "www.sussexcountyde.gov": 10.0,
+                 "tfec.org": 3.0, "www.tfec.org": 3.0,
+                 "cfnj.org": 10.0, "www.cfnj.org": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

@@ -239,7 +239,7 @@ def test_every_county_and_city_file_is_clean():
     import re
     from grantmatch import cycles
     email = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-    for st in ("AZ", "CA", "NV", "NY", "PA", "TX", "IL", "WA"):
+    for st in ("AZ", "CA", "NY", "PA", "TX", "IL"):
         rows = [r for r in local.load(state=st) if r["level"] != "State"]
         assert rows, st
         for r in rows:
@@ -259,8 +259,9 @@ def test_the_seven_rechecked_florida_entries_are_loaded_with_what_their_guidelin
 
     assert not (Path(local.LOCAL) / "pending").exists()
     records = {r["id"]: r for r in local.load()}
-    new = {i: r for i, r in records.items() if "miami-dade-" in i or i == "local-broward-csc-sponsorships"}
-    assert len(new) == 7
+    # the seventh, Broward's sponsorships, was removed in the second policy pass (docs/policy-scan.md)
+    new = {i: r for i, r in records.items() if "miami-dade-" in i}
+    assert len(new) == 6
     assert {i: r["requires_501c3"] for i, r in new.items()} == {
         "local-miami-dade-community-grants": None,        # a 501(c)(3) fiscal agent or another 501(c) type will do
         "local-miami-dade-cultural-advancement": True,
@@ -268,17 +269,15 @@ def test_the_seven_rechecked_florida_entries_are_loaded_with_what_their_guidelin
         "local-miami-dade-developing-arts": None,         # not-for-profit, or through a fiscal agent
         "local-miami-dade-festivals-events": None,        # other 501(c) types case by case
         "local-miami-dade-hannibal-cox": None,            # other 501(c) types case by case
-        "local-broward-csc-sponsorships": True,
     }
-    assert all(r["match"].startswith("100%") for i, r in new.items() if "miami-dade-" in i)
-    assert "match" not in new["local-broward-csc-sponsorships"]  # its pages don't state one
+    assert all(r["match"].startswith("100%") for r in new.values())
     assert [i for i, r in records.items() if r.get("by_invitation")] == ["local-miami-dade-cultural-advancement"]
     assert local.check(entry(by_invitation="yes"), COUNTIES) == ["by_invitation must be true or false"]
     assert "by_invitation" not in local.to_record(entry(by_invitation=False), COUNTIES)
     cg = new["local-miami-dade-community-grants"]
     assert (cg["opens"], cg["closes"]) == ("2027-01-22", "2027-02-18")  # not open on the day it was checked
     day = date(2026, 11, 25)
-    assert not rank_more.between_rounds(cg, day) and not rank_more.between_rounds(new["local-broward-csc-sponsorships"], day)
+    assert not rank_more.between_rounds(cg, day)
     assert rank_more.between_rounds(new["local-miami-dade-cultural-advancement"], day)
     email = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
     for r in new.values():
@@ -300,19 +299,19 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
-    # CA, IL, NY and WA have their own adapters
-    states = ["AL", "AZ", "CT", "DE", "GA", "KS", "LA", "MA", "MS", "NC", "NV", "OK", "PA", "SC", "TX", "VA"]
+    # CA, IL and NY have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
+    states = ["AL", "AZ", "DE", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA", "WA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
-    # A mix of state calls and local ones is local and mixed (web/src words it as state and local programs).
-    mixed = ("AL", "DE", "GA", "LA", "MS", "NC", "OK", "PA", "SC", "TX", "VA")
+    # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
+    mixed = ("AL", "DE", "GA", "LA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert meta["programs"]["AZ"]["mixed"] is False
-    assert not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
-    assert not meta["programs"]["CT"]["local"] and meta["programs"]["KS"]["source"] == "state programs entered by hand"
+    assert not meta["programs"]["WA"]["local"] and not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
+    assert meta["programs"]["KS"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
     assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-28T12:00+00:00"
     payload = json.loads(gzip.decompress((tmp_path / "programs-TX.json.gz").read_bytes()))
@@ -323,10 +322,13 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
 def test_a_built_states_hand_kept_programs_join_its_tab():
     from grantmatch import export_web
-    for st, n in (("IL", 3), ("WA", 4), ("CA", 6), ("NY", 7)):
+    for st, n in (("IL", 3), ("CA", 5), ("NY", 6)):
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert not export_web.has_local(export_web.hand_kept("OH"))
+    # King County's programs were removed (docs/policy-scan.md): Washington's one entry is a state call
+    assert export_web.hand_kept("WA") and not export_web.has_local(export_web.hand_kept("WA"))
+    assert export_web.hand_kept("NV") == [] and "NV" not in local.states()
 
 
 def test_a_required_match_costs_points_when_you_cant_cost_share():
@@ -383,19 +385,16 @@ def test_words_about_a_match_agree_with_the_match_field():
                 assert re.search(r"no match required", words, re.I), r["id"]
 
 
-def test_connecticut_and_kansas_hand_entries_are_loaded_and_watched():
+def test_the_kansas_hand_entry_is_loaded_and_watched_and_connecticut_has_no_list():
     from grantmatch import freshness
 
-    ct, ks = local.load(state="CT"), local.load(state="KS")
-    assert [(r["id"], r["closes"]) for r in ct + ks] == [
-        ("local-ct-arts-endowment-fund", "2026-12-15"),
-        ("local-ct-opm-nonprofit-grant-program", "2027-01-05"),
-        ("local-ks-early-childhood-block-grant", "2027-01-08")]
-    assert all(r["level"] == "State" and len(f"fl:{r['id']}") <= 63 for r in ct + ks)
+    ks = local.load(state="KS")
+    assert [(r["id"], r["closes"]) for r in ks] == [("local-ks-early-childhood-block-grant", "2027-01-08")]
+    assert all(r["level"] == "State" and len(f"fl:{r['id']}") <= 63 for r in ks)
     watched = {(row["list"], row["key"]) for row in freshness.hand_pages(local.LOCAL)}
-    assert {("local-CT", "arts-endowment-fund"), ("local-CT", "opm-nonprofit-grant-program"),
-            ("local-KS", "early-childhood-block-grant")} <= watched
-    assert {r["id"] for r in ct + ks} <= set(local.site_targets())
+    assert ("local-KS", "early-childhood-block-grant") in watched
+    assert {r["id"] for r in ks} <= set(local.site_targets())
+    assert "CT" not in local.states()  # both entries were removed in the policy scan (docs/policy-scan.md)
 
 
 def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
@@ -460,7 +459,7 @@ def test_every_county_without_a_source_in_the_fourth_batch_has_a_reason_and_refu
 
     notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
     counts = {st: sum(n["state"] == st for n in notes) for st in ("MO", "OK", "TX", "VA", "WV")}
-    assert counts == {"MO": 19, "OK": 9, "TX": 20, "VA": 7, "WV": 2}
+    assert counts == {"MO": 19, "OK": 9, "TX": 24, "VA": 7, "WV": 2}
     for st in counts:
         path = local.file_for(st)
         rows = json.loads(path.read_text(encoding="utf-8"))["programs"] if path.exists() else []
@@ -476,7 +475,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     from grantmatch import cycles, freshness
 
     by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 3, "NY": 7, "PA": 5}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 3, "NY": 6, "PA": 4}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}
@@ -484,7 +483,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     assert not [r["id"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])]
     for host in ("delcf.org", "cfes.org", "adkcommunityfoundation.org", "adirondackfoundation.org", "racf.org",
                  "cnycf.org", "communityfoundationshv.org", "communityfund.org", "pacf.org", "cfalleghenies.org",
-                 "csgiving.org", "centrefoundation.org"):
+                 "csgiving.org", "centrefoundation.org", "lancfound.org"):
         assert cycles.blocked_by_terms(f"https://www.{host}/grants"), host
     # Delaware and Pennsylvania each have a statewide program; Sullivan County keeps a reason
     assert all(any(r["area"].startswith("all of ") for r in by_state[st]) for st in ("DE", "PA"))
@@ -493,7 +492,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     delays = {urlparse(r["url"]).hostname: cycles.CRAWL_DELAYS.get(urlparse(r["url"]).hostname) for r in rows}
     assert {h: d for h, d in delays.items() if d} == {
         "sussexcountyde.gov": 10.0, "cendelfoundation.org": 3.0, "www.tfec.org": 3.0,
-        "cfnj.org": 10.0}
+        "cfnj.org": 10.0, "www.queensbp.nyc.gov": 10.0}
 
 
 def test_every_request_to_arts_ms_gov_waits_its_crawl_delay(monkeypatch):
@@ -615,11 +614,32 @@ def test_the_website_check_waits_a_hosts_crawl_delay_before_its_second_page(monk
     assert seen == ["https://example.org/a", 10.0, "https://example.org/grants/"]
 
 
+def test_kept_hosts_wait_the_delay_their_robots_txt_asks(monkeypatch):
+    """The delays robots.txt asked for on November 29 (docs/policy-scan.md): Python's parser isn't relied on."""
+    from types import SimpleNamespace
+
+    from grantmatch import cycles
+
+    want = {"arts.alamedacountyca.gov": 10, "www.floridahealth.gov": 10, "www.leefl.gov": 10, "www.maricopa.gov": 10,
+            "miamidadearts.org": 10, "www.miamidadearts.org": 10, "www.queensbp.nyc.gov": 10,
+            "humanitiesiowa.org": 10, "www.tarrantcountytx.gov": 30}
+    now = [1000.0]
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
+                                                        sleep=lambda s: now.__setitem__(0, now[0] + s)))
+    monkeypatch.setattr(cycles, "_next_turn", {})
+    for host, delay in want.items():
+        cycles.wait_turn(f"https://{host}/robots.txt")
+        start = now[0]
+        cycles.wait_turn(f"https://{host}/page")
+        assert now[0] - start >= delay, host
+
+
 def test_batch_states_have_a_statewide_program_and_regional_funders():
     from grantmatch import cycles
     for st in ("AL", "GA", "NC", "SC"):
         rows = local.load(state=st)
-        assert any(r["level"] == "State" and r["places"] == [] for r in rows), st
+        # North Carolina's statewide program was removed in the policy scan (docs/policy-scan.md)
+        assert st == "NC" or any(r["level"] == "State" and r["places"] == [] for r in rows), st
         assert all(r["id"].startswith(f"local-{st.lower()}-") and len(f"fl:{r['id']}") <= 63 for r in rows)
         assert not [r["url"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])], st
     for host in ("https://www.jaxcf.org/", "https://uwwa.org/", "https://www.highlandsfl.gov/"):
@@ -643,6 +663,6 @@ def test_third_batch_states_hold_local_entries_and_louisiana_a_statewide_one():
 
 def test_dates_the_page_gives_without_a_year_are_labelled():
     records = {r["id"]: r for st in ("TX", "VA") for r in local.load(state=st)}
-    for key in ("local-tx-rgec-sharing-success", "local-tx-cfa-windham-rural", "local-va-rec-power-of-change",
+    for key in ("local-tx-cfa-windham-rural", "local-va-rec-power-of-change",
                 "local-va-cfnova-community-investment"):
         assert "year not stated on the page" in records[key]["deadlines"], key

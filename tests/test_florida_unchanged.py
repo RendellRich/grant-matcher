@@ -33,8 +33,8 @@ DATA = export_web.LOCAL
 NEW = ["local-miami-dade-community-grants", "local-miami-dade-cultural-advancement",
        "local-miami-dade-cultural-development", "local-miami-dade-developing-arts", "local-miami-dade-festivals-events",
        "local-miami-dade-hannibal-cox", "local-broward-csc-sponsorships",
-       "local-cfnf-helping-today-shaping-tomorrow", "local-uw-suwannee-valley-community-investment",
-       "local-clay-electric-foundation-grants", "local-collier-county-cdbg"]
+       "local-uw-suwannee-valley-community-investment",
+       "local-clay-electric-foundation-grants"]
 
 
 def sha(b: bytes) -> str:

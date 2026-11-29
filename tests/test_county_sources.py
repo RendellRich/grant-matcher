@@ -81,7 +81,7 @@ def test_florida_counts_only_programs_nonprofits_can_apply_to(tmp_path):
     records = [program("1"), program("2", earmark=True), program("3", nonprofit=False), program("local-x")]
     (tmp_path / "florida.json.gz").write_bytes(gzip.compress(json.dumps({"records": records}).encode()))
     assert cs.catalog_count("FL", tmp_path) == 1
-    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA)"
+    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA, reading paused)"
 
 
 def test_state_sources_leaves_statewide_programs_out_and_keeps_a_few_ids():
@@ -133,7 +133,7 @@ def test_an_export_without_community_records_stops_the_run(tmp_path):
 def test_catalog_count_leaves_out_hand_kept_records(monkeypatch):
     payload = {"programs": [{"id": "wa-1", "closes": None}, {"id": "local-wa-x"}, {"id": "wa-old", "closes": "2020-01-01"}]}
     monkeypatch.setattr(cs.export_web, "fetch", lambda name: gzip.compress(json.dumps(payload).encode()))
-    assert cs.catalog_count("WA", None) == 1
+    assert cs.catalog_count("CA", None) == 1
 
 
 def test_hand_notes_are_not_sources_and_are_shown():

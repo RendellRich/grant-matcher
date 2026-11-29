@@ -392,6 +392,8 @@ def main() -> None:
         write(out, "florida", {"fetched_at": payload.get("fetched_at", ""), "fiscal_year": payload.get("fiscal_year", ""),
                                "records": records}, ids, vecs)
         meta["florida"] = payload.get("fiscal_year", "")
+        if STATES["FL"].get("paused"):
+            meta["florida_paused"] = STATES["FL"]["paused"]["why"]
 
     # Other states' programs (STATE_PROGRAMS in grantmatch/states.py), one file each; the site's state tab follows
     # the profile's state. A state not yet refreshed into the release ships from its snapshot in data/.
@@ -422,7 +424,7 @@ def main() -> None:
                                                   # a list that never says who may apply (grantmatch/states.py)
                                                   **({"who_listed": False} if spec.get("who_listed") is False else {}),
                                                   # reads paused (grantmatch/states.py): the tab says so, with the date
-                                                  **({"paused": True} if STATES[state].get("paused") else {}),
+                                                  **({"paused": STATES[state]["paused"]["why"]} if STATES[state].get("paused") else {}),
                                                   **({"local": True} if has_local(extra) else {})}
 
     write_local_only(out, meta, links)
