@@ -84,6 +84,9 @@ BLOCKED_HOSTS = {
     "lcra.org": "its terms bar robots and spiders, and commercial use",
     "hayswood.org": "held after a denied command; only Ren can lift the hold",
     "gvfoundation.org": "held after a denied command; only Ren can lift the hold",
+    "pbaf.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    "wfacf.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    "cfwtx.org": "held: its privacy policy was not read; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable

@@ -614,3 +614,9 @@ def test_third_batch_states_hold_local_entries_and_louisiana_a_statewide_one():
                  "https://www.cumberlandvalley.coop/", "https://demco.org/"):
         assert cycles.blocked_by_terms(host), host
 
+
+def test_dates_the_page_gives_without_a_year_are_labelled():
+    records = {r["id"]: r for st in ("TX", "VA") for r in local.load(state=st)}
+    for key in ("local-tx-rgec-sharing-success", "local-tx-cfa-windham-rural", "local-va-rec-power-of-change",
+                "local-va-cfnova-community-investment"):
+        assert "year not stated on the page" in records[key]["deadlines"], key
