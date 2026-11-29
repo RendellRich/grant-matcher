@@ -1,0 +1,106 @@
+{
+ "about": "Alaska grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Alaska state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "akhf-dialogues",
+   "title": "Dialogues Grants",
+   "agency": "Alaska Humanities Forum",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Public programming that brings people together through conversation, such as facilitated community conversations and forums.",
+   "who": "The Forum says its project grants go to nonprofit organizations and state, local and federally recognized tribal governments across Alaska.",
+   "requires_501c3": null,
+   "application": "Apply online, by email or by recording. Optional draft reviews: send drafts by January 29, 2027.",
+   "award": "Up to $5,000.",
+   "opens": "2026-12-02",
+   "closes": "2027-02-19",
+   "deadlines": "Applications open December 2, 2026 and close February 19, 2027.",
+   "url": "https://www.akhf.org/dialogues-grants",
+   "web": "https://www.akhf.org/grants",
+   "source_note": "A humanities nonprofit, not a state agency. The Grant Overview & Guidelines weren't opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "rasmuson-tier-1",
+   "title": "Tier 1 grants (capital projects and one-time investments)",
+   "agency": "Rasmuson Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Small capital projects and one-time investments: things to build, buy, fix or create.",
+   "who": "501(c)(3) organizations (not private foundations) working in Alaska that have held the status at least a year and have a completed fiscal year of financials, and local or Tribal governments. Not individuals.",
+   "requires_501c3": true,
+   "application": "Apply online at any time. Decisions are typically announced within 90 days.",
+   "award": "Up to $35,000; most awards are $5,000 to $20,000. No match is required.",
+   "opens": null,
+   "closes": null,
+   "rolling": true,
+   "deadlines": "No deadline: applications are accepted year-round and reviewed on a rolling basis.",
+   "url": "https://rasmuson.org/find-funding/tier-1-grants/",
+   "source_note": "A private foundation. Faith-based organizations may be eligible if the project has broad community impact. It generally doesn't fund core government functions, K-12 education, debt, endowments or sponsorships.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "acf-vocational-fund",
+   "title": "Vocational Fund for Alaska's Future",
+   "agency": "The Alaska Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Vocational and technical training that builds skills relevant to Alaska's resource development industries, such as oil, gas and mining.",
+   "who": "Projects anywhere in Alaska, to be completed by the applying organizations; preference for projects that operate in or serve people from the Bristol Bay region. The page says ACF's Standard Eligibility Requirements apply.",
+   "requires_501c3": null,
+   "application": "Apply online by 11:59 p.m. on December 13, 2026. Projects start no earlier than January 1, 2027 and end by December 31, 2027.",
+   "award": "$10,000 to $50,000; up to $250,000 in total this cycle.",
+   "opens": "2026-11-01",
+   "closes": "2026-12-13",
+   "url": "https://alaskacf.org/grants/",
+   "source_note": "A community foundation. ACF's Standard Eligibility Requirements weren't opened, so whether 501(c)(3) status is required isn't known here.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "aleutians-east-donations",
+   "title": "Charitable donation requests",
+   "agency": "Aleutians East Borough",
+   "level": "County",
+   "counties": [
+    "Aleutians East"
+   ],
+   "objectives": "Help, as the borough is able, for worthy projects and activities in its communities.",
+   "who": "Nonprofit and civic organizations. No donations that benefit individuals or small groups.",
+   "requires_501c3": null,
+   "application": "Submit the borough's request form in writing to the Mayor; the Assembly considers requests in November and May.",
+   "award": "Not stated on the page. The borough budgets a donation amount each fiscal year.",
+   "opens": null,
+   "closes": "2027-05-01",
+   "deadlines": "Requests are accepted twice a year, November 1 and May 1 (year not stated on the page); the next is taken as May 1, 2027.",
+   "url": "https://www.aleutianseast.org/services/donation-requests/",
+   "source_note": "A donation program, not a grant program. The donation policy and request form (both PDFs) weren't opened. Requests stop once the year's budget is spent.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "petersburg-cf-annual",
+   "title": "Annual Grant Program",
+   "agency": "Petersburg Community Foundation (an affiliate of The Alaska Community Foundation)",
+   "level": "Community foundation",
+   "counties": [
+    "Petersburg"
+   ],
+   "objectives": "Health and wellness, education, the outdoors, arts and culture, animal welfare, community development and other charitable work in Petersburg.",
+   "who": "Tax-exempt 501(c)(3) organizations or equivalents (Tribal entities, schools, faith-based organizations) based in or serving Petersburg.",
+   "requires_501c3": null,
+   "application": "Apply online.",
+   "award": "Up to $10,000 per request (typical grants $3,000 to $5,000).",
+   "opens": "2026-02-16",
+   "closes": "2026-03-30",
+   "deadlines": "The 2026 Annual Grant Program is closed (February 16 to March 30, 2026). The page calls the grants yearly and posts no 2027 dates.",
+   "url": "https://petersburgcf.org/grants/",
+   "source_note": "The Annual Grant Guidelines weren't opened. An organization with an overdue grant report to The Alaska Community Foundation or an affiliate isn't considered.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

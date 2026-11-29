@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-29; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,881 of 3,134 county entries have at least one local source; 253 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 452 have a grant program entered by hand: 18 with a county government program and 434 with only city, United Way, community foundation or other entries; 25 of the 452 have a call that has opened and has a closing date ahead. The other 2,429 counties with a source have only funders to ask (721 of them private foundations only): that is not an open call. 363 of those 2,429 rest on a single funder of any kind, some of them scholarship or education-only foundations. 207 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,887 of 3,134 county entries have at least one local source; 247 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 473 have a grant program entered by hand: 19 with a county government program and 454 with only city, United Way, community foundation or other entries; 25 of the 473 have a call that has opened and has a closing date ahead. The other 2,414 counties with a source have only funders to ask (718 of them private foundations only): that is not an open call. 361 of those 2,414 rest on a single funder of any kind, some of them scholarship or education-only foundations. 205 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -11,18 +11,18 @@ present means at least one is held, not that the kind is complete. A statewide g
 | State | Statewide grant programs | County government programs | Community foundations | Other local funders |
 |---|---|---|---|---|
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
-| Alaska | missing | missing | present: foundations 2 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
-| Arizona | missing | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155 |
+| Alaska | present: 3 by hand | present: programs 1; counties 1 | present: foundations 2; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
+| Arizona | present: 1 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 1 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
-| Colorado | blocked | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243 |
+| Colorado | present: 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243; other programs by hand 2 |
 | Connecticut | check by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
-| Delaware | present: 1 by hand | present: programs 2; counties 1 | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33; other programs by hand 2 |
+| Delaware | present: 2 by hand | present: programs 2; counties 1 | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33; other programs by hand 1 |
 | District of Columbia | present: 8 listed (DC Clearinghouse) | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 28 |
 | Florida | present: 200 programs nonprofits can apply to (CSFA, reading paused), 5 by hand | present: programs 19; counties 7 | present: foundations 35; programs by hand 1 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 14 |
 | Georgia | present: 1 by hand | missing | present: foundations 43; programs by hand 1 | present: HUD-funded governments 28; public foundations and United Ways 50; private foundations 297; other programs by hand 5 |
-| Hawaii | missing | missing | present: foundations 3 | present: HUD-funded governments 4; public foundations and United Ways 11; private foundations 127 |
-| Idaho | missing | missing | present: foundations 1 | present: HUD-funded governments 9; public foundations and United Ways 12; private foundations 81 |
+| Hawaii | present: 1 by hand | missing | present: foundations 3 | present: HUD-funded governments 4; public foundations and United Ways 11; private foundations 127 |
+| Idaho | present: 1 by hand | missing | present: foundations 1 | present: HUD-funded governments 9; public foundations and United Ways 12; private foundations 81; other programs by hand 1 |
 | Illinois | present: 83 listed (Illinois NOFO, reading paused), 9 by hand | present: programs 3; counties 1 | present: foundations 28 | present: HUD-funded governments 50; public foundations and United Ways 97; private foundations 656 |
 | Indiana | blocked | missing | present: foundations 73 | present: HUD-funded governments 26; public foundations and United Ways 65; private foundations 323 |
 | Iowa | present: 19 listed (IowaGrants), 3 by hand | missing | present: foundations 34 | present: HUD-funded governments 12; public foundations and United Ways 34; private foundations 318 |
@@ -67,18 +67,18 @@ present means at least one is held, not that the kind is complete. A statewide g
 | State | Counties | With any source | Hand-kept program | Funders to ask only | Of those, private foundations only | Of those, one past grant only | None |
 |---|---|---|---|---|---|---|---|
 | Alabama | 67 | 64 | 30 | 34 | 7 | 1 | 3 |
-| Alaska | 30 | 23 | 0 | 23 | 12 | 1 | 7 |
-| Arizona | 15 | 13 | 1 | 12 | 1 | 0 | 2 |
+| Alaska | 30 | 25 | 2 | 23 | 12 | 1 | 5 |
+| Arizona | 15 | 14 | 6 | 8 | 1 | 0 | 1 |
 | Arkansas | 75 | 66 | 12 | 54 | 28 | 5 | 9 |
 | California | 58 | 58 | 4 | 54 | 6 | 3 | 0 |
-| Colorado | 64 | 62 | 0 | 62 | 22 | 3 | 2 |
+| Colorado | 64 | 64 | 11 | 53 | 19 | 1 | 0 |
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
 | Delaware | 3 | 3 | 2 | 1 | 0 | 0 | 0 |
 | District of Columbia | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
 | Florida | 67 | 65 | 27 | 38 | 6 | 1 | 2 |
 | Georgia | 159 | 139 | 54 | 85 | 33 | 11 | 20 |
 | Hawaii | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
-| Idaho | 44 | 39 | 0 | 39 | 11 | 5 | 5 |
+| Idaho | 44 | 40 | 3 | 37 | 11 | 5 | 4 |
 | Illinois | 102 | 93 | 1 | 92 | 31 | 6 | 9 |
 | Indiana | 92 | 92 | 0 | 92 | 2 | 0 | 0 |
 | Iowa | 99 | 97 | 0 | 97 | 30 | 3 | 2 |
@@ -117,18 +117,14 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,881 | 452 | 2,429 | 721 | 207 | 253 |
+| **All** | 3,134 | 2,887 | 473 | 2,414 | 718 | 205 | 247 |
 
 ## (c) Counties with no local source
 
-253 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+247 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
-- Alaska (5): Aleutians East, Petersburg, Skagway, Wrangell, Yakutat.
-- Arizona (1): La Paz.
-- Colorado (1): Mineral.
-- Idaho (2): Butte, Oneida.
 - Illinois (4): Gallatin, Hardin, Pope, Stark.
 - Iowa (1): Osceola.
 - Kansas (3): Greeley, Stanton, Trego.
@@ -144,16 +140,12 @@ present means at least one is held, not that the kind is complete. A statewide g
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither.
 
-- Idaho (1): Cassia.
 - Kansas (1): Logan.
 - Minnesota (1): Wadena.
 - South Dakota (2): Deuel, Dewey.
 
 ### A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
-- Alaska (2): Bristol Bay, Lake and Peninsula.
-- Colorado (1): San Juan.
-- Idaho (2): Bear Lake, Benewah.
 - Illinois (4): Calhoun, Massac, Pulaski, Saline.
 - Kansas (2): Harper, Ness.
 - Michigan (1): Luce.
@@ -170,7 +162,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither. A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
-- Arizona (1): Apache.
 - Illinois (1): Marion.
 - Iowa (1): Adams.
 - Minnesota (1): Sibley.
@@ -182,6 +173,12 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Alabama, Bibb (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
 - Alabama, Lamar (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
 - Alabama, Marion (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
+- Alaska, Bristol Bay (checked 2026-11-29): The Bristol Bay Economic Development Corporation's Community Block Grants go only to Tribal or city governments. The Alaska Community Foundation's affiliate list names no affiliate for the borough. The borough's own site was not located or read.
+- Alaska, Lake and Peninsula (checked 2026-11-29): The borough's home page links no grant or donation program. The Bristol Bay Economic Development Corporation's Community Block Grants go only to Tribal or city governments. The Alaska Community Foundation's affiliate list names no affiliate for the borough.
+- Alaska, Skagway (checked 2026-11-29): skagway.org answered 403, so nothing there was read and the site is held. The Alaska Community Foundation's affiliate list names no affiliate for Skagway.
+- Alaska, Wrangell (checked 2026-11-29): wrangell.com's robots.txt could not be read, so the borough's site is held. A SEARHC news page says the Walker Foundation funds health-related projects in Wrangell but gives no way to apply. The Alaska Community Foundation's affiliate list names no affiliate for Wrangell.
+- Alaska, Yakutat (checked 2026-11-29): No borough or foundation program naming Yakutat was found by web search, and the borough's site was not located or read. The Alaska Community Foundation's affiliate list names no affiliate for it.
+- Arizona, La Paz (checked 2026-11-29): The one entry for this county was removed and the county government's site is held: its program page was read before the legal notices page it links. No other funder page naming the county was entered.
 - Arkansas, Bradley (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
 - Arkansas, Cleveland (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
 - Arkansas, Madison (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county for Giving Tree grants. Searches found no co-op or other grant page naming it, and its county government was not researched.
@@ -213,6 +210,10 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Georgia, Wayne (checked 2026-11-28): The Satilla REMC Foundation has a grant application and the Okefenoke REMC Foundation takes requests, but the pages read for neither name the counties served.
 - Georgia, Wheeler (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
 - Georgia, Worth (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
+- Idaho, Bear Lake (checked 2026-11-29): The Idaho Community Foundation and Rocky Mountain Power sites are held for their terms, so their grant pages were not read. No other funder page naming the county was found. The county government was not researched.
+- Idaho, Butte (checked 2026-11-29): Idaho National Laboratory's Community Grants page names no county. The Idaho Community Foundation's site is held for its terms. No other funder page naming the county was found. The county government was not researched.
+- Idaho, Cassia (checked 2026-11-29): United Electric Co-op serves the county and takes sponsorship and donation requests by form, but the form describes no grant program and asks what the co-op gets in return. Raft River Rural Electric's education grants are for students. The Idaho Community Foundation's site is held for its terms. The county government was not researched.
+- Idaho, Oneida (checked 2026-11-29): The Idaho Community Foundation and Rocky Mountain Power sites are held for their terms, so their grant pages were not read. No other funder page naming the county was found. The county government was not researched.
 - Kentucky, Anderson (checked 2026-11-28): Blue Grass Community Foundation's county funds don't include Anderson. Searches found no funder grant page naming it, and no co-op or county government site was read for it.
 - Kentucky, Bath (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it.
 - Kentucky, Bell (checked 2026-11-28): The Foundation for Appalachian Kentucky's Thompson regranting program named Bell for 2026, closed May 31, and shows no later round; its Upper Cumberland affiliate page shows no open call. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
@@ -330,14 +331,9 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-23 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
+18 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
-- **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
-- **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
-- **Colorado**: blocked: colorado.gov agency sites turn scripts away; cde.state.co.us robots.txt disallows all crawlers.
 - **Connecticut**: web pages only, no list built: OPM and Office of the Arts pages (held since the November 28 policy scan, docs/policy-scan.md); the CTsource Bid Board is filled by script.
-- **Hawaii**: left out by decision: HANDS, Hawaii Awards and Notices Data System (undocumented JSON, mostly procurement).
-- **Idaho**: web pages only, no list built: Education, Serve Idaho, Health and Welfare, and Parks and Recreation grant pages.
 - **Indiana**: blocked: gn.ecivis.com robots.txt disallows all crawlers; in.gov terms bar storing its content in a retrieval system.
 - **Maine**: blocked: maine.gov turns scripts away, robots.txt included.
 - **Michigan**: web pages only, no list built: MI Funding Hub (not practical: its search page has no grant rows without script, and its site map lists about 1,500 grant pages).
@@ -356,7 +352,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (19): Alabama (1 by hand), Arkansas (1 agency), Delaware (1 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (24): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -365,7 +361,7 @@ Counted as present but partial, not a statewide list (19): Alabama (1 by hand), 
 - HUD-funded local government: from data/funders.json.gz. It is a funder to ask, not an open call, and a city counts only for the one county the Census file puts it in.
 - Foundation or United Way: based in the county's state, not marked preselected only, and shown to give more than half of all grants on its latest return in that state. One not shown to is left out, including a return with no recipient addresses: a grant with no state recorded is not counted as in the state. A funder that passes counts for a county when it is based there or one of its kept grants (the largest, up to 40) went to a place there. Smaller grants are not seen. A funder that serves a region across state lines can be left out of both states.
 - A grant in the past does not mean the funder takes applications or serves the whole county.
-- Choice: thin counties (207). **Recommended:** keep them counted but show them as a separate "thin" tier everywhere (this report, "thin": true in data/county-sources.json.gz, any future screen), because they are real in-state grants but not evidence that the funder takes applications. The other choice is to drop them from the with-a-source total.
+- Choice: thin counties (205). **Recommended:** keep them counted but show them as a separate "thin" tier everywhere (this report, "thin": true in data/county-sources.json.gz, any future screen), because they are real in-state grants but not evidence that the funder takes applications. The other choice is to drop them from the with-a-source total.
 - Choice: the more-than-half-in-state rule. **Recommended:** keep it, because it stops national funders counting as local, although it also drops some regional funders that give across a state line.
 - Choice: a city program counts for its county. **Recommended:** keep it, because the entry names the city it serves.
 - A place counts only when its name is in exactly one county of the state, by the Census places file. Cities that cross county lines (New York City, Houston, Chicago and Atlanta among them) therefore place no foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a leading Mt or Ft, and a few consolidated city and county names, are read).
@@ -381,9 +377,15 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Alabama, Lamar County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Alabama, statewide or regional: [Walker Area Community Foundation](https://www.wacf.org/). Its privacy, terms and cookie policies are PDFs that weren't opened. Only Ren can lift the hold.
+- Alaska, Skagway County: [Municipality of Skagway](https://www.skagway.org/). It answered this project's crawler with 403.
+- Alaska, Wrangell County: [City and Borough of Wrangell](https://wrangell.com/). Its robots.txt could not be read.
+- Arizona, statewide or regional: [Arizona Commission on the Arts](https://azarts.gov/). Its robots.txt asks automated visitors to stay out.
+- Arizona, statewide or regional: [Arizona Humanities](https://azhumanities.org/). Its terms bar reproducing or distributing its content without written permission.
+- Arizona, La Paz County: [La Paz County government](https://www.lapaz.gov/). Held: its program page was read before the legal notices page it links. Only Ren can lift the hold.
 - Arkansas, statewide or regional: [First Electric Cooperative](https://firstelectric.coop/). Its terms of service bar robots and spiders, and commercial use.
 - California, statewide or regional: [Los Angeles County Justice, Care and Opportunities Department](https://jcod.lacounty.gov/program/care-first-community-investment-cfci-year-5-care-grants/). Its terms take in County policies it doesn't link, which weren't read. Only Ren can lift the hold.
 - California, statewide or regional: [California Grants Portal](https://www.grants.ca.gov/). Held: its privacy and use policies are on library.ca.gov, whose robots.txt answered 403. Only Ren can lift the hold.
+- Colorado, statewide or regional: [Community Foundation Serving Southwest Colorado](https://www.swcommunityfoundation.org/). Its home page names a privacy policy but links none, so no policy could be read.
 - Connecticut, statewide or regional: [Connecticut state agency grant pages (portal.ct.gov)](https://portal.ct.gov/). Grant pages were read before one of its linked privacy pages had been. Only Ren can lift the hold.
 - Delaware, statewide or regional: [Delaware Community Foundation](https://delcf.org/). Its policies page bars using its website's content without written consent.
 - Delaware, Kent County: [Kent County government](https://www.kentcountyde.gov/). Held: its robots.txt keeps automated visitors off the disclaimer page, so its terms couldn't be read.
@@ -426,6 +428,13 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Georgia, statewide or regional: [Meadows New Foundation](https://meadowsnewfoundation.org/). Its privacy and terms buttons lead nowhere without a script, so neither has been read. Only Ren can lift the hold.
 - Georgia, statewide or regional: [Coastal Electric Cooperative](https://coastalelectric.coop/). Its terms were read but its privacy policy wasn't. Only Ren can lift the hold.
 - Georgia, statewide or regional: [Community Foundation of South Georgia](https://cfsga.net/). Its cookie notice links a privacy policy that wasn't read. Only Ren can lift the hold.
+- Hawaii, statewide or regional: [Hawaii Community Foundation](https://www.hawaiicommunityfoundation.org/). Its terms allow personal, noncommercial use only and bar robots and scrapers.
+- Hawaii, statewide or regional: [Atherton Family Foundation](https://www.athertonfamilyfoundation.org/). Its pages appear to be run by the Hawaii Community Foundation, whose terms bar robots.
+- Hawaii, statewide or regional: [State Foundation on Culture and the Arts](https://sfca.hawaii.gov/). The State of Hawaii's terms bar automated access to hawaii.gov sites and commercial use.
+- Hawaii, statewide or regional: [Hawaii Council for the Humanities](https://hihumanities.org/). Its home page answered 500, so its policies could not be found.
+- Hawaii, statewide or regional: [Office of Hawaiian Affairs](https://www.oha.org/). Its terms bar commercial use of its content.
+- Idaho, statewide or regional: [Idaho Community Foundation](https://www.idahocf.org/). Its privacy policy asks that a request be sent before publishing information from the site.
+- Idaho, statewide or regional: [Rocky Mountain Power Foundation](https://www.rockymountainpower.net/). Its terms bar using the site's content without written permission.
 - Illinois, statewide or regional: [Illinois State Library (Illinois Secretary of State)](https://www.ilsos.gov/departments/library/literacy/adultvolunteer.html). Its robots.txt timed out. Only Ren can lift the hold.
 - Iowa, statewide or regional: [Humanities Iowa application site](https://humanitiesiowa.submittable.com/). The site's terms page sits behind a bot check, so it hasn't been read. Only Ren can lift the hold.
 - Iowa, statewide or regional: [Iowa Attorney General (Iowa Department of Justice)](https://www.iowaattorneygeneral.gov/for-crime-victims/grants/victimservices-funding-opportunities). The server dropped the connection on its privacy statement, so it wasn't read. Only Ren can lift the hold.

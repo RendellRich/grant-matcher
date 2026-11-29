@@ -175,12 +175,16 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | State | Entries | Statewide calls | County, city and other local | Counties named |
 |---|---|---|---|---|
 | Alabama | 5 | 1 | 4 | 30 counties |
-| Arizona | 3 | 0 | 3 | Maricopa 3 |
+| Alaska | 5 | 3 | 2 | Aleutians East 1, Petersburg 1 |
+| Arizona | 5 | 1 | 4 | Maricopa 3, Apache 1, Coconino 1, Mohave 1, Navajo 1, Yavapai 1 |
 | Arkansas | 3 | 0 | 3 | 12 counties |
 | California | 5 | 0 | 5 | Los Angeles 2, Alameda 1, Sacramento 1, San Bernardino 1 |
+| Colorado | 3 | 1 | 2 | 11 counties |
 | Delaware | 5 | 2 | 3 | Sussex 2, Kent 1 |
 | Florida | 39 | 5 | 34 | 27 counties |
 | Georgia | 7 | 1 | 6 | 54 counties |
+| Hawaii | 1 | 1 | 0 | none |
+| Idaho | 2 | 1 | 1 | Benewah 1, Bonner 1, Kootenai 1 |
 | Illinois | 12 | 9 | 3 | Cook 3 |
 | Iowa | 3 | 3 | 0 | none |
 | Kansas | 1 | 1 | 0 | none |
@@ -202,9 +206,9 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Washington | 1 | 1 | 0 | none |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
 
-Iowa, Kansas, Massachusetts, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
+Hawaii, Iowa, Kansas, Massachusetts, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. In Arizona, which has no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas, Massachusetts and, since November 29, Washington have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Delaware, Georgia, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Kansas, Massachusetts and, since November 29, Washington have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -489,3 +493,47 @@ Verdicts and choices are in [policy-scan.md](policy-scan.md). Held: the 10 compa
 - Website check (Wednesdays): the same entry pages. A foundation website on a newly held domain is no longer read.
 - Freshness check: the 10 company links leave its pool, and nothing on grants.ca.gov is asked.
 - `cycles.CRAWL_DELAYS` no longer lists nchumanities.org or lreci.coop; both are held, so nothing changes. No delay was added for albertsonscompanies.com (60 seconds), which is held.
+
+## Alaska, Arizona, Colorado, Hawaii and Idaho, November 29, 2026
+
+The next batch of the 50-state job: one statewide program for each of the five states, and every county in them with no local source was looked at. Counts are in [coverage-50-states.md](coverage-50-states.md).
+
+**Entered: 14, of which 13 remain.** La Paz County's entry was removed and its site held: its program page was read before a legal notices page it links ([policy-scan.md](policy-scan.md), "Batch 6"). Alaska 5, Arizona 2, Colorado 3, Hawaii 1, Idaho 2. Seven are statewide: one for each state and two more in Alaska ([state-coverage.md](state-coverage.md), section (s)). By kind: 7 regional funders (private foundations and an electric cooperative's trust), 1 borough government, 3 community foundations, 2 humanities councils. In all, 168 entries (155 before); 473 counties have a program entered by hand (452 before); 247 have no local source (253 before).
+
+**The 16 counties that had no source.** 6 now have one: Aleutians East (the borough's donation requests) and Petersburg (Petersburg Community Foundation), Alaska; Apache (Health First Foundation Northern Arizona), Arizona; Mineral and San Juan, Colorado (El Pomar's regional councils); Benewah, Idaho (Kootenai Electric Trust). 10 have a written reason in `data/county-notes.json`: Bristol Bay, Lake and Peninsula, Skagway, Wrangell and Yakutat, Alaska; La Paz, Arizona; Bear Lake, Butte, Cassia and Oneida, Idaho. Every Hawaii county in the county list already had a source; Kalawao County is not in the list, so nothing can be matched to it. "Has a source" is not "has an open call".
+
+**Report change.** `grantmatch/county_sources.py` now counts a program open statewide under "Statewide grant programs" whoever runs it; before, only entries of level `State` counted, so a foundation's statewide program was shown as "other" and the state as having none. This also moves the Longwood Foundation: Delaware now reads 2.
+
+**Judgment calls a person may want to change:**
+
+- **Statewide programs run by foundations (Arizona, Colorado, Hawaii, and Alaska's second and third).** **Recommended:** count them as statewide, because a nonprofit anywhere in the state can apply and each card names the funder. The other choice is to count agencies and humanities councils only, which leaves Arizona, Colorado and Hawaii with none.
+- **The report change above.** **Recommended:** keep it, because the report already says a statewide program may be another statewide funder's. The other choice is to revert it and label the foundation entries `State`, which would misname them.
+- **Arizona Community Foundation.** Its page says there are competitive opportunities each year statewide and in six regions, but listed only a Maricopa County cycle when read. **Recommended:** keep it, undated and saying so, because Arizona's arts commission and humanities council are held. The other choice is to leave Arizona with no statewide entry.
+- **Aleutians East Borough donations.** **Recommended:** keep it, labelled a donation program, because the borough says it considers nonprofits' requests on two dates a year. The other choice is a county note.
+- **May 1 for Aleutians East.** The page gives no year. **Recommended:** enter May 1, 2027, labelled "year not stated on the page", as earlier batches did. The other choice is no date.
+- **El Pomar regional councils as two entries.** Its page names all 64 counties in 11 regions; only the two regions holding a county with no source were entered, and the page does not say how a request reaches a council. **Recommended:** keep the two, because each names its counties and the card says what is not known. The other choices are all 11 regions (every Colorado county would show a program of the same shape) or county notes for Mineral and San Juan.
+- **Idaho Action Grants and El Pomar marked rolling.** Action Grants are due on the 1st of every month. **Recommended:** mark it rolling and say "due on the 1st of each month", because a single December 1 date would show "Between rounds" from December 2. The other choice is `closes` 2026-12-01.
+- **Closed calls kept between rounds (Petersburg, Health First).** **Recommended:** keep them, because each page shows a yearly cycle. The other choice is to hold them until a date is posted.
+- **Health First's 2026 focus is narrow** (Native-led and Native-serving work for children and elders). **Recommended:** keep it, saying the focus changes yearly, because it is the one funder page read that names Apache County. The other choice is a county note.
+- **Kootenai Electric Trust.** Its fund takes individuals as well as organizations, and also names Spokane County, Washington. **Recommended:** keep it for the three Idaho counties, because organizations have their own application. The other choice is to leave it out.
+- **United Electric Co-op (Cassia).** **Recommended:** a county note, not an entry, because its form is for sponsorships and donations and asks what the co-op gets in return. The other choice is an undated entry.
+- **Idaho Commission on the Arts.** Its saved grant list shows five programs, each "Deadline: TBD", and says new opportunities are coming and the listings will change. **Recommended:** enter none until the new programs and dates are posted, with the Idaho Humanities Council as Idaho's statewide entry meanwhile. The other choice is to enter the organization support programs undated.
+- **Wrangell's Walker Foundation.** **Recommended:** a county note, not an entry, because the one page read is a news item with no way to apply. The other choice is an undated entry.
+- **The Alaska Community Foundation's other cycles** (the rolling Irma Scavenius grant, Camp Initiative, Muktuk Marston, Anchorage trail care, football and choir grants). **Recommended:** leave them out of this batch, because its aim was a statewide program for each state and a source for counties with none, and Alaska now has three statewide entries. The other choice is to enter the open or coming ones, starting with Irma Scavenius and Camp Initiative.
+
+**Not entered, though looked at:** Colorado Humanities (only past relief grants on its grants page); the Alaska Community Foundation's other cycles (its Vocational Fund is entered); Bristol Bay Economic Development Corporation (block grants to governments only); Idaho National Laboratory (names no county); the Idaho Commission on the Arts' programs (every deadline "TBD", see above); Raft River Rural Electric (student grants only); United Electric Co-op.
+
+**Not looked at.** No grant page was asked of: Alaska State Council on the Arts, the Municipality of Skagway, the Bristol Bay and Yakutat boroughs' own sites, Lost River Electric, Bear Lake, Butte, Cassia and Oneida county governments, other Arizona, Colorado, Hawaii and Idaho community foundations, and the Colorado Community Foundations beyond El Pomar.
+
+**How it was read.** A throwaway script asked every address through `cycles.AGENT`, `cycles.off_limits` and `cycles.fetch_page`, at least 2.5 seconds apart (longer where robots.txt asks, kept per host and its www twin): robots.txt and the home page, then the linked policy pages, then, after a recorded verdict, grant pages. The script refuses a grant page, redirects included, on a host with no recorded verdict. No PDF or download link was requested, no form sent, no account made, no address asked twice. Web search was used only to find addresses. Where the order slipped is in [policy-scan.md](policy-scan.md), "Batch 6".
+
+**Requests: 166 to 44 host names**, robots.txt, policy pages and redirects included: www.akhf.org 5, alaskacf.org 4, www.aleutianseast.org 4, arts.idaho.gov 4, www.athertonfamilyfoundation.org 2, azarts.gov 1, www.azfoundation.org 4, azhumanities.org 5, www.bbedc.com 2, bbedc.com 3, coloradohumanities.org 3, www.elpomar.org 7, www.hawaiicommunityfoundation.org 4, www.hawaiitourismauthority.org 2, healthfirstforall.org 2, www.healthfirstforall.org 5, hihumanities.org 2, hta.hawaii.gov 4, www.idaho.gov 3, idaho.gov 7, www.idahocf.org 3, idahohumanities.org 4, inl.gov 4, www.kec.com 8, kosasafoundation.org 2, www.kosasafoundation.org 6, www.lakeandpen.com 2, www.lapaz.gov 6, www.nazunitedway.org 2, nazunitedway.org 3, www.oha.org 4, petersburgcf.org 3, portal.ehawaii.gov 4, rasmuson.org 4, www.rockymountainpower.net 6, www.rrelectric.com 7, searhc.org 6, sfca.hawaii.gov 2, www.skagway.org 2, swcommunityfoundation.org 2, www.swcommunityfoundation.org 2, uec.coop 8, walker-foundation.org 2, wrangell.com 1.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 18 more rows (209 to 227), 17 more pages (186 to 203) on 11 more hosts (107 to 118), plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 13 more entries on 12 more pages, each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 17 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the delay asked by alaskacf.org, petersburgcf.org, elpomar.org and searhc.org (10 seconds), and lakeandpen.com (15), bare and www names. No delay is kept for lapaz.gov (20 seconds), which is held.
+
+**Not checked:** guideline, application, form and other linked documents (the Aleutians East policy and form, Petersburg's guidelines, El Pomar's guidelines and toolkit, the Idaho Humanities guidelines, Kootenai's funding guidelines, the Alaska Humanities Forum's guidelines, the Arizona Community Foundation's, ACF's Standard Eligibility Requirements), so matches, tax status rules or county limits written only there may be missing; and terms beyond a search for automation, linking, copying, reuse and publishing wording followed by a reading of what it found. It is not legal advice.
