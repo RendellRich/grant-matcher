@@ -215,8 +215,11 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
     # batch 5 holds
     "kentcountyde.gov", "cbtrust.org", "foundationhoc.org", "cfgcr.org", "fcfpartnership.org", "safdn.org",
     "frederickcountygives.org", "lancfound.org",
+    # company pages, PA Humanities and the California portal
+    "walmart.org", "walmart.com", "publixcharities.org", "publix.com", "truistfoundation.org", "truist.com", "td.com", "albertsonscompanies.com",
+    "thekrogerco.com", "duke-energy.com", "mosaicco.com", "target.com", "bankofamerica.com", "pahumanities.org", "grants.ca.gov",
     # batch 6 holds
-    "skagway.org", "wrangell.com", "azarts.gov", "azhumanities.org", "swcommunityfoundation.org",
+    "lapaz.gov", "skagway.org", "wrangell.com", "azarts.gov", "azhumanities.org", "swcommunityfoundation.org",
     "hawaiicommunityfoundation.org", "athertonfamilyfoundation.org", "sfca.hawaii.gov", "hta.hawaii.gov",
     "portal.ehawaii.gov", "hihumanities.org", "oha.org", "idahocf.org", "rockymountainpower.net"])
 def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
