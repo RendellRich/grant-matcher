@@ -487,3 +487,103 @@ def test_a_policy_in_an_unquoted_frame_is_unread(web, tmp_path):
     result, found = visit(tmp_path)
     assert result["verdict"] == "UNREAD" and not found
 
+
+# ---------------- the run budget ----------------
+
+def two_hosts(web):
+    """county.example (4 requests with robots.txt) and a copy of it at second.example."""
+    for url, answer in list(web.pages.items()):
+        web.pages[url.replace("county.example", "second.example")] = answer
+    return [SEED, {**SEED, "site": "second.example", "url": "https://second.example/"}]
+
+
+@pytest.mark.parametrize("budget, verdicts, candidates", [
+    (1, ["STOPPED"], 0),  # robots.txt counts; no verdict yet
+    (3, ["ALLOWED"], 0),  # stopped before the grant page: the verdict stands
+    (6, ["ALLOWED", "STOPPED"], 1),  # the budget is the run's, not the host's
+])
+def test_the_run_stops_at_its_request_budget(web, tmp_path, capsys, budget, verdicts, candidates):
+    visited, found, refused = discover.run(two_hosts(web), 2, tmp_path, TODAY, max_requests=budget)
+    assert len(web.asked) == budget and [r["verdict"] for r in visited] == verdicts and len(found) == candidates
+    assert refused == []  # a host cut off by the budget is not turned down, so it can't be persisted as refused
+    assert "STOPPED: the run reached its budget" in capsys.readouterr().out
+    for name, rows in (("evidence", visited), ("candidates", found), ("refused", refused)):
+        assert json.loads((tmp_path / f"{name}.json").read_text(encoding="utf-8")) == rows
+
+
+def test_a_run_that_uses_exactly_its_budget_is_not_stopped(web, tmp_path, capsys):
+    visited = discover.run(two_hosts(web), 2, tmp_path, TODAY, max_requests=8)[0]
+    assert len(web.asked) == 8 and [r["verdict"] for r in visited] == ["ALLOWED", "ALLOWED"]
+    assert "STOPPED" not in capsys.readouterr().out
+
+
+def test_cached_answers_cost_nothing_and_a_cache_can_be_shared(web, tmp_path):
+    cache = tmp_path / "cache"
+    discover.run([SEED], 1, tmp_path / "GA", TODAY, cache=cache)
+    web.asked.clear()
+    visited = discover.run([SEED], 1, tmp_path / "SC", TODAY, max_requests=1, cache=cache)[0]
+    assert web.asked == [] and visited[0]["verdict"] == "ALLOWED" and not (tmp_path / "SC" / "cache").exists()
+
+
+def test_a_large_limit_has_to_be_said_twice(tmp_path, monkeypatch):
+    base = ["--state", "GA", "--out", str(tmp_path)]
+    monkeypatch.setattr(discover.export_web, "fetch", lambda *a: None)  # stops the run before any seed
+    assert discover.MAX_REQUESTS == 400
+    for extra in (["--limit", "51"], ["--limit", "1", "--max-requests", "0"]):
+        with pytest.raises(SystemExit) as e:
+            discover.main(base + extra)
+        assert e.value.code == 2
+    for extra in (["--limit", "50"], ["--limit", "51", "--i-know-this-is-large"]):
+        with pytest.raises(SystemExit, match="no community foundation file"):
+            discover.main(base + extra)
+
+
+# ---------------- terms a policy page names ----------------
+
+# From lancfound.org's privacy page as saved on 2026-11-29 (a short excerpt).
+LANCFOUND = ("<p>LCCF will not transfer your personal information to third parties without your consent, except under "
+             "the following limited conditions: (a) we have your consent to share the information; or (d) as required "
+             "by law or to enforce our Terms of Use.</p>")
+
+
+@pytest.mark.parametrize("words, name", [
+    (LANCFOUND, "Terms of Use"),
+    ("<p>For the rest, see our User Agreement.</p>", "User Agreement"),
+    ("<p>Our Terms and Conditions explain the rest.</p>", "Terms of Use"),
+    ("<p>Read the Acceptable Use rules as well.</p>", "Acceptable Use"),
+])
+def test_a_policy_naming_terms_nobody_linked_is_unread(web, tmp_path, words, name):
+    web.pages[PRIVACY] = (200, page(PLAIN + words, "Privacy Policy"))
+    result, found = visit(tmp_path)
+    assert (result["verdict"], found) == ("UNREAD", []) and GRANTS not in web.asked
+    assert f"names a {name} that no link read covers" in result["reason"]
+
+
+@pytest.mark.parametrize("home_links, privacy_links", [
+    ('<a href="/privacy">Privacy Policy</a>', '<a href="/terms">Terms of Use</a>'),  # linked by the policy itself
+    ('<a href="/privacy">Privacy Policy</a> <a href="/terms">Site rules and terms</a>', ""),  # linked on the home page
+])
+def test_terms_a_policy_names_and_that_are_read_do_not_stop_it(web, tmp_path, home_links, privacy_links):
+    web.pages[HOME] = (200, home(home_links))
+    web.pages[PRIVACY] = (200, page(PLAIN + LANCFOUND + privacy_links, "Privacy Policy"))
+    web.pages[f"{SITE}/terms"] = (200, policy("These Terms of Use apply to visitors."))
+    result, found = visit(tmp_path)
+    assert result["verdict"] == "ALLOWED" and found and f"{SITE}/terms" in web.asked
+
+
+# ---------------- hosts only part of which may be read, and framesets ----------------
+
+@pytest.mark.parametrize("url", ["https://artscouncil.ky.gov/", "https://www.artscouncil.ky.gov/grants/x",
+                                 "https://dcjs.virginia.gov/", "https://www.dcjs.virginia.gov/"])
+def test_a_host_only_partly_readable_is_never_asked(web, tmp_path, url):
+    assert "only the pages under" in discover.skip_reason(url, set())
+    site = discover.site_of(url)
+    with pytest.raises(discover.Stop, match="only the pages under") as e:
+        discover.Host(site, tmp_path).page(f"https://{site}/", "home")
+    assert e.value.verdict == "REFUSED" and web.asked == []
+
+
+def test_a_policy_in_a_frameset_is_unread(web, tmp_path):
+    web.pages[PRIVACY] = (200, policy('<frameset><frame src="/files/terms.htm"></frameset>'))
+    result, found = visit(tmp_path)
+    assert (result["verdict"], found) == ("UNREAD", []) and "frame" in result["reason"]
