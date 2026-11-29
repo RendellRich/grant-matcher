@@ -299,18 +299,18 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
-    # CA, IL, NY and WA have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
-    states = ["AL", "AZ", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TX", "VA"]
+    # CA, IL and NY have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
+    states = ["AL", "AZ", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA", "WA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
-    mixed = ("AL", "GA", "LA", "MS", "NC", "OK", "SC", "TX", "VA")
+    mixed = ("AL", "GA", "LA", "MS", "NC", "OK", "SC", "TN", "TX", "VA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert meta["programs"]["AZ"]["mixed"] is False
-    assert not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
+    assert not meta["programs"]["WA"]["local"] and not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
     assert meta["programs"]["KS"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
     assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-28T12:00+00:00"
@@ -586,6 +586,26 @@ def test_the_website_check_waits_a_hosts_crawl_delay_before_its_second_page(monk
     monkeypatch.setattr(cycles.time, "sleep", seen.append)
     cycles.check("https://example.org/a", date(2026, 11, 27))
     assert seen == ["https://example.org/a", 10.0, "https://example.org/grants/"]
+
+
+def test_kept_hosts_wait_the_delay_their_robots_txt_asks(monkeypatch):
+    """The delays robots.txt asked for on November 29 (docs/policy-scan.md): Python's parser isn't relied on."""
+    from types import SimpleNamespace
+
+    from grantmatch import cycles
+
+    want = {"arts.alamedacountyca.gov": 10, "www.floridahealth.gov": 10, "www.leefl.gov": 10, "www.maricopa.gov": 10,
+            "miamidadearts.org": 10, "www.miamidadearts.org": 10, "www.queensbp.nyc.gov": 10,
+            "humanitiesiowa.org": 10, "www.tarrantcountytx.gov": 30}
+    now = [1000.0]
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
+                                                        sleep=lambda s: now.__setitem__(0, now[0] + s)))
+    monkeypatch.setattr(cycles, "_next_turn", {})
+    for host, delay in want.items():
+        cycles.wait_turn(f"https://{host}/robots.txt")
+        start = now[0]
+        cycles.wait_turn(f"https://{host}/page")
+        assert now[0] - start >= delay, host
 
 
 def test_batch_states_have_a_statewide_program_and_regional_funders():

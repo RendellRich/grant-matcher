@@ -143,9 +143,7 @@ describe("the line above a state's open calls", () => {
     const partial: [string, string, string][] = [
       ["AR", "Arkansas", "Arkansas data from the Arkansas Arts Council's art grants page only."],
       ["MD", "Maryland", "Maryland data from the State Grants table on the Department of Commerce's nonprofit page only, a short list."],
-      ["ND", "North Dakota", "North Dakota data from the Council on the Arts' grant pages only."],
       ["WY", "Wyoming", "Wyoming data from the Wyoming Arts Council's grant pages only."],
-      ["TN", "Tennessee", "Tennessee data from the Tennessee Arts Commission's grant pages only."],
       ["MT", "Montana", "Montana data from the Montana Arts Council's grant pages only."],
       ["KY", "Kentucky", "Kentucky data from the Kentucky Arts Council's grant pages only."],
     ];

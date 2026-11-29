@@ -98,6 +98,7 @@
     {"state": "WA", "county": null, "name": "4Culture (King County's cultural funding agency)", "url": "https://www.4culture.org/grants/project-development/", "why": "Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read. Only Ren can lift the hold."},
     {"state": "ND", "county": null, "name": "North Dakota Council on the Arts", "url": "https://www.arts.nd.gov/grants", "why": "A linked nd.gov policy page was read after the grant pages. Only Ren can lift the hold."},
     {"state": "TN", "county": null, "name": "Tennessee Arts Commission", "url": "https://tnartscommission.org/grants/", "why": "The tn.gov privacy statement its policy points to was never read. Only Ren can lift the hold."},
+    {"state": "WA", "county": null, "name": "FundHubWA (Washington State Department of Commerce)", "url": "https://fundhub.wa.gov/funding/", "why": "The Department of Commerce's conditions of use, which cover its websites, bar commercial use. Only Ren can lift the hold."},
     {"state": "FL", "county": null, "name": "United Way Suncoast application site", "url": "https://agency.e-cimpact.com/login.aspx?org=11435F", "why": "Its robots.txt can't be read (it redirects to a sign-in page). Only Ren can lift the hold."}
   ]
 }

@@ -95,11 +95,11 @@ How a place is matched: the card says "Funds work in <area>" when one of the pro
 
 **The seven held Florida entries** were loaded on 2026-11-25, on Ren's approval, after each was rechecked against its live page and guidelines with the crawling rule. All seven were still supported; none was dropped. What the recheck changed:
 
-- **Tax status.** All seven had said no 501(c)(3) was needed, which was wrong. Cultural Advancement, Cultural Development and the Broward sponsorships require it (`true`). Community Grants, Developing Arts in Neighborhoods, Festivals and Hannibal Cox allow a fiscal agent or another 501(c) type, or ask only for a Florida not-for-profit (`null`).
-- **Match.** All six Miami-Dade programs require one: 100% for five (Community Grants allows part in kind; the others ask for cash), and 100% to 300% from private sources for Festivals. Broward's pages state none; its policy says the Council will not be an event's only funder.
+- **Tax status.** All seven had said no 501(c)(3) was needed, which was wrong. Cultural Advancement and Cultural Development require it (`true`). Community Grants, Developing Arts in Neighborhoods, Festivals and Hannibal Cox allow a fiscal agent or another 501(c) type, or ask only for a Florida not-for-profit (`null`).
+- **Match.** All six Miami-Dade programs require one: 100% for five (Community Grants allows part in kind; the others ask for cash), and 100% to 300% from private sources for Festivals.
 - **Dates.** Community Grants' fourth quarter opens January 22, 2027 (the entry had no opening date, so it would have read as open now). Opening dates were added to the five closed programs.
 - **Who may apply** now carries the guidelines' limits, among them budget floors and ceilings, and that arts programs for or with children can't use Cultural Advancement, Developing Arts or Hannibal Cox. Cultural Advancement is by invitation or prior recommendation, which "Can we apply?" shows (`by_invitation`).
-- **Broward** gives up to $2,000 for events only, and takes requests any time, 60 to 180 days before the event.
+- **Broward.** The seventh entry's details are removed: its site is held ([policy-scan.md](policy-scan.md)).
 
 Existing Florida entries, ids and scores are unchanged (`tests/test_florida_unchanged.py`).
 
@@ -126,7 +126,7 @@ Existing Florida entries, ids and scores are unchanged (`tests/test_florida_unch
 - 501(c)(3) with no other route: Maricopa County CDBG and its homeless services notice (the application offers no other tax status), Cook County CDBG and ESG, and San Antonio arts operating grants. Cook County CDBG capital money also goes to suburban municipalities.
 - Guidelines not read, so match or tax status rules may be missing: Alameda ARTSFUND (constantcontact.com robots.txt can't be read), Dallas ArtsActivate (the file host's robots.txt can't be read), Queens Borough President (a document that needs a browser app), Brooklyn Borough President (a Microsoft form), both Philadelphia Cultural Fund grants (canva.com keeps automated visitors out). Each of these cards says so in its note, except the checklist can't show a match it doesn't know about.
 
-- Florida additions: matches and tax status as above, from the six FY 2026-2027 Miami-Dade guidelines and the Broward sponsorship policy (revised January 2024).
+- Florida additions: matches and tax status as above, from the six FY 2026-2027 Miami-Dade guidelines (the Broward details are removed).
 
 Judgment calls a person may want to change:
 
@@ -201,7 +201,7 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 
 Iowa, Kansas, Massachusetts, Ohio and Washington have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina and Texas have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's and Virginia's lists get the same tab and note, though since the November 28 policy scan neither holds a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, West Virginia and the others) joins that state's tab. In Arizona and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas, Massachusetts and, since November 29, Washington have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina and Texas have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 

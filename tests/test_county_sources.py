@@ -133,7 +133,7 @@ def test_an_export_without_community_records_stops_the_run(tmp_path):
 def test_catalog_count_leaves_out_hand_kept_records(monkeypatch):
     payload = {"programs": [{"id": "wa-1", "closes": None}, {"id": "local-wa-x"}, {"id": "wa-old", "closes": "2020-01-01"}]}
     monkeypatch.setattr(cs.export_web, "fetch", lambda name: gzip.compress(json.dumps(payload).encode()))
-    assert cs.catalog_count("WA", None) == 1
+    assert cs.catalog_count("CA", None) == 1
 
 
 def test_hand_notes_are_not_sources_and_are_shown():
