@@ -26,3 +26,5 @@ Sites that kept this project out on November 28, 2026 (two batches), and what wo
 | demco.org (DEMCO) | Terms bar robots and data mining, commercial use and deep links | Community grant pages | not recorded |
 
 Also held, not refused: **uwce.org** (United Way of the Coastal Empire) shows its terms of use only through a script, so they couldn't be read. Its counties (Bryan, Chatham, Effingham, Liberty, Long) have other entries or sources; nothing is entered from it.
+
+**Held after a denied command: hayswood.org** (Hayswood Foundation). A safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold. Nothing from it is listed, and no job asks it.

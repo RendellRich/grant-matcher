@@ -78,6 +78,7 @@ BLOCKED_HOSTS = {
     "ckcf4people.org": "its privacy policy bars links that use its content without written consent",
     "cumberlandvalley.coop": "its terms allow viewing and printing pages for personal use",
     "demco.org": "its terms bar robots and data mining, commercial use and deep links",
+    "hayswood.org": "held after a denied command; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable

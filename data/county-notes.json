@@ -54,6 +54,8 @@
     {"state": "LA", "county": "Assumption", "checked": "2026-11-28", "reason": "No open program on the Greater New Orleans Foundation pages read names the parish (its IMPACT grants are by invitation). No other funder was found, and its parish government was not researched."},
     {"state": "LA", "county": "St. James", "checked": "2026-11-28", "reason": "No open program on the Greater New Orleans Foundation pages read names the parish (its IMPACT grants are by invitation). No other funder was found, and its parish government was not researched."},
     {"state": "TN", "county": "Fayette", "checked": "2026-11-28", "reason": "The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched."},
-    {"state": "TN", "county": "Hardeman", "checked": "2026-11-28", "reason": "The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched."}
+    {"state": "TN", "county": "Hardeman", "checked": "2026-11-28", "reason": "The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched."},
+    {"state": "KY", "county": "Lewis", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."},
+    {"state": "KY", "county": "Robertson", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."}
   ]
 }

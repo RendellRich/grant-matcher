@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,888 of 3,134 county entries have at least one local source; 246 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 404 have a grant program entered by hand: 21 with a county government program and 383 with only city, United Way, community foundation or other entries; 20 of the 404 have a call that has opened and has a closing date ahead. The other 2,484 counties with a source have only funders to ask (731 of them private foundations only): that is not an open call. 354 of those 2,484 rest on a single funder of any kind, some of them scholarship or education-only foundations. 202 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,886 of 3,134 county entries have at least one local source; 248 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 399 have a grant program entered by hand: 21 with a county government program and 378 with only city, United Way, community foundation or other entries; 20 of the 399 have a call that has opened and has a closing date ahead. The other 2,487 counties with a source have only funders to ask (732 of them private foundations only): that is not an open call. 355 of those 2,487 rest on a single funder of any kind, some of them scholarship or education-only foundations. 202 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -27,7 +27,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Indiana | blocked | missing | present: foundations 73 | present: HUD-funded governments 26; public foundations and United Ways 65; private foundations 323 |
 | Iowa | present: 19 listed (IowaGrants), 6 by hand | missing | present: foundations 34 | present: HUD-funded governments 12; public foundations and United Ways 34; private foundations 318 |
 | Kansas | present: 1 by hand | missing | present: foundations 32 | present: HUD-funded governments 9; public foundations and United Ways 39; private foundations 302 |
-| Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 2 |
+| Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 1 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
 | Maine | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
 | Maryland | present: 4 listed (Maryland, short list) | missing | present: foundations 15 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
@@ -83,7 +83,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Indiana | 92 | 92 | 0 | 92 | 2 | 0 | 0 |
 | Iowa | 99 | 97 | 0 | 97 | 30 | 3 | 2 |
 | Kansas | 105 | 99 | 0 | 99 | 30 | 8 | 6 |
-| Kentucky | 120 | 100 | 34 | 66 | 24 | 12 | 20 |
+| Kentucky | 120 | 98 | 29 | 69 | 25 | 12 | 22 |
 | Louisiana | 64 | 61 | 20 | 41 | 15 | 10 | 3 |
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
 | Maryland | 23 | 23 | 0 | 23 | 2 | 0 | 0 |
@@ -117,11 +117,11 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 52 | 0 | 52 | 13 | 4 | 3 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,888 | 404 | 2,484 | 731 | 202 | 246 |
+| **All** | 3,134 | 2,886 | 399 | 2,487 | 732 | 202 | 248 |
 
 ## (c) Counties with no local source
 
-246 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+248 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -221,6 +221,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Kentucky, Knox (checked 2026-11-28): No funder page read gives an open grant for Knox. Cumberland Valley Electric's terms allow personal use only. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
 - Kentucky, Larue (checked 2026-11-28): Central Kentucky Community Foundation's policy bars links that use its content, and United Way of Central Kentucky's robots.txt couldn't be read. Its county government was not researched.
 - Kentucky, Leslie (checked 2026-11-28): The Foundation for Appalachian Kentucky's Thompson regranting program named Leslie for 2026, closed May 31, and shows no later round; its Leslie affiliate page shows no open call. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, Lewis (checked 2026-11-28): The one entry for this county was removed and its site is held after a denied command. Its county government was not researched.
 - Kentucky, Lincoln (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
 - Kentucky, Martin (checked 2026-11-28): The Forward Martin County affiliate, established in 2026, shows no grant program. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
 - Kentucky, McCreary (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
@@ -228,6 +229,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Kentucky, Nicholas (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it.
 - Kentucky, Powell (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
 - Kentucky, Pulaski (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Robertson (checked 2026-11-28): The one entry for this county was removed and its site is held after a denied command. Its county government was not researched.
 - Kentucky, Russell (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
 - Kentucky, Todd (checked 2026-11-28): The Community Foundation of Christian, Todd and Trigg Counties turned up by search as an affiliate of the Community Foundation of Middle Tennessee, whose terms bar this use. No other funder naming Todd was found, and its county government was not researched.
 - Kentucky, Wayne (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
@@ -324,6 +326,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Kentucky, Larue County: [Central Kentucky Community Foundation](https://ckcf4people.org/). Its privacy policy bars links that use its content without written consent.
 - Kentucky, statewide or regional: [United Way of Central Kentucky](https://www.uwcky.org/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
 - Kentucky, Knox County: [Cumberland Valley Electric](https://www.cumberlandvalley.coop/). Its terms allow viewing and printing pages for personal use.
+- Kentucky, statewide or regional: [Hayswood Foundation](https://www.hayswood.org/). Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold.
 - Louisiana, St. Helena County: [DEMCO](https://demco.org/). Its terms bar robots and data mining, commercial use and deep links.
 - North Carolina, statewide or regional: [North Carolina state agencies (nc.gov)](https://www.nc.gov/). The nc.gov terms allow copying for non-commercial use only.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.

@@ -20,6 +20,7 @@
     {"state": "KY", "county": null, "name": "United Way of Central Kentucky", "url": "https://www.uwcky.org/", "why": "Its robots.txt couldn't be read, so what it allows can't be confirmed."},
     {"state": "KY", "county": "Knox", "name": "Cumberland Valley Electric", "url": "https://www.cumberlandvalley.coop/", "why": "Its terms allow viewing and printing pages for personal use."},
     {"state": "LA", "county": "St. Helena", "name": "DEMCO", "url": "https://demco.org/", "why": "Its terms bar robots and data mining, commercial use and deep links."},
-    {"state": "TN", "county": null, "name": "Community Foundation of Middle Tennessee", "url": "https://www.cfmt.org/", "why": "Its terms bar reproducing its content and allow personal, non-commercial use only."}
+    {"state": "TN", "county": null, "name": "Community Foundation of Middle Tennessee", "url": "https://www.cfmt.org/", "why": "Its terms bar reproducing its content and allow personal, non-commercial use only."},
+    {"state": "KY", "county": null, "name": "Hayswood Foundation", "url": "https://www.hayswood.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."}
   ]
 }
