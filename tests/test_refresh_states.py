@@ -3,10 +3,12 @@
 import importlib
 import re
 import sys
+from types import SimpleNamespace
 
 import pytest
+import requests
 
-from grantmatch import export_web, refresh_states, skipped, states
+from grantmatch import cycles, districtofcolumbia, export_web, refresh_states, skipped, states
 
 ROOT = export_web.LOCAL.parent
 CODES = ["AR", "DC", "KY", "MD", "MN", "MO", "MT", "NJ", "NY", "WV", "WY"]   # the registry's order
@@ -97,6 +99,38 @@ def test_a_state_that_comes_back_with_no_calls_keeps_its_old_file(tmp_path, monk
     assert (tmp_path / "westvirginia.json.gz").read_bytes() == b"last week"
     assert (tmp_path / "skipped-westvirginia.json.gz").read_bytes() == b"last skipped"
     assert "westvirginia" not in (tmp_path / "refreshed.txt").read_text(encoding="utf-8")
+
+
+def test_every_request_an_adapter_sends_waits_the_crawl_delay_robots_asked_for(monkeypatch):
+    """DC's robots.txt asks for 10 seconds: after it is read, the list request and a redirect hop each wait them."""
+    root, slept, clock = "https://communityaffairs.dc.gov", [], [1000.0]
+
+    def sleep(seconds):
+        slept.append(seconds)
+        clock[0] += seconds
+
+    def send(self, request, **kwargs):  # the network under the session
+        r = requests.Response()
+        r.status_code, r.url, r.request, r._content, r._content_consumed = 200, request.url, request, b"ok", True
+        if request.url == districtofcolumbia.LIST:
+            r.status_code, r.headers["location"] = 302, "/grants"
+        return r
+
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep))
+    monkeypatch.setattr(cycles, "_last_turn", {})
+    monkeypatch.setitem(cycles._robots, root, (SimpleNamespace(crawl_delay=lambda agent: 10), []))
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    cycles.wait_turn(root + "/robots.txt")  # the check that ran just before the adapter
+    assert districtofcolumbia.fetch_list() == "ok"
+    assert slept == [10, 10]
+
+
+def test_no_weekly_adapter_has_an_unpaced_session():
+    for code in refresh_states.weekly_states():
+        module = importlib.import_module(f"grantmatch.{states.STATES[code]['module']}")
+        if hasattr(module, "session"):
+            for url in ("http://a.example", "https://a.example"):
+                assert isinstance(module.session.get_adapter(url), cycles._Paced), code
 
 
 def proposed(which):

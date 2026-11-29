@@ -30,6 +30,7 @@ from pathlib import Path
 
 import requests
 
+from .cycles import paced_session
 from .display import without_email
 
 LIST = "https://www.nj.gov/treasury/grants-management/opportunities/state/state-data.csv"
@@ -37,7 +38,7 @@ SITE = "https://www.nj.gov/treasury/grants-management/opportunities/state"
 MIN_ROWS = 10  # the list holds a few dozen calls; fewer than this means the file changed shape
 WHO = "Not stated on the state's list; read the notice"
 
-session = requests.Session()
+session = paced_session()
 session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"})
 
 INVITATION = re.compile(r"\bby invitation only\b|\binvitation[- ]only\b", re.I)

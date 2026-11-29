@@ -37,6 +37,7 @@ from urllib.parse import urljoin
 
 import requests
 
+from .cycles import paced_session
 from .display import without_email
 
 HEALTH = "https://www.health.state.mn.us/about/grants/index.html"
@@ -46,7 +47,7 @@ JUSTICE_AGENCY = "Minnesota Department of Public Safety, Office of Justice Progr
 MIN_ROWS = 5  # the Health page lists about a dozen calls; fewer than this means the page changed shape
 WHO = "Not stated on the agency's page; read the notice"
 
-session = requests.Session()
+session = paced_session()
 session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"})
 
 NONPROFIT = re.compile(r"non-?\s?profit|not[- ]for[- ]profit|\bis not for profit|501\s*\(?\s*c\s*\)?\s*\(?\s*3|"
