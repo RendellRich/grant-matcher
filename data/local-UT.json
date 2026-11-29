@@ -1,0 +1,23 @@
+{
+  "about": "Utah grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Utah state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "programs": [
+    {
+      "slug": "uh-oral-history-grants",
+      "title": "Oral History Grants",
+      "agency": "Utah Humanities and the Utah Historical Society",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Collecting and transcribing oral histories, depositing them in public collections and sharing them through public programs.",
+      "who": "Not stated on the page. Projects must involve an oral history scholar and include at least one public program.",
+      "requires_501c3": null,
+      "application": "Send a draft application by the draft date, then the final one.",
+      "award": "Up to $3,000; projects completed in 12 months.",
+      "opens": null,
+      "closes": "2027-02-01",
+      "deadlines": "Drafts due February 1, May 8, August 1 and November 1; finals March 1, June 1, September 1 and December 1 (years not stated on the page). The date shown is the next draft deadline.",
+      "url": "https://utahhumanities.org/programs/special-projects/grants/oral-history-grants",
+      "source_note": "The page does not say who may apply, and the guidelines were not opened: check that your organization can apply. Deadlines are subject to change.",
+      "checked": "2026-11-29"
+    }
+  ]
+}
