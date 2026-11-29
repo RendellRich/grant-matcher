@@ -1,5 +1,6 @@
 import pytest
 
+from grantmatch import display, export_web
 from grantmatch.display import present, tidy_name, tidy_text
 
 
@@ -137,3 +138,28 @@ def test_plural():
     assert plural(1, "grant") == "1 grant"
     assert plural(2, "grant") == "2 grants"
     assert plural(1200, "grant") == "1,200 grants"
+
+
+def test_a_website_value_with_no_real_address_is_named_and_a_mistyped_one_is_kept():
+    problem = display.website_problem
+    # made-up values
+    for value in ("janesample@gmail.com", "JANESAMPLE" + "GMAIL.COM", "jane.sample" + " @example.org",
+                  "see www.example.org or jane@example.org", "info.sampleorg" + "yahoo.com"):
+        assert problem(value) == "email address", value
+    for value in ("NO WEBSITE", "SEE ATTACHED", "123 Sample St", "WWW/SAMPLE/PAGE", "https://samplefoundation"):
+        assert problem(value) == "no dot", value
+    for value in ("N.A.", ".", "WWW.SAMPLEFOUNDATIO", "12 W. Madeup Ave. # 3"):
+        assert problem(value) == "not a host name", value
+    for value in ("httpssample.org", "HTTPSAMPLE.ORG"):
+        assert problem(value) == "glued web address", value
+    for value in ("", None, "N/A", "example.org", "WWW.EXAMPLE.ORG/GRANTS", "http://example.org/@handle",
+                  "https//example.org", "https: www.example. org", "s://www.example.org", "httpwww.example.org",
+                  "http:\\\\example.org\\about", "www. sample name. org", "WWW.EXAMPLE.ORG (SEE SCH O)",
+                  "example.org; sample.org", "httpbin.example.org is not it www.example.org", "gmail.com"):
+        assert problem(value) == "", value
+
+
+def test_the_web_export_empties_such_a_value():
+    for value, kept in (("sampleperson" + "gmail.com", ""), ("NO WEBSITE", ""), ("WWW.EXAMPLE.ORG", "WWW.EXAMPLE.ORG")):
+        record = export_web.tidy_foundation({"name": "SAMPLE FUND", "website": value})
+        assert record["website"] == kept and (record["_site"] == "") == (kept == ""), value
