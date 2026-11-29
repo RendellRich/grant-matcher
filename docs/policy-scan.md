@@ -649,7 +649,7 @@ The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows 
 
 ## Batch 9
 
-Connecticut, North Carolina, North Dakota, Tennessee, Utah, Vermont, Virginia and Wisconsin, with Impact 100 Owensboro's hand check, November 29. Each host got robots.txt and its home page, then its linked terms, privacy or use policies, then a recorded verdict, then grant pages. The script refused a grant page while any policy-like link on a saved page of that site was unread and not set aside with a reason. 141 to 37 host names (26 sites; one row below each, as two sites redirect to a second name), copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). Policy sentences were found by script and the matching passages read.
+Connecticut, North Carolina, North Dakota, Tennessee, Utah, Vermont, Virginia and Wisconsin, with Impact 100 Owensboro's hand check, November 29. Each host got robots.txt and its home page, then its linked terms, privacy or use policies, then a recorded verdict, then grant pages. The script refused a grant page while any policy-like link on a saved page of that site was unread and not set aside with a reason. 141 requests to 37 host names (26 sites; one row below each, as two sites redirect to a second name), copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). Policy sentences were found by script and the matching passages read.
 
 **Result.** 8 PASS, 8 PASS-NONE, 9 held and 1 parked domain (cthumanities.org was counted as PASS until batch 10). No entry or link in `data/` is on a held host outside `data/check-by-hand.json`.
 
