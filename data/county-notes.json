@@ -139,6 +139,7 @@
     {"state": "TX", "county": "Culberson", "checked": "2026-11-28", "reason": "The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched."},
     {"state": "TX", "county": "Hudspeth", "checked": "2026-11-28", "reason": "The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched."},
     {"state": "TX", "county": "Kinney", "checked": "2026-11-28", "reason": "The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched."},
-    {"state": "TX", "county": "Terrell", "checked": "2026-11-28", "reason": "The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched."}
+    {"state": "TX", "county": "Terrell", "checked": "2026-11-28", "reason": "The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched."},
+    {"state": "PA", "county": "Sullivan", "checked": "2026-11-28", "reason": "The Community Foundation for the Twin Tiers has a Sullivan County page saying a local advisory board awards grants, but no application, cycle or deadline for Sullivan was found on its pages read. endlessmountains.org's robots.txt answered 403, so nothing there was read. The county government and the electric co-op were not researched."}
   ]
 }

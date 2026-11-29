@@ -1,0 +1,70 @@
+{
+ "about": "Maryland county government and community foundation grant programs entered by hand from each program's own page. Not a complete list; Maryland's state list is built separately. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "midshore-discretionary",
+   "title": "Discretionary Grants",
+   "agency": "Mid-Shore Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Caroline",
+    "Dorchester",
+    "Kent",
+    "Queen Anne's",
+    "Talbot"
+   ],
+   "objectives": "Programs in the five-county region. In fiscal year 2027 basic human needs get particular emphasis (food, clothing, shelter and housing stability, health care); other areas remain eligible.",
+   "who": "The page, in the foundation's For Nonprofits section, doesn't say who may apply; see the guidelines.",
+   "requires_501c3": null,
+   "application": "Create an account in the grants portal and complete the application.",
+   "award": "$1,000 to $25,000; most about $5,000.",
+   "opens": "2027-07-01",
+   "closes": "2027-10-01",
+   "deadlines": "Application period July 1 to October 1 (year not stated on the page).",
+   "url": "https://www.mscf.org/mscf-grants",
+   "source_note": "The guidelines are a PDF that wasn't opened, so who may apply and any match rules aren't known. The foundation's other funds aren't listed separately.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "washington-community-org",
+   "title": "Community Organization Funding (FY2028)",
+   "agency": "Washington County Government",
+   "level": "County",
+   "counties": [
+    "Washington"
+   ],
+   "objectives": "County funding for organizations on the county's recognized nonprofit list.",
+   "who": "Only organizations on the Board of County Commissioners' Recognized Non-Profit List. Others can apply to be added for a later funding cycle.",
+   "requires_501c3": null,
+   "application": "Complete the application packet and turn it in to the county.",
+   "award": "Not stated on the page.",
+   "by_invitation": true,
+   "opens": "2026-12-01",
+   "closes": "2027-01-06",
+   "deadlines": "Opens December 1, 2026; due January 6, 2027 at noon.",
+   "url": "https://www.washco-md.net/grant-management/community-organization-funding/",
+   "source_note": "Only organizations on the county's list may apply. The application and guidelines are PDFs that weren't opened, so match and tax status rules may be missing.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "aa-community-support",
+   "title": "Community Support Grants (FY2028)",
+   "agency": "Anne Arundel County Executive's Office",
+   "level": "County",
+   "counties": [
+    "Anne Arundel"
+   ],
+   "objectives": "Program or project support, one-time projects or small equipment for county residents; priority to underserved people, health and well-being, equity and inclusion, and the education opportunity gap.",
+   "who": "Eligible nonprofit organizations; the page doesn't give the rules.",
+   "requires_501c3": null,
+   "application": "Apply online in Arundel Community Development Services' Neighborly portal.",
+   "award": "$15,000 to $50,000; about $2 million expected in all.",
+   "opens": "2027-01-06",
+   "closes": "2027-02-10",
+   "deadlines": "Opens January 6, 2027; closes February 10, 2027 at noon.",
+   "url": "https://www.aacounty.org/county-executive/community-support-grants",
+   "source_note": "The FY2028 guidelines weren't posted yet, so match and tax status rules may be missing.",
+   "checked": "2026-11-28"
+  }
+ ]
+}

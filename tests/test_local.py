@@ -300,13 +300,13 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
     # CA, IL and NY have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
-    states = ["AL", "AZ", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA", "WA"]
+    states = ["AL", "AZ", "DE", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA", "WA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
-    mixed = ("AL", "GA", "LA", "MS", "NC", "OK", "SC", "TN", "TX", "VA")
+    mixed = ("AL", "DE", "GA", "LA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert meta["programs"]["AZ"]["mixed"] is False
@@ -322,7 +322,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
 def test_a_built_states_hand_kept_programs_join_its_tab():
     from grantmatch import export_web
-    for st, n in (("IL", 3), ("CA", 5), ("NY", 2)):
+    for st, n in (("IL", 3), ("CA", 5), ("NY", 6)):
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert not export_web.has_local(export_web.hand_kept("OH"))
@@ -467,6 +467,32 @@ def test_every_county_without_a_source_in_the_fourth_batch_has_a_reason_and_refu
         assert not [n["county"] for n in notes if n["state"] == st and n["county"] in entered], st
     for host in ("cfozarks.org", "cfrichmond.org", "spec.coop", "lcra.org"):
         assert cycles.blocked_by_terms(f"https://www.{host}/grants"), host
+
+
+def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_blocked():
+    from urllib.parse import urlparse
+
+    from grantmatch import cycles, freshness
+
+    by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 3, "NY": 6, "PA": 4}
+    rows = [r for state_rows in by_state.values() for r in state_rows]
+    assert {r["id"] for r in rows} <= set(local.site_targets())
+    watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}
+    assert {r["id"] for r in rows} <= watched and all(len(f"fl:{r['id']}") <= 63 for r in rows)
+    assert not [r["id"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])]
+    for host in ("delcf.org", "cfes.org", "adkcommunityfoundation.org", "adirondackfoundation.org", "racf.org",
+                 "cnycf.org", "communityfoundationshv.org", "communityfund.org", "pacf.org", "cfalleghenies.org",
+                 "csgiving.org", "centrefoundation.org", "lancfound.org"):
+        assert cycles.blocked_by_terms(f"https://www.{host}/grants"), host
+    # Delaware and Pennsylvania each have a statewide program; Sullivan County keeps a reason
+    assert all(any(r["area"].startswith("all of ") for r in by_state[st]) for st in ("DE", "PA"))
+    notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
+    assert [n["county"] for n in notes if n["state"] == "PA"] == ["Sullivan"]
+    delays = {urlparse(r["url"]).hostname: cycles.CRAWL_DELAYS.get(urlparse(r["url"]).hostname) for r in rows}
+    assert {h: d for h, d in delays.items() if d} == {
+        "sussexcountyde.gov": 10.0, "cendelfoundation.org": 3.0, "www.tfec.org": 3.0,
+        "cfnj.org": 10.0, "www.queensbp.nyc.gov": 10.0}
 
 
 def test_every_request_to_arts_ms_gov_waits_its_crawl_delay(monkeypatch):
