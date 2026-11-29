@@ -1,25 +1,47 @@
 {
- "about": "Nevada county and city grant programs, entered by hand from each program's own page. Not a complete list. Change an entry only from the official page, and update its checked date (docs/county-coverage.md).",
+ "about": "Nevada grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Nevada state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
  "programs": [
   {
-   "slug": "clark-outside-agency-grant-fy2728",
-   "title": "Outside Agency Grant (FY2027/2028)",
-   "agency": "Clark County Social Service",
+   "slug": "nevada-arts-council-project",
+   "title": "Project Grants for Organizations",
+   "agency": "Nevada Arts Council (the state's arts agency)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Arts and cultural projects with community impact, such as exhibitions, performances, readings and festivals.",
+   "who": "Nevada 501(c)(3) nonprofits (incorporated in good standing, with a SAM.gov Unique Entity ID) and public institutions, including Tribes; some bordering-state organizations serving Nevada. Not current Operating Support grantees.",
+   "requires_501c3": true,
+   "application": "See the program's guidelines page.",
+   "award": "Up to $7,000.",
+   "match": "1:1 in cash or in-kind",
+   "opens": "2025-12-01",
+   "closes": "2026-02-03",
+   "deadlines": "The FY27 round closed February 3, 2026. The pages read post no FY28 date for this grant.",
+   "url": "https://www.nvartscouncil.org/fy27-project-grant-for-organizations-guidelines/",
+   "web": "https://www.nvartscouncil.org/grant-offerings-2027/",
+   "source_note": "The FY27 offerings page lists Arts Learning Express Grant, Cycle B, as open: applications from November 2, 2026, nonprofits among those who may apply, at least 30 days before a project while funds last. Its guidelines page wasn't read, so it isn't entered. Nevada Humanities says it has suspended its grants indefinitely.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "eureka-rec-board",
+   "title": "Recreation Board donation requests",
+   "agency": "Eureka County Recreation Board",
    "level": "County",
    "counties": [
-    "Clark"
+    "Eureka"
    ],
-   "objectives": "Programs that substantially benefit county residents: self-sufficiency, community pride or cohesion, or community infrastructure.",
-   "who": "Nonprofit organizations, public agencies and government entities.",
+   "objectives": "Donations toward events in Eureka County.",
+   "who": "Requestors holding events; the page doesn't say what kind of organization may ask.",
    "requires_501c3": null,
-   "application": "Apply online; instructions on the county's grant page. Nonprofits attach a Nevada business license and a Clark County charitable organization registration.",
-   "award": "About $3,000,000 in all, tentative. Minimum request $10,000 (community track) or $25,000 (department track). No match required.",
-   "opens": "2026-10-01",
-   "closes": "2026-10-29",
-   "deadlines": "The FY 2027/2028 round closed October 29, 2026. The county takes applications each year; no next date is published.",
-   "subjects": "Human services; Community",
-   "url": "https://www.clarkcountynv.gov/residents/assistance_programs/outside-agency-grant",
-   "checked": "2026-11-25"
+   "application": "Send the donation request form (online or PDF) to the board secretary or chair; to be on an agenda, contact the secretary at least 5 business days before the agenda is posted.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The board meets quarterly and for special meetings.",
+   "url": "https://www.eurekacountynv.gov/recreation-culture-in-eureka-county/recreation-board/",
+   "source_note": "A donation program, not a grant round. The request form wasn't opened. Alcohol isn't reimbursed, and a funded requestor reports back at a board meeting.",
+   "checked": "2026-11-29"
   }
  ]
 }

@@ -10,6 +10,9 @@ and award range, cost share, eligibility text, and the portal's own audience tag
 Only state money is read here. The federal listings are federal notices that Grants.gov already carries,
 so the federal refresh has them. Records use the same fields as California's (grantmatch/california.py).
 
+While fundhub.wa.gov is on the blocklist (cycles.BLOCKED_HOSTS), nothing is asked of it and an empty list is written,
+so the daily job also clears the copy on the release.
+
 Run:  python -m grantmatch.washington --out data/washington.json.gz [--skipped build/skipped-washington.json.gz]
 """
 from __future__ import annotations
@@ -25,6 +28,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import requests
+
+from .cycles import blocked_by_terms
 
 API = "https://fundhub.wa.gov/wp-json/wp/v2/"
 FIELDS = "id,link,title,modified,funding-type,funding-audience,funding-sector,funding-disbursement-method,acf"
@@ -196,10 +201,15 @@ def build_records(rows: list[dict], tax: dict[str, dict[int, str]], today: str |
 
 
 def build(out: Path, skipped_out: Path | None = None) -> int:
-    tax = {name: terms(name) for name in ("funding-audience", "funding-type", "funding-sector", "funding-disbursement-method")}
-    rows = fetch_all()
-    if len(rows) < MIN_ROWS:
-        raise RuntimeError(f"Only {len(rows)} listings on FundHubWA; keeping the previous data file")
+    tax, rows = {}, []
+    held = blocked_by_terms(API)
+    if held:
+        print(f"FundHubWA is {held}: nothing was asked of it")
+    else:
+        tax = {name: terms(name) for name in ("funding-audience", "funding-type", "funding-sector", "funding-disbursement-method")}
+        rows = fetch_all()
+        if len(rows) < MIN_ROWS:
+            raise RuntimeError(f"Only {len(rows)} listings on FundHubWA; keeping the previous data file")
     skips: list[dict] = []
     records = build_records(rows, tax, skips=skips)
     payload = {

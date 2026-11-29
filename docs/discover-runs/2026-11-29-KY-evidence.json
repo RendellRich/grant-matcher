@@ -1,0 +1,1039 @@
+[
+ {
+  "state": "KY",
+  "host": "brackencounty.ky.gov",
+  "seed": "https://www.brackencounty.ky.gov/",
+  "counties": [
+   "Bracken"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "NO-POLICY",
+  "reason": "",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:24+00:00",
+    "kind": "robots",
+    "url": "https://www.brackencounty.ky.gov/robots.txt",
+    "status": 404,
+    "cached": false,
+    "file": "464f92d4e550df25fcb5d67f9ec6b5b0603e8249eb3aa7bcdd7f689603eb0d27.json"
+   },
+   {
+    "at": "2026-11-29T11:42:27+00:00",
+    "kind": "home",
+    "url": "https://www.brackencounty.ky.gov/",
+    "status": 200,
+    "cached": false,
+    "file": "2d8243addd2321f689badafebf3a15aedb740d9bfb8d7efe9fba32b327ba4037.json"
+   },
+   {
+    "at": "2026-11-29T11:42:30+00:00",
+    "kind": "grant",
+    "url": "https://www.brackencounty.ky.gov/employment/online_employment_application.php",
+    "status": 200,
+    "cached": false,
+    "file": "53fb9baeebcfabb19c5207869511ed70350a6002cc2d2b6a387ff2f98dc8fcd7.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "breckinridgecoky.gov",
+  "seed": "https://www.breckinridgecoky.gov/",
+  "counties": [
+   "Breckinridge"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:30+00:00",
+    "kind": "robots",
+    "url": "https://www.breckinridgecoky.gov/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "02ddb240c208ba33a9a6078a5ec95d35730934b3961a39324f5c5eb92eb7d2e3.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "caldwellcounty.ky.gov",
+  "seed": "https://www.caldwellcounty.ky.gov/",
+  "counties": [
+   "Caldwell"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:30+00:00",
+    "kind": "robots",
+    "url": "https://www.caldwellcounty.ky.gov/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "abc8682d8d0e6e1af0c83a2f059f6ebe8654ed5d974007ca0f2d073ef26888a2.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "campbellcountyky.org",
+  "seed": "https://www.campbellcountyky.org/",
+  "counties": [
+   "Campbell"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:31+00:00",
+    "kind": "robots",
+    "url": "https://www.campbellcountyky.org/robots.txt",
+    "status": 308,
+    "cached": false,
+    "file": "56d1d1f7661d5e1616089b208bd46815fc497d84db0f541cf037d3be1da29399.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "cflouisville.com",
+  "seed": "https://www.cflouisville.com/",
+  "counties": [
+   "Fayette",
+   "Hardin",
+   "Jefferson",
+   "Oldham"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:32+00:00",
+    "kind": "robots",
+    "url": "https://www.cflouisville.com/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "27b9c9201bc7632587455f34ab94ed0a4b49077b336ea22c0374570ebab0d46c.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "cflouisville.org",
+  "seed": "https://www.cflouisville.org/",
+  "counties": [
+   "Bracken",
+   "Fayette",
+   "Franklin",
+   "Jefferson",
+   "Montgomery",
+   "Nelson",
+   "Pike"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "UNREAD",
+  "reason": "the policy page is script-only, near-empty or missing: https://www.cflouisville.org/policies/",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:32+00:00",
+    "kind": "robots",
+    "url": "https://www.cflouisville.org/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "1b16e096a37b5fc537e959de4c94ae47c0bcbfe0186a4e4e83a60ab3207e635d.json"
+   },
+   {
+    "at": "2026-11-29T11:42:35+00:00",
+    "kind": "home",
+    "url": "https://www.cflouisville.org/",
+    "status": 200,
+    "cached": false,
+    "file": "f4702b9928c979b5383a444bdeb70ef5f9b899212ac82905aaccefeb93e16605.json"
+   },
+   {
+    "at": "2026-11-29T11:42:38+00:00",
+    "kind": "policy",
+    "url": "https://www.cflouisville.org/resources/policies/",
+    "status": 301,
+    "cached": false,
+    "file": "bbf9d59f8c31200f82c44c27c74adc9125b74b91f2027c4ab853dd661420527b.json"
+   },
+   {
+    "at": "2026-11-29T11:42:41+00:00",
+    "kind": "policy",
+    "url": "https://www.cflouisville.org/policies/",
+    "status": 200,
+    "cached": false,
+    "file": "04a3bfec95ba41abb06536ccce5b3e0016b54b57d4ccc115c00547bf29ccac87.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "cfwestky.org",
+  "seed": "https://www.cfwestky.org/",
+  "counties": [
+   "Caldwell",
+   "Franklin",
+   "Henderson",
+   "Hopkins",
+   "Jefferson"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "REFUSED",
+  "reason": "403 from https://www.cfwestky.org/robots.txt",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:42+00:00",
+    "kind": "robots",
+    "url": "https://www.cfwestky.org/robots.txt",
+    "status": 403,
+    "cached": false,
+    "file": "ac7f5a3e65679f710a1d108cbf4bd09819ba00d388e65404e3e7889a4e5fc56f.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "christiancountyky.gov",
+  "seed": "https://www.christiancountyky.gov/",
+  "counties": [
+   "Christian"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "ALLOWED",
+  "reason": "",
+  "policy_urls": [
+   "https://christiancountyky.gov/legal-records"
+  ],
+  "delay": 30.0,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:42+00:00",
+    "kind": "robots",
+    "url": "https://www.christiancountyky.gov/robots.txt",
+    "status": 301,
+    "cached": false,
+    "file": "2821980e95c526e9eeba7e801878d38fae8730ee7bd69ed0c89cd4fdb01d1425.json"
+   },
+   {
+    "at": "2026-11-29T11:42:45+00:00",
+    "kind": "robots",
+    "url": "https://christiancountyky.gov/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "54dfaaa6f6a4739dca8d255a506ea3daf854a8a4c73d9e059de62891827453c8.json"
+   },
+   {
+    "at": "2026-11-29T11:43:16+00:00",
+    "kind": "home",
+    "url": "https://www.christiancountyky.gov/",
+    "status": 301,
+    "cached": false,
+    "file": "edfda2c3fca71bee3466b0b6dce8ea4f5794da619c2c756bb13bbe5b60c134ed.json"
+   },
+   {
+    "at": "2026-11-29T11:42:45+00:00",
+    "kind": "robots",
+    "url": "https://christiancountyky.gov/robots.txt",
+    "status": 200,
+    "cached": true,
+    "file": "54dfaaa6f6a4739dca8d255a506ea3daf854a8a4c73d9e059de62891827453c8.json"
+   },
+   {
+    "at": "2026-11-29T11:43:46+00:00",
+    "kind": "home",
+    "url": "https://christiancountyky.gov/",
+    "status": 200,
+    "cached": false,
+    "file": "408302a5dc3fca6d0810c780a160310fbf23fa86dcaf65d1f88e09bc4c04a816.json"
+   },
+   {
+    "at": "2026-11-29T11:44:17+00:00",
+    "kind": "policy",
+    "url": "https://christiancountyky.gov/legal-records",
+    "status": 200,
+    "cached": false,
+    "file": "ae9aef30465ed6135d06caf647365c53d821b568820a56f036ecb9736de44b74.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "clarkcoky.com",
+  "seed": "https://www.clarkcoky.com/",
+  "counties": [
+   "Clark"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "the policy page is script-only, near-empty or missing: https://www.clarkcoky.com/site/copyright",
+  "policy_urls": [],
+  "delay": 20.0,
+  "events": [
+   {
+    "at": "2026-11-29T11:44:17+00:00",
+    "kind": "robots",
+    "url": "https://www.clarkcoky.com/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "28789862c6ad10ed974c0a18e57b923b03d7986bde72c6dbbbb94287213772b5.json"
+   },
+   {
+    "at": "2026-11-29T11:44:38+00:00",
+    "kind": "home",
+    "url": "https://www.clarkcoky.com/",
+    "status": 200,
+    "cached": false,
+    "file": "6c5ec75aaf843b0aa0eab7a663d533316bdf8b19bcba0e8865baacdfd42816a8.json"
+   },
+   {
+    "at": "2026-11-29T11:44:58+00:00",
+    "kind": "policy",
+    "url": "https://www.clarkcoky.com/site/copyright",
+    "status": 200,
+    "cached": false,
+    "file": "cf4f8e236d1714df128f261e079c7b5832e2aa6d33bb7f737db77ee1fe517372.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "cumberlandcounty.ky.gov",
+  "seed": "https://www.cumberlandcounty.ky.gov/",
+  "counties": [
+   "Cumberland"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:44:58+00:00",
+    "kind": "robots",
+    "url": "https://www.cumberlandcounty.ky.gov/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "3867b38521d8dcfba20f17a00a51343e4ae28ab6370d6470c64df871e7d7a960.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "daviessky.org",
+  "seed": "https://www.daviessky.org/",
+  "counties": [
+   "Daviess"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt keeps ClaudeBot out, which this project treats as off limits (https://www.daviessky.org/)",
+  "policy_urls": [],
+  "delay": 5.0,
+  "events": [
+   {
+    "at": "2026-11-29T11:44:58+00:00",
+    "kind": "robots",
+    "url": "https://www.daviessky.org/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "67167fccf1e66b287bc2bd87373868de871bafc631ba32e2f8132d244d0c94bb.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "flemingcountyky.org",
+  "seed": "https://www.flemingcountyky.org/",
+  "counties": [
+   "Fleming"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "the home page could not be read (status 404, text/html; charset=utf-8): https://www.flemingcountyky.org/",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:44:59+00:00",
+    "kind": "robots",
+    "url": "https://www.flemingcountyky.org/robots.txt",
+    "status": 404,
+    "cached": false,
+    "file": "267d840460022f938289d7e4d8b651c922e89b991a4385bd8acc57f565b8ee10.json"
+   },
+   {
+    "at": "2026-11-29T11:45:02+00:00",
+    "kind": "home",
+    "url": "https://www.flemingcountyky.org/",
+    "status": 404,
+    "cached": false,
+    "file": "26684efc0526a0248a4c08dfde4d7319599404340051b984a40237ea8872ef21.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "franklincounty.ky.gov",
+  "seed": "https://www.franklincounty.ky.gov/",
+  "counties": [
+   "Franklin"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "more pages to read than the per-host cap allows",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:45:03+00:00",
+    "kind": "robots",
+    "url": "https://www.franklincounty.ky.gov/robots.txt",
+    "status": 301,
+    "cached": false,
+    "file": "b894001ebfd458fccaf3ec8db9b2253cf24d2ba9e89db02acd1df299a569b55f.json"
+   },
+   {
+    "at": "2026-11-29T11:45:06+00:00",
+    "kind": "robots",
+    "url": "https://franklincounty.ky.gov/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "0fe2ee1b5294125336234e3cd343ba6c0d8bfceeea9bba97b468799206367a3d.json"
+   },
+   {
+    "at": "2026-11-29T11:45:09+00:00",
+    "kind": "home",
+    "url": "https://www.franklincounty.ky.gov/",
+    "status": 301,
+    "cached": false,
+    "file": "2df72a9d1f640364c52f10c392915dd833e3b79eeafeaf44ab55415ca7d76cb8.json"
+   },
+   {
+    "at": "2026-11-29T11:45:06+00:00",
+    "kind": "robots",
+    "url": "https://franklincounty.ky.gov/robots.txt",
+    "status": 200,
+    "cached": true,
+    "file": "0fe2ee1b5294125336234e3cd343ba6c0d8bfceeea9bba97b468799206367a3d.json"
+   },
+   {
+    "at": "2026-11-29T11:45:13+00:00",
+    "kind": "home",
+    "url": "https://franklincounty.ky.gov/",
+    "status": 200,
+    "cached": false,
+    "file": "0bb5f832627ae9961cfb896e747d7bb73e05d8e4b7b16f41ebe5e5537f3126b3.json"
+   },
+   {
+    "at": "2026-11-29T11:45:16+00:00",
+    "kind": "policy",
+    "url": "https://franklincounty.ky.gov/legal-notices/",
+    "status": 200,
+    "cached": false,
+    "file": "934e2ae68a51bff2519e2d3451b4d7c7c96e903d2277bd0ce9c5cbb8b13c0c97.json"
+   },
+   {
+    "at": "2026-11-29T11:45:19+00:00",
+    "kind": "policy",
+    "url": "https://franklincounty.ky.gov/legal-notice-525-s-scruggs-zone-change/",
+    "status": 200,
+    "cached": false,
+    "file": "d48f51d82c3b07a3c6232f9f7206dd4322dfa3a777fe20e997cb13b71ca4a30c.json"
+   },
+   {
+    "at": "2026-11-29T11:45:23+00:00",
+    "kind": "policy",
+    "url": "https://franklincounty.ky.gov/category/legal-notices/",
+    "status": 200,
+    "cached": false,
+    "file": "1f43f11dc60d8094825179b3e944787ae4a80babe65d15853aca9dedbbe9b738.json"
+   },
+   {
+    "at": "2026-11-29T11:45:26+00:00",
+    "kind": "policy",
+    "url": "https://franklincounty.ky.gov/legal-notice-ordinance-17-2026/",
+    "status": 200,
+    "cached": false,
+    "file": "00a7cba7089f18dfe0085c959c20c676088857c2fe71989d9982aceb03785f94.json"
+   },
+   {
+    "at": "2026-11-29T11:45:29+00:00",
+    "kind": "policy",
+    "url": "https://franklincounty.ky.gov/legal-notice-scruggs-lane/",
+    "status": 200,
+    "cached": false,
+    "file": "593d73144ce666f30fd4b7b89cbb1d3ac86c3afd1f67f4924005f8e79287fc45.json"
+   },
+   {
+    "at": "2026-11-29T11:45:32+00:00",
+    "kind": "policy",
+    "url": "https://franklincounty.ky.gov/legal-notice-personnel-code/",
+    "status": 200,
+    "cached": false,
+    "file": "f0d56025c79216a460772c999d63af8b7cb454b3f048c0198e235ca74aaf78d5.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "garrardcounty.ky.gov",
+  "seed": "https://www.garrardcounty.ky.gov/",
+  "counties": [
+   "Garrard"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:45:32+00:00",
+    "kind": "robots",
+    "url": "https://www.garrardcounty.ky.gov/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "9c6bb5269a37691b332b8716f18da80e7ffe6528dbf9900aef3d8ce90c87ec6f.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "grantcounty.ky.gov",
+  "seed": "https://www.grantcounty.ky.gov/",
+  "counties": [
+   "Grant"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "it defers to another policy (https://grantcounty.ky.gov/privacy-policy/): We will provide notice before Your Personal Data is transferred and becomes subject to a different Privacy Policy..",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:45:33+00:00",
+    "kind": "robots",
+    "url": "https://www.grantcounty.ky.gov/robots.txt",
+    "status": 301,
+    "cached": false,
+    "file": "e200f00a9ec10ef068775792c254e5c62eb1df8e01cfb1fdf8b7b3f3eb9ecab6.json"
+   },
+   {
+    "at": "2026-11-29T11:45:36+00:00",
+    "kind": "robots",
+    "url": "https://grantcounty.ky.gov/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "090fbb86980b302d6a538ce175df29cce80081a6e101f4ecea8433fd686ecb65.json"
+   },
+   {
+    "at": "2026-11-29T11:45:38+00:00",
+    "kind": "home",
+    "url": "https://www.grantcounty.ky.gov/",
+    "status": 301,
+    "cached": false,
+    "file": "51acfaa01fe4cef6ec23c488577799115038c2416cecb1704969de787b224606.json"
+   },
+   {
+    "at": "2026-11-29T11:45:36+00:00",
+    "kind": "robots",
+    "url": "https://grantcounty.ky.gov/robots.txt",
+    "status": 200,
+    "cached": true,
+    "file": "090fbb86980b302d6a538ce175df29cce80081a6e101f4ecea8433fd686ecb65.json"
+   },
+   {
+    "at": "2026-11-29T11:45:41+00:00",
+    "kind": "home",
+    "url": "https://grantcounty.ky.gov/",
+    "status": 200,
+    "cached": false,
+    "file": "fe545262ac5f2fdd49e3eab63181be8cf6a14e53c01a40901b4dd2c99afeb667.json"
+   },
+   {
+    "at": "2026-11-29T11:45:44+00:00",
+    "kind": "policy",
+    "url": "https://grantcounty.ky.gov/terms-conditions/",
+    "status": 200,
+    "cached": false,
+    "file": "5893086efa3a6fd0dd978b93b213846735e7db6841765457eea64af1bfc7dc9c.json"
+   },
+   {
+    "at": "2026-11-29T11:45:46+00:00",
+    "kind": "policy",
+    "url": "https://grantcounty.ky.gov/privacy-policy/",
+    "status": 200,
+    "cached": false,
+    "file": "f5c21684a78ea13d9020db52988387fc527875ced2680ce03492ec161caf3ee2.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "greencounty.ky.gov",
+  "seed": "https://www.greencounty.ky.gov/",
+  "counties": [
+   "Green"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:45:47+00:00",
+    "kind": "robots",
+    "url": "https://www.greencounty.ky.gov/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "5fbfe144900047893b9a3a50f4878296ee330c89cc19db576628844ba7df813d.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "hancockky.us",
+  "seed": "https://www.hancockky.us/",
+  "counties": [
+   "Hancock"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "NO-POLICY",
+  "reason": "",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:45:48+00:00",
+    "kind": "robots",
+    "url": "https://www.hancockky.us/robots.txt",
+    "status": 301,
+    "cached": false,
+    "file": "e5c9f83edb79a6c6b11d9d665b40a8394b3a583e77b0cd09df5063bea079fbf1.json"
+   },
+   {
+    "at": "2026-11-29T11:45:52+00:00",
+    "kind": "robots",
+    "url": "https://hancockky.us/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "c10f6fbe768939ae55bf9ce577bf8f0a71f5c48f9029a9e54ae1626bf74c6b49.json"
+   },
+   {
+    "at": "2026-11-29T11:45:56+00:00",
+    "kind": "home",
+    "url": "https://www.hancockky.us/",
+    "status": 301,
+    "cached": false,
+    "file": "90fdb86df788490ed42220d172bcfb8562823a502695167ace555c068c83e57d.json"
+   },
+   {
+    "at": "2026-11-29T11:45:52+00:00",
+    "kind": "robots",
+    "url": "https://hancockky.us/robots.txt",
+    "status": 200,
+    "cached": true,
+    "file": "c10f6fbe768939ae55bf9ce577bf8f0a71f5c48f9029a9e54ae1626bf74c6b49.json"
+   },
+   {
+    "at": "2026-11-29T11:45:59+00:00",
+    "kind": "home",
+    "url": "https://hancockky.us/",
+    "status": 200,
+    "cached": false,
+    "file": "74e66487495d0ebacfca2b257540beac327cb7347701be525acde483f650792a.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "harrisoncountyfiscalcourt.com",
+  "seed": "https://www.harrisoncountyfiscalcourt.com/",
+  "counties": [
+   "Harrison"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:45:59+00:00",
+    "kind": "robots",
+    "url": "https://www.harrisoncountyfiscalcourt.com/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "7c4ceef0ef2c841d28a4f5814df22821f702c0d7dcb0ff86376f4dec29ee8083.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "hcky.org",
+  "seed": "https://www.hcky.org/",
+  "counties": [
+   "Hardin"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "a home address is off the seed's site: http://www.hardincountyky.gov",
+  "policy_urls": [],
+  "delay": 20.0,
+  "events": [
+   {
+    "at": "2026-11-29T11:46:00+00:00",
+    "kind": "robots",
+    "url": "https://www.hcky.org/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "d78cb841e8ccbff7175efc991f6b7b3a630098c25ab155c5283ed3f1907ee92a.json"
+   },
+   {
+    "at": "2026-11-29T11:46:20+00:00",
+    "kind": "home",
+    "url": "https://www.hcky.org/",
+    "status": 301,
+    "cached": false,
+    "file": "509bb27b71c2a2ee4bf14941369ffc5f5858a53aaf5a65f241ecde947cfa6746.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "hendersoncounty.ky.gov",
+  "seed": "https://www.hendersoncounty.ky.gov/",
+  "counties": [
+   "Henderson"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:46:20+00:00",
+    "kind": "robots",
+    "url": "https://www.hendersoncounty.ky.gov/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "ed3465f71375023e178e4d713f176439d3ec4603e8269bab4fb6b4d766de2868.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "hopkinscounty.ky.gov",
+  "seed": "https://www.hopkinscounty.ky.gov/",
+  "counties": [
+   "Hopkins"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "BAR",
+  "reason": "https://www.hopkinscounty.ky.gov/index.php/legal-disclaimer: Hopkins County does not warrant or make any representations regarding the use or the results of the use of the materials on this web site in terms of their correctness, accuracy, timeliness, reliability, or otherwise.",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:46:20+00:00",
+    "kind": "robots",
+    "url": "https://www.hopkinscounty.ky.gov/robots.txt",
+    "status": 404,
+    "cached": false,
+    "file": "d0089030ae669771bc66547bb7456834cce62a4ec35902a59ca976f60e045005.json"
+   },
+   {
+    "at": "2026-11-29T11:46:23+00:00",
+    "kind": "home",
+    "url": "https://www.hopkinscounty.ky.gov/",
+    "status": 200,
+    "cached": false,
+    "file": "27039220592e301f10364dc22fbe6338992459415c6d236c92b245e8f58069fb.json"
+   },
+   {
+    "at": "2026-11-29T11:46:26+00:00",
+    "kind": "policy",
+    "url": "https://www.hopkinscounty.ky.gov/index.php/legal-disclaimer",
+    "status": 200,
+    "cached": false,
+    "file": "22300766c068e9c0291bdb5f919f4aa69c0c66bc6d04b7fca49ef88d0365897f.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "horizoncfnky.org",
+  "seed": "https://www.horizoncfnky.org/",
+  "counties": [
+   "Boone",
+   "Campbell",
+   "Fayette",
+   "Kenton"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "BAR",
+  "reason": "https://horizoncfnky.org/privacy-policy/: Horizon Community Foundation does not sell, rent, trade, or publicly disclose donor lists or donor-specific information.",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:46:27+00:00",
+    "kind": "robots",
+    "url": "https://www.horizoncfnky.org/robots.txt",
+    "status": 301,
+    "cached": false,
+    "file": "a307e96a83b61b1207b16c37d198720bce1b5c35c9eb1fa6aad093aab3124d5e.json"
+   },
+   {
+    "at": "2026-11-29T11:46:30+00:00",
+    "kind": "robots",
+    "url": "https://horizoncfnky.org/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "21b6e1110a603fc22abc68ba71b411c217d798d310bbf727c6d9b323b22b69c0.json"
+   },
+   {
+    "at": "2026-11-29T11:46:33+00:00",
+    "kind": "home",
+    "url": "https://www.horizoncfnky.org/",
+    "status": 301,
+    "cached": false,
+    "file": "ca135dbdb9411944ef4e153a80bdbcdbedf8a3d30a2ebbd18457632f446bd0e7.json"
+   },
+   {
+    "at": "2026-11-29T11:46:30+00:00",
+    "kind": "robots",
+    "url": "https://horizoncfnky.org/robots.txt",
+    "status": 200,
+    "cached": true,
+    "file": "21b6e1110a603fc22abc68ba71b411c217d798d310bbf727c6d9b323b22b69c0.json"
+   },
+   {
+    "at": "2026-11-29T11:46:36+00:00",
+    "kind": "home",
+    "url": "https://horizoncfnky.org/",
+    "status": 200,
+    "cached": false,
+    "file": "08870e2db51bbdc60f92afb6ed28c97afa1b3e79c3333618f60bd12bf30142c2.json"
+   },
+   {
+    "at": "2026-11-29T11:46:39+00:00",
+    "kind": "policy",
+    "url": "https://horizoncfnky.org/privacy-policy/",
+    "status": 200,
+    "cached": false,
+    "file": "4c519277b86a7246f496994aa21f2260e390c9d2d0c4b7291be35f8894ff7866.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "impact100owensboro.org",
+  "seed": "https://www.impact100owensboro.org/",
+  "counties": [
+   "Daviess"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "ALLOWED",
+  "reason": "",
+  "policy_urls": [
+   "https://impact100owensboro.org/privacy-policy/"
+  ],
+  "delay": 10.0,
+  "events": [
+   {
+    "at": "2026-11-29T11:46:39+00:00",
+    "kind": "robots",
+    "url": "https://www.impact100owensboro.org/robots.txt",
+    "status": 301,
+    "cached": false,
+    "file": "c2b3a04db2713d14ed38c25d931fe18bbb6181a241696a8d421ce43c82c40d20.json"
+   },
+   {
+    "at": "2026-11-29T11:46:42+00:00",
+    "kind": "robots",
+    "url": "https://impact100owensboro.org/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "ed4fe5817dd6515a3ce01e0c581712a4c53bc330867d4204fe725749fd13c7a7.json"
+   },
+   {
+    "at": "2026-11-29T11:46:53+00:00",
+    "kind": "home",
+    "url": "https://www.impact100owensboro.org/",
+    "status": 301,
+    "cached": false,
+    "file": "f3af03cc8b4ad0ad4d1eb35027b80c464809622b0976b377c4e3e2294474ac2b.json"
+   },
+   {
+    "at": "2026-11-29T11:46:42+00:00",
+    "kind": "robots",
+    "url": "https://impact100owensboro.org/robots.txt",
+    "status": 200,
+    "cached": true,
+    "file": "ed4fe5817dd6515a3ce01e0c581712a4c53bc330867d4204fe725749fd13c7a7.json"
+   },
+   {
+    "at": "2026-11-29T11:47:03+00:00",
+    "kind": "home",
+    "url": "https://impact100owensboro.org/",
+    "status": 200,
+    "cached": false,
+    "file": "2726cf87d23d6c066430ce5018e2b2ddf8d57fda37ef261f8d1098b66c0a53c8.json"
+   },
+   {
+    "at": "2026-11-29T11:47:14+00:00",
+    "kind": "policy",
+    "url": "https://impact100owensboro.org/privacy-policy/",
+    "status": 200,
+    "cached": false,
+    "file": "ac9c286b1e5073f97a96d9dd173daf1a944f6a1b2724c0e161d39a86c17748b4.json"
+   },
+   {
+    "at": "2026-11-29T11:47:24+00:00",
+    "kind": "grant",
+    "url": "https://impact100owensboro.org/grants/application/",
+    "status": 200,
+    "cached": false,
+    "file": "83cb9e5fb102cebefab1f5c0216b7c9393dcb43d04e39a47b346787bd1f84e00.json"
+   },
+   {
+    "at": "2026-11-29T11:47:35+00:00",
+    "kind": "grant",
+    "url": "https://impact100owensboro.org/grant-application/",
+    "status": 200,
+    "cached": false,
+    "file": "dab5ac36f0e6d8539fd0cbda70f1085b2270bda99dc0872a340fcd4c9ffb5683.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "jessamineco.com",
+  "seed": "https://www.jessamineco.com/",
+  "counties": [
+   "Jessamine"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "a home address is off the seed's site: https://jessamineky.gov/",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:47:35+00:00",
+    "kind": "robots",
+    "url": "https://www.jessamineco.com/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "283a648b1f127c2aa6e5213ec774aba8ca621a65a17c7aa6109d3f604663ca2a.json"
+   },
+   {
+    "at": "2026-11-29T11:47:38+00:00",
+    "kind": "home",
+    "url": "https://www.jessamineco.com/",
+    "status": 301,
+    "cached": false,
+    "file": "ad9b29b5dbbf87591c51cb0750a39fbbbdc9e6aad1e3c7ec016455b3676243b2.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "johnsoncountyky.com",
+  "seed": "https://www.johnsoncountyky.com/",
+  "counties": [
+   "Johnson"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:47:38+00:00",
+    "kind": "robots",
+    "url": "https://www.johnsoncountyky.com/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "b84c2131ea06ec53457e7d36451b4065030e411251a0c28ae4e828f7b952f77d.json"
+   }
+  ]
+ }
+]

@@ -88,25 +88,6 @@
       "deadlines": "Yearly. The page says to check back in January 2027, when applications reopen.",
       "url": "https://blackbeltfound.org/grants/",
       "checked": "2026-11-28"
-    },
-    {
-      "slug": "walker-area-cf-competitive-grants",
-      "title": "Walker Area Community Foundation competitive grants",
-      "agency": "Walker Area Community Foundation",
-      "level": "Community foundation",
-      "counties": ["Fayette", "Marion", "Walker", "Winston"],
-      "objectives": "Critical community needs: economic growth, lifelong learning, health and quality of life, and next generation leadership.",
-      "who": "501(c)(3) nonprofits. No individuals, religious purposes, ticketed events, politics or endowments.",
-      "requires_501c3": true,
-      "application": "Create an account in the Foundation's online grant system and apply there.",
-      "award": "Not stated on the page.",
-      "opens": null,
-      "closes": null,
-      "rolling": true,
-      "deadlines": "Requests of $5,000 or less are taken all year. Cycles: February 1 to March 1 and August 1 to September 1.",
-      "url": "https://www.wacf.org/competitive-grant-guidelines/",
-      "web": "https://www.wacf.org/about/",
-      "checked": "2026-11-28"
     }
   ]
 }

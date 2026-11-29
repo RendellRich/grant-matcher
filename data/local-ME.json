@@ -1,0 +1,45 @@
+{
+ "about": "Maine grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Maine state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "maine-humanities-major",
+   "title": "Major Grants",
+   "agency": "Maine Humanities Council (Maine's state humanities council)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Larger public humanities programs and projects, such as exhibits, films, conferences and initiatives, with broad public outreach.",
+   "who": "Nonprofits and communities across Maine: 501(c)(3) organizations, governments including Tribal governments, churches and schools apply directly; others need a fiscal sponsor. No for-profit through a sponsor. An organization given a council project grant can't apply again that calendar year or the next.",
+   "requires_501c3": null,
+   "application": "Apply through the application linked on the page while it is open; applications open and close at noon.",
+   "award": "$2,001 to $7,500.",
+   "opens": "2026-12-08",
+   "closes": "2027-01-26",
+   "deadlines": "Applications are accepted December 8, 2026 to January 26, 2027. Mini Grants (up to $2,000) take applications March 16 to April 13 and August 10 to September 14, 2027.",
+   "url": "https://www.mainehumanities.org/programs-grants/grants/major-grants/",
+   "source_note": "The grant guidelines, FAQs and application preview weren't opened. The page read doesn't state a match.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "maine-humanities-mini",
+   "title": "Mini Grants",
+   "agency": "Maine Humanities Council (Maine's state humanities council)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Humanities programs and projects by nonprofit organizations and communities across Maine.",
+   "who": "Nonprofit organizations and communities across Maine. The page shows the Major Grants eligibility: 501(c)(3) organizations, governments including Tribal governments, churches and schools apply directly; others need a fiscal sponsor. No for-profit through a sponsor. An organization given a council project grant can't apply again that calendar year or the next.",
+   "requires_501c3": null,
+   "application": "Apply through the application linked on the page while it is open; applications open and close at noon.",
+   "award": "Up to $2,000.",
+   "opens": "2027-03-16",
+   "closes": "2027-04-13",
+   "deadlines": "Applications are accepted March 16 to April 13, 2027 and August 10 to September 14, 2027.",
+   "url": "https://www.mainehumanities.org/programs-grants/grants/mini-grant/",
+   "source_note": "The grant guidelines, FAQs and application preview weren't opened. The page read doesn't state a match.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

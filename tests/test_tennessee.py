@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from grantmatch import match_words, states, webpages
+from grantmatch import match_words, webpages
 from grantmatch import tennessee as tn
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -84,12 +84,6 @@ def test_a_page_that_changed_shape_keeps_the_old_file():
         one(PROGRAM.replace("<h3>Eligible Applicants</h3>", "<h3>Who</h3>"))
     with pytest.raises(RuntimeError, match="no heading"):
         one("<main><p>Moved</p></main>")
-
-
-def test_the_labels_say_it_is_one_agency():
-    spec = states.STATE_PROGRAMS["TN"]
-    assert "one agency, not a statewide list" in spec["source"] and "1 agency" in spec["catalog"]
-    assert states.STATES["TN"]["pages"] == [tn.LIST]
 
 
 def test_saved_copies_are_read_without_the_network(tmp_path, monkeypatch):

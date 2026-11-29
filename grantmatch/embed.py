@@ -31,6 +31,8 @@ def doc_text(rec: dict) -> str:
 
 
 def embed_texts(texts: list[str]) -> np.ndarray:
+    if not texts:  # a held state's empty list (washington.py)
+        return np.zeros((0, 384), dtype=np.float32)
     vecs = np.array(list(_model().passage_embed(texts, batch_size=64)), dtype=np.float32)
     return vecs / np.linalg.norm(vecs, axis=1, keepdims=True)
 

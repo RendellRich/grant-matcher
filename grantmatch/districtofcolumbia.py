@@ -31,6 +31,7 @@ from urllib.parse import urljoin
 
 import requests
 
+from .cycles import paced_session
 from .display import without_email
 
 LIST = "https://communityaffairs.dc.gov/node/26"
@@ -39,7 +40,7 @@ WHO = "Not stated on the District's table; read the notice"
 SCHOOLS_SAYS = "The title says it is a grant for local education agencies (school systems and charter schools); read the notice"
 MAYORS_OFFICE = "Mayor's Office of Community Affairs"  # the heading above the page's community grant table
 
-session = requests.Session()
+session = paced_session()
 session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"})
 
 INVITATION = re.compile(r"\bby invitation only\b|\binvitation[- ]only\b", re.I)

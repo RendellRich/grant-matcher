@@ -74,7 +74,7 @@ CENSUS_YEAR = "2020-01-01"  # the county names file is the 2020 places-by-county
 
 MAX_PAGES = 150     # pages asked for in one run (robots.txt, once a host, comes on top)
 PER_HOST = 20       # pages from one host in one run
-HOST_DELAY = 2.0    # seconds before each request to a host; more when its robots.txt asks
+HOST_DELAY = 2.0    # slept before each request; cycles.wait_turn still keeps one host's requests MIN_DELAY (3 s) apart
 # each asks for 10 seconds between requests
 SLOW_HOSTS = {"communityaffairs.dc.gov": 10.0, "artscouncil.ky.gov": 10.0, **cycles.CRAWL_DELAYS}
 TIME_BUDGET = 150   # seconds of link checking; no new request starts past it
@@ -354,9 +354,9 @@ def inventory(today: date, release=None, data_dir: Path = DATA) -> tuple[list[di
     programs = [(f, f["program"]) for f in firms if f.get("program")]
     checked = sorted(str(p.get("checked") or "") for _, p in programs)
     old = sum(1 for _, p in programs if (age(p.get("checked"), today) or 0) > MAX_DAYS["by hand"])
-    add("corporate", "Company programs (data/corporate.json)", "by hand", checked[0] if checked else None,
-        "repository copy", today,
-        notes=[_count(len(programs), "program", "programs") + (f", {old} checked over 90 days ago" if old else "")])
+    if programs:  # none since the company sites were held: an empty list has no date to go stale
+        add("corporate", "Company programs (data/corporate.json)", "by hand", checked[0], "repository copy", today,
+            notes=[_count(len(programs), "program", "programs") + (f", {old} checked over 90 days ago" if old else "")])
     for f, p in programs:
         link(p.get("url"), f"corporate: {f.get('company')}")
     return sources, links, past_deadlines(entries, sites, today)
@@ -538,7 +538,7 @@ def findings(sources: list[dict], links: dict[str, list[str]], memory: dict, pas
             out.append((f"stale:{s['key']}", "stale",
                         f"- **{s['name']}** (`{s['key']}`): {said}; the limit is {s['limit']} days "
                         f"(refresh: {s['every']})."
-                        + (f" Reading is paused {s['paused']}, so this is expected." if s.get("paused") else "")))
+                        + (f" Reading is paused {s['paused']}. This is expected." if s.get("paused") else "")))
     for url in sorted(links):
         m = memory.get(url) or {}
         if m.get("s") == "dead":
