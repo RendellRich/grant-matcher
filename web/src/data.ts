@@ -34,8 +34,8 @@ export interface Meta {
   /** States besides Florida with their own programs file: its name, its source and when it was fetched.
    *  who_listed is false when the state's list never says who may apply. local_only is true for a state with no
    *  state catalog whose file holds only hand-kept county and city programs; local is true when any state's file
-   *  holds some of those. paused is true while reading that state's list is paused (grantmatch/states.py). */
-  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; paused?: boolean }>;
+   *  holds some of those; mixed is true for a local_only list that also holds statewide or other programs. paused is true while reading that state's list is paused (grantmatch/states.py). */
+  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: boolean }>;
   /** Every state's catalog status from grantmatch/states.py: built, next, decide, html, blocked, none or unchecked. */
   catalogs?: Record<string, { status: string; source: string }>;
   /** The local funder directory (funders.ts): which states have a funders-ST.json file, and its sources. */
@@ -138,14 +138,16 @@ export function noCatalogNote(meta: Meta | null, state: string, name: string): s
     : status === "unchecked" ? ` ${Grants} aren't read in yet.`
     : "";
   const partial = !localOnly ? ""
-    : meta.programs?.[state]?.local
+    : meta.programs?.[state]?.mixed
+      ? ` The ${name} programs tab has only programs entered by hand from each program's own page, state and local: a partial list.`
+      : meta.programs?.[state]?.local
       ? ` The ${name} local programs tab has county and city programs only, entered by hand from each program's own page: a partial list, not every county or city.`
       : ` The ${name} programs tab has state programs only, entered by hand from each program's own page: not a statewide list.`;
   return `No ${name} ${kind}catalog yet.${why}${partial} ${cover}`;
 }
 /** The line above the local programs of a state with no state catalog. */
 export const localTally = (name: string, count: number, local = true) =>
-  `${count.toLocaleString("en-US")} ${local ? "county and city" : "state"} ${count === 1 ? "program" : "programs"} in ${name}, entered by hand from each program's own page. This is partial coverage, with no ${name} state catalog; each card shows when it was checked.`;
+  `${count.toLocaleString("en-US")} ${local ? "" : "state "}${count === 1 ? "program" : "programs"} in ${name}, entered by hand from each program's own page. This is partial coverage, with no ${name} state catalog; each card shows when it was checked.`;
 /** "Ohio state grants", but "District of Columbia grants": the District isn't a state. */
 export const grantsPhrase = (state: string, name: string) => `${name} ${state === "DC" ? "" : "state "}grants`;
 

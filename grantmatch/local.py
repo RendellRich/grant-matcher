@@ -22,7 +22,10 @@ from pathlib import Path
 LOCAL = Path(__file__).resolve().parent.parent / "data"
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{2,50}$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-LEVELS = ("State", "County", "City", "Children's services council", "Community foundation", "United Way")
+# "Regional funder": a foundation that is neither a community foundation nor a United Way, such as an electric
+# cooperative's foundation.
+LEVELS = ("State", "County", "City", "Children's services council", "Community foundation", "United Way",
+          "Regional funder")
 STATEWIDE = "Statewide"  # counties: ["Statewide"] for a program open across the state
 REQUIRED = ("slug", "title", "agency", "level", "counties", "objectives", "who", "application", "award", "url", "checked")
 # Names people type for a place that the Census places-by-county file doesn't carry, allowed in "places".

@@ -1,11 +1,13 @@
 """What the shipped crawlers may not read (grantmatch/cycles.py off_limits). No network: robots.txt is passed in."""
+import json
 from datetime import date
 from urllib import robotparser
+from urllib.parse import urlparse
 
 import pytest
 import requests
 
-from grantmatch import cycles, watch
+from grantmatch import cycles, local, watch
 
 
 def robots(monkeypatch, text, root="https://example.org"):
@@ -194,3 +196,15 @@ def test_a_large_robots_txt_is_read_to_the_end(monkeypatch):
 def test_an_empty_robots_txt_has_no_rules(monkeypatch):
     serving(monkeypatch, (200, ""))
     assert cycles.off_limits("https://example.org/grants") is None
+
+
+@pytest.mark.parametrize("host", ["hayswood.org", "gvfoundation.org", "pbaf.org", "wfacf.org", "cfwtx.org"])
+def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
+    robots(monkeypatch, "")  # fails the test if anything is requested
+    for url in (f"https://{host}/grants", f"https://www.{host}/grants"):
+        assert "only Ren can lift the hold" in cycles.off_limits(url)
+    for path in local.LOCAL.glob("local-??.json"):
+        for e in json.loads(path.read_text(encoding="utf-8"))["programs"]:
+            for url in filter(None, (e.get("url"), e.get("web"))):
+                at = urlparse(url).hostname
+                assert at != host and not at.endswith("." + host), (path.name, e["slug"])

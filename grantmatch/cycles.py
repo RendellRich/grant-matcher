@@ -46,7 +46,7 @@ TOKEN = "grant-matcher"  # the name robots.txt rules would use for this crawler
 ANTHROPIC_AGENTS = ("ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai")
 # Hosts whose terms forbid automated reading or commercial reuse (Grant Matcher is a paid product), or whose terms
 # can't be read to find out. robots.txt doesn't say this, so the list is kept by hand: add a host with its reason
-# when a terms page says so. A host covers its subdomains. Last reviewed November 27, 2026.
+# when a terms page says so. A host covers its subdomains. Last reviewed November 28, 2026.
 BLOCKED_HOSTS = {
     "surveymonkey.com": "its Acceptable Uses Policy bars automated extraction without written permission",
     "eunasolutions.com": "the Euna Supplier Network terms bar screen scraping without a license",
@@ -70,6 +70,23 @@ BLOCKED_HOSTS = {
     "massculturalcouncil.org": "its terms bar robots and spiders without permission, and commercial use",
     "masscec.com": "its terms bar gathering its content with robots, scrapers or crawlers",
     "www.mass.edu": "its terms bar reproducing site content without permission",  # not mass.edu: doe.mass.edu is separate
+    "jaxcf.org": "its terms bar reproducing, linking to or using the site commercially without permission",
+    "uwwa.org": "its terms prohibit unauthorized reproduction of its content",
+    "highlandsfl.gov": "its terms restrict reproduction and other use without written permission",
+    "cfmt.org": "its terms bar reproducing its content and allow personal, non-commercial use only",
+    "firstelectric.coop": "its terms of service bar robots and spiders, and commercial use",
+    "ckcf4people.org": "its privacy policy bars links that use its content without written consent",
+    "cumberlandvalley.coop": "its terms allow viewing and printing pages for personal use",
+    "demco.org": "its terms bar robots and data mining, commercial use and deep links",
+    "cfozarks.org": "its terms bar linking to or using the site without written permission",
+    "cfrichmond.org": "its terms bar robots and spiders, and commercial use",
+    "spec.coop": "its terms bar reusing its content for commercial purposes without written permission",
+    "lcra.org": "its terms bar robots and spiders, and commercial use",
+    "hayswood.org": "held after a denied command; only Ren can lift the hold",
+    "gvfoundation.org": "held after a denied command; only Ren can lift the hold",
+    "pbaf.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    "wfacf.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    "cfwtx.org": "held: its privacy policy was not read; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -233,13 +250,19 @@ def site_url(raw) -> str:
 
 
 # Hosts only part of which may be read: host -> the path every address has to start with. Nothing else on the host is
-# asked for (robots.txt aside), a redirect included. Kentucky: Ren's decision, 2026-11-27.
-ONLY_UNDER = {"artscouncil.ky.gov": "/grants/"}
+# asked for (robots.txt aside), a redirect included. Kentucky: Ren's decision, 2026-11-27. Virginia's Criminal Justice
+# Services: the permission is for its grant pages (docs/virginia-permission-request.md), which are /grants and what is
+# under it; its file folders (/sites, /filebrowser) fall outside too. Both names of that host, so a redirect can't slip by.
+ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grants", "dcjs.virginia.gov": "/grants"}
 # Hosts whose Crawl-delay is held to on every request, the first page after robots.txt included. arts.ms.gov puts its
 # line before any User-agent line, where Python's parser misses it. www.mass.gov asks for no delay; the 2.5 seconds are
 # this project's own, so a job's several pages don't arrive at once.
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
-                "www.mass.gov": 2.5}
+                "www.mass.gov": 2.5,
+                # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
+                "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
+                "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
+                "www.clcf.net": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()
@@ -356,7 +379,9 @@ def off_limits(url: str) -> str | None:
         return f"site terms: {why}"  # nothing is asked of the host, robots.txt included
     p = urlparse(url)
     under = ONLY_UNDER.get((p.hostname or "").lower().rstrip("."))
-    if under and not p.path.startswith(under):
+    # A "." or ".." part, written out or encoded, is refused: what is sent could be a different path than the one checked.
+    if under and ({".", ".."} & set(unquote(p.path).split("/"))
+                  or not (p.path == under or p.path.startswith(under.rstrip("/") + "/"))):
         return f"only the pages under {under} on this host may be read"
     rules = _robots_for(f"{p.scheme}://{p.netloc}")
     if rules is None:
