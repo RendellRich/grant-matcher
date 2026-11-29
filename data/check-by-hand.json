@@ -28,6 +28,7 @@
     {"state": "TX", "county": null, "name": "Lower Colorado River Authority", "url": "https://www.lcra.org/", "why": "Its terms bar robots and spiders, and commercial use."},
     {"state": "TX", "county": null, "name": "Permian Basin Area Foundation", "url": "https://pbaf.org/", "why": "Its privacy policy shows only through a script, so it couldn't be read."},
     {"state": "TX", "county": "Archer", "name": "Wichita Falls Area Community Foundation", "url": "https://www.wfacf.org/", "why": "Its privacy policy is a PDF that wasn't opened, and its terms links lead nowhere."},
+    {"state": "TX", "county": null, "name": "Community Foundation of West Texas", "url": "https://www.cfwtx.org/", "why": "Its privacy policy is a .doc file that was never requested, so it hasn't been read."},
     {"state": "VA", "county": null, "name": "Community Foundation for a Greater Richmond (River Counties and other affiliates)", "url": "https://cfrichmond.org/", "why": "Its terms bar robots and spiders, and commercial use."},
     {"state": "VA", "county": null, "name": "Centra community health grants", "url": "https://centrahealth.com/", "why": "Its robots.txt answered 403."}
   ]

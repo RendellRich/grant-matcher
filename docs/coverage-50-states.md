@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,913 of 3,134 county entries have at least one local source; 221 have none.** Only 541 have an actual grant program (entered by hand); 129 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,372 counties with a source have only funders to ask (679 of them private foundations only): that is not an open call. Among those, 192 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,910 of 3,134 county entries have at least one local source; 224 have none.** Only 527 have an actual grant program (entered by hand); 115 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,383 counties with a source have only funders to ask (686 of them private foundations only): that is not an open call. Among those, 195 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
@@ -53,7 +53,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 2 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 2 |
 | South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
 | Tennessee | present: 12 listed (Tennessee, 1 agency) | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
-| Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 2 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 9 |
+| Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 1 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 9 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
 | Virginia | present: 1 by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
@@ -109,7 +109,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | South Carolina | 46 | 46 | 12 | 34 | 7 | 3 | 0 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
 | Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
-| Texas | 254 | 237 | 81 | 156 | 68 | 14 | 17 |
+| Texas | 254 | 234 | 67 | 167 | 75 | 17 | 20 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
 | Virginia | 128 | 121 | 40 | 81 | 21 | 5 | 7 |
@@ -117,11 +117,11 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 54 | 9 | 45 | 13 | 4 | 1 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,913 | 541 | 2,372 | 679 | 192 | 221 |
+| **All** | 3,134 | 2,910 | 527 | 2,383 | 686 | 195 | 224 |
 
 ## (c) Counties with no local source
 
-221 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+224 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -266,6 +266,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Texas, Archer (checked 2026-11-28): The Wichita Falls Area Community Foundation's grant page names it, but its privacy policy is a PDF that wasn't opened, so nothing is entered. No other funder page naming it was read, and its county government was not researched.
 - Texas, Camp (checked 2026-11-28): An East Texas Communities Foundation nursing education grant for colleges names it; that grant isn't entered. No other funder page naming it was read, and its county government was not researched.
 - Texas, Castro (checked 2026-11-28): The Amarillo Area Foundation serves the 26 northernmost Panhandle counties but its pages read don't name them. No co-op page was read, and its county government was not researched.
+- Texas, Cochran (checked 2026-11-28): The Community Foundation of West Texas's Who Do We Fund page names it, but its privacy policy is a .doc file that was never requested, so nothing is entered. No other funder page naming it was read, and its county government was not researched.
 - Texas, Dallam (checked 2026-11-28): The Amarillo Area Foundation serves the 26 northernmost Panhandle counties but its pages read don't name them. No co-op page was read, and its county government was not researched.
 - Texas, Delta (checked 2026-11-28): An East Texas Communities Foundation nursing education grant for colleges names it; that grant isn't entered. No other funder page naming it was read, and its county government was not researched.
 - Texas, Glasscock (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
@@ -273,12 +274,14 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Texas, Hamilton (checked 2026-11-28): The Lower Colorado River Authority's terms bar automated and commercial use. No other funder page naming it was read, and its county government was not researched.
 - Texas, Irion (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
 - Texas, Kenedy (checked 2026-11-28): No funder grant page naming it was found in search, and no co-op or county government site was read for it.
+- Texas, King (checked 2026-11-28): The Community Foundation of West Texas's Who Do We Fund page names it, but its privacy policy is a .doc file that was never requested, so nothing is entered. No other funder page naming it was read, and its county government was not researched.
 - Texas, Lipscomb (checked 2026-11-28): The Amarillo Area Foundation serves the 26 northernmost Panhandle counties but its pages read don't name them. No co-op page was read, and its county government was not researched.
 - Texas, Loving (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. No other funder page naming it was read, and its county government was not researched.
 - Texas, McCulloch (checked 2026-11-28): The San Angelo Area Foundation's pages read name no counties. The Community Foundation of Abilene's rural county list leaves it out. No other funder page naming it was read, and its county government was not researched.
 - Texas, Mills (checked 2026-11-28): The Lower Colorado River Authority's terms bar automated and commercial use. The Community Foundation of Abilene's rural county list leaves it out. No other funder page naming it was read, and its county government was not researched.
 - Texas, Reagan (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
 - Texas, Upton (checked 2026-11-28): A search suggested the Permian Basin Area Foundation covers this part of Texas, but its privacy policy couldn't be read, so no grant page was opened. The San Angelo Area Foundation's pages read name no counties. No other funder page naming it was read, and its county government was not researched.
+- Texas, Yoakum (checked 2026-11-28): The Community Foundation of West Texas's Who Do We Fund page names it, but its privacy policy is a .doc file that was never requested, so nothing is entered. No other funder page naming it was read, and its county government was not researched.
 - Virginia, Amelia (checked 2026-11-28): The Community Foundation for a Greater Richmond's terms bar automated and commercial use. Centra's community grants could not be read (robots.txt answered 403). No other funder page naming it was read, and its county government was not researched.
 - Virginia, Cumberland (checked 2026-11-28): The Community Foundation for a Greater Richmond's terms bar automated and commercial use. Centra's community grants could not be read (robots.txt answered 403). No other funder page naming it was read, and its county government was not researched.
 - Virginia, Greensville (checked 2026-11-28): The Southeast Virginia Community Foundation's pages read don't name it, and Mecklenburg Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
@@ -366,5 +369,6 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Texas, statewide or regional: [Lower Colorado River Authority](https://www.lcra.org/). Its terms bar robots and spiders, and commercial use.
 - Texas, statewide or regional: [Permian Basin Area Foundation](https://pbaf.org/). Its privacy policy shows only through a script, so it couldn't be read.
 - Texas, Archer County: [Wichita Falls Area Community Foundation](https://www.wfacf.org/). Its privacy policy is a PDF that wasn't opened, and its terms links lead nowhere.
+- Texas, statewide or regional: [Community Foundation of West Texas](https://www.cfwtx.org/). Its privacy policy is a .doc file that was never requested, so it hasn't been read.
 - Virginia, statewide or regional: [Community Foundation for a Greater Richmond (River Counties and other affiliates)](https://cfrichmond.org/). Its terms bar robots and spiders, and commercial use.
 - Virginia, statewide or regional: [Centra community health grants](https://centrahealth.com/). Its robots.txt answered 403.
