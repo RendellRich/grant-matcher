@@ -424,6 +424,6 @@ The next batch of the 50-state job: the counties in these five states with no lo
 - Page watch (Thursdays): 21 more pages on 14 hosts, plus robots.txt once a host and any redirects.
 - Website check (Wednesdays): 14 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
 - Freshness check (with the page watch): the 21 pages join its link pool; its cap of 150 pages a run is unchanged.
-- After the policy scan (November 28): 20 of these pages on 13 hosts are watched and link-checked, and 13 entry pages get the website check.
+- After the policy scan (November 28): 18 of these pages on 12 hosts are watched and link-checked, and 12 entry pages get the website check.
 
 **Not checked:** guideline, application and FAQ documents (Virginia Humanities, Rappahannock Electric, Kanawha Valley and others), so matches, tax status rules or county limits written only there may be missing; whether any co-op serves a given address; and terms beyond a search for automation, linking and reuse wording followed by a reading of what it found. It is not legal advice.
