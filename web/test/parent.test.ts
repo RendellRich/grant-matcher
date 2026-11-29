@@ -97,3 +97,18 @@ describe("long match keys", () => {
     expect(readMessage({ type: "eto:in-pipeline", items: [{ key: longest }] })).toMatchObject({ items: [{ key: longest }] });
   });
 });
+
+describe("eto:assertion", () => {
+  const jws = "eyJhbGciOiJFUzI1NiIsImtpZCI6ImdtLWV0by0yMDI2LTExIn0.eyJpc3MiOiJleGNlZWQtdGhlLW9kZHMifQ.c2ln-_";
+  it("takes a compact JWS and nothing else", () => {
+    expect(readMessage({ type: "eto:assertion", assertion: jws })).toEqual({ type: "eto:assertion", assertion: jws });
+    for (const assertion of [undefined, null, 5, {}, [jws], "", "a.b", "a.b.c.d", "a..c", "a.b.", "a b.c.d", "a.b.c=", "a.b.c/d", `${jws}\n`, "é.b.c"]) {
+      expect(readMessage({ type: "eto:assertion", assertion })).toBeNull();
+    }
+  });
+  it("stops at 4096 characters", () => {
+    const at = (n: number) => `a.b.${"c".repeat(n - 4)}`;
+    expect(readMessage({ type: "eto:assertion", assertion: at(4096) })).not.toBeNull();
+    expect(readMessage({ type: "eto:assertion", assertion: at(4097) })).toBeNull();
+  });
+});

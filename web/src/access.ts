@@ -2,7 +2,7 @@
 // and the top ten in each source; a Pro or Consultant account gets short-lived links to its state's data files and
 // ranks them here, as before. Sign-in
 // is by a code sent to the person's email, so it works inside ETO's page too, where a link would open a tab
-// that can't see the framed page's sign-in.
+// that can't see the framed page's sign-in. ETO's Owner/Admin page signs its person in itself (etoSignIn).
 import { createClient, type Session } from "@supabase/supabase-js";
 import type { Entry, SourceKey } from "./entries";
 import type { ProfileForm } from "./profile";
@@ -65,6 +65,26 @@ export async function verifyCode(email: string, code: string): Promise<string | 
   if (!supabase) return "Sign-in isn't set up on this copy of the site.";
   const { error } = await supabase.auth.verifyOtp({ email, token: code.replace(/\s+/g, ""), type: "email" });
   return error ? "That code didn't work. Codes expire after an hour; ask for a new one if it's old." : null;
+}
+
+/** ETO's signed handoff (supabase/functions/eto-signin), only ever called from inside ETO's page. The function checks
+ *  the assertion and, for ETO's email, opens full search results for 12 hours and returns a one-time token, which
+ *  signs this page in unless it already is that email. True when the page is signed in as ETO's email, false to
+ *  carry on with the normal sign-in. */
+export async function etoSignIn(assertion: string): Promise<boolean> {
+  if (!supabase || !SUPABASE_KEY) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/eto-signin`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${SUPABASE_KEY}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ assertion }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || typeof body.email !== "string" || typeof body.token_hash !== "string") return false;
+    if ((await currentSession())?.user.email?.toLowerCase() === body.email.toLowerCase()) return true;
+    const { error } = await supabase.auth.verifyOtp({ token_hash: body.token_hash, type: "magiclink" });
+    return !error;
+  } catch { return false; }
 }
 
 /** True when Sign in with Google is switched on for the project (Supabase's public auth settings). */
