@@ -365,41 +365,6 @@
    "url": "https://www.cfabilene.org/nonprofits/grant-opportunities/rural",
    "source_note": "The page gives these dates without a year.",
    "checked": "2026-11-28"
-  },
-  {
-   "slug": "cfwtx-community-funds",
-   "title": "Community Grants",
-   "agency": "Community Foundation of West Texas",
-   "level": "Community foundation",
-   "counties": [
-    "Bailey",
-    "Cochran",
-    "Crosby",
-    "Dickens",
-    "Floyd",
-    "Garza",
-    "Hale",
-    "Hockley",
-    "King",
-    "Lamb",
-    "Lubbock",
-    "Lynn",
-    "Motley",
-    "Terry",
-    "Yoakum"
-   ],
-   "objectives": "Creating pathways out of poverty and easing its impact on people and families.",
-   "who": "501(c)(3) organizations or the government equivalent, located and providing services in the Texas South Plains.",
-   "requires_501c3": null,
-   "application": "Apply through the foundation's online portal.",
-   "award": "Not stated on the page.",
-   "opens": null,
-   "closes": "2027-04-01",
-   "deadlines": "Due April 1 and October 1.",
-   "url": "https://www.cfwtx.org/current-grant-opportunities",
-   "web": "https://www.cfwtx.org/who-do-we-fund",
-   "source_note": "The page lists these dates under 2026 current opportunities without a year each. The county list is on the foundation's Who Do We Fund page.",
-   "checked": "2026-11-28"
   }
  ]
 }
