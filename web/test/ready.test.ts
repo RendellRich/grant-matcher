@@ -186,7 +186,7 @@ describe("a hand-kept program whose tax status rule isn't a yes or no", () => {
   const clean = "Nothing in the way that we can see";
   const question = "This program's tax status rule isn't a simple yes or no; read Who can apply before you start.";
   // Every such entry in the county and city files, as the card sees it, checked on a day when it is open.
-  const entries = ["AZ", "CA", "IL", "NV", "NY", "PA", "TX", "WA"].flatMap((st) =>
+  const entries = ["AZ", "CA", "IL", "NY", "PA", "TX", "WA"].flatMap((st) =>
     (JSON.parse(readFileSync(new URL(`../../data/local-${st}.json`, import.meta.url), "utf8")).programs as Record<string, unknown>[])
       .filter((e) => e.level !== "State" && e.requires_501c3 === null)
       .map((e) => ({ ...e, id: `local-${st.toLowerCase()}-${e.slug}`, applicant_types: e.who, restrictions: "",
@@ -196,7 +196,7 @@ describe("a hand-kept program whose tax status rule isn't a yes or no", () => {
   it("never reads as a clean yes to an organization without 501(c)(3)", () => {
     expect(entries.map((e) => e.id)).toEqual(expect.arrayContaining([
       "local-pa-phila-cultural-fund-art-culture", "local-pa-phila-cultural-fund-community-impact",
-      "local-wa-king-4culture-facility-development", "local-ca-alameda-artsfund-2027"]));
+      "local-ca-alameda-artsfund-2027"]));
     const open = { ...entries[0], id: "local-tx-open", rolling: true, closes: null, opens: null, match: undefined,
       applicant_types: "Nonprofits.", application: "Apply online.", award: "Not stated.", deadlines: "Any time." } as FloridaRec;
     for (const r of [open, ...entries]) {

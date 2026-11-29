@@ -1284,7 +1284,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           <ul>
             <li>Iowa applications go through <a href="https://www.iowagrants.gov" target="_blank" rel="noopener">IowaGrants.gov</a>. Register for an account well before the deadline.</li>
             <li>Iowa's listing doesn't say who may apply, so it is read from each description. When a grant says "read the notice", check the RFP before you start.</li>
-            <li>Programs that apply outside IowaGrants, such as Humanities Iowa's Mini Grants, the Iowa Arts Council's grants and the Attorney General's opioid settlement grants, are entered by hand from each program's page, with the date they were checked.</li>
+            <li>Programs that apply outside IowaGrants, such as the Iowa Arts Council's grants and the State Historical Society's Historical Resource Development Program, are entered by hand from each program's page, with the date they were checked.</li>
           </ul>
         </>
       ) : null}
@@ -1294,16 +1294,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           <ul>
             <li>Most Ohio state grants are applied for through the Ohio Grants Portal with an OH|ID account. Create one at <a href="https://ohid.ohio.gov" target="_blank" rel="noopener">ohid.ohio.gov</a> before the deadline week.</li>
             <li>Each opportunity has its own window and rules. Open the opportunity from each grant for the current version.</li>
-            <li>Programs that don't post to the state's list, such as the Commission on Minority Health's grants, the Attorney General's crime victim funds and the Ohio History Fund, are entered by hand from each program's page, with the date they were checked.</li>
-          </ul>
-        </>
-      ) : null}
-      {state === "WA" ? (
-        <>
-          <h3>For Washington state grants</h3>
-          <ul>
-            <li>Most come from FundHubWA, which lists mostly climate, clean energy, resilience and land and water funding. Calls it leaves out, such as Commerce's social service and capital grants and ArtsWA's, are entered by hand from each program's page, with the date they were checked.</li>
-            <li>Many pay by reimbursement, and some are rebates or incentives rather than grants. Open each listing for its current rules.</li>
+            <li>Programs that don't post to the state's list, such as the OneOhio Recovery Foundation's regional grants, are entered by hand from each program's page, with the date they were checked.</li>
           </ul>
         </>
       ) : null}
@@ -1372,24 +1363,6 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           </ul>
         </>
       ) : null}
-      {state === "ND" ? (
-        <>
-          <h3>For North Dakota state grants</h3>
-          <ul>
-            <li>This isn't a statewide list. Only the North Dakota Council on the Arts' grant pages are read, one agency; other North Dakota agencies post calls on their own pages.</li>
-            <li>Some grants must be applied for at least six weeks before your project starts. The date on the card is when applications close for the year.</li>
-          </ul>
-        </>
-      ) : null}
-      {state === "TN" ? (
-        <>
-          <h3>For Tennessee state grants</h3>
-          <ul>
-            <li>This isn't a statewide list. Only the Tennessee Arts Commission's grant pages are read, one agency; other Tennessee agencies post calls on their own pages.</li>
-            <li>Operating support grants have entry rules, some with earlier dates; "Who can apply" on the card lists them. Most grants pay by reimbursement.</li>
-          </ul>
-        </>
-      ) : null}
       {state === "MO" ? (
         <>
           <h3>For Missouri state grants</h3>
@@ -1450,7 +1423,7 @@ function Footer({ coverage, funders }: { coverage: boolean; funders: boolean }) 
     <footer class="footer">
       {coverage ? <CoverageNote /> : null}
       <p>{NOTICE}</p>
-      <p>Federal data from the Grants.gov API, refreshed twice a day. Foundation data from IRS Form 990-PF and Form 990 Schedule I e-file returns. Florida data from the Department of Financial Services Catalog of State Financial Assistance, and state agency calls, county and city programs and community foundation grant cycles entered by hand from each program's own page, with the date each was checked. A weekly job rereads the pages it may read and flags changes for a person; the rest are left to be checked by hand. California data from the California Grants Portal, published by the California State Library. Illinois data from the Catalog of State Financial Assistance's list of open funding notices, kept by the Governor's Office of Management and Budget. Iowa data from the posted funding opportunities on IowaGrants.gov. Ohio data from the Ohio Grants Partnership's list of current funding opportunities. Washington data from FundHubWA, the Washington Department of Commerce's funding portal. West Virginia data from the state's list of available grants on grants.wv.gov. New Jersey data from the Department of the Treasury's list of state grant opportunities. New York data from the Statewide Financial System's public search for grant opportunities. District of Columbia data from the District Grants Clearinghouse on DC.gov, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0<span class="sr-only"> (opens in a new tab)</span></a> and reformatted. Minnesota data from the Department of Health's and the Office of Justice Programs' grant pages only. Arkansas data from the Arkansas Arts Council's art grants page only. Maryland data from the State Grants table on the Department of Commerce's nonprofit page only, a short list. North Dakota data from the Council on the Arts' grant pages only. Wyoming data from the Wyoming Arts Council's grant pages only. Tennessee data from the Tennessee Arts Commission's grant pages only. Montana data from the Montana Arts Council's grant pages only. Missouri data from the Department of Natural Resources' grant notices, the Arts Council's grant pages and ServMO's grant page only, reformatted. Kentucky data from the Kentucky Arts Council's grant pages only. County, city, community foundation and other programs outside Florida, and some statewide ones, are entered by hand from each program's own page; these lists are partial.</p>
+      <p>Federal data from the Grants.gov API, refreshed twice a day. Foundation data from IRS Form 990-PF and Form 990 Schedule I e-file returns. Florida data from the Department of Financial Services Catalog of State Financial Assistance, and state agency calls, county and city programs and community foundation grant cycles entered by hand from each program's own page, with the date each was checked. A weekly job rereads the pages it may read and flags changes for a person; the rest are left to be checked by hand. California data from the California Grants Portal, published by the California State Library. Illinois data from the Catalog of State Financial Assistance's list of open funding notices, kept by the Governor's Office of Management and Budget. Iowa data from the posted funding opportunities on IowaGrants.gov. Ohio data from the Ohio Grants Partnership's list of current funding opportunities. West Virginia data from the state's list of available grants on grants.wv.gov. New Jersey data from the Department of the Treasury's list of state grant opportunities. New York data from the Statewide Financial System's public search for grant opportunities. District of Columbia data from the District Grants Clearinghouse on DC.gov, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0<span class="sr-only"> (opens in a new tab)</span></a> and reformatted. Minnesota data from the Department of Health's and the Office of Justice Programs' grant pages only. Arkansas data from the Arkansas Arts Council's art grants page only. Maryland data from the State Grants table on the Department of Commerce's nonprofit page only, a short list. Wyoming data from the Wyoming Arts Council's grant pages only. Montana data from the Montana Arts Council's grant pages only. Missouri data from the Department of Natural Resources' grant notices, the Arts Council's grant pages and ServMO's grant page only, reformatted. Kentucky data from the Kentucky Arts Council's grant pages only. County, city, community foundation and other programs outside Florida, and some statewide ones, are entered by hand from each program's own page; these lists are partial.</p>
       {funders ? <p>Local funders to ask come from HUD's formula allocations and the Census Bureau's Government Units listing, both U.S. government data. They are governments that get HUD money, not open grant calls.</p> : null}
       <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you have Pro and save your profile and shortlist to your account.</p>
       <p>Source code: <a href="https://github.com/RendellRich/grant-matcher">github.com/RendellRich/grant-matcher</a></p>

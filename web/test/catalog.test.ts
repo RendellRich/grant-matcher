@@ -116,9 +116,9 @@ describe("the line above a state's open calls", () => {
     expect(callsTally("WV", "West Virginia", calls(3, 1, 3), { source }, "Nov 25")).toBe(
       "3 of 7 open West Virginia state grant and loan calls list nonprofits as eligible; 1 more doesn't say who may apply. From the West Virginia grants.wv.gov list of available grants, updated Nov 25. County and city programs aren't covered for West Virginia yet.");
     // a paused list (grantmatch/states.py) says so, with the date it was read
-    expect(callsTally("IL", "Illinois", calls(3), { source: "Illinois Catalog of State Financial Assistance", paused: true }, "Nov 25")).toContain(
-      "updated Nov 25. Reading the Illinois state list is paused until the state gives its OK, so these state calls are as read on Nov 25. Newer calls aren't here, and a call may have changed or closed since. County");
-    expect(callsTally("IL", "Illinois", calls(3), { paused: true }, "")).toContain("paused until the state gives its OK. Newer calls aren't here");
+    expect(callsTally("IL", "Illinois", calls(3), { source: "Illinois Catalog of State Financial Assistance", paused: "pending the state's written OK" }, "Nov 25")).toContain(
+      "updated Nov 25. Reading the Illinois state list is paused pending the state's written OK, so these state calls are as read on Nov 25. Newer calls aren't here, and a call may have changed or closed since. County");
+    expect(callsTally("IL", "Illinois", calls(3), { paused: "pending the state's written OK" }, "")).toContain("paused pending the state's written OK. Newer calls aren't here");
     expect(callsTally("OH", "Ohio", calls(3), { source: "Ohio" }, "Nov 25")).not.toContain("paused");
     expect(callsTally("IA", "Iowa", calls(0, 2), undefined, "")).toBe(
       "0 of 2 open Iowa state grant and loan calls list nonprofits as eligible; 2 more don't say who may apply. County and city programs aren't covered for Iowa yet.");
@@ -143,9 +143,7 @@ describe("the line above a state's open calls", () => {
     const partial: [string, string, string][] = [
       ["AR", "Arkansas", "Arkansas data from the Arkansas Arts Council's art grants page only."],
       ["MD", "Maryland", "Maryland data from the State Grants table on the Department of Commerce's nonprofit page only, a short list."],
-      ["ND", "North Dakota", "North Dakota data from the Council on the Arts' grant pages only."],
       ["WY", "Wyoming", "Wyoming data from the Wyoming Arts Council's grant pages only."],
-      ["TN", "Tennessee", "Tennessee data from the Tennessee Arts Commission's grant pages only."],
       ["MT", "Montana", "Montana data from the Montana Arts Council's grant pages only."],
       ["KY", "Kentucky", "Kentucky data from the Kentucky Arts Council's grant pages only."],
     ];
@@ -243,8 +241,19 @@ describe("a hand-kept list with both statewide and local programs", () => {
       catalogs: { GA: { status: "html", source: "x" } },
     };
     const note = noCatalogNote(ga, "GA", "Georgia")!;
-    expect(note).toContain("The Georgia programs tab has only programs entered by hand from each program's own page, state and local: a partial list.");
+    expect(note).toContain("The Georgia programs tab has only programs entered by hand from each program's own page, state or local: a partial list.");
     expect(note).not.toContain("county and city");
+  });
+
+  it("doesn't claim both levels: a mixed list can hold local programs only (North Carolina, Virginia)", () => {
+    const nc: Meta = {
+      states: ["NC"],
+      programs: { NC: { file: "programs-NC", source: "programs entered by hand", local_only: true, local: true, mixed: true } },
+      catalogs: { NC: { status: "blocked", source: "x" } },
+    };
+    const note = noCatalogNote(nc, "NC", "North Carolina")!;
+    expect(note).toContain("state or local");
+    expect(note).not.toContain("state and local");
   });
 });
 
