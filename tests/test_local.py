@@ -674,7 +674,7 @@ def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("AK", "AZ", "CO", "HI", "ID")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 4, "AZ": 5, "CO": 3, "HI": 1, "ID": 2}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 5,"CO": 3, "HI": 1, "ID": 2}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)

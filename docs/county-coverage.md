@@ -175,7 +175,7 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | State | Entries | Statewide calls | County, city and other local | Counties named |
 |---|---|---|---|---|
 | Alabama | 5 | 1 | 4 | 30 counties |
-| Alaska | 4 | 2 | 2 | Aleutians East 1, Petersburg 1 |
+| Alaska | 5 | 3 | 2 | Aleutians East 1, Petersburg 1 |
 | Arizona | 5 | 1 | 4 | Maricopa 3, Apache 1, Coconino 1, Mohave 1, Navajo 1, Yavapai 1 |
 | Arkansas | 3 | 0 | 3 | 12 counties |
 | California | 5 | 0 | 5 | Los Angeles 2, Alameda 1, Sacramento 1, San Bernardino 1 |
@@ -498,7 +498,7 @@ Verdicts and choices are in [policy-scan.md](policy-scan.md). Held: the 10 compa
 
 The next batch of the 50-state job: one statewide program for each of the five states, and every county in them with no local source was looked at. Counts are in [coverage-50-states.md](coverage-50-states.md).
 
-**Entered: 13, of which 12 remain.** La Paz County's entry was removed and its site held: its program page was read before a legal notices page it links ([policy-scan.md](policy-scan.md), "Batch 6"). Alaska 4, Arizona 2, Colorado 3, Hawaii 1, Idaho 2. Six are statewide: one for each state and a second in Alaska ([state-coverage.md](state-coverage.md), section (s)). By kind: 7 regional funders (private foundations and an electric cooperative's trust), 1 borough government, 2 community foundations, 2 humanities councils. In all, 167 entries (155 before); 473 counties have a program entered by hand (452 before); 247 have no local source (253 before).
+**Entered: 14, of which 13 remain.** La Paz County's entry was removed and its site held: its program page was read before a legal notices page it links ([policy-scan.md](policy-scan.md), "Batch 6"). Alaska 5, Arizona 2, Colorado 3, Hawaii 1, Idaho 2. Seven are statewide: one for each state and two more in Alaska ([state-coverage.md](state-coverage.md), section (s)). By kind: 7 regional funders (private foundations and an electric cooperative's trust), 1 borough government, 3 community foundations, 2 humanities councils. In all, 168 entries (155 before); 473 counties have a program entered by hand (452 before); 247 have no local source (253 before).
 
 **The 16 counties that had no source.** 6 now have one: Aleutians East (the borough's donation requests) and Petersburg (Petersburg Community Foundation), Alaska; Apache (Health First Foundation Northern Arizona), Arizona; Mineral and San Juan, Colorado (El Pomar's regional councils); Benewah, Idaho (Kootenai Electric Trust). 10 have a written reason in `data/county-notes.json`: Bristol Bay, Lake and Peninsula, Skagway, Wrangell and Yakutat, Alaska; La Paz, Arizona; Bear Lake, Butte, Cassia and Oneida, Idaho. Every Hawaii county in the county list already had a source; Kalawao County is not in the list, so nothing can be matched to it. "Has a source" is not "has an open call".
 
@@ -506,7 +506,7 @@ The next batch of the 50-state job: one statewide program for each of the five s
 
 **Judgment calls a person may want to change:**
 
-- **Statewide programs run by foundations (Arizona, Colorado, Hawaii, and Alaska's second).** **Recommended:** count them as statewide, because a nonprofit anywhere in the state can apply and each card names the funder. The other choice is to count agencies and humanities councils only, which leaves Arizona, Colorado and Hawaii with none.
+- **Statewide programs run by foundations (Arizona, Colorado, Hawaii, and Alaska's second and third).** **Recommended:** count them as statewide, because a nonprofit anywhere in the state can apply and each card names the funder. The other choice is to count agencies and humanities councils only, which leaves Arizona, Colorado and Hawaii with none.
 - **The report change above.** **Recommended:** keep it, because the report already says a statewide program may be another statewide funder's. The other choice is to revert it and label the foundation entries `State`, which would misname them.
 - **Arizona Community Foundation.** Its page says there are competitive opportunities each year statewide and in six regions, but listed only a Maricopa County cycle when read. **Recommended:** keep it, undated and saying so, because Arizona's arts commission and humanities council are held. The other choice is to leave Arizona with no statewide entry.
 - **Aleutians East Borough donations.** **Recommended:** keep it, labelled a donation program, because the borough says it considers nonprofits' requests on two dates a year. The other choice is a county note.
@@ -517,9 +517,10 @@ The next batch of the 50-state job: one statewide program for each of the five s
 - **Health First's 2026 focus is narrow** (Native-led and Native-serving work for children and elders). **Recommended:** keep it, saying the focus changes yearly, because it is the one funder page read that names Apache County. The other choice is a county note.
 - **Kootenai Electric Trust.** Its fund takes individuals as well as organizations, and also names Spokane County, Washington. **Recommended:** keep it for the three Idaho counties, because organizations have their own application. The other choice is to leave it out.
 - **United Electric Co-op (Cassia).** **Recommended:** a county note, not an entry, because its form is for sponsorships and donations and asks what the co-op gets in return. The other choice is an undated entry.
+- **Idaho Commission on the Arts.** Its saved grant list shows five programs, each "Deadline: TBD", and says new opportunities are coming and the listings will change. **Recommended:** enter none until the new programs and dates are posted, with the Idaho Humanities Council as Idaho's statewide entry meanwhile. The other choice is to enter the organization support programs undated.
 - **Wrangell's Walker Foundation.** **Recommended:** a county note, not an entry, because the one page read is a news item with no way to apply. The other choice is an undated entry.
 
-**Not entered, though looked at:** Colorado Humanities (only past relief grants on its grants page); the Alaska Community Foundation's Vocational Fund (statewide, prefers the Bristol Bay region, closes December 13, 2026) and its other cycles; Bristol Bay Economic Development Corporation (block grants to governments only); Idaho National Laboratory (names no county); the Idaho Commission on the Arts' programs; Raft River Rural Electric (student grants only); United Electric Co-op.
+**Not entered, though looked at:** Colorado Humanities (only past relief grants on its grants page); the Alaska Community Foundation's other cycles (its Vocational Fund is entered); Bristol Bay Economic Development Corporation (block grants to governments only); Idaho National Laboratory (names no county); the Idaho Commission on the Arts' programs (every deadline "TBD", see above); Raft River Rural Electric (student grants only); United Electric Co-op.
 
 **Not looked at.** No grant page was asked of: Alaska State Council on the Arts, the Municipality of Skagway, the Bristol Bay and Yakutat boroughs' own sites, Lost River Electric, Bear Lake, Butte, Cassia and Oneida county governments, other Arizona, Colorado, Hawaii and Idaho community foundations, and the Colorado Community Foundations beyond El Pomar.
 
@@ -529,9 +530,9 @@ The next batch of the 50-state job: one statewide program for each of the five s
 
 **What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
 
-- Page watch (Thursdays): 17 more rows (209 to 226), 16 more pages (186 to 202) on 10 more hosts (107 to 117), plus robots.txt once a host and any redirects.
-- Website check (Wednesdays): 12 more entries on 11 more pages, each with at most one grants page it links to on the same site, plus robots.txt.
-- Freshness check (with the page watch): the 16 pages join its link pool; its cap of 150 pages a run is unchanged.
+- Page watch (Thursdays): 18 more rows (209 to 227), 17 more pages (186 to 203) on 11 more hosts (107 to 118), plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 13 more entries on 12 more pages, each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 17 pages join its link pool; its cap of 150 pages a run is unchanged.
 - `cycles.CRAWL_DELAYS` holds the delay asked by alaskacf.org, petersburgcf.org, elpomar.org and searhc.org (10 seconds), and lakeandpen.com (15), bare and www names. No delay is kept for lapaz.gov (20 seconds), which is held.
 
-**Not checked:** guideline, application, form and other linked documents (the Aleutians East policy and form, Petersburg's guidelines, El Pomar's guidelines and toolkit, the Idaho Humanities guidelines, Kootenai's funding guidelines, the Alaska Humanities Forum's guidelines, the Arizona Community Foundation's), so matches, tax status rules or county limits written only there may be missing; and terms beyond a search for automation, linking, copying, reuse and publishing wording followed by a reading of what it found. It is not legal advice.
+**Not checked:** guideline, application, form and other linked documents (the Aleutians East policy and form, Petersburg's guidelines, El Pomar's guidelines and toolkit, the Idaho Humanities guidelines, Kootenai's funding guidelines, the Alaska Humanities Forum's guidelines, the Arizona Community Foundation's, ACF's Standard Eligibility Requirements), so matches, tax status rules or county limits written only there may be missing; and terms beyond a search for automation, linking, copying, reuse and publishing wording followed by a reading of what it found. It is not legal advice.

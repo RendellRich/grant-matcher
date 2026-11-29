@@ -44,6 +44,25 @@
    "checked": "2026-11-29"
   },
   {
+   "slug": "acf-vocational-fund",
+   "title": "Vocational Fund for Alaska's Future",
+   "agency": "The Alaska Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Vocational and technical training that builds skills relevant to Alaska's resource development industries, such as oil, gas and mining.",
+   "who": "Projects anywhere in Alaska, to be completed by the applying organizations; preference for projects that operate in or serve people from the Bristol Bay region. The page says ACF's Standard Eligibility Requirements apply.",
+   "requires_501c3": null,
+   "application": "Apply online by 11:59 p.m. on December 13, 2026. Projects start no earlier than January 1, 2027 and end by December 31, 2027.",
+   "award": "$10,000 to $50,000; up to $250,000 in total this cycle.",
+   "opens": "2026-11-01",
+   "closes": "2026-12-13",
+   "url": "https://alaskacf.org/grants/",
+   "source_note": "A community foundation. ACF's Standard Eligibility Requirements weren't opened, so whether 501(c)(3) status is required isn't known here.",
+   "checked": "2026-11-29"
+  },
+  {
    "slug": "aleutians-east-donations",
    "title": "Charitable donation requests",
    "agency": "Aleutians East Borough",
