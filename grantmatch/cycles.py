@@ -428,7 +428,7 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "sdhumanities.org": 3.0, "www.sdhumanities.org": 3.0,
                 # Kept hosts of batch 9 (robots.txt read 2026-11-29), www twins included.
                 "wisconsinhumanities.org": 20.0,
-                "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 10.0, "www.sanjuancountyut.gov": 10.0,
+                "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 20.0, "www.sanjuancountyut.gov": 20.0,
                 # Kept host of batch 10 (robots.txt read 2026-11-29), www twin included.
                 "innovia.org": 10.0, "www.innovia.org": 10.0}
 _next_turn: dict[str, float] = {}
