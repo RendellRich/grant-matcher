@@ -401,8 +401,8 @@ def site_url(raw) -> str:
 # under it; its file folders (/sites, /filebrowser) fall outside too. Both names of that host, so a redirect can't slip by.
 ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grants", "dcjs.virginia.gov": "/grants"}
 # Hosts whose Crawl-delay is held to on every request, the first page after robots.txt included. arts.ms.gov puts its
-# line before any User-agent line, where Python's parser misses it. www.mass.gov asks for no delay; the 2.5 seconds are
-# this project's own, so a job's several pages don't arrive at once.
+# line before any User-agent line, where Python's parser misses it. www.mass.gov asks for no delay; its 2.5 seconds were
+# this project's own, and MIN_DELAY, which every host gets, is now longer.
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
                 "www.mass.gov": 2.5,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
@@ -431,7 +431,10 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 20.0, "www.sanjuancountyut.gov": 20.0,
                 # Kept host of batch 10 (robots.txt read 2026-11-29), www twin included.
                 "innovia.org": 10.0, "www.innovia.org": 10.0}
-_next_turn: dict[str, float] = {}
+MIN_DELAY = 3.0  # seconds between requests to any one host, whatever its robots.txt says or leaves out
+# A host asking more is skipped, not read faster: one such site could hold a job until its timeout.
+MAX_DELAY = 120.0
+_last_turn: dict[str, float] = {}  # host, "www." dropped -> when its latest request may go
 _turn_lock = threading.Lock()
 _local = threading.local()
 _robots: dict[str, tuple[robotparser.RobotFileParser, list[str]] | None] = {}  # None: couldn't be read
@@ -499,16 +502,20 @@ def robots_disallows(lines: list[str], token: str, path: str) -> bool:
 
 
 def wait_turn(url: str) -> None:
-    """Hold a request to a CRAWL_DELAYS host until its delay has passed since the last one, across threads. A host and
-    its www. twin, over http or https, share one clock, so a redirect between them waits too."""
-    host = (urlparse(url).hostname or "").lower().removeprefix("www.")
-    delay = max(CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0))
-    if not delay:
-        return
+    """Hold a request until its host's delay has passed since the last one to it, across threads: MIN_DELAY, or longer
+    where CRAWL_DELAYS or a robots.txt already read asks. A host and its www. twin, over http or https, share one
+    clock, so a redirect between them waits too. Different hosts don't wait for each other."""
+    p = urlparse(url)
+    host = (p.hostname or "").lower().removeprefix("www.")
+    roots = [f"{p.scheme}://{p.netloc}"] + [f"{s}://{w}{host}" for s in ("http", "https") for w in ("", "www.")]
+    asked = [float(rules[0].crawl_delay(AGENT) or 0) for root in roots if (rules := _robots.get(root))]
+    # Never over MAX_DELAY: a twin asking more is refused itself, and mustn't stall the other name.
+    delay = min(MAX_DELAY, max(MIN_DELAY, CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0), *asked))
     with _turn_lock:
         now = time.monotonic()
-        at = max(now, _next_turn.get(host, now))
-        _next_turn[host] = at + delay
+        # Counted from the last request with this one's delay, so a delay robots.txt has just asked for applies at once.
+        at = max(now, _last_turn[host] + delay) if host in _last_turn else now
+        _last_turn[host] = at
     if at > now:
         time.sleep(at - now)
 
@@ -573,6 +580,8 @@ def off_limits(url: str) -> str | None:
     path = (p.path or "/") + (f"?{p.query}" if p.query else "")
     if not rp.can_fetch(AGENT, url) or robots_disallows(lines, TOKEN, path):
         return "robots.txt asks automated visitors to stay out"
+    if float(rp.crawl_delay(AGENT) or 0) > MAX_DELAY:
+        return f"robots.txt asks for more than {MAX_DELAY:.0f} seconds between requests"
     for agent in ANTHROPIC_AGENTS:
         if not rp.can_fetch(agent, url) or robots_disallows(lines, agent, path):
             return f"robots.txt keeps {agent} out, which this project treats as off limits"
@@ -643,7 +652,7 @@ def check(url: str, today: date) -> dict:
         rules = _robots.get(f"{at.scheme}://{at.netloc}")
         asked = rules[0].crawl_delay(AGENT) if rules else None
         if asked:
-            time.sleep(float(asked))
+            time.sleep(min(float(asked), MAX_DELAY))
         inner = get(inner_url)
         if inner:
             pages.append(inner)

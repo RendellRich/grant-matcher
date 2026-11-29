@@ -190,7 +190,7 @@ def test_a_file_is_never_asked_for(web, tmp_path):
 
 
 @pytest.mark.parametrize("robots, delay", [
-    ("", 2.5), ("User-agent: *\nCrawl-delay: 10\n", 10), ("Crawl-delay: 7\nUser-agent: *\nDisallow:\n", 7),
+    ("", 3), ("User-agent: *\nCrawl-delay: 10\n", 10), ("Crawl-delay: 7\nUser-agent: *\nDisallow:\n", 7),
     ("User-agent: *\nRequest-rate: 1/20\n", 20),
 ])
 def test_the_crawl_delay_is_waited_before_every_page(web, tmp_path, robots, delay):
@@ -220,7 +220,7 @@ def test_the_delay_is_waited_between_an_http_307_and_its_https_follow_up(web, tm
     web.pages[f"{SITE}/home"] = (200, home(""))
     visit(tmp_path)
     assert f"{SITE}/home" in web.asked
-    assert len(web.slept) == len(web.asked) - 1 and all(1.5 < s <= 2.5 for s in web.slept)
+    assert len(web.slept) == len(web.asked) - 1 and all(2 < s <= 3 for s in web.slept)
 
 
 def test_an_absurd_crawl_delay_refuses_rather_than_waits(web, tmp_path):
