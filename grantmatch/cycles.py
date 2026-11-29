@@ -87,6 +87,21 @@ BLOCKED_HOSTS = {
     "pbaf.org": "held: its privacy policy was not read; only Ren can lift the hold",
     "wfacf.org": "held: its privacy policy was not read; only Ren can lift the hold",
     "cfwtx.org": "held: its privacy policy was not read; only Ren can lift the hold",
+    # Policy scan, November 28, 2026 (docs/policy-scan.md): a policy not read, or read too late.
+    "wacf.org": "held: its privacy, terms and cookie policies are PDFs that were not read; only Ren can lift the hold",
+    "portal.ct.gov": "held: grant pages were read before one of its linked privacy pages; only Ren can lift the hold",
+    "cfnf.org": "held: its privacy and cookie policies were not read; only Ren can lift the hold",
+    "collier.gov": "held: division pages were asked for before its privacy policy and disclaimer; only Ren can lift the hold",
+    "plantersemc.com": "held: its privacy statement and terms PDF was not read; only Ren can lift the hold",
+    "ngcf.org": "held: its privacy policy link opens only by script and was not read; only Ren can lift the hold",
+    "meadowsnewfoundation.org": "held: its privacy and terms buttons open only by script and were not read; only Ren can lift the hold",
+    "coastalelectric.coop": "held: its privacy policy was not read; only Ren can lift the hold",
+    "cfsga.net": "held: its privacy policy was not read; only Ren can lift the hold",
+    "nchumanities.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
+    "cfdrr.org": "held: a linked privacy policy was not read, and a grant page was asked for with another; only Ren can lift the hold",
+    "coastalcommunityfoundation.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
+    "lreci.coop": "held: a grant page was asked for before its privacy policy; only Ren can lift the hold",
+    "riogrande.coop": "held: its privacy policy was not read; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable

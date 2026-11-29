@@ -380,12 +380,12 @@ def test_every_hand_kept_page_the_county_notes_list_as_unreadable_is_named(monke
     """docs/county-coverage.md, "Watched pages that are now off limits": each entry is named for a person."""
     from urllib.parse import urlparse
     listed = {"childrensboard.org", "www.bradentonpd.com", "unitedwaysuncoast.org", "cms1files.revize.com",
-              "www.ohiohistory.org", "humanitiesiowa.submittable.com", "www.scgov.net", "s3.us-east-1.amazonaws.com",
+              "www.ohiohistory.org", "www.scgov.net", "s3.us-east-1.amazonaws.com",
               "www.fldoe.org", "www.myfloridalegal.com", "www.ilsos.gov", "agency.e-cimpact.com"}
     doc = (export_web.LOCAL.parent / "docs" / "county-coverage.md").read_text(encoding="utf-8")
     table = doc.split("### Watched pages that are now off limits")[1].split("\n## ")[0]
     slugs = set(__import__("re").findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", table))
-    assert len(slugs) == 12 and all(h in table for h in listed)
+    assert len(slugs) == 11 and all(h in table for h in listed)
     watched = {r["url"]: {"s": "blocked", "why": "robots.txt could not be read"}
                if (urlparse(r["url"]).hostname or "") in listed else {"s": "ok", "text": "x"} for r in watch.targets()}
     linker = lambda urls: ({}, {"pages": 0, "hosts": 0, "deferred": len(urls), "seconds": 0})  # noqa: E731

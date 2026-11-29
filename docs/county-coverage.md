@@ -32,7 +32,6 @@ These entries were already in the lists. Their pages can't be rechecked automati
 | `uws-summer-care-2027` (FL) | unitedwaysuncoast.org | robots.txt keeps out ClaudeBot |
 | `pasco-opioid-fund` (FL) | cms1files.revize.com (a PDF) | robots.txt keeps automated visitors out |
 | `ohio-history-fund` (OH) | www.ohiohistory.org (both pages) | robots.txt keeps out ClaudeBot |
-| `humanities-iowa-mini-grants` (IA) | humanitiesiowa.submittable.com (its second page, humanitiesiowa.org, is still read) | terms can't be confirmed |
 | `sarasota-contracted-human-services` (FL) | www.scgov.net | robots.txt answers 403 |
 | `citrus-tourist-development-grants` (FL) | s3.us-east-1.amazonaws.com (a PDF) | robots.txt answers 403 |
 | `fldoe-21st-cclc` (FL, two pages) | www.fldoe.org | robots.txt answers 403 |
@@ -43,6 +42,8 @@ These entries were already in the lists. Their pages can't be rechecked automati
 Ren's decision, 2026-11-25: these entries stay. The weekly freshness report names each one under "Check by hand" so a person rechecks it in a browser ([freshness.md](freshness.md)).
 
 The weekly website check also stops reading these, so a website status it recorded before (for example "applications are open") drops off at its next run. For a program with no dates, that can move it to "Between rounds".
+
+One more was in this table until the November 28 policy scan removed it: the Humanities Iowa mini grants, whose application site's terms can't be confirmed ([policy-scan.md](policy-scan.md)).
 
 ## Entry format
 
@@ -169,15 +170,14 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 
 | State | Entries | Statewide calls | County, city and other local | Counties named |
 |---|---|---|---|---|
-| Alabama | 6 | 1 | 5 | 34 counties |
+| Alabama | 5 | 1 | 4 | 30 counties |
 | Arizona | 3 | 0 | 3 | Maricopa 3 |
 | Arkansas | 3 | 0 | 3 | 12 counties |
 | California | 6 | 0 | 6 | Los Angeles 3, Alameda 1, Sacramento 1, San Bernardino 1 |
-| Connecticut | 2 | 2 | 0 | none |
-| Florida | 67 | 7 | 60 | 45 counties |
-| Georgia | 12 | 1 | 11 | 113 counties |
+| Florida | 65 | 7 | 58 | 33 counties |
+| Georgia | 7 | 1 | 6 | 54 counties |
 | Illinois | 13 | 10 | 3 | Cook 3 |
-| Iowa | 6 | 6 | 0 | none |
+| Iowa | 5 | 5 | 0 | none |
 | Kansas | 1 | 1 | 0 | none |
 | Kentucky | 5 | 0 | 5 | 29 counties |
 | Louisiana | 3 | 1 | 2 | 20 counties |
@@ -185,20 +185,20 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Mississippi | 8 | 3 | 5 | 43 counties |
 | Nevada | 1 | 0 | 1 | Clark 1 |
 | New York | 3 | 0 | 3 | Kings 2, Queens 2, Bronx 1, New York 1, Richmond 1 |
-| North Carolina | 3 | 1 | 2 | 42 counties |
+| North Carolina | 1 | 0 | 1 | 41 counties |
 | Ohio | 6 | 6 | 0 | none |
 | Oklahoma | 3 | 1 | 2 | 11 counties |
 | Pennsylvania | 2 | 0 | 2 | Philadelphia 2 |
-| South Carolina | 5 | 1 | 4 | 12 counties |
+| South Carolina | 3 | 1 | 2 | Beaufort 1, Cherokee 1, Colleton 1, Hampton 1, Jasper 1, Spartanburg 1, Union 1 |
 | Tennessee | 4 | 0 | 4 | 31 counties |
-| Texas | 13 | 1 | 12 | 67 counties |
+| Texas | 12 | 1 | 11 | 49 counties |
 | Virginia | 5 | 1 | 4 | 40 counties |
 | Washington | 14 | 10 | 4 | King 4 |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
 
-Connecticut, Iowa, Kansas, Massachusetts and Ohio have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
+Iowa, Kansas, Massachusetts and Ohio have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona, Nevada and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Connecticut, Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, North Carolina, Oklahoma, South Carolina, Texas and Virginia have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state and local, as a partial list. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona, Nevada and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina, Texas and Virginia have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state and local, as a partial list. North Carolina's list gets the same tab and note, though since the November 28 policy scan it holds one community foundation program and no statewide one. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -321,6 +321,8 @@ The first batch of the 50-state job: every county in these five states with no l
 
 **Counties still without a source: 6** (Bibb and Lamar, Alabama; Candler, Dade, Meriwether and Wayne, Georgia), each with its reason in `data/county-notes.json`. Florida, South Carolina and North Carolina have none left. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
 
+**After the policy scan (November 28).** 12 of the 30 were removed, because their site's policy was not read, or not read in time ([policy-scan.md](policy-scan.md)): 18 remain (Florida 2, Georgia 7, Alabama 5, South Carolina 3, North Carolina 1; 3 statewide). Counties without a source in these five states: 28 (Florida 2, Georgia 20, Alabama 3, South Carolina 2, North Carolina 1), not 6.
+
 **Not entered, though looked at:**
 
 - Community Foundation of the Chattahoochee Valley: the one program open on its grants page is limited to five towns, and the last area-wide round shown is 2023.
@@ -329,17 +331,17 @@ The first batch of the 50-state job: every county in these five states with no l
 - Hardee County, Florida: no nonprofit funding page found; a search result pointed to a 2025-2026 notice that is a PDF, which was not opened.
 - DeSoto County, Florida: no nonprofit grant link on the county's home page.
 
-**Florida county government pages.** Only the neighbors of Manatee and the southwest were looked at (Hardee, DeSoto, Charlotte, Highlands, Collier): Collier was entered; Charlotte and Highlands are off limits. No other Florida county government without an entry was looked at.
+**Florida county government pages.** Only the neighbors of Manatee and the southwest were looked at (Hardee, DeSoto, Charlotte, Highlands, Collier): Collier was entered (and removed in the policy scan, which holds its site); Charlotte and Highlands are off limits. No other Florida county government without an entry was looked at.
 
 **Choices in this batch.**
 
-- **Electric co-op funds count.** 19 of the 55 newly sourced counties (Georgia 16, Florida 1, South Carolina 2) rest only on a co-op fund; without co-ops the no-source count would be 304, not 285. **Recommended:** count them and call that coverage partial, because each fund's page names its counties and the entry says a co-op may serve only part of a county. The other choice is to leave those 19 as having no source.
-- **Humanities nonprofits count as statewide.** The Alabama, Georgia and North Carolina entries are humanities nonprofits, not state agencies. **Recommended:** count them under "Statewide grant programs", because a nonprofit anywhere in the state can apply and each card names who runs it. The other choice is to count state agencies only.
+- **Electric co-op funds count.** 19 of the 55 newly sourced counties (Georgia 16, Florida 1, South Carolina 2) rest only on a co-op fund; without co-ops the no-source count would be 304, not 285. **Recommended:** count them and call that coverage partial, because each fund's page names its counties and the entry says a co-op may serve only part of a county. The other choice is to leave those 19 as having no source. After the policy scan: 16 of the 33 counties still newly sourced by this batch (Georgia 14, Florida 1, South Carolina 1) rest only on a co-op fund; without co-ops the no-source count would be 269, not 253.
+- **Humanities nonprofits count as statewide.** The Alabama, Georgia and North Carolina entries are humanities nonprofits, not state agencies (North Carolina's was removed in the policy scan). **Recommended:** count them under "Statewide grant programs", because a nonprofit anywhere in the state can apply and each card names who runs it. The other choice is to count state agencies only.
 - **South Carolina Festivals.** The only sign it comes round again is that the page speaks of returning applicants. **Recommended:** keep it, shown as between rounds. The other choice is to hold it until a date is posted.
 
 **Check by hand.** `data/check-by-hand.json` lists the pages a person has to open; [permission-requests.md](permission-requests.md) is a list Ren could ask from. jaxcf.org, uwwa.org and highlandsfl.gov were added to `cycles.BLOCKED_HOSTS` for their terms, so no job asks them, or any foundation website on them, for anything.
 
-**How it was read.** A throwaway script asked every address through `cycles.AGENT`, `cycles.off_limits` and `cycles.fetch_page`, robots.txt first on each host, at least 2.5 seconds between requests (longer where robots.txt asks), and no address twice. No PDF or download link was requested, no form was sent, no account made. Web search was used only to find addresses. Where a host linked no terms, none were read; meadowsnewfoundation.org's "Terms & Services" button leads nowhere. Where the order fell short: on some hosts the terms or privacy page and the first grant page were asked for in the same step, so the grant page was requested before the terms had been read; on lreci.coop and collier.gov a grant or division page was requested before the policy page; and highlandsfl.gov's Human Services page was requested right after its terms page, before those terms were read. They are an unfilled template that restricts reproduction and other use without written permission. Nothing from that page is used.
+**How it was read.** A throwaway script asked every address through `cycles.AGENT`, `cycles.off_limits` and `cycles.fetch_page`, robots.txt first on each host, at least 2.5 seconds between requests (longer where robots.txt asks), and no address twice. No PDF or download link was requested, no form was sent, no account made. Web search was used only to find addresses. Where a host linked no terms, none were read; meadowsnewfoundation.org's "Terms & Services" button leads nowhere. Where the order fell short: on some hosts the terms or privacy page and the first grant page were asked for in the same step, so the grant page was requested before the terms had been read; on lreci.coop and collier.gov a grant or division page was requested before the policy page; and highlandsfl.gov's Human Services page was requested right after its terms page, before those terms were read. They are an unfilled template that restricts reproduction and other use without written permission. Nothing from that page is used. The policy scan later the same day found more than this records, and held those hosts: [policy-scan.md](policy-scan.md). meadowsnewfoundation.org is one of them: a button that needs a script is a policy that was not read, not a site that links none.
 
 **Requests: 272 to 68 hosts**, robots.txt, policy pages and redirects included: alabamahumanities.org 3, altamahaemc.com 5, arts.alabama.gov 4, blackbeltfound.org 4, www.broadriverelectric.com 6, www.broadriverelectric.coop 2, cacfinfo.org 6, www.canoocheeemc.com 5, cf-lowcountry.org 5, cfcga.org 7, cfcv.com 7, www.cfdrr.org 6, www.cfgc.org 2, cfncf.org 5, cfnea.org 2, www.cfnea.org 5, www.cfnf.org 5, cfsga.net 4, www.charlottecountyfl.gov 1, www.clayelectric.com 5, coastalcommunityfoundation.org 5, coastalelectric.coop 5, www.coastalemc.com 2, www.collier.gov 7, www.communityfoundationnwga.org 3, www.desotobocc.com 2, www.diversepower.com 1, excelsioremc.com 3, www.excelsioremc.com 2, flintenergies.com 5, www.flintenergies.com 2, www.georgiahumanities.org 3, www.hardeecountyfl.gov 4, www.highlandsfl.gov 4, www.jaxcf.org 4, www.loemc.com 3, lreci.coop 3, meadowsnewfoundation.org 3, www.nccommunityfoundation.org 16, nchumanities.org 4, ngcf.org 2, www.ngcf.org 4, ngemc.com 2, www.ngemc.com 4, www.ocmulgeeemc.com 5, www.oremc.com 5, plantersemc.com 5, rayleemc.com 6, www.satillaemc.com 5, scddc.sc.gov 1, schumanities.org 1, selffoundation.org 2, www.southcarolinaarts.com 7, sumteremc.coop 4, www.thecfwa.org 8, www.tri-countyemc.com 3, www.unitedwaypiedmont.org 1, unitedwsv.org 5, www.unitedwsv.org 2, utility.org 6, uwce.org 3, www.uwce.org 2, www.uwlakelands.org 3, www.uwpiedmont.org 2, www.uwsega.org 1, uwwa.org 3, www.uwwa.org 2, www.wacf.org 8.
 
@@ -348,6 +350,7 @@ The first batch of the 50-state job: every county in these five states with no l
 - Page watch (Thursdays): 45 more pages on 29 hosts, plus robots.txt once a host and any redirects.
 - Website check (Wednesdays): 30 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
 - Freshness check (with the page watch): the 45 pages join its link pool; its cap of 150 pages a run is unchanged.
+- After the policy scan (November 28): 29 of these pages on 17 hosts are watched and link-checked, and 18 entry pages get the website check.
 - `cycles.CRAWL_DELAYS` holds the delay asked by cfcga.org, www.cfnf.org, www.ngcf.org, blackbeltfound.org, nchumanities.org (10 seconds) and lreci.coop (3 seconds).
 
 **Not checked:** guideline and application documents (Walker Area, Northeast Alabama, Planters, Ocmulgee, Little River, Suwannee Valley and others), so matches, tax status rules or county limits written only there may be missing; whether any co-op serves a given address; and terms beyond a search for automation and reuse wording followed by a reading of what it found. It is not legal advice.
@@ -396,12 +399,14 @@ The next batch of the 50-state job: the counties in these five states with no lo
 
 **Counties without a source: 78 before, 57 after.** Virginia 12 to 7, West Virginia 3 to 2, Missouri 19 to 19, Oklahoma 12 to 9, Texas 32 to 20. Each of the 57 has its reason in `data/county-notes.json`, which also says where a county government or co-op was not researched. **Missouri is the weak result:** the Community Foundation of the Ozarks, which searches linked to most of its gap counties, bars linking to or using its site, the United Way of the Ozarks' robots.txt couldn't be read, and few Missouri co-op sites were looked at. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
 
+**After the policy scan (November 28).** 1 of the 14 (a Texas electric co-op fund) was removed ([policy-scan.md](policy-scan.md)): 13 remain (Virginia 5, West Virginia 1, Oklahoma 3, Texas 4; 3 statewide). Counties without a source in these five states: 61, not 57 (Texas 24).
+
 **Judgment calls a person may want to change:**
 
 - The Community Foundation of the Rappahannock River Region's fund page names no counties; they are taken from the foundation's general grant guidelines page. **Recommended:** keep the counties, with the caveat, because the guidelines page is the foundation's own and the entry says the fund's page names none. The other choice is to leave the entry out until the fund's page names them.
 - Rappahannock Electric's counties come from its My Cooperative page, which says it serves portions of them. Its grant pages are read on myrec.coop; thepowerofchange.org's robots.txt couldn't be read. **Recommended:** keep them, because the co-op's own page names them and the entry says only portions are served. The other choice is to leave the entry out until a grant page names its counties.
 - Cotton Electric's counties are the ones its organization application asks about. **Recommended:** keep them, because the co-op's own application asks about them and the entry says it may not serve all of each. The other choice is to leave the entry out until a page states the service area.
-- Dates given without a year (Northern Virginia, Rio Grande, Abilene, Rappahannock Electric) are entered as the next such date after November 28, 2026, and each entry is labelled "year not stated on the page". **Recommended:** keep them with that label, because each entry's `source_note` already says the year is missing. The other choice is to enter them with no dates.
+- Dates given without a year (Northern Virginia, Abilene, Rappahannock Electric; a fourth entry with such dates was removed in the policy scan) are entered as the next such date after November 28, 2026, and each entry is labelled "year not stated on the page". **Recommended:** keep them with that label, because each entry's `source_note` already says the year is missing. The other choice is to enter them with no dates.
 - Texas' statewide entry is Exhibition Grants, which needs a booked Humanities Texas exhibition. Rural Grants is broader but limited to counties of 60,000 or fewer, which the entry format can't express without a county list, so it is only mentioned in the note. **Recommended:** keep Exhibition Grants as the statewide entry, because a statewide entry can't carry Rural Grants' county limit. The other choice is to enter Rural Grants instead, with a list of the counties it allows.
 
 **Not entered, though looked at:** the Community Foundation Serving Western Virginia's rolling, year-round Letter of Intent; East Texas Communities Foundation's Erickson nursing education grant (the only one read that names Camp and Delta; for colleges); the Rappahannock foundation's Amazon fund (2026 dates passed, no next round shown) and its other competitive funds; the Amarillo and San Angelo Area Foundations (counties not named on the pages read); Southern Oklahoma Memorial Foundation (a 50-mile radius, no counties); Southwest Rural Electric and Barry Electric (no counties named); Community Foundation of Northwest Missouri (18 counties not named); Obici Healthcare Foundation (service area in a map); Missouri Foundation for Health (no open opportunity); Southeast Virginia Community Foundation, Parkersburg Area Community Foundation and Communities Foundation of Oklahoma (no gap county named on the pages read).
@@ -419,5 +424,6 @@ The next batch of the 50-state job: the counties in these five states with no lo
 - Page watch (Thursdays): 21 more pages on 14 hosts, plus robots.txt once a host and any redirects.
 - Website check (Wednesdays): 14 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
 - Freshness check (with the page watch): the 21 pages join its link pool; its cap of 150 pages a run is unchanged.
+- After the policy scan (November 28): 20 of these pages on 13 hosts are watched and link-checked, and 13 entry pages get the website check.
 
 **Not checked:** guideline, application and FAQ documents (Virginia Humanities, Rappahannock Electric, Kanawha Valley and others), so matches, tax status rules or county limits written only there may be missing; whether any co-op serves a given address; and terms beyond a search for automation, linking and reuse wording followed by a reading of what it found. It is not legal advice.
