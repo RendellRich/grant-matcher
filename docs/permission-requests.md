@@ -10,7 +10,7 @@ Sites that kept this project out on November 28, 2026, and what would be read if
 | uwwa.org (United Way of West Alabama) | Terms prohibit unauthorized reproduction of content | Community funding and application pages for its counties | not recorded |
 | jaxcf.org (The Community Foundation for Northeast Florida, Suwannee Valley affiliate) | Terms bar reproducing, linking to or using the site commercially without written permission; it asks for a 10 second delay | The Suwannee Valley affiliate's grant pages | not recorded |
 | charlottecountyfl.gov | robots.txt keeps ClaudeBot out | The county's nonprofit funding pages | not recorded |
-| highlandsfl.gov | Terms allow personal, educational or non-commercial use only; other use needs written permission | Human services and any nonprofit funding pages | not recorded |
+| highlandsfl.gov | Terms are an unfilled template that restricts reproduction and other use without written permission | Human services and any nonprofit funding pages | not recorded |
 | gaarts.org (Georgia Council for the Arts) | robots.txt answered 403 | Grant program pages | not recorded |
 | cfgc.org (Community Foundation of Greater Chattanooga) | robots.txt closes the terms page to automated reading | The terms page, then its grant pages | not recorded |
 | diversepower.com (Diverse Power) | robots.txt keeps ClaudeBot out | The Diverse Power Foundation's grant pages | not recorded |

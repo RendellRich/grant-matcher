@@ -218,9 +218,9 @@ def tally(rows: dict[str, dict], one_grant: set[str] = frozenset()) -> list[int]
 
 
 def open_today(entries: list[dict], today: date) -> set[str]:
-    """The counties named by a hand-kept program that is open and has a closing date still ahead."""
+    """The counties named by a hand-kept program that has opened and has a closing date still ahead."""
     day = today.isoformat()
-    return {c for e in entries if (e.get("closes") or "") >= day and (e.get("opens") or "") <= day
+    return {c for e in entries if e.get("opens") and e["opens"] <= day <= (e.get("closes") or "")
             for c in e["counties"] if c != local.STATEWIDE}
 
 
@@ -231,7 +231,7 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
     order = sorted(states, key=names.get)
     matrix, per_state, lacking, partial, absent = [], [], [], [], []
     empty: dict[str, list[str]] = {}  # reason: "State: counties" lines
-    total, n_open = [0] * 7, 0
+    total, n_open, n_county, n_single = [0] * 7, 0, 0, 0
     looked, by_hand_lines = [], []  # counties with a written reason; check-by-hand links
     for s in order:
         d = states[s]
@@ -250,6 +250,8 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
                             ("private foundations", d["passing"]["private"]), ("other programs by hand", other_hand))])
         counts = tally(d["counties"], d["one_grant"])
         n_open += len(open_today(d["entries"], today))
+        n_county += len(county_programs & set(d["counties"]))
+        n_single += sum(sum(v["n"] for v in r.values()) == 1 for r in d["counties"].values() if r and "programs" not in r)
         total = [a + b for a, b in zip(total, counts)]
         per_state.append([names[s], *counts])
         source = STATES[s]["source"]
@@ -285,12 +287,15 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         f"Made by `python -m grantmatch.county_sources` on {today.isoformat()}; do not edit by hand. Foundation files "
         f"dated {', '.join(sorted(d for d in days if d)) or 'unknown'}. County by county ids are in "
         "`data/county-sources.json.gz`.", "",
-        f"**{n_some:,} of {n_counties:,} county entries have at least one local source; {n_none:,} have none.** Only "
-        f"{n_program:,} have an actual grant program (entered by hand); {n_open:,} of them have a dated call open today, "
-        "and the others are closed, between rounds or undated (including any that take applications at any time). The "
-        f"other {n_asked:,} counties with a source have only funders to ask ({n_private:,} of them private foundations "
-        f"only): that is not an open call. Among those, {n_one:,} rest on one past grant only (one kept grant from one "
-        "funder based elsewhere, with no HUD-funded government). They are still counted.", "",
+        f"**{n_some:,} of {n_counties:,} county entries have at least one local source; {n_none:,} have none.** "
+        f"{3143 - n_counties:,} county equivalents of the 3,143 in the 2020 Census are not among the {n_counties:,} (sections "
+        f"(c) and (e)). Only {n_program:,} have a grant program entered by hand: {n_county:,} with a county government "
+        f"program and {n_program - n_county:,} with only city, United Way, community foundation or other entries; "
+        f"{n_open:,} of the {n_program:,} have a call that has opened and has a closing date ahead. The other "
+        f"{n_asked:,} counties with a source have only funders to ask ({n_private:,} of them private foundations only): "
+        f"that is not an open call. {n_single:,} of those {n_asked:,} rest on a single funder of any kind, some of them "
+        f"scholarship or education-only foundations. {n_one:,} are \"thin\": one kept grant from one funder based "
+        "elsewhere, with no HUD-funded government. Thin counties are still counted.", "",
         "## (a) States and kinds of source", "",
         "present means at least one is held, not that the kind is complete. A statewide grant program may be a state "
         "agency's or another statewide funder's, such as a humanities nonprofit. blocked means grantmatch/states.py records "
@@ -327,6 +332,14 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         "its kept grants (the largest, up to 40) went to a place there. Smaller grants are not seen. A funder that "
         "serves a region across state lines can be left out of both states.",
         "- A grant in the past does not mean the funder takes applications or serves the whole county.",
+        f"- Choice: thin counties ({n_one:,}). **Recommended:** keep them counted but show them as a separate "
+        "\"thin\" tier everywhere (this report, \"thin\": true in data/county-sources.json.gz, any future screen), "
+        "because they are real in-state grants but not evidence that the funder takes applications. The other choice "
+        "is to drop them from the with-a-source total.",
+        "- Choice: the more-than-half-in-state rule. **Recommended:** keep it, because it stops national funders "
+        "counting as local, although it also drops some regional funders that give across a state line.",
+        "- Choice: a city program counts for its county. **Recommended:** keep it, because the entry names the city "
+        "it serves.",
         "- A place counts only when its name is in exactly one county of the state, by the Census places file. Cities "
         "that cross county lines (New York City, Houston, Chicago and Atlanta among them) therefore place no "
         "foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a leading Mt or Ft, "
@@ -374,7 +387,8 @@ def main() -> None:
     states, days = build(args.export)
     text = report(states, days, date.today())
     payload = {"made": date.today().isoformat(), "types": list(TYPES),
-               "counties": {s: d["counties"] for s, d in states.items()}}
+               "counties": {s: {c: {**row, "thin": True} if c in d["one_grant"] and not {"hud", "programs"} & set(row)
+                                else row for c, row in d["counties"].items()} for s, d in states.items()}}
     raw = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     OUT.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
     DOC.write_text(text, encoding="utf-8", newline="\n")

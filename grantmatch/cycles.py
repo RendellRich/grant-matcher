@@ -72,7 +72,7 @@ BLOCKED_HOSTS = {
     "www.mass.edu": "its terms bar reproducing site content without permission",  # not mass.edu: doe.mass.edu is separate
     "jaxcf.org": "its terms bar reproducing, linking to or using the site commercially without permission",
     "uwwa.org": "its terms prohibit unauthorized reproduction of its content",
-    "highlandsfl.gov": "its terms allow personal, educational or non-commercial use only",
+    "highlandsfl.gov": "its terms restrict reproduction and other use without written permission",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
