@@ -20,6 +20,15 @@
     {"state": "KY", "county": null, "name": "United Way of Central Kentucky", "url": "https://www.uwcky.org/", "why": "Its robots.txt couldn't be read, so what it allows can't be confirmed."},
     {"state": "KY", "county": "Knox", "name": "Cumberland Valley Electric", "url": "https://www.cumberlandvalley.coop/", "why": "Its terms allow viewing and printing pages for personal use."},
     {"state": "LA", "county": "St. Helena", "name": "DEMCO", "url": "https://demco.org/", "why": "Its terms bar robots and data mining, commercial use and deep links."},
-    {"state": "TN", "county": null, "name": "Community Foundation of Middle Tennessee", "url": "https://www.cfmt.org/", "why": "Its terms bar reproducing its content and allow personal, non-commercial use only."}
+    {"state": "TN", "county": null, "name": "Community Foundation of Middle Tennessee", "url": "https://www.cfmt.org/", "why": "Its terms bar reproducing its content and allow personal, non-commercial use only."},
+    {"state": "MO", "county": null, "name": "Community Foundation of the Ozarks", "url": "https://www.cfozarks.org/", "why": "Its terms bar linking to or using the site without written permission."},
+    {"state": "MO", "county": null, "name": "United Way of the Ozarks", "url": "https://uwozarks.com/", "why": "Its robots.txt couldn't be read, so what it allows can't be confirmed."},
+    {"state": "OK", "county": null, "name": "Oklahoma City Community Foundation (Carolyn Watson Rural Oklahoma Community Foundation)", "url": "https://occf.org/", "why": "Its robots.txt keeps ClaudeBot out."},
+    {"state": "TX", "county": null, "name": "South Plains Electric Cooperative", "url": "https://www.spec.coop/", "why": "Its terms bar reusing its content for commercial purposes without written permission."},
+    {"state": "TX", "county": null, "name": "Lower Colorado River Authority", "url": "https://www.lcra.org/", "why": "Its terms bar robots and spiders, and commercial use."},
+    {"state": "TX", "county": null, "name": "Permian Basin Area Foundation", "url": "https://pbaf.org/", "why": "Its privacy policy shows only through a script, so it couldn't be read."},
+    {"state": "TX", "county": "Archer", "name": "Wichita Falls Area Community Foundation", "url": "https://www.wfacf.org/", "why": "Its privacy policy is a PDF that wasn't opened, and its terms links lead nowhere."},
+    {"state": "VA", "county": null, "name": "Community Foundation for a Greater Richmond (River Counties and other affiliates)", "url": "https://cfrichmond.org/", "why": "Its terms bar robots and spiders, and commercial use."},
+    {"state": "VA", "county": null, "name": "Centra community health grants", "url": "https://centrahealth.com/", "why": "Its robots.txt answered 403."}
   ]
 }
