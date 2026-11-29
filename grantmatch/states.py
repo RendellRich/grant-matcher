@@ -80,7 +80,7 @@ STATES: dict[str, dict] = {
            "pages": ["https://apps.fldfs.com/fsaa/catalog.aspx"]},
     "GA": {"status": "html",
            "source": "Georgia Grants Portal (no applications available) and Criminal Justice Coordinating Council pages "
-                     "(no call ahead that a nonprofit can apply to)"},
+                     "(no call ahead that a nonprofit can apply to); a Georgia Humanities program is entered by hand"},
     "HI": {"status": "decide", "source": "HANDS, Hawaii Awards and Notices Data System (undocumented JSON, mostly procurement)"},
     "ID": {"status": "html",
            "source": "Education, Serve Idaho, Health and Welfare, and Parks and Recreation grant pages"},
@@ -103,15 +103,17 @@ STATES: dict[str, dict] = {
            "file": "kentucky", "catalog": "Kentucky, 1 agency", "module": "kentucky", "report": "Kentucky Arts Council",
            "refresh": None, "in_skip_report": False, "pages": ["https://artscouncil.ky.gov/grants/"]},
     "LA": {"status": "blocked",
-           "source": "The arts division's robots.txt disallows ClaudeBot; health, law enforcement, volunteer and parks sites turn scripts away"},
+           "source": "The arts division's robots.txt disallows ClaudeBot; health, law enforcement, volunteer and parks sites "
+                     "turn scripts away; a Louisiana Endowment for the Humanities program is entered by hand"},
     "ME": {"status": "blocked", "source": "maine.gov turns scripts away, robots.txt included"},
     "MD": {"status": "built",
            "source": "Maryland Department of Commerce State Grants table only (a short list, not a statewide list)",
            "file": "maryland", "catalog": "Maryland, short list", "module": "maryland",
            "report": "Maryland Commerce State Grants table", "refresh": None, "in_skip_report": False,
            "who_listed": False, "pages": ["https://business.maryland.gov/nonprofit-opportunities/"]},
-    # mass.gov only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing. doe.mass.edu stays out, and
-    # massculturalcouncil.org, masscec.com and www.mass.edu stay blocked (cycles.BLOCKED_HOSTS).
+    # mass.gov only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing; given again by phone on
+    # 2026-11-28. doe.mass.edu stays out, and massculturalcouncil.org, masscec.com and www.mass.edu stay blocked
+    # (cycles.BLOCKED_HOSTS).
     "MA": {"status": "html",
            "source": "mass.gov call pages and Technology Collaborative pages (calls entered by hand; no list built)"},
     "MI": {"status": "html",
@@ -164,7 +166,8 @@ STATES: dict[str, dict] = {
     "PA": {"status": "decide", "source": "pa.gov Discover State Grants (the site's own search proxy)"},
     "RI": {"status": "blocked", "source": "gn.ecivis.com robots.txt disallows all crawlers"},
     "SC": {"status": "html",
-           "source": "South Carolina Arts Commission grants page (one agency; rolling grants paused)"},
+           "source": "South Carolina Arts Commission grants page (one agency; rolling grants paused; one program entered "
+                     "by hand, no list built)"},
     "SD": {"status": "html",
            "source": "Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov "
                      "disclaimer has no readable text and the Arts Council's robots.txt couldn't be read)"},
@@ -177,10 +180,11 @@ STATES: dict[str, dict] = {
     "UT": {"status": "html",
            "source": "Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found"},
     "VT": {"status": "blocked", "source": "agriculture.vermont.gov (its robots.txt disallows ClaudeBot)"},
-    # The two sources named only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing.
+    # The two sources named only, permission: verbal, by phone to Ren, 2026-11-27, not yet in writing; given again by
+    # phone on 2026-11-28 (docs/virginia-permission-request.md).
     "VA": {"status": "html",
-           "source": "Governor's Office Grants directory (no years, no eligibility) and Criminal Justice Services grants "
-                     "page (no deadline ahead): no call entered"},
+           "source": "Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant "
+                     "pages (every listed deadline has passed): no call entered"},
     "WA": {"status": "built", "source": "FundHubWA (Washington Department of Commerce)", "file": "washington",
            "catalog": "FundHubWA", "module": "washington", "report": "FundHubWA (Washington)", "refresh": "daily",
            "pages": ["https://fundhub.wa.gov/funding/"]},

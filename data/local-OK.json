@@ -1,0 +1,75 @@
+{
+ "about": "Oklahoma grant programs entered by hand from each program's own page: a statewide call a nonprofit can apply to, and community and regional funder grants for the counties each names. Oklahoma has no state catalog here (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "okh-humanities-discussions",
+   "title": "Grants for Humanities Discussions",
+   "agency": "Oklahoma Humanities",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Community conversations, living history, lectures, symposia and reading and discussion programs. Other categories are listed on the grants page.",
+   "who": "501(c)(3) nonprofits, accredited colleges, state and local government agencies and federally recognized tribal governments.",
+   "requires_501c3": null,
+   "application": "Apply through the funder's online grants portal.",
+   "award": "Outright grants up to $10,000.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Not stated on the page.",
+   "url": "https://www.okhumanities.org/grants/grants-for-humanities-discussions",
+   "web": "https://www.okhumanities.org/grants",
+   "source_note": "The pages give no deadline or match; they say guidelines are given inside the application. The page's sidebar marks its Quick Grant and Major Grant information UNAVAILABLE.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "tcec-operation-round-up",
+   "title": "Operation Round Up",
+   "agency": "Tri-County Electric Cooperative Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Beaver",
+    "Cimarron",
+    "Texas"
+   ],
+   "objectives": "Charitable, educational or emergency services work by community organizations.",
+   "who": "Nonprofits, community-based organizations, fire departments and other emergency services, and schools.",
+   "requires_501c3": null,
+   "application": "Apply with the online form. The board meets quarterly.",
+   "award": "Disbursements are limited to $5,000 a year per organization unless the board raises it.",
+   "opens": null,
+   "closes": "2026-12-31",
+   "deadlines": "Quarterly; the fourth-quarter deadline is December 31, 2026.",
+   "url": "https://www.tcec.coop/community/operation-round-up/",
+   "source_note": "The foundation also serves Morton County, Kansas and Sherman County, Texas, not listed here. No 2027 deadlines are posted yet.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "cotton-electric-operation-round-up",
+   "title": "Operation Round Up",
+   "agency": "Cotton Electric Charitable Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Caddo",
+    "Carter",
+    "Comanche",
+    "Cotton",
+    "Grady",
+    "Jefferson",
+    "Stephens",
+    "Tillman"
+   ],
+   "objectives": "Financial help to worthwhile organizations (and individuals) in the cooperative's area.",
+   "who": "Organizations and individuals; school requests need the superintendent's signature.",
+   "requires_501c3": null,
+   "application": "Apply with the organization application. The board reviews quarterly.",
+   "award": "Up to $10,000 a year for an organization.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Reviewed quarterly. Fourth-quarter applications were due November 10, 2026; no later date is stated.",
+   "url": "https://www.cottonelectric.com/grant-applications",
+   "source_note": "The counties are the ones the organization application asks about; the cooperative may not serve all of each. The application downloads weren't opened.",
+   "checked": "2026-11-28"
+  }
+ ]
+}
