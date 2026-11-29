@@ -103,6 +103,7 @@ BLOCKED_HOSTS = {
     "cbtrust.org": "held: its privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
     "foundationhoc.org": "held: its terms and privacy policy show only through a script; only Ren can lift the hold",
     "cfgcr.org": "held: its home page names a privacy policy but links none; only Ren can lift the hold",
+    "frederickcountygives.org": "held: its privacy policy is a PDF that was never requested; only Ren can lift the hold",
     "fcfpartnership.org": "held: its privacy policy is a PDF that wasn't opened; only Ren can lift the hold",
     "safdn.org": "held: its privacy policy shows only through a script; only Ren can lift the hold",
 }
@@ -281,7 +282,7 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
                 "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
                 "www.clcf.net": 10.0, "sussexcountyde.gov": 10.0, "cendelfoundation.org": 3.0, "www.tfec.org": 3.0,
-                "www.frederickcountygives.org": 10.0, "cfnj.org": 10.0}
+                "cfnj.org": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

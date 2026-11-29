@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,907 of 3,134 county entries have at least one local source; 227 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 565 have a grant program entered by hand: 25 with a county government program and 540 with only city, United Way, community foundation or other entries; 31 of the 565 have a call that has opened and has a closing date ahead. The other 2,342 counties with a source have only funders to ask (685 of them private foundations only): that is not an open call. 340 of those 2,342 rest on a single funder of any kind, some of them scholarship or education-only foundations. 195 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,907 of 3,134 county entries have at least one local source; 227 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 564 have a grant program entered by hand: 25 with a county government program and 539 with only city, United Way, community foundation or other entries; 31 of the 564 have a call that has opened and has a closing date ahead. The other 2,343 counties with a source have only funders to ask (685 of them private foundations only): that is not an open call. 340 of those 2,343 rest on a single funder of any kind, some of them scholarship or education-only foundations. 195 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -30,7 +30,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 1 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
 | Maine | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
-| Maryland | present: 4 listed (Maryland, short list) | present: programs 2; counties 2 | present: foundations 15; programs by hand 2 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
+| Maryland | present: 4 listed (Maryland, short list) | present: programs 2; counties 2 | present: foundations 15; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
 | Massachusetts | present: 11 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
 | Michigan | missing | missing | present: foundations 58 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290 |
@@ -86,7 +86,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kentucky | 120 | 98 | 29 | 69 | 25 | 12 | 22 |
 | Louisiana | 64 | 61 | 20 | 41 | 15 | 10 | 3 |
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
-| Maryland | 23 | 23 | 8 | 15 | 2 | 0 | 0 |
+| Maryland | 23 | 23 | 7 | 16 | 2 | 0 | 0 |
 | Massachusetts | 14 | 14 | 0 | 14 | 0 | 0 | 0 |
 | Michigan | 83 | 79 | 0 | 79 | 8 | 4 | 4 |
 | Minnesota | 87 | 84 | 0 | 84 | 22 | 4 | 3 |
@@ -117,7 +117,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,907 | 565 | 2,342 | 685 | 195 | 227 |
+| **All** | 3,134 | 2,907 | 564 | 2,343 | 685 | 195 | 227 |
 
 ## (c) Counties with no local source
 
@@ -365,6 +365,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Kentucky, statewide or regional: [Hayswood Foundation](https://www.hayswood.org/). Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold.
 - Louisiana, St. Helena County: [DEMCO](https://demco.org/). Its terms bar robots and data mining, commercial use and deep links.
 - Maryland, statewide or regional: [Community Foundation of the Eastern Shore](https://cfes.org/). Its terms allow personal, non-commercial use only and bar reproducing its content.
+- Maryland, statewide or regional: [The Community Foundation of Frederick County](https://www.frederickcountygives.org/). Held: its privacy policy page only links a PDF, which was never requested, so the policy was not read.
 - Maryland, statewide or regional: [Chesapeake Bay Trust](https://cbtrust.org/). Held: its privacy policy is a PDF that wasn't opened.
 - Missouri, statewide or regional: [Community Foundation of the Ozarks](https://www.cfozarks.org/). Its terms bar linking to or using the site without written permission.
 - Missouri, statewide or regional: [United Way of the Ozarks](https://uwozarks.com/). Its robots.txt couldn't be read, so what it allows can't be confirmed.

@@ -476,7 +476,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     from grantmatch import cycles, freshness
 
     by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 4, "NJ": 3, "NY": 7, "PA": 5}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 3, "NY": 7, "PA": 5}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}
@@ -493,7 +493,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     delays = {urlparse(r["url"]).hostname: cycles.CRAWL_DELAYS.get(urlparse(r["url"]).hostname) for r in rows}
     assert {h: d for h, d in delays.items() if d} == {
         "sussexcountyde.gov": 10.0, "cendelfoundation.org": 3.0, "www.tfec.org": 3.0,
-        "www.frederickcountygives.org": 10.0, "cfnj.org": 10.0}
+        "cfnj.org": 10.0}
 
 
 def test_every_request_to_arts_ms_gov_waits_its_crawl_delay(monkeypatch):

@@ -200,7 +200,7 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
 
 @pytest.mark.parametrize("host", ["hayswood.org", "gvfoundation.org", "pbaf.org", "wfacf.org", "cfwtx.org",
                                   "kentcountyde.gov", "cbtrust.org", "foundationhoc.org", "cfgcr.org",
-                                  "fcfpartnership.org", "safdn.org"])
+                                  "fcfpartnership.org", "safdn.org", "frederickcountygives.org"])
 def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
     robots(monkeypatch, "")  # fails the test if anything is requested
     for url in (f"https://{host}/grants", f"https://www.{host}/grants"):
