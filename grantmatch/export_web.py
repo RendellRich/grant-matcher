@@ -286,6 +286,13 @@ def has_local(records: list[dict]) -> bool:
     return any(r.get("level") not in (None, "State") for r in records)
 
 
+def is_mixed(records: list[dict]) -> bool:
+    """Whether a hand-kept list holds more than county and city programs (statewide calls, community foundations,
+    regional funders), so the site mustn't call it a county and city list."""
+    return has_local(records) and any(r.get("level") not in ("County", "City", "Children's services council")
+                                      for r in records)
+
+
 def local_only_states() -> list[str]:
     """States with a hand-kept list and no state catalog of their own: no adapter, and not Florida."""
     return [s for s in local_programs.states() if s != "FL" and s not in STATE_PROGRAMS]
@@ -303,8 +310,10 @@ def write_local_only(out: Path, meta: dict, links: dict[str, dict] | None = None
         ids, vecs = program_vectors(records, None)
         write(out, f"programs-{state}", {"fetched_at": newest, "state": state, "records": records}, ids, vecs)
         meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "updated": newest, "local_only": True,
-                                                  "local": has_local(records),
-                                                  "source": f"{'county and city' if has_local(records) else 'state'} programs entered by hand"}
+                                                  "local": has_local(records), "mixed": is_mixed(records),
+                                                  "source": ("programs" if is_mixed(records) else
+                                                             f"{'county and city' if has_local(records) else 'state'} programs")
+                                                            + " entered by hand"}
 
 
 FUNDER_FIELDS = ("id", "name", "level", "kind", "counties", "area", "programs", "home_consortium", "website")
