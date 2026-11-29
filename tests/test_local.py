@@ -220,7 +220,8 @@ def test_places_are_checked_against_the_counties():
     assert problems(area="Dallas", places=["Dallas"]) == ["places: 'Dallas' is not a place in its counties"]
     assert problems(area="x", exclude_places=["Harris"]) == ["exclude_places: 'Harris' is not a place in its counties"]
     assert problems(places=["Houston"]) == ["places needs an area, the words the card uses for them"]
-    assert problems(area="Houston") == ["area is only used with places or exclude_places"]
+    assert problems(area="Houston and the city of Pasadena") == []  # area alone rewords the counties
+    assert problems(area=" ") == ["area must be words"]
     assert "use places or exclude_places, not both" in problems(area="x", places=["Houston"], exclude_places=["Pasadena"])
     assert "places must be a list of place names" in problems(area="x", places="Houston")
     assert "a statewide program has no places" in problems(counties=["Statewide"], area="x", places=["Houston"])
@@ -308,12 +309,12 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
-    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "LA", "MI", "MS", "NC", "ND", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "VA", "VT", "WA")
+    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MI", "MS", "NC", "ND", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "VA", "VT", "WA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert not export_web.is_mixed([{"level": "County"}, {"level": "City"}])
     assert not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
-    assert meta["programs"]["KS"]["source"] == "state programs entered by hand"
+    assert meta["programs"]["CT"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
     assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-28T12:00+00:00"
     payload = json.loads(gzip.decompress((tmp_path / "programs-TX.json.gz").read_bytes()))
@@ -335,8 +336,8 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert not export_web.has_local(export_web.hand_kept("OH"))
-    # King County's programs were removed (docs/policy-scan.md): Washington's one local entry is Gorge's
-    assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) == 1
+    # King County's programs were removed (docs/policy-scan.md): Washington's local entries are Gorge's and batch 10's two
+    assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) == 3
     assert export_web.hand_kept("PR") == [] and "PR" not in local.states()
 
 
@@ -398,8 +399,8 @@ def test_the_kansas_hand_entry_is_loaded_and_watched():
     from grantmatch import freshness
 
     ks = local.load(state="KS")
-    assert [(r["id"], r["closes"]) for r in ks] == [("local-ks-early-childhood-block-grant", "2027-01-08")]
-    assert all(r["level"] == "State" and len(f"fl:{r['id']}") <= 63 for r in ks)
+    assert (ks[0]["id"], ks[0]["closes"]) == ("local-ks-early-childhood-block-grant", "2027-01-08")
+    assert ks[0]["level"] == "State" and all(len(f"fl:{r['id']}") <= 63 for r in ks)
     watched = {(row["list"], row["key"]) for row in freshness.hand_pages(local.LOCAL)}
     assert ("local-KS", "early-childhood-block-grant") in watched
     assert {r["id"] for r in ks} <= set(local.site_targets())
@@ -753,7 +754,7 @@ def test_batch_nine_states_have_a_statewide_program_and_new_gaps_have_a_source_o
     states = ("CT", "NC", "ND", "TN", "UT", "VT", "VA", "WI")
     by_state = {st: local.load(state=st) for st in states}
     assert {st: len(rows) for st, rows in by_state.items()} == {
-        "CT": 3, "NC": 2, "ND": 4, "TN": 5, "UT": 1, "VT": 3, "VA": 6, "WI": 1}
+        "CT": 1, "NC": 2, "ND": 4, "TN": 5, "UT": 1, "VT": 3, "VA": 6, "WI": 1}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -773,6 +774,23 @@ def test_batch_nine_states_have_a_statewide_program_and_new_gaps_have_a_source_o
         named = {c for e in entries for c in e["counties"]}
         noted = {n["county"] for n in notes if n["state"] == st}
         assert counties - named == noted, st
+
+
+def test_batch_ten_county_pass_entries_load_and_virginia_cities_are_not_called_counties():
+    new = {"IA": ["adams-community-foundation", "osceola-community-foundation"],
+           "KS": ["wkcf-community-grant", "harper-ccf-grants", "western-coop-sharing-success"],
+           "MN": ["llec-operation-round-up", "ifound-grants"],
+           "MT": ["wibaux-endowment-foundation", "roosevelt-county-community-foundation",
+                  "treasured-community-foundation", "mcf-anceney-gallatin-valley"],
+           "WA": ["innovia-community-grant", "health-care-foundation-grants"], "CT": ["pct-1772-matching"]}
+    for st, slugs in new.items():
+        ids = {r["id"] for r in local.load(state=st)}
+        assert {local.record_id(s, st) for s in slugs} <= ids, st
+        assert {local.record_id(s, st) for s in slugs} <= set(local.site_targets()), st
+    va = {r["id"]: r["area"] for r in local.load(state="VA")}
+    for slug in ("cfwva-community-wellness", "vee-community-conservation"):
+        words = va[local.record_id(slug, "VA")]
+        assert "Salem counties" not in words and words.endswith("Roanoke and Salem") and "cities of" in words, slug
 
 
 def test_false_501c3_only_where_the_page_says_no_status_is_needed():

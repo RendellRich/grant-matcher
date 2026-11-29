@@ -115,6 +115,20 @@ BLOCKED_HOSTS = {
     "bushfoundation.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
     "ottobremer.org": "held: its terms of use bar robots, copying and deep links; only Ren can lift the hold",
     "utahcf.org": "held: its privacy policy is a PDF that was not read; only Ren can lift the hold",
+    # Batch 10, November 29, 2026 (docs/policy-scan.md): a bar, a policy not read, or a refusal.
+    "cthumanities.org": "held: a policy it gives only as a PDF was not read; only Ren can lift the hold",
+    "cthealth.org": "held: its terms of use bar reproducing or copying its content; only Ren can lift the hold",
+    "ctbarfdn.org": "held: its policy allows personal use only and bars reproducing its materials; only Ren can lift the hold",
+    "southeasternillinois.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "landmarks.org": "held: it names reuse terms that it does not link; only Ren can lift the hold",
+    "danehansenfoundation.org": "held: its robots.txt asks automated visitors to stay out; only Ren can lift the hold",
+    "heartlandcommunityfoundation.org": "held: its privacy policy is a PDF that was not read; only Ren can lift the hold",
+    "gnwkcf.org": "held: a disclosure statement in its legal links is a PDF that was not read; only Ren can lift the hold",
+    "mwenergy.com": "held: its terms allow personal, non-commercial viewing only; only Ren can lift the hold",
+    "swifoundation.org": "held: its terms and privacy pages are loaded by a script, so they were not read; only Ren can lift the hold",
+    "smifoundation.org": "held: its policy allows personal use only and bars reproducing its materials; only Ren can lift the hold",
+    "mvec.net": "held: its terms bar reproducing or distributing its materials; only Ren can lift the hold",
+    "cfsww.org": "held: its privacy statement names terms of use that it does not link; only Ren can lift the hold",
     # Policy scan, November 28, 2026 (docs/policy-scan.md): a policy not read, or read too late.
     "wacf.org": "held: its privacy, terms and cookie policies are PDFs that were not read; only Ren can lift the hold",
     "portal.ct.gov": "held: grant pages were read before one of its linked privacy pages; only Ren can lift the hold",
@@ -413,8 +427,10 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 # Kept host of batch 8 (robots.txt read 2026-11-29), www twin included.
                 "sdhumanities.org": 3.0, "www.sdhumanities.org": 3.0,
                 # Kept hosts of batch 9 (robots.txt read 2026-11-29), www twins included.
-                "cthumanities.org": 10.0, "www.cthumanities.org": 10.0, "wisconsinhumanities.org": 20.0,
-                "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 10.0, "www.sanjuancountyut.gov": 10.0}
+                "wisconsinhumanities.org": 20.0,
+                "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 10.0, "www.sanjuancountyut.gov": 10.0,
+                # Kept host of batch 10 (robots.txt read 2026-11-29), www twin included.
+                "innovia.org": 10.0, "www.innovia.org": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

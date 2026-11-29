@@ -83,6 +83,7 @@
     "Roanoke",
     "Salem"
    ],
+   "area": "Botetourt, Craig, Franklin, Henry, Patrick and Roanoke counties and the cities of Martinsville, Roanoke and Salem",
    "objectives": "Food assistance, affordable housing, homelessness prevention, shelter and basic supplies.",
    "who": "Organizations located in and serving Martinsville, Roanoke, Salem, or Botetourt, Craig, Franklin, Henry, Patrick or Roanoke counties.",
    "requires_501c3": null,
@@ -147,6 +148,7 @@
    "agency": "Virginia Environmental Endowment",
    "level": "Regional funder",
    "counties": ["Craig", "Franklin", "Giles", "Montgomery", "Pittsylvania", "Roanoke", "Salem"],
+   "area": "Craig, Franklin, Giles, Montgomery, Pittsylvania and Roanoke counties and the cities of Roanoke and Salem",
    "objectives": "Water quality, land conservation and environmental literacy in the listed counties and the cities of Salem and Roanoke.",
    "who": "Open to any qualified organization.",
    "requires_501c3": null,

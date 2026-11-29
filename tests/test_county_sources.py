@@ -167,6 +167,15 @@ def test_committed_hand_notes_are_valid_and_current():
         assert not any(n["county"] in e["counties"] for e in cs.hand_entries(n["state"])), n
 
 
+def test_every_county_without_a_source_has_a_written_reason():
+    counties = json.loads(gzip.decompress(cs.OUT.read_bytes()))["counties"]  # the committed county-by-county build
+    empty = {(s, c) for s, rows in counties.items() for c, row in rows.items() if not row}
+    _, notes = cs.hand_notes(json.loads(gzip.decompress((cs.local.LOCAL / "counties.json.gz").read_bytes())))
+    noted = {(n["state"], n["county"]) for n in notes}
+    assert sorted(empty - noted) == [], "no source and no reason"
+    assert sorted(noted - empty) == [], "a reason kept for a county that has a source"
+
+
 def test_a_hand_note_for_an_unknown_county_stops_the_run(tmp_path, monkeypatch):
     (tmp_path / "check-by-hand.json").write_text('{"links": []}', encoding="utf-8")
     (tmp_path / "county-notes.json").write_text(
