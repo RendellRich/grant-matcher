@@ -8,6 +8,7 @@ and only then grant pages. A program can't judge terms as a person does, so this
 is BAR or UNREAD, and after BAR, UNREAD or a refusal nothing more is asked of the host.
 
 Run:  python -m grantmatch.discover --state GA --limit 5 --out build/discover/GA [--census gov_units.zip | --download]
+A run sends at most --max-requests requests, and a --limit over 50 also needs --i-know-this-is-large.
 """
 from __future__ import annotations
 
@@ -32,6 +33,8 @@ from .states import paused_host
 AGENT = "grant-matcher/1.0 (+https://github.com/RendellRich/grant-matcher; discovery check of public grant pages)"
 REFUSED_HOSTS = local.LOCAL / "refused-hosts.json"
 CAP = 8  # requests per host, redirects included, robots.txt not
+MAX_REQUESTS = 400  # requests per run, all hosts together, robots.txt included
+MAX_LIMIT = 50  # a larger --limit has to be said twice
 MIN_DELAY, MAX_DELAY = 2.5, 120.0
 MIN_TEXT = 500  # fewer characters than this is a script shell or a stub
 ROBOTS_AGE = 24 * 3600  # RFC 9309: don't use a cached robots.txt for longer
@@ -162,6 +165,12 @@ SCRIPT_WORDS = re.compile(r"\b(?:privacy|terms|disclaimer|legal|user agreement|c
 NAMED = (("privacy policy", r"privacy (?:policy|statement|notice)", r"privacy|legal|polic"),
          ("terms", r"terms (?:of (?:use|service)|and conditions|& conditions)|conditions of use", r"terms|condition|legal|agreement"),
          ("disclaimer", r"\bdisclaimer\b", r"disclaimer|legal|polic|terms"))
+# A policy page that names one of these needs a read page that covers it: (name, how it is said, what the words or
+# path of that page's link say). Stricter than NAMED: "Legal" or "Policies" alone doesn't cover a terms document.
+OWN_NAMED = (("Terms of Use", r"terms of (?:use|service)|terms (?:and|&) conditions|conditions of use",
+              r"terms|condition|t ?& ?cs"),
+             ("User Agreement", r"user agreement", r"agreement|terms"),
+             ("Acceptable Use", r"acceptable[- ]use", r"acceptable|terms"))
 
 
 class Page(HTMLParser):
@@ -273,9 +282,26 @@ class Stop(Exception):
         self.verdict, self.reason = verdict, reason
 
 
+class OutOfRequests(Exception):
+    """The run's budget is spent. Not a verdict on the host being read."""
+
+
+class Budget:
+    """The requests a whole run may still send. Cached answers cost nothing."""
+
+    def __init__(self, left: int = MAX_REQUESTS):
+        self.left, self.hit = left, False
+
+    def spend(self) -> None:
+        if self.left <= 0:
+            self.hit = True
+            raise OutOfRequests("the run's request budget was reached before this host was finished")
+        self.left -= 1
+
+
 class Host:
-    def __init__(self, site: str, cache: Path, cap: int = CAP):
-        self.site, self.cache, self.cap = site, cache, cap
+    def __init__(self, site: str, cache: Path, cap: int = CAP, budget: Budget | None = None):
+        self.site, self.cache, self.cap, self.budget = site, cache, cap, budget or Budget()
         self.verdict, self.events, self.pages, self.rooted = None, [], 0, set()
         self.delay = max(MIN_DELAY, cycles.CRAWL_DELAYS.get(site, 0), cycles.CRAWL_DELAYS.get("www." + site, 0))
         self.last = None
@@ -287,6 +313,7 @@ class Host:
         if cached:
             got = json.loads(path.read_text(encoding="utf-8"))
         else:
+            self.budget.spend()
             if self.last is not None:
                 time.sleep(max(0.0, self.last + self.delay - time.monotonic()))
             got = {"url": url, "status": 0, "location": "", "type": "", "text": None}
@@ -325,7 +352,7 @@ class Host:
         root = f"{p.scheme}://{p.netloc}"
         if root in self.rooted:
             return
-        why = paused_host(url) or cycles.blocked_by_terms(url)
+        why = paused_host(url) or cycles.blocked_by_terms(url) or cycles.outside_only_under(url)
         if why:
             raise Stop("REFUSED", why)
         target = root + "/robots.txt"
@@ -400,7 +427,7 @@ def key(url: str) -> tuple[str, str, str]:
     return site_of(url), p.path.rstrip("/"), p.query
 
 
-FRAME = re.compile(r"(?is)<(?:iframe|embed|object)\b[^>]*?\b(?:src|data)\s*=\s*[\"']?([^\"'\s>]+)")
+FRAME = re.compile(r"(?is)<(?:iframe|frame|embed|object)\b[^>]*?\b(?:src|data)\s*=\s*[\"']?([^\"'\s>]+)")
 
 
 def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
@@ -421,10 +448,12 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
                 re.search(linked, f"{u} {w}", re.I) for u, w in queue if not u or names_policy(u, w)):
             raise Stop("UNREAD", f"the home page names a {name} it doesn't link")
     shared = set(text.split(". "))
+    links, read_keys, mentions = [], set(), {}  # mentions: (OWN_NAMED name, what covers it) -> the first page saying it
     while queue:
         link, words = queue.pop(0)
         if not link:
             raise Stop("UNREAD", f'a policy opens only by script ("{words[:60]}")')
+        links.append((link, words))  # kept even when already read: its words may be what covers a mention
         if key(link) in done:
             continue
         if grantish(link, words):
@@ -434,11 +463,15 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
         done.add(key(link))
         final, body, page, text = read(host, link, "policy")
         done.add(key(final))
+        read_keys |= {key(link), key(final)}
         own = ". ".join(s for s in text.split(". ") if s not in shared)  # without the menus and footer
         if len(own) < MIN_TEXT or re.search(r"not found|\b404\b", page.title, re.I):
             raise Stop("UNREAD", f"the policy page is script-only, near-empty or missing: {final}")
         if why := defers(own):
             raise Stop("UNREAD", f"it defers to another policy ({final}): {why}")
+        for name, said, covers in OWN_NAMED:
+            if re.search(said, own, re.I):
+                mentions.setdefault((name, covers), final)
         for _, href, said in page.links:
             target = clean(urljoin(urljoin(final, page.base), href)) if href else None
             if target and key(target) not in carried and (
@@ -449,13 +482,20 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
             raise Stop("UNREAD", f"the policy page holds a frame or embedded file that wasn't read: {final}")
         read_urls.append(final)
         queue += policy_links(page, final, in_page_ok=True)
+    # Checked once every link is read: a later page may be the one that covers an earlier page's mention.
+    covering = [f"{words} {urlparse(u).path}" for u, words in links if key(u) in read_keys]
+    covering += [urlparse(u).path for u in read_urls]
+    for (name, covers), where in mentions.items():
+        if not any(re.search(covers, c, re.I) for c in covering):
+            raise Stop("UNREAD", f"a policy page names a {name} that no link read covers: {where}")
     return home, raw, read_urls, done
 
 
-def visit(seed: dict, cache: Path, today: date, cap: int = CAP, note=lambda result: None) -> tuple[dict, list[dict]]:
+def visit(seed: dict, cache: Path, today: date, cap: int = CAP, note=lambda result: None,
+          budget: Budget | None = None) -> tuple[dict, list[dict]]:
     """(what happened at one host, its candidate grant pages). `note` gets the record as soon as there is a verdict,
-    before any grant page is asked for."""
-    host = Host(seed["site"], cache, cap)
+    before any grant page is asked for. If the run's budget ends first, the verdict is STOPPED."""
+    host = Host(seed["site"], cache, cap, budget)
     found, urls, reason = [], [], ""
     result = {"state": seed["state"], "host": seed["site"], "seed": seed["url"], "counties": seed["counties"],
               "kinds": seed["kinds"], "verdict": None, "reason": "", "policy_urls": [], "delay": host.delay,
@@ -498,6 +538,8 @@ def visit(seed: dict, cache: Path, today: date, cap: int = CAP, note=lambda resu
                               "found": cycles.classify(text, today), "verdict": host.verdict, "policy_urls": urls})
     except Stop as e:
         host.verdict, reason, found = e.verdict, e.reason, []
+    except OutOfRequests as e:  # a verdict already reached stands, with what was found; the host is not turned down
+        host.verdict, reason = host.verdict or "STOPPED", str(e)
     except Exception as e:  # one odd page never stops the run or loses the host's record
         host.verdict, reason, found = "UNREAD", f"{type(e).__name__}: {e}", []
     result.update(verdict=host.verdict, reason=reason, policy_urls=urls, delay=host.delay)
@@ -517,7 +559,7 @@ def skip_reason(url: str, by_hand: set[str]) -> str | None:
     if cycles.SKIP_LINK.search(url) or host in PLATFORMS:
         return "a file or a page on another company's platform"
     for address in (f"https://{host}/", f"https://www.{host}/"):
-        if why := paused_host(address) or cycles.blocked_by_terms(address):
+        if why := paused_host(address) or cycles.blocked_by_terms(address) or cycles.outside_only_under(address):
             return why
     if any(host == h or host.endswith("." + h) for h in by_hand):
         return "listed in data/check-by-hand.json"
@@ -554,8 +596,10 @@ def seeds(state: str, gaps: set[str], places: funders.Places, units: list[dict],
     return [{**s, "counties": sorted(s["counties"]), "kinds": sorted(s["kinds"])} for _, s in sorted(out.items())]
 
 
-def run(found_seeds: list[dict], limit: int, out: Path, today: date) -> tuple[list[dict], list[dict], list[dict]]:
+def run(found_seeds: list[dict], limit: int, out: Path, today: date, max_requests: int = MAX_REQUESTS,
+        cache: Path | None = None) -> tuple[list[dict], list[dict], list[dict]]:
     """Visits up to `limit` hosts, rewriting the three files after each. Returns (visited, candidates, refused)."""
+    budget, cache = Budget(max_requests), cache or out / "cache"
     out.mkdir(parents=True, exist_ok=True)
     by_hand = check_by_hand()
 
@@ -586,15 +630,19 @@ def run(found_seeds: list[dict], limit: int, out: Path, today: date) -> tuple[li
             refused.append({"state": seed["state"], "host": seed["site"], "url": seed["url"],
                             "counties": seed["counties"], "verdict": "SKIPPED", "reason": why})
         elif len(visited) < limit:
-            result, found = visit(seed, out / "cache", today, note=note)
+            result, found = visit(seed, cache, today, note=note, budget=budget)
             if not visited or visited[-1] is not result:  # no verdict was reached, so note() never ran
                 visited.append(result)
             candidates += found
-            if result["verdict"] not in ALLOW:
+            if result["verdict"] not in (*ALLOW, "STOPPED"):
                 refused.append({"state": seed["state"], "host": seed["site"], "url": seed["url"],
                                 "counties": seed["counties"], "verdict": result["verdict"], "reason": result["reason"]})
             print(f"{seed['site']}: {result['verdict']} {result['reason'][:160]}", flush=True)
             write()
+            if budget.hit:
+                print(f"STOPPED: the run reached its budget of {max_requests} requests (--max-requests). "
+                      "The remaining seeds were not asked.", flush=True)
+                break
     write()
     return visited, candidates, refused
 
@@ -612,16 +660,22 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--state", required=True)
     ap.add_argument("--limit", type=int, required=True, help="visit at most this many hosts")
+    ap.add_argument("--max-requests", type=int, default=MAX_REQUESTS,
+                    help=f"stop the run after this many uncached requests (default {MAX_REQUESTS})")
+    ap.add_argument("--i-know-this-is-large", action="store_true", help=f"allow a --limit above {MAX_LIMIT}")
+    ap.add_argument("--cache", type=Path, help="a cache folder to share between runs (default: cache/ in --out)")
     ap.add_argument("--out", type=Path, required=True, help="a folder for candidates, refusals, evidence and cache")
     ap.add_argument("--census", type=Path, help="a saved copy of the Census Government Units zip")
     ap.add_argument("--download", action="store_true", help="download that zip into --out")
     ap.add_argument("--persist-refusals", action="store_true",
                     help="add the hosts this folder turned down to data/refused-hosts.json")
     args = ap.parse_args(argv)
-    if args.limit < 1:
-        ap.error("--limit must be at least 1")
-    if args.out.resolve().is_relative_to(local.LOCAL.resolve()):
-        ap.error("--out may not be inside data/: candidates are not data")
+    if args.limit < 1 or args.max_requests < 1:
+        ap.error("--limit and --max-requests must be at least 1")
+    if args.limit > MAX_LIMIT and not args.i_know_this_is_large:
+        ap.error(f"--limit above {MAX_LIMIT} needs --i-know-this-is-large")
+    if any(p and p.resolve().is_relative_to(local.LOCAL.resolve()) for p in (args.out, args.cache)):
+        ap.error("--out and --cache may not be inside data/: candidates are not data")
     state = args.state.upper()
     census = args.census
     if args.download and not census:
@@ -638,7 +692,7 @@ def main(argv: list[str] | None = None) -> None:
     if not raw:
         raise SystemExit(f"no community foundation file for {state}")
     found = seeds(state, gaps, funders.Places(counties), units, json.loads(gzip.decompress(raw))["foundations"])
-    visited, candidates, refused = run(found, args.limit, args.out, date.today())
+    visited, candidates, refused = run(found, args.limit, args.out, date.today(), args.max_requests, args.cache)
     if args.persist_refusals:
         persist(refused, date.today())
     tally: dict[str, int] = {}
