@@ -28,10 +28,23 @@ def glued(website) -> bool:
     return value.startswith("http") and "://" not in value
 
 
-def website_problem(raw) -> str:
+def at_dropped(email) -> set[str]:
+    """Each address in the field with its "@" taken out. No "@", or nothing before it (a bare domain), gives none."""
+    found = re.findall(r"""[^\s;,<>()":@]+@[^\s;,<>()"'@/:]+\.[a-z]{2,}""", present(email).lower())
+    return {address.replace("@", "").replace("'", "") for address in found}
+
+
+def record_website_problem(rec: dict) -> str:
+    """website_problem for one foundation record, read against the email address the same record gives."""
+    apply = rec.get("apply") if isinstance(rec.get("apply"), dict) else {}
+    return website_problem(rec.get("website"), apply.get("email"))
+
+
+def website_problem(raw, email="") -> str:
     """Why no real website can be read from a return's website value, or "" when one can (or the field is empty).
     A mistyped scheme ("https//", "https/", "s://", "httpwww.", backslashes), a space typed inside the address or
-    words around it don't count against it: the address is there. Any email address in the value does."""
+    words around it don't count against it: the address is there. Any email address in the value does, and so does
+    the given email typed with its "@" lost, which no rule on the value alone can tell from a host."""
     text = present(raw).lower().replace("\\", "/")
     text = re.sub(r"\bwww\.\s+", "www.", text)  # "www. name. org": spaces typed inside the address
     text = re.sub(r"\s*\.\s*(?=(?:com|org|net|edu|gov|us)(?![a-z]))", ".", text)
@@ -43,7 +56,9 @@ def website_problem(raw) -> str:
     bare = [re.sub(scheme + r"|^https?(?=www\.)", "", w) for w in words]
     # the whole value too: spaces can split an address
     names = [b.split("/")[0] for b in [*bare, re.sub(scheme, "", whole)]]
-    if any(re.search(r".@.", n) or MAILBOX.search(n.removeprefix("www.")) for n in names):
+    lost = at_dropped(email)
+    if any(re.search(r".@.", n) or MAILBOX.search(n.removeprefix("www.")) or
+           lost & {n.strip(".:"), n.strip(".:").removeprefix("www.")} for n in names):
         return "email address"
     if whole in GLUED:
         return "not a host name"

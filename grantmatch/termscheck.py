@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from . import cycles, discover, local
-from .display import GLUED, HOSTNAME, MAILBOX, glued
+from .display import GLUED, HOSTNAME, MAILBOX, glued, record_website_problem
 
 DOCS = local.LOCAL.parent / "docs"
 LIST = DOCS / "terms-check-hosts.csv"
@@ -84,7 +84,8 @@ def build_list(export: Path) -> tuple[list[tuple[str, str]], Counter]:
                    "check-by-hand.json" if why.startswith("listed in") else
                    "paused" if why.startswith("reading ") else "blocked or partly read"] += 1
         elif (not HOSTNAME.match(site) or junk(site) or site in GLUED or MAILBOX.search(site)
-              or all(glued(r["website"]) for r in recs)):
+              or all(glued(r["website"]) for r in recs)
+              or any(record_website_problem(r) == "email address" for r in recs)):  # a lost "@": never asked
             counts["not a host name"] += 1
         elif any(site == r or site.endswith("." + r) for r in REFERENCE):
             counts["reference site"] += 1

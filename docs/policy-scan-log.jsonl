@@ -4846,7 +4846,6 @@
 {"host": "joannafoundation.org", "time": "2026-11-29T16:47:40", "status": 200, "path": "/"}
 {"host": "josephdurdafoundation.org", "time": "2026-11-29T16:47:40", "status": 200, "path": "/"}
 {"host": "jpff-ky.org", "time": "2026-11-29T16:47:40", "status": "SSLError", "path": "/robots.txt"}
-{"host": "jplutzikpgfdn.com", "time": "2026-11-29T16:47:40", "status": "ConnectionError", "path": "/robots.txt"}
 {"host": "www.jfedgmw.org", "time": "2026-11-29T16:47:40", "status": 200, "path": "/"}
 {"host": "jewishatlanta.org", "time": "2026-11-29T16:47:41", "status": 200, "path": "/terms-of-use/"}
 {"host": "johnstitesjazzawards.org", "time": "2026-11-29T16:47:41", "status": 301, "path": "/"}
@@ -22606,7 +22605,6 @@
 {"host": "implu.com", "time": "2026-11-29T18:02:36", "status": "SSLError", "path": "/robots.txt"}
 {"host": "jabalyfoundation.org", "time": "2026-11-29T18:02:36", "status": "ConnectionError", "path": "/robots.txt"}
 {"host": "jlasfoundation.com", "time": "2026-11-29T18:02:36", "status": "ConnectionError", "path": "/robots.txt"}
-{"host": "jplutzikpgfdn.com", "time": "2026-11-29T18:02:36", "status": "ConnectionError", "path": "/robots.txt"}
 {"host": "kaiserfoundationinc.com", "time": "2026-11-29T18:02:36", "status": "ConnectionError", "path": "/robots.txt"}
 {"host": "janesvillefoundation.org", "time": "2026-11-29T18:02:37", "status": "SSLError", "path": "/robots.txt"}
 {"host": "jpff-ky.org", "time": "2026-11-29T18:02:37", "status": "SSLError", "path": "/robots.txt"}

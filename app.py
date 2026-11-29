@@ -15,7 +15,7 @@ import os
 
 from grantmatch import embed
 from grantmatch.display import (STATE_NAMES, STATES, assistance_label, bracket_caps, format_address, plural,
-                                present, shouting as _shouting, tidy_name, tidy_text, website_problem)
+                                present, record_website_problem, shouting as _shouting, tidy_name, tidy_text)
 from grantmatch import ui_workspace as uiw
 from grantmatch import workspace as wsp
 from grantmatch.store import GitHubStore, LocalStore, StoreError
@@ -284,7 +284,7 @@ def load_foundations(state: str):
         payload = json.loads(gzip.decompress(raw))
         for rec in payload["foundations"]:
             rec.setdefault("kind", "Private foundation")
-            if website_problem(rec.get("website")):  # as the web export: never shown or downloaded
+            if record_website_problem(rec):  # as the web export: never shown or downloaded
                 rec["website"] = ""
         records += payload["foundations"]
         stamp = stamp or payload.get("fetched_at", "")
