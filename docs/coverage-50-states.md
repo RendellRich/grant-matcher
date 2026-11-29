@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-29; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,891 of 3,134 county entries have at least one local source; 243 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 486 have a grant program entered by hand: 20 with a county government program and 466 with only city, United Way, community foundation or other entries; 25 of the 486 have a call that has opened and has a closing date ahead. The other 2,405 counties with a source have only funders to ask (715 of them private foundations only): that is not an open call. 359 of those 2,405 rest on a single funder of any kind, some of them scholarship or education-only foundations. 203 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,891 of 3,134 county entries have at least one local source; 243 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 489 have a grant program entered by hand: 20 with a county government program and 469 with only city, United Way, community foundation or other entries; 25 of the 489 have a call that has opened and has a closing date ahead. The other 2,402 counties with a source have only funders to ask (715 of them private foundations only): that is not an open call. 359 of those 2,402 rest on a single funder of any kind, some of them scholarship or education-only foundations. 203 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -29,10 +29,10 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kansas | present: 1 by hand | missing | present: foundations 32 | present: HUD-funded governments 9; public foundations and United Ways 39; private foundations 302 |
 | Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 1 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
-| Maine | present: 1 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
+| Maine | present: 2 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
 | Maryland | present: 4 listed (Maryland, short list) | present: programs 2; counties 2 | present: foundations 15; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
 | Massachusetts | present: 11 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
-| Michigan | present: 1 by hand | missing | present: foundations 58; programs by hand 3 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453; other programs by hand 1 |
+| Michigan | present: 1 by hand | missing | present: foundations 58; programs by hand 5 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453; other programs by hand 1 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290 |
 | Mississippi | present: 3 by hand | missing | present: foundations 7; programs by hand 5 | present: HUD-funded governments 6; public foundations and United Ways 12; private foundations 69 |
 | Missouri | present: 8 listed (Missouri, 3 agencies) | missing | present: foundations 16 | present: HUD-funded governments 16; public foundations and United Ways 45; private foundations 307 |
@@ -88,7 +88,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
 | Maryland | 23 | 23 | 7 | 16 | 2 | 0 | 0 |
 | Massachusetts | 14 | 14 | 0 | 14 | 0 | 0 | 0 |
-| Michigan | 83 | 82 | 12 | 70 | 5 | 2 | 1 |
+| Michigan | 83 | 82 | 15 | 67 | 5 | 2 | 1 |
 | Minnesota | 87 | 84 | 0 | 84 | 22 | 4 | 3 |
 | Mississippi | 82 | 76 | 43 | 33 | 8 | 6 | 6 |
 | Missouri | 114 | 95 | 0 | 95 | 51 | 16 | 19 |
@@ -117,7 +117,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,891 | 486 | 2,405 | 715 | 203 | 243 |
+| **All** | 3,134 | 2,891 | 489 | 2,402 | 715 | 203 | 243 |
 
 ## (c) Counties with no local source
 
@@ -260,17 +260,17 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Missouri, Worth (checked 2026-11-28): The Community Foundation of Northwest Missouri's pages read speak of 18 counties without naming them. No other funder page naming this county was read, and its county government was not researched.
 - Missouri, Wright (checked 2026-11-28): The Community Foundation of the Ozarks' terms bar linking to or using its site, so none of its affiliates was read. A search linked this county to the United Way of the Ozarks, whose robots.txt couldn't be read. No other funder page naming this county was read, and its county government was not researched.
 - Nebraska, Banner (checked 2026-11-29): The Oregon Trail Community Foundation takes grant requests, but its pages read name no counties. Its county government was not researched.
-- Nebraska, Blaine (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
-- Nebraska, Boyd (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
-- Nebraska, Butler (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
-- Nebraska, Franklin (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
-- Nebraska, Gosper (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
-- Nebraska, Grant (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Blaine (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Boyd (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Butler (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Franklin (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Gosper (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Grant (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
 - Nebraska, Keya Paha (checked 2026-11-29): A community fund page found by search is on a site held under the Nebraska Public Power District's terms. No other funder page naming this county was read, and its county government was not researched.
-- Nebraska, Loup (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Loup (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
 - Nebraska, McPherson (checked 2026-11-29): The Mid-Nebraska Community Foundation, found by search, has a robots.txt that asks automated visitors to stay out. No other funder page naming this county was read, and its county government was not researched.
-- Nebraska, Pierce (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
-- Nebraska, Wheeler (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation, which runs local funds, is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Pierce (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
+- Nebraska, Wheeler (checked 2026-11-29): Searches found no funder grant page naming this county that could be read: the Nebraska Community Foundation is held (it links a privacy policy that is a PDF). Its county government was not researched.
 - Nevada, Esmeralda (checked 2026-11-29): United Way of Southern Nevada, found by search, is held (its privacy notice names terms and conditions it doesn't link). No other funder page naming this county was read, and its county government was not researched.
 - Nevada, Lander (checked 2026-11-29): The county government's home page links no grant or donation program for outside groups, and searches found no funder grant page naming this county that was read.
 - Nevada, Lincoln (checked 2026-11-29): The county government's site is held: its privacy policy and terms of service links answer 404. United Way of Southern Nevada is held too. No other funder page naming this county was read.
@@ -357,7 +357,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (29): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (1 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (29): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 

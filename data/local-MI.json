@@ -116,6 +116,56 @@
    "url": "https://www.cloverland.com/community-news/outreach/cloverland-cares/",
    "source_note": "Only for food banks and meal programs, not a general grant.",
    "checked": "2026-11-29"
+  },
+  {
+   "slug": "iccf-community-improvement",
+   "title": "Community Improvement Grants",
+   "agency": "Iosco County Community Foundation (an affiliate of the Community Foundation for Northeast Michigan)",
+   "level": "Community foundation",
+   "counties": [
+    "Iosco"
+   ],
+   "objectives": "Programs serving Iosco County.",
+   "who": "Not stated on the page.",
+   "requires_501c3": null,
+   "application": "See the foundation's grants pages.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-05-01",
+   "deadlines": "Due May 1 (year not stated on the page).",
+   "url": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "Only the deadlines page was read for this affiliate.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "sacf-community-impact",
+   "title": "Community Impact Grants",
+   "agency": "Straits Area Community Foundation (an affiliate of the Community Foundation for Northeast Michigan)",
+   "level": "Community foundation",
+   "counties": [
+    "Cheboygan",
+    "Emmet"
+   ],
+   "area": "Cheboygan County and Mackinaw City",
+   "places": [
+    "Cheboygan County",
+    "Cheboygan",
+    "Indian River",
+    "Mackinaw City",
+    "Tower",
+    "Wolverine"
+   ],
+   "objectives": "Programs serving Cheboygan County and Mackinaw City.",
+   "who": "Not stated on the page.",
+   "requires_501c3": null,
+   "application": "See the foundation's grants pages.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-06-01",
+   "deadlines": "Due June 1 (year not stated on the page).",
+   "url": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "Only the deadlines page was read for this affiliate.",
+   "checked": "2026-11-29"
   }
  ]
 }

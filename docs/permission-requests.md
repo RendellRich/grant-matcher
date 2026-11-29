@@ -142,7 +142,7 @@ Alaska, Arizona, Colorado, Hawaii and Idaho ([policy-scan.md](policy-scan.md), "
 | skagway.org (Municipality of Skagway) | It answered this project's crawler with 403 | Community funding grant pages | not recorded |
 | wrangell.com (City and Borough of Wrangell) | Its robots.txt could not be read | Any community or nonprofit funding page | not recorded |
 | lapaz.gov (La Paz County government) | Its program page was read before the legal notices page it links, so it is held | Community Partners Funding Program page | not recorded |
-| indianahumanities.org (Indiana Humanities) | Its privacy policy link goes nowhere, so it was not read, so it is held | its grant pages | not recorded |
+| indianahumanities.org (Indiana Humanities) | Its privacy policy link goes nowhere: the policy was not read and the site is held | its grant pages | not recorded |
 | lillyendowment.org (Lilly Endowment) | Its terms bar compiling its content into a database, commercial use and deep links, so it is held | its grant pages | not recorded |
 | indianalandmarks.org (Indiana Landmarks) | Its terms allow personal use only and bar bulk or commercial reproduction, so it is held | its grant pages | not recorded |
 | midnebfoundation.org (Mid-Nebraska Community Foundation) | Its robots.txt asks automated visitors to stay out, so it is held | its grant pages | not recorded |

@@ -11,7 +11,7 @@
    ],
    "objectives": "Public humanities projects in Nebraska or of direct significance to the state, free or with a nominal fee.",
    "who": "Nonprofits under the State of Nebraska and the IRS with 501(c)(3) or other 501(c) status, and federal, state, county, local and Tribal government entities, including public schools and libraries.",
-   "requires_501c3": false,
+   "requires_501c3": null,
    "application": "Apply online from the grant requirements page; applications are due by 11:59 p.m.",
    "award": "Mini grants up to $2,000; major grants over $2,000, with no maximum (typically $10,000 or less).",
    "match": "1:1 in cash or in-kind",
