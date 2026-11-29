@@ -317,8 +317,8 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         f"Each of these shares one entry with a city or county of the same name, so the two can't be told apart "
         f"here and what is counted may belong to only one of them: {shared}.", "",
         "## (d) States without state-level coverage", "",
-        f"{len(lacking)} of {len(states)} hold no statewide grant program. Reasons are from grantmatch/states.py:", "",
-        *lacking, "",
+        *([f"{len(lacking)} of {len(states)} hold no statewide grant program. Reasons are from grantmatch/states.py:",
+           "", *lacking, ""] if lacking else [f"All {len(states)} hold at least one statewide grant program.", ""]),
         f"Counted as present but partial, not a statewide list ({len(partial)}): {', '.join(partial)}. Other lists "
         "may be incomplete too; see [state-coverage.md](state-coverage.md).", "",
         "## (e) Method and limits", "",

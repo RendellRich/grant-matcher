@@ -66,7 +66,7 @@ One file per state, `data/local-<ST>.json`: `{"about": "...", "programs": [...]}
 | `by_invitation` | no | `true` when only invited or earlier recipients may apply. "Can we apply?" shows it as something to check; no score change |
 | `deadlines` | no | A sentence that replaces the one made from `opens` and `closes` |
 | `contact`, `subjects`, `web` | no | `web` is a second page, usually an HTML page beside a PDF |
-| `area` | with `places` or `exclude_places` | The words the card uses, for example "Houston" or "suburban Cook County" |
+| `area` | with `places` or `exclude_places` | The words the card uses, for example "Houston" or "suburban Cook County". May be given alone to reword the counties, for example where one is an independent city |
 | `places` | no | The only places served, replacing the county-wide list: a city program, or part of a county. Each must be a county in `counties`, "<county> County", a Census place in them, or a New York City borough name |
 | `exclude_places` | no | Places in those counties that are not served, for example Chicago in a suburban Cook County program. Not with `places` |
 | `source_note` | no | Something the page gets wrong or leaves unclear; shown on the card as "Note" |
@@ -180,6 +180,7 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Arkansas | 3 | 0 | 3 | 12 counties |
 | California | 5 | 0 | 5 | Los Angeles 2, Alameda 1, Sacramento 1, San Bernardino 1 |
 | Colorado | 3 | 1 | 2 | 11 counties |
+| Connecticut | 1 | 1 | 0 | none |
 | Delaware | 5 | 2 | 3 | Sussex 2, Kent 1 |
 | Florida | 39 | 5 | 34 | 27 counties |
 | Georgia | 7 | 1 | 6 | 54 counties |
@@ -187,22 +188,25 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Idaho | 2 | 1 | 1 | Benewah 1, Bonner 1, Kootenai 1 |
 | Illinois | 12 | 9 | 3 | Cook 3 |
 | Indiana | 1 | 1 | 0 | none |
-| Iowa | 3 | 3 | 0 | none |
-| Kansas | 1 | 1 | 0 | none |
+| Iowa | 5 | 3 | 2 | Adams 1, Osceola 1 |
+| Kansas | 4 | 1 | 3 | 29 counties |
 | Kentucky | 5 | 0 | 5 | 29 counties |
 | Louisiana | 3 | 1 | 2 | 20 counties |
 | Maine | 2 | 2 | 0 | none |
 | Maryland | 3 | 0 | 3 | Anne Arundel 1, Caroline 1, Dorchester 1, Kent 1, Queen Anne's 1, Talbot 1, Washington 1 |
 | Massachusetts | 11 | 11 | 0 | none |
 | Michigan | 7 | 1 | 6 | 15 counties |
+| Minnesota | 2 | 0 | 2 | 16 counties |
 | Mississippi | 8 | 3 | 5 | 43 counties |
+| Montana | 4 | 0 | 4 | Gallatin 1, Madison 1, Meagher 1, Park 1, Roosevelt 1, Treasure 1, Wibaux 1 |
 | Nebraska | 1 | 1 | 0 | none |
 | Nevada | 2 | 1 | 1 | Eureka 1 |
 | New Hampshire | 2 | 2 | 0 | none |
 | New Jersey | 3 | 0 | 3 | 14 counties |
 | New Mexico | 2 | 1 | 1 | Colfax 1, Guadalupe 1, Harding 1, Mora 1, Quay 1, San Miguel 1, Union 1 |
 | New York | 6 | 0 | 6 | 17 counties |
-| North Carolina | 1 | 0 | 1 | 41 counties |
+| North Carolina | 2 | 1 | 1 | 41 counties |
+| North Dakota | 4 | 1 | 3 | 17 counties |
 | Ohio | 1 | 1 | 0 | none |
 | Oklahoma | 3 | 1 | 2 | 11 counties |
 | Oregon | 2 | 1 | 1 | Gilliam 1, Hood River 1, Sherman 1, Wasco 1 |
@@ -210,15 +214,18 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | Rhode Island | 3 | 3 | 0 | none |
 | South Carolina | 3 | 1 | 2 | Beaufort 1, Cherokee 1, Colleton 1, Hampton 1, Jasper 1, Spartanburg 1, Union 1 |
 | South Dakota | 8 | 1 | 7 | 13 counties |
-| Tennessee | 4 | 0 | 4 | 31 counties |
+| Tennessee | 5 | 1 | 4 | 31 counties |
 | Texas | 11 | 1 | 10 | 48 counties |
-| Virginia | 4 | 0 | 4 | 40 counties |
-| Washington | 2 | 1 | 1 | Klickitat 1, Skamania 1 |
+| Utah | 1 | 1 | 0 | none |
+| Vermont | 3 | 2 | 1 | Caledonia 1, Essex 1, Orleans 1 |
+| Virginia | 6 | 1 | 5 | 43 counties |
+| Washington | 4 | 1 | 3 | 14 counties |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
+| Wisconsin | 1 | 1 | 0 | none |
 
-Hawaii, Indiana, Iowa, Kansas, Maine, Massachusetts, Nebraska, New Hampshire, Ohio and Rhode Island have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
+Connecticut, Hawaii, Indiana, Maine, Massachusetts, Nebraska, New Hampshire, Ohio, Rhode Island, Utah and Wisconsin have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. Since batch 7, Michigan's and Nevada's lists, and Indiana's (one private foundation's statewide program), get the same tab and note, and Maine's (two state calls) and Nebraska's (one) get Kansas's. North Carolina's, Virginia's and, since November 29, Tennessee's lists get the same tab and note. Tennessee's holds community foundation and regional funder programs only. Since the November 28 policy scan neither North Carolina nor Virginia has held a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Since batch 8, the lists of New Hampshire, New Mexico, Oregon, Rhode Island, South Dakota and Washington get that tab and note too. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, Maryland, New Jersey, New York, West Virginia and the others) joins that state's tab. A list with county and city programs only, in a state with no catalog, gets the tab "<state> local programs" and a note saying so; since batch 6 no state is in that case. Massachusetts has no state catalog either: its tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list (Connecticut's, Utah's and Wisconsin's are the same). Since batch 10 Kansas holds local programs too and gets the state or local tab and note below. Alabama, Alaska, Arizona, Colorado, Delaware, Georgia, Idaho, Louisiana, Mississippi, Oklahoma, Pennsylvania, South Carolina and Texas have no state catalog and hold both statewide and local programs (Hawaii, with one statewide foundation program, gets the same tab and note): their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. Since batch 7, Michigan's and Nevada's lists, and Indiana's (one private foundation's statewide program), get the same tab and note, and Maine's (two state calls) and Nebraska's (one) get Massachusetts's. North Carolina's, North Dakota's, Tennessee's, Vermont's and Virginia's lists hold statewide and local programs and get the same tab and note. Since batch 8, the lists of New Hampshire, New Mexico, Oregon, Rhode Island, South Dakota and Washington get that tab and note too. Iowa, Illinois and Ohio lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -637,5 +644,109 @@ The next batch of the 50-state job: one statewide program for each of the five s
 - Website check (Wednesdays): 18 more entry pages (16 addresses), each with at most one grants page it links to on the same site, plus robots.txt.
 - Freshness check (with the page watch): the 16 pages join its link pool; its cap of 150 pages a run is unchanged.
 - `cycles.CRAWL_DELAYS` holds the 3 second delay sdhumanities.org asks (bare and www names). No host with an entry asks a delay.
+
+**Not checked:** guideline, application, form and other linked documents, so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
+
+## Connecticut, North Carolina, North Dakota, Tennessee, Utah, Vermont, Virginia and Wisconsin, November 29, 2026
+
+These were the last states with no statewide program. (Batch 10 held CT Humanities and removed the three Connecticut entries; see below.) 16 entries, 11 of them statewide: Connecticut 3, North Carolina 1, North Dakota 4, Tennessee 1, Utah 1, Vermont 3, Virginia 2 and Wisconsin 1, in five new files and three older ones. Every state and DC now has at least one statewide source ([coverage-50-states.md](coverage-50-states.md), section (d)); many are partial or narrow. Of North Dakota's 12 counties with no source or reason, 5 got a source (Grant, Griggs, Logan, McIntosh, Towner) and 7 a note. Utah's 3 (Beaver, Piute, San Juan) got a note. Vermont's one (Essex) got a source. The county notes of North Carolina (1), Tennessee (10) and Virginia (7) stay as they were: no funder page read in this batch names those counties as an area served.
+
+**Judgment calls.**
+
+- **Tennessee's statewide entry is narrow and closed.** The Tennessee Bar Foundation's IOLTA grants fund law-related work only, and the 2027 cycle closed September 17, 2026. **Recommended:** keep it as between rounds, because the page shows yearly cycles and no broader statewide source that could be read was found. The other choice is a check-by-hand link only, leaving Tennessee with no statewide entry.
+- **North Carolina's statewide entry** is the Women's Fund of North Carolina (2026 round closed). Its page says any county in the foundation's network and lists none. **Recommended:** list it statewide with that caveat in `source_note`. The other choice is no statewide entry until the network's counties are confirmed.
+- **Utah's Oral History Grants page does not say who may apply.** **Recommended:** enter it with "Not stated on the page" and a note to check, because it is a project grant, not a fellowship, and Utah Humanities' program grants and sponsorships are paused. The other choice is to wait until a person reads the guidelines, leaving Utah with no statewide entry.
+- **Utah's date.** The winter draft was due November 1 and the final is due December 1. **Recommended:** show February 1, 2027, the next draft date, so a round that needs a passed draft is not shown as open. The other choice is December 1.
+- **Leach Foundation (North Dakota)** gives a significant share to Bismarck-Mandan and western North Dakota. **Recommended:** statewide with the caveat. The other choice is a county entry, but the page names no county.
+- **Northern Plains Electric and KEM Electric** let individuals apply too. **Recommended:** `requires_501c3` null, because neither page says no status is needed for an organization. The other choice is false.
+- **Electric cooperative counties** are only partly served. **Recommended:** name each county the cooperative's own page names, with the caveat in `source_note`. The other choice is `places` limits, which need town lists the pages don't give for every county.
+- **Virginia Environmental Endowment's Virginia Program** is dated December 1 (year not stated), two days after the check, and its priorities are from 2013. **Recommended:** keep it dated, because the page says December 1 each year. The other choice is an undated entry.
+- **Grant agreement, bank enrollment and application forms** linked from grant pages (Virginia Environmental Endowment, Tennessee Bar Foundation) were not treated as website policies. **Recommended:** as done. The other choice is to hold those hosts.
+- **Women's Fund, IOLTA and Leach entries** have no next date or a past one. **Recommended:** keep them, because each page shows a yearly round. The other choice is to wait for dates.
+
+**Calls seen and not entered.**
+
+- **Vermont Humanities:** Rapid Response Grants (the funding the page announces is for America 250 events from April 1 to July 31), Partnership Grants (not before 2027), the 2023 Flood Relief Grants (open "until all funding is expended", three years on) and the Fall Festival grants (no page). **Recommended:** leave out, so nothing closed is shown as open. The other choice is an undated Rapid Response entry.
+- **Vermont Community Foundation:** Special and Urgent Needs, Kelsey Trust, Paul Post Fund for Libraries and Press Forward Vermont's matching challenge (listed as open or soon open), Spark Connecting Community, the Walter Cerf, Crosby-Gannett, Green Mountain, Samara, Vermont Women's, Equitable and Inclusive Communities, Arts and Social Cohesion and Southshire youth funds, capacity building and other listed funds (their pages were not read), and the by-invitation Regional and Local Impact grants. **Recommended:** leave out until each page is read; Vermont has no county without a source now. The other choice is a follow-up pass.
+- **Virginia Environmental Endowment:** James River Water Quality Improvement Program (June 15; the watershed's counties are not named, at least $100,000 a year, and the page's last board date is 2023) and the Kanawha and Ohio River Valleys Program (closed to new applications). **Recommended:** leave out. The other choice is a statewide entry limited to the James River.
+- **Wisconsin Humanities:** the summer and fall 2027 rounds are in the spring entry's dates.
+- **North Carolina Community Foundation:** its affiliate and giving circle programs (2026 rounds all closed; county level) and the Hurricane Helene disaster grants (page not read). Its county search lists Caswell, but no affiliate program for Caswell is on its calendar, so Caswell's note stays. **Recommended:** a later county pass. The other choice is entries from the calendar.
+- **Mor-Gran-Sou Electric:** general donations (no dates) and Rural Development Finance Corporation grants through the cooperative (no dates, $4 of other funds for each $1). **KEM Electric:** member donation requests (no dates). **Recommended:** leave out. The other choice is undated entries.
+- **Garkane Energy (Utah):** its Operation Round Up page shows no way for an organization to apply and names no county. **Recommended:** leave out. The other choice is to ask the cooperative.
+- **Utah Humanities:** Research Fellowships are for individuals; Program Grants and Sponsorships are not being accepted.
+- **Dakota Medical Foundation and Humanities North Dakota (now The Study):** no grant program link was seen on the home page. **Recommended:** leave out. The other choice is to ask them.
+- **Impact 100 Owensboro** (Kentucky, the hand check asked for after the discovery run): the home, privacy, grants, eligibility, FAQ, workshop and both application pages were read. The NextGen application page says the window is closed and no next window is posted. **Recommended:** no entry; look again in early 2027. The other choice is an undated entry.
+
+**Not looked at.** Local funders in southeast Utah, Capital Electric (Sheridan), McKenzie and Roughrider electric cooperatives, county governments in the gap counties (only a San Juan County page found by search), and arts councils on refused or held state hosts.
+
+**How it was read.** As in batch 8. No PDF or download link was requested, no form sent, no account made, no address asked twice. Web search was used to find addresses; some were typed from the funder's name. Holds and slips are in [policy-scan.md](policy-scan.md), "Batch 9".
+
+**Requests: 141 to 37 host names**, robots.txt, policy pages and redirects included: bushfoundation.org 1, cthumanities.org 9, dakmed.org 2, garkane.com 2, garkaneenergy.com 6, goldenleaf.org 2, humanitiesnd.org 2, www.humanitiesnd.org 1, humanitiestennessee.org 2, www.humanitiestennessee.org 4, impact100owensboro.org 9, kemelectric.com 5, leachfoundation.org 5, morgransou.com 2, www.morgransou.com 7, www.nccommunityfoundation.org 6, ndcf.net 2, www.ndcf.net 2, ndhumanities.org 2, nplains.com 5, www.nplains.com 3, ottobremer.org 4, sanjuancountyut.gov 4, southarts.org 2, www.southarts.org 4, www.thestudynd.org 2, tnbarfoundation.org 2, www.tnbarfoundation.org 4, utahcf.org 3, utahhumanities.org 5, vee.org 2, www.vee.org 7, vermontcf.org 6, vermonthumanities.org 2, www.vermonthumanities.org 8, wisconsinhumanities.org 4, zsr.org 3.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 16 more pages on 12 hosts (11 of them new), plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 16 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 16 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the delays wisconsinhumanities.org (20 seconds) and sanjuancountyut.gov (20 seconds, the longest line recorded; which group it belongs to was not checked) ask, bare and www names. cthumanities.org's was removed when it was held in batch 10.
+
+**Not checked:** guideline, application, form and other linked documents, so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
+
+## Connecticut's replacement and the county pass, November 29, 2026
+
+**Connecticut.** CT Humanities is held (it rests on a policy given as a PDF that was never opened) and its 3 entries are removed. One other statewide source passed the rules: Preservation Connecticut's 1772 Foundation matching grants for historic preservation. It is narrow (capital preservation work only; no churches, schools or municipalities), and the 2027 letters of inquiry closed November 25. So every state and DC still holds at least one statewide program ([coverage-50-states.md](coverage-50-states.md), section (d)). The Connecticut Health Foundation and the Connecticut Bar Foundation were looked at and held.
+
+**Counties.** Of the 27 counties with neither a source nor a reason, 16 got a source and 11 a note:
+
+| State | Got a source | Got a note |
+|---|---|---|
+| Illinois | none | Calhoun, Gallatin, Hardin, Marion, Massac, Pope, Pulaski, Saline, Stark |
+| Kansas | Greeley, Stanton (Western Kansas Community Foundation); Harper (Harper County Community Foundation); Ness, Trego (Western Cooperative Electric) | Logan |
+| Minnesota | Lincoln (Lyon-Lincoln Electric); Wadena (Initiative Foundation) | Sibley |
+| Montana | Madison (Anceney Gallatin Valley Fund); Roosevelt, Treasure, Wibaux (Montana Community Foundation affiliates) | none |
+| Washington | Ferry, Pend Oreille (Innovia Foundation); Wahkiakum (The Health Care Foundation) | none |
+| Iowa | Adams, Osceola (county community foundations) | none |
+
+14 entries: Connecticut 1, Kansas 3, Minnesota 2, Montana 4, Washington 2, Iowa 2; `data/local-MN.json` and `data/local-MT.json` are new. Every county with no source now has a written reason (205), and `tests/test_county_sources.py` checks it.
+
+**Virginia wording.** Salem and Martinsville are independent cities, so the cards for `local-va-cfwva-community-wellness` and `local-va-vee-community-conservation` now carry their own area words. `grantmatch/local.py` now allows `area` without `places`.
+
+**Judgment calls.**
+
+- **Connecticut's statewide entry is narrow.** **Recommended:** keep it, because it is a real statewide program for nonprofits from a page that may be read. The other choice is a check-by-hand link only, leaving Connecticut with no statewide program.
+- **Connecticut's date.** Invited applications are due February 12, 2027, but the letter of inquiry that leads to an invitation closed November 25, 2026. **Recommended:** show November 25, so it ranks between rounds. The other choice is February 12, which would look open.
+- **Montana affiliates (Wibaux, Roosevelt, Treasured).** Their own pages state a purpose only; "annual grants" comes from the Montana Community Foundation's funding page, and no dates or rules are given. **Recommended:** enter them with that said in `source_note`. The other choice is three county notes.
+- **Wibaux and Roosevelt are limited to the town named** (Wibaux, Wolf Point). **Recommended:** as done, because the pages name the community, not the county. The other choice is county-wide.
+- **Madison, Montana** rests on a closed conservation fund that covers only the part of the county in the Gallatin Valley. **Recommended:** keep it with the caveat. The other choice is a county note.
+- **Lyon-Lincoln Electric.** Its Round Up page names no county; the About page names Lyon and Lincoln in the cooperative's history. **Recommended:** list both with the caveat. The other choice is a Lincoln note.
+- **Lyon-Lincoln "rolling"** is inferred from quarterly review with no deadline. **Recommended:** rolling, said in `source_note`. The other choice is undated, between rounds.
+- **Western Cooperative Electric** gives priority to, and does not limit itself to, areas of 13 counties. **Recommended:** list the 13 with the caveat. The other choice is only Ness and Trego.
+- **Year-less dates.** Western Kansas (March 1) has "(year not stated on the page)"; Harper's year comes from its home page calendar. **Recommended:** keep both dated. The other choice is undated entries.
+- **Innovia `requires_501c3`** is null: the page lists unincorporated groups among public entities and allows other organizations only "in certain cases". **Recommended:** null, so people are told to check. The other choice is false.
+- **Innovia's Idaho counties** are not entered in this county pass. **Recommended:** a later Idaho entry. The other choice is one now.
+- **Closed or undated entries** (Innovia, Initiative Foundation, Western Cooperative, Osceola, the Montana funds). **Recommended:** keep them between rounds, because each page shows the funding comes round or gives no end. The other choice is to wait for dates.
+- **Southern Illinois.** The Southern Illinois Community Foundation names six of the counties but lists no current grant opportunity. **Recommended:** a note. The other choice is an entry with nothing to apply for.
+- **`area` without `places`.** **Recommended:** allow it, because it is the smallest way to word a card without changing which places match. The other choice is a list of independent cities in the code.
+- **Other Virginia cards** still call independent cities counties (`local-va-cfnova-community-investment`, `local-va-cfrrr-green-fund-small`). **Recommended:** reword them in a follow-up; they were outside this task. The other choice is to do it now.
+
+**Calls seen and not entered.** **Recommended:** leave these out, because the county pass needed one source a county. The other choice is more entries.
+
+- Preservation Connecticut: the Climate Action Matching Grant pilot (letters closed November 25), the religious properties grant (unavailable for 2026-2027), the Charles Barlow Fund (New Milford only) and Technical Assistance Consultancies (the page says they are not grants).
+- Western Kansas Community Foundation: Urgent Needs grants (any time, up to $3,500 a year) and Women of Purpose (March 1).
+- Innovia: Libraries as Common Ground (rural public libraries, January 8, 2027) and closed programs.
+- Initiative Foundation partner funds and Montana Community Foundation funds for other counties.
+
+**Not looked at.** County governments in the 11 noted counties, and other co-ops serving them.
+
+**How it was read.** As in batch 9. No PDF or download link was requested, no form sent, no account made, no address asked twice. Web search was used to find addresses; some were typed from the funder's name. Holds and slips are in [policy-scan.md](policy-scan.md), "Batch 10".
+
+**Requests: 129 to 35 host names**, robots.txt, policy pages and redirects included: www.adamscountyiowa.com 4, cfsww.org 2, www.cfsww.org 3, ctbarfdn.org 2, www.ctbarfdn.org 2, cthealth.org 2, www.cthealth.org 5, danehansenfoundation.org 1, desmoinesfoundation.org 2, www.desmoinesfoundation.org 6, e-co-op.com 4, www.gnwkcf.org 2, gnwkcf.org 2, harpercofoundation.org 3, heartlandcommunityfoundation.org 3, www.ifound.org 2, ifound.org 6, innovia.org 3, www.landmarks.org 2, www.llec.coop 4, mtcf.org 12, mvec.net 2, www.mvec.net 6, mwenergy.com 2, www.mwenergy.com 4, osceolacountyia.gov 3, preservationct.org 5, sicf.org 2, www.sicf.org 8, smifoundation.org 4, southeasternillinois.org 1, swifoundation.org 6, thehealthcarefoundation.org 3, westerncoop.com 5, wkcf.org 6.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 20 more rows (278 to 298), 18 more pages (247 to 265; 21 new, 3 removed) on 10 more hosts (144 to 154), plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 11 more entry pages (210 to 221; 14 new, 3 removed), each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the new pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` gains innovia.org (10 seconds), bare and www names, and loses cthumanities.org.
 
 **Not checked:** guideline, application, form and other linked documents, so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
