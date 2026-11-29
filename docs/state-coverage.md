@@ -496,7 +496,7 @@ No list is built and no status changed: Indiana, Maine, Nebraska and Nevada stay
 | State | Program | What the funder is |
 |---|---|---|
 | Indiana | Ball Brothers Foundation General Grants (next February 15) | private family foundation; funding outside East Central Indiana is rare |
-| Maine | Maine Humanities Council Major Grants (December 8, 2026 to January 26, 2027) | state humanities council, a nonprofit |
+| Maine | Maine Humanities Council Major Grants (December 8, 2026 to January 26, 2027) and Mini Grants (March 16 to April 13, 2027) | state humanities council, a nonprofit |
 | Michigan | Michigan Humanities Gathering Grants (open from November 2, 2026) | state humanities council, a nonprofit |
 | Nebraska | Humanities Nebraska program grants (every other month) | state humanities council, a nonprofit |
 | Nevada | Nevada Arts Council Project Grants for Organizations (closed February 3, 2026) | state arts agency |

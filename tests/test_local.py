@@ -697,7 +697,7 @@ def test_batch_seven_states_have_a_statewide_program_and_every_county_a_source_o
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("IN", "ME", "MI", "NE", "NV")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 1, "ME": 1, "MI": 5, "NE": 1, "NV": 2}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 1, "ME": 2, "MI": 7, "NE": 1, "NV": 2}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -715,3 +715,15 @@ def test_batch_seven_states_have_a_statewide_program_and_every_county_a_source_o
         named = {c for e in entries for c in e["counties"]}
         noted = {n["county"] for n in notes if n["state"] == st}
         assert counties - named == noted, st
+
+
+def test_false_501c3_only_where_the_page_says_no_status_is_needed():
+    """False means the page says no status is needed, or individuals or unincorporated groups may apply. A fiscal
+    sponsor, another 501(c) type or a government is null. Add an id here only after reading its page. Entries
+    checked before November 25, 2026 predate the null value and are not covered."""
+    stated = {"sumter-emc-foundation-grants",  # "Tax-exempt status is not required"
+              "amh-community-regrants"}  # unincorporated groups and individuals may apply
+    false = {e["slug"] for st in local.states()
+             for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
+             if e["requires_501c3"] is False and e["checked"] >= "2026-11-25"}
+    assert false == stated
