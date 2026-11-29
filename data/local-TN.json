@@ -60,7 +60,7 @@
       "title": "Responsive Grants",
       "agency": "Community Foundation of Greater Memphis",
       "level": "Community foundation",
-      "counties": ["Benton", "Carroll", "Chester", "Crockett", "Decatur", "Dyer", "Fayette", "Gibson", "Hardeman", "Hardin", "Haywood", "Henderson", "Henry", "Lake", "Lauderdale", "Madison", "McNairy", "Obion", "Shelby", "Tipton", "Weakley"],
+      "counties": ["Shelby"],
       "objectives": "General operating support to keep nonprofits stable, especially those serving communities facing heightened risk.",
       "who": "Organizations that have operated as a 501(c)(3) for at least two years, with paid staff, in west Tennessee, northern Mississippi or eastern Arkansas. No individuals, for-profits, private foundations or religious organizations.",
       "requires_501c3": true,
@@ -70,7 +70,7 @@
       "closes": "2026-10-07",
       "deadlines": "Applications open each September. For 2027 they opened September 8, a profile had to be started by September 25 and the round closed October 7, 2026, with decisions December 18.",
       "url": "https://cfgm.org/grants-scholarships/for-nonprofits/current-grantmaking-priorities/responsive-grants/",
-      "source_note": "The page names west Tennessee, northern Mississippi and eastern Arkansas without listing counties. Only the West Tennessee counties are listed here.",
+      "source_note": "The page names west Tennessee, northern Mississippi and eastern Arkansas without listing counties. Only Shelby County (Memphis) is listed here.",
       "checked": "2026-11-28"
     }
   ]
