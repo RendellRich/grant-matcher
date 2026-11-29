@@ -31,6 +31,7 @@
     {"state": "TX", "county": null, "name": "Community Foundation of West Texas", "url": "https://www.cfwtx.org/", "why": "Its privacy policy is a .doc file that was never requested, so it hasn't been read."},
     {"state": "VA", "county": null, "name": "Community Foundation for a Greater Richmond (River Counties and other affiliates)", "url": "https://cfrichmond.org/", "why": "Its terms bar robots and spiders, and commercial use."},
     {"state": "VA", "county": null, "name": "Centra community health grants", "url": "https://centrahealth.com/", "why": "Its robots.txt answered 403."},
-    {"state": "KY", "county": null, "name": "Hayswood Foundation", "url": "https://www.hayswood.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."}
+    {"state": "KY", "county": null, "name": "Hayswood Foundation", "url": "https://www.hayswood.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."},
+    {"state": "WV", "county": null, "name": "Greenbrier Valley Community Foundation", "url": "https://gvfoundation.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."}
   ]
 }

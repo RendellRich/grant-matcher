@@ -83,6 +83,7 @@ BLOCKED_HOSTS = {
     "spec.coop": "its terms bar reusing its content for commercial purposes without written permission",
     "lcra.org": "its terms bar robots and spiders, and commercial use",
     "hayswood.org": "held after a denied command; only Ren can lift the hold",
+    "gvfoundation.org": "held after a denied command; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -258,7 +259,7 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
                 "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
                 "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
-                "www.clcf.net": 10.0, "gvfoundation.org": 10.0}
+                "www.clcf.net": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()
