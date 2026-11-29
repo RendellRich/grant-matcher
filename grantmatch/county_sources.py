@@ -26,7 +26,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from . import export_web, funders, local
+from . import cycles, export_web, funders, local
 from .display import STATE_NAMES
 from .states import STATES
 
@@ -181,6 +181,11 @@ def hand_notes(counties: dict[str, dict]) -> tuple[list[dict], list[dict]]:
                 or not all(row.get(k) for k in needed) or not str(row.get("url", "https://")).startswith("https://")):
             raise SystemExit(f"bad hand note: {row}")
     return links, notes
+
+
+def held_line() -> str:
+    return (f"The terms-only check of foundation websites holds {len(cycles.HELD_HOSTS):,} more hosts from automated "
+            "reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.")
 
 
 def state_cell(state: str, listed: int | None, by_hand: int, check: bool = False) -> str:
@@ -355,6 +360,7 @@ def report(states: dict[str, dict], days: set[str], today: date) -> str:
         "## (f) Check by hand", "",
         "Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a "
         "browser; nothing here comes from them.", "",
+        held_line(), "",
         *(by_hand_lines or ["None listed."]), ""]
     return "\n".join(lines)
 

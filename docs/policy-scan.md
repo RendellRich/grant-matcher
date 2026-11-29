@@ -743,3 +743,116 @@ The held sites are in `cycles.BLOCKED_HOSTS`, with check-by-hand links and rows 
 4. ifound.org's donation disclosures link was set aside before its grants page was asked, and read only later.
 5. Four local, read-only commands got no verdict from the auto mode classifier, because a hook rewrites their input or another call's. Each was sent again unchanged and alone, as the message instructed, and passed, although the task says a denied action is stopped. No request to a site was involved. One task list update was refused by a hook and not sent again.
 6. The first full test run was not cut off from the network, and one test read the project's own release on GitHub (as in batch 8 slip 1). Later runs and the web data export ran with the network blocked, where that test is skipped.
+
+## Terms-only check of foundation websites, November 29
+
+Foundation websites the weekly website check reads that had no policy record either way. Per site: robots.txt, the home page and the policies it links, through the discovery crawler's terms-first gate (`grantmatch/discover.py`, run by `grantmatch/termscheck.py`). None of the discovery crawler's grant steps ran. The gate sends `cycles.AGENT`, waits at least 3 seconds between requests to a host and honours a longer Crawl-delay. The committed log shows the 3 seconds; the user agent and Crawl-delay are checked in the code only, not shown by the log.
+
+A pilot of 200 sites ran first (random sample, seed 20261129, drawn from the list as it first stood, 7,701 values, 61 of them glued web addresses; it was not drawn again, and the committed list no longer reproduces the draw, so the pilot's sites are the ones the request log shows asked from 15:58 to 16:01 UTC on November 29). The first attempt at the full run was denied by the Claude Code auto mode classifier and was not retried until Ren typed approval. The full run then checked every listed site, took 5,195 seconds with 16 threads, and ended with one more try of each request that got no answer.
+
+**The list.** Counted offline from the local web export dated November 18, which holds community foundations too, before the pilot, at commit 0c0b52b. The list is [terms-check-hosts.csv](terms-check-hosts.csv); rebuilding it now would also take off the hosts held below.
+
+After a data audit of the pull request, guidestar.com joined the reference sites and the list builder stopped listing typed text that parses as a host: a last label that is a file ending, is longer than 13 letters, or runs on from "com", "org" or "net" (real top-level domains of that shape excepted). That takes 18 values out of the list and both result tables: guidestar.com and 17 others, several of them real addresses with a slash lost. All 18 had been asked and given no answer, none is held and none was in the pilot. Their 36 requests stay in the log, because they happened. The rule does not catch every junk value: naseeguidestar.org and two addresses cut off at ".or" are still listed.
+
+| Step | Hosts |
+|---|---|
+| Website hosts of 8,143 foundations with a website (a `www.` twin counted once) | 7,878 |
+| Less: on the blocklist or only partly readable (`cycles.py`) | -58 |
+| Less: in `data/refused-hosts.json` | -9 |
+| Less: in `data/check-by-hand.json` | -3 |
+| Less: a file or another company's platform (`discover.skip_reason`) | -7 |
+| Less: paused | -0 |
+| Less: not a host name (words, glued web addresses, email addresses and junk typed into the website field) | -106 |
+| Less: reference sites typed as a website (irs.gov, candid.org, propublica.org, guidestar.org, guidestar.com and names under them) | -10 |
+| Less: already had a policy record | -77 |
+| **No record, all checked** | **7,608** |
+
+PR #60 counted about 7,775. The difference of 167 is 36 more held hosts, 15 more recorded ones, the 106 that are not host names and the 10 reference sites. The run itself checked 7,631 values: these 7,608, 5 email addresses since taken out (slip 10) and the 18 taken out after the audit. No reference site is held. guidestar.com was asked in the full run, before it joined the list of them (robots.txt twice, no answer).
+
+**Results**, pilot included, one row per site in [terms-check-results.csv](terms-check-results.csv) (host, verdict, hold kind). Of the 7,631 values it checked, the program first gave 1,167 FAIL-BAR, 2,365 UNREAD, 2,928 PASS-NONE and 873 TRANSPORT.
+
+| Verdict | Sites | Held |
+|---|---|---|
+| PASS: policies linked and read, no bar | 291 | no |
+| PASS-NONE: no policy linked | 2,926 | no |
+| FAIL-BAR: a bar, read by hand | 478 | yes |
+| UNREAD, 692 false bars included | 3,060 | yes |
+| TRANSPORT: no HTTP answer, so nobody said no | 850 | no |
+| SKIPPED: a name under a site this run turned down, not asked | 3 | covered by the hold above it |
+
+**Requests.** 21,443 for the 7,608 listed sites, the 18 values since taken out and the pilot's 2 glued values, copied to [policy-scan-log.jsonl](policy-scan-log.jsonl). 898 of them are second tries; 30 of those got an answer. 10 more requests, to the 5 email addresses, are left out of the log (slip 10).
+
+**Bars, read by hand.** Every distinct quoted sentence was read (937 in the full run, the pilot's 21 before), then, where the sentence was not a bar, the other sentences on the site's saved pages that the program's rules flag. **That first reading missed real bars**: a list item the rules do not flag, wording hidden from them by soft hyphens, and "if you would like to publish this, send your request", for which the program has no rule. The saved pages of the false-bar sites were then searched whole, with soft hyphens and zero-width characters removed, for wording that restricts use, and every judged page for ask-first wording, and the hits read by hand. That, and a last search for "beyond fair use" wording, moved 19 sites from false bar to bar and found 3 more bars on sites the program had not stopped at one (ellaslight.org and juneharwoodtrust.com, which had passed, and pfoundation.org). **692 of the program's 1,167 bars are not bars (59 percent)**: privacy wording about visitors' data, security disclaimers, "Do Not Track" and "do not sell" notices, "do not use the site if you disagree", donor-list promises, and products or news that mention robots or scrapers. All stay held, recorded as UNREAD. Real and borderline bars (trademarks, photographs and "unauthorized use" wording included) stay FAIL-BAR. Some of those are weak: wording about trademarks only, "unauthorized use may violate the law", or content offered "for informational purposes only". The search works from patterns, so it is a floor: **a false bar may still hide a real one, and none of these holds, nor any "program could not read" hold, should be lifted as a group.** [terms-check-bars.csv](terms-check-bars.csv) has one row for each hand-read bar site, real and false: host, page path, a quote of 14 words at most and, for a false bar, the reason it was cleared (empty for a real one). Where the sentence first quoted did not show a real bar well, the row quotes another sentence from the same site's saved pages. Names of people, and organisation names made of them where seen, are replaced.
+
+**Pages that were not policies.** The program took any link worded like a policy. Some it read were not policies: staff biographies, law practice areas, product and rate pages, a sign-in page (daybar.org), a senior living page and an annual report, 23 requests in all that were seen, besides the grant pages in slip 7. A hand check of titles and addresses found them, so there may be others. Each of those sites is held except imc.fund, whose about page was read as its policy.
+
+**Holds.** 3,538 hosts are in [data/held-hosts.json](../data/held-hosts.json), which `cycles.py` reads and the coverage report counts; each covers its subdomains and only Ren can lift it. They are not in `cycles.BLOCKED_HOSTS`, `data/check-by-hand.json` or [permission-requests.md](permission-requests.md). Nothing from them is used beyond why they are held.
+
+| Kind | Sites |
+|---|---|
+| terms bar | 478 |
+| site said no (robots.txt, 401, 403, 429, a bot check, or a delay over 120 seconds) | 407 |
+| site error (it did not serve what was asked: an unreadable robots.txt, a 404 or a 5xx) | 153 |
+| program could not read (the program's own limits; nothing says the site refused) | 2,500 |
+
+| Program could not read, by cause | Sites |
+|---|---|
+| a bar sentence that is not a bar | 692 |
+| home page script-only or near-empty | 302 |
+| a policy on another site | 229 |
+| robots.txt redirects to an address not followed | 191 |
+| home page redirects to another site | 179 |
+| a policy that defers to another | 134 |
+| a page too large to read whole | 123 |
+| a policy page that points to a file or another site | 114 |
+| a footer filled by script, or links a page comment hid | 113 |
+| a policy page near-empty or missing | 108 |
+| terms named but not linked or not covered | 77 |
+| a policy that opens only by script | 77 |
+| a policy file | 72 |
+| a link read as both policy and grants, or a grant page read as a policy | 69 |
+| other (redirect loops, a link back to the home page, a framed page) | 20 |
+
+**No answer.** 850 sites, in [terms-check-transport.csv](terms-check-transport.csv): on robots.txt 441 connection errors, 330 certificate or TLS errors, 61 connect timeouts and 16 read timeouts; 1 home page and 1 policy page read timed out. None is held. gcrcf.org's policy page is the one that gave no answer, so it is unheld with that policy unread; it is not recorded as PASS. 2 more of the pilot's results, glued values that are not hosts, are not in the list, nor are the 18 values taken out after the audit.
+
+**Web export.** The same rules now empty a website value from which no real website can be read, before the export publishes it. In the November 18 export that is 232 distinct values on 457 foundations (EIN once): no dot, 91 values on 308; email addresses, 89 on 90; glued to "http", 29 on 30; not a host name for another reason, 23 on 29. A value that holds a real address behind a mistyped scheme, a stray space or extra words is left as it is. The Streamlit app does the same when it loads the files. The live data changes at the next export after this is merged, not before. The list builder's junk-label rule is not used here; it would empty 30 more values on 31 foundations.
+
+**Not fixed here.** `data/foundations/FL.json.gz` (12) and `data/community/FL.json.gz` (1), already public on `main`, hold email-shaped website values. **Recommended:** scrub them in a separate small pull request right after this one. The other choice: leave them until those files are next rebuilt.
+
+**Pages judged again.** Python's parser does not close a comment ending `--!>`, so it swallowed the rest of a page, footer included, and soft hyphens and zero-width characters hid words. The gate now treats `--!>` as a comment's end and removes those characters before parsing. The 669 sites whose saved pages hold either were judged again offline: mentorwashington.org changed from PASS-NONE to unread (its footer links policies that were never asked) and is held; quincymedgroup.com now stops at its real bar; no other verdict changed. Some pages carry terms links only in script data; the program does not see those, and they were not checked.
+
+**Checks of the run**, offline from the saved answers and results. No request went to a name other than the site's own, or, after the pilot, to a host held before the run. None went to a reference site except two for robots.txt at www.guidestar.com, before it joined that list. No request was for a page the gate reads as a grants page, but see slip 7. No two logged requests to one host are less than 3 seconds apart. The log records no user agent and no Crawl-delay, so both are checked in the code only (`cycles.AGENT`, `grantmatch/discover.py`). Every unanswered request to a listed site was asked exactly once more.
+
+**Names swept in.** A hold covers every name under it. Four listed values sit under a held host without having been read themselves: bruins.nhl.com (under nhl.com), k19877.site.kiwanis.org (under kiwanis.org), tampabay.ncfgiving.com (under ncfgiving.com) and a typed-in value under charitiesnys.com. **Four shared website platforms are held** (portal.clubrunner.ca, websites.dacdb.com, e-clubhouse.org and e-district.org), which 6 foundations file; they stay held as the careful choice, and any other site on them is held with them. ncfgiving.com, one organisation's giving site that 6 foundations file, is held too. No public suffix is held. No address the project's data, code or workflows read is on a newly held host, and no hand-kept entry points at one.
+
+**Effect on the live site.** The weekly website check does not ask a held host, so a held foundation loses the line on its card. If these holds are merged, **134 foundation cards lose an "open" line and 115 lose a "deadline" line** (each foundation counted once by EIN). Another 380 lose an "apply" line and 194 a "closed" line, 823 in all. Of 8,143 foundations with a website, 3,618 are on a held host. Source: the local web export dated November 18, 2026, whose website readings are dated November 15; it has 305 open and 238 deadline lines. Not counted from the live release.
+
+**Spot checks of passing sites** were made on the pilot only: its 87 PASS and PASS-NONE home pages were searched by script for unfollowed policy links, password fields, parked-domain words and reuse wording, with none found. The full run's 3,130 other passing sites were not spot checked beyond the two searches above; none of their home pages ended at a sign-in style address (from the saved answers, not the log). A policy link added only by a script would not be seen.
+
+**Judgment calls.**
+
+- **Merging costs 249 open or deadline lines.** **Recommended:** decide on the "program could not read" holds first, because they are 71 percent of the holds and nothing says those sites refused. The other choice: merge as it is, which follows the rule that unread means held.
+- **The bar rules are wrong more often than right** (692 of 1,167) and still miss some wording. **Recommended:** before any further run, narrow them, add a rule for "if you would like to publish, send your request" and link-request wording, and test against the saved pages offline. The other choice: keep the rules and read every page by hand each time.
+- **Off-site redirects, other companies' policy links, script footers and oversize pages** hold many sites. **Recommended:** keep them held and lift none as a group; Ren lifts a site only after a person has read its pages. The other choice: approve asking a cause's sites again after the program is fixed.
+- **Pages that are not policies, grant pages among them, were read as policies** (slip 7). **Recommended:** before another run, have the gate ask only links whose words or address name terms, privacy, use, legal or disclaimer, and treat "award", "scholarship", "program requirements" and "get support" links as grants links. The other choice: keep the broad matching and check titles by hand.
+- **Shared platforms.** **Recommended:** keep the four platform holds, because the platform's page was not cleared. The other choice: hold only the foundation's path, which would need a code change.
+- **TRANSPORT sites are not held**, so the weekly website check goes on trying them. **Recommended:** leave them unheld, because no site refused. The other choice: hold them.
+- **A hold on a parent covers every name under it** (a university or a league's whole domain). **Recommended:** keep that, as the blocklist does. The other choice: hold only the name that was read, which would need a code change.
+- **21 hosts counted as recorded have requests in the log but no verdict row** (the county pass). **Recommended:** settle them from that pass's saved record. The other choice: add them to a later run.
+
+**Slips.**
+
+1. 156 addresses on 77 sites were asked over plain http, following a redirect or an address the site gave (pilot included; counted from the saved answers, as the log records no scheme).
+2. Local, read-only commands in the pilot session, the recording session and the audit fixes got no verdict from the auto mode classifier, because a hook changes their input or another call's. Each was sent again as the message instructed; two in the pilot were sent in the form the hook produced. No command that asks a site was affected.
+3. One task list update was refused by a hook (not shown to subagents) and not sent again.
+4. The first list counted 61 glued web addresses as hosts. 2 were in the pilot sample: a robots.txt request was tried at each and got no answer. Found at review and corrected.
+5. The pilot first recorded 21 FAIL-BAR; 9 were not bars. Corrected to UNREAD.
+6. The first command for the full run was denied by the auto mode classifier. It was not sent again, reworded or split, until Ren typed approval for the run. No site was asked in between.
+7. At least eleven grant, scholarship, fellowship, award or program pages were asked for and read as policies, against the first brief's "no grant pages": agcf.org/how-to-get-support/ (an application page, linked as "Policies & Procedures"), beckman-foundation.org (award processes and terms), benniebenjaminfoundation.org (scholarship eligibility), cromwellfoundation.org (a prize page), deltadentalcofoundation.org and langeloth.org (a "policy" program area), jccfund.org (terms of the award), pjmfoundation.wordpress.com (scholarship terms), zeniefoundation.org (a scholarship resources page), and arlcf.org and krieblefoundation.org (a "policy" page about the foundation's policy work). One request each. All eleven sites are held (agcf.org, cromwellfoundation.org and deltadentalcofoundation.org had been recorded PASS). The rule was broken: holding the sites does not undo the requests.
+8. Two saved pages of carlfreemanfoundation.org each failed to read once during the offline checks (possibly a virus scanner) and read normally later; the site is held.
+9. Two requests went to broken policy links with an email address in the path (communityfoundationlf.org and mastroiannifoundation.org, each answered 404). The addresses are removed from the request log.
+10. Five email addresses with the "@" lost, typed into foundations' website fields, were listed as hosts; a request was tried at each, and once more, with no answer. They are now counted as "not a host name" by the list builder and removed from the list, the result tables and the request log (10 rows); they are not written here.
+11. Three staff members' names stood in request paths of one site in the log; the names are replaced.
+12. mentorwashington.org was recorded PASS-NONE, "no policy linked", although its footer links policies: a page comment hid them from the program. It is now held.
+13. The first reading of the false bars missed real ones, and two passing sites asked for permission before reuse in words the program has no rule for. Found at review and by the searches above; 22 sites were corrected to FAIL-BAR.
+

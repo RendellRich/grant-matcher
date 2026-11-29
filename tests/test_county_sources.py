@@ -157,6 +157,12 @@ def test_hand_notes_are_not_sources_and_are_shown():
     assert "- Georgia, Bibb (checked 2026-11-28): No funder names it." in text
     assert f"### {cs.NOTHING}\n\n- Georgia (1): Clay." in text  # Bibb is listed only under its reason
     assert "- Georgia, statewide or regional: [Arts Council](https://example.org/). 403." in text
+    assert cs.held_line() in text
+
+
+def test_the_report_counts_the_held_file_and_the_committed_one_is_current():
+    assert f"holds {len(cs.cycles.HELD_HOSTS):,} more hosts" in cs.held_line()
+    assert cs.held_line() in cs.DOC.read_text(encoding="utf-8")
 
 
 def test_committed_hand_notes_are_valid_and_current():

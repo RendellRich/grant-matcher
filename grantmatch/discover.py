@@ -111,6 +111,16 @@ EMPTY_FOOTER = re.compile(r"""<(footer)\b[^>]*>\s*</\1>"""
                           r"""|<(div|section)\b[^>]*\s(?:role=["']contentinfo["']|id=["']footer["'])[^>]*>\s*</\2>""", re.I)
 
 
+# What can hide words from the rules: soft hyphens and zero-width characters, written out or as entities, and the
+# comment close "--!>", which Python's parser doesn't take, so it swallows the rest of the page, footer links included.
+HIDDEN = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]|&(?:shy|zwnj|zwj);|&#0*(?:173|820[345]|8288|65279);"
+                    "|&#x0*(?:ad|200[bcd]|2060|feff);", re.I)
+
+
+def tidy(raw: str) -> str:
+    return HIDDEN.sub("", raw.replace("--!>", "-->"))
+
+
 def sentences(text: str) -> list[str]:
     return re.split(r"(?<=[.!?;])\s+", text)
 
@@ -300,8 +310,10 @@ class Budget:
 
 
 class Host:
-    def __init__(self, site: str, cache: Path, cap: int = CAP, budget: Budget | None = None):
-        self.site, self.cache, self.cap, self.budget = site, cache, cap, budget or Budget()
+    def __init__(self, site: str, cache: Path, cap: int = CAP, budget: Budget | None = None, agent: str = AGENT,
+                 keep: bool = False, retry: bool = False):
+        self.site, self.cache, self.cap, self.budget, self.agent = site, cache, cap, budget or Budget(), agent
+        self.keep, self.retry = keep, retry  # keep (offline only): an answer of any age. retry: not a cached error
         self.verdict, self.events, self.pages, self.rooted = None, [], 0, set()
         self.delay = max(MIN_DELAY, cycles.CRAWL_DELAYS.get(site, 0), cycles.CRAWL_DELAYS.get("www." + site, 0))
         self.last = None
@@ -309,18 +321,26 @@ class Host:
     def ask(self, url: str, kind: str) -> dict:
         """One request, or its cached answer (robots.txt for a day, anything else for 30)."""
         path = self.cache / (hashlib.sha256(url.encode()).hexdigest() + ".json")
-        cached = path.exists() and time.time() - path.stat().st_mtime < (ROBOTS_AGE if kind == "robots" else PAGE_AGE)
+        age = ROBOTS_AGE if kind == "robots" else PAGE_AGE
+        cached = path.exists() and (self.keep or time.time() - path.stat().st_mtime < age)
+        first = path.with_name(path.stem + ".first.json")
+        if self.retry and path.exists() and not first.exists() \
+                and json.loads(path.read_text(encoding="utf-8")).get("error"):  # of any age
+            path.replace(first)  # kept for the request log; while it is there, this address isn't retried again
+            cached = False
         if cached:
             got = json.loads(path.read_text(encoding="utf-8"))
+            self.last = time.monotonic()  # a resumed run waits too before its first new request
         else:
             self.budget.spend()
             if self.last is not None:
                 time.sleep(max(0.0, self.last + self.delay - time.monotonic()))
+            cycles.wait_turn(url)  # the clock every thread shares, www. twin included
             got = {"url": url, "status": 0, "location": "", "type": "", "text": None}
             try:
                 accept = {"Accept": "text/plain,*/*;q=0.8"} if kind == "robots" else {}
                 with cycles.session().get(url, timeout=cycles.TIMEOUT, stream=True, allow_redirects=False,
-                                          headers={"User-Agent": AGENT, **accept}) as r:
+                                          headers={"User-Agent": self.agent, **accept}) as r:
                     got.update(status=r.status_code, type=r.headers.get("content-type", "").lower(),
                                location=r.headers.get("location", "") if r.is_redirect else "")
                     if r.status_code == 200 and (kind == "robots" or "html" in got["type"]):  # no file is downloaded
@@ -341,7 +361,7 @@ class Host:
             self.cache.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(got), encoding="utf-8")
         self.events.append({"at": got["at"], "kind": kind, "url": url, "status": got["status"], "cached": cached,
-                            "file": path.name})
+                            "file": path.name, "error": got.get("error")})
         if got["status"] in (401, 403, 429):
             raise Stop("REFUSED", f"{got['status']} from {url}")
         return got
@@ -357,6 +377,8 @@ class Host:
             raise Stop("REFUSED", why)
         target = root + "/robots.txt"
         for _ in range(4):
+            if why := paused_host(target) or cycles.blocked_by_terms(target):  # a redirect to a held www. twin
+                raise Stop("REFUSED", why)
             got = self.ask(target, "robots")
             target = clean(urljoin(target, got["location"])) if got["location"] else None
             if not target or site_of(target) != self.site:
@@ -413,7 +435,7 @@ def read(host: Host, url: str, kind: str) -> tuple[str, str, Page, str]:
     if got["status"] != 200 or got["text"] is None:
         what = got.get("error") or f"status {got['status']}, {got['type'] or 'no type'}"
         raise Stop("UNREAD", f"the {kind} page could not be read ({what}): {final}")
-    raw = got["text"]
+    raw = tidy(got["text"])
     page, text = Page(raw), cycles.page_text(raw)
     if bot_check(page.title, text):
         raise Stop("UNREAD", f"bot check on {final}")
