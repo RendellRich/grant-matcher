@@ -113,6 +113,7 @@
     {"state": "WV", "county": "Pendleton", "checked": "2026-11-28", "reason": "No funder grant page naming it was found. The Parkersburg Area Community Foundation's service area leaves it out, and no county government or electric cooperative site was read for it."},
     {"state": "KY", "county": "Lewis", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."},
     {"state": "KY", "county": "Robertson", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."},
-    {"state": "WV", "county": "Monroe", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."}
+    {"state": "WV", "county": "Monroe", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."},
+    {"state": "PA", "county": "Sullivan", "checked": "2026-11-28", "reason": "The Community Foundation for the Twin Tiers has a Sullivan County page saying a local advisory board awards grants, but no application, cycle or deadline for Sullivan was found on its pages read. endlessmountains.org's robots.txt answered 403, so nothing there was read. The county government and the electric co-op were not researched."}
   ]
 }

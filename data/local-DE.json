@@ -1,0 +1,108 @@
+{
+ "about": "Delaware grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government and regional funder grants for the counties each names. No Delaware state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "arts-project-support",
+   "title": "Project Support Grants for community-based organizations",
+   "agency": "Delaware Division of the Arts",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Arts projects run by organizations whose main mission is not the arts, such as libraries, civic groups and community or senior centers.",
+   "who": "Delaware nonprofits whose primary mission is not the arts (501(c)(3), 501(c)(4) or 509(a), chartered in Delaware) or units of municipal, county or state government, proposing an arts project with more than $5,000 in eligible direct cash expenses. No fiscal agents.",
+   "requires_501c3": null,
+   "application": "Apply online in the division's grants system. First-time applicants are asked to contact the division first.",
+   "award": "Typically $2,000 to $10,000; more than half are under $5,000.",
+   "match": "Cash match: a grant covers up to 30% of the artistic portion's direct cash expenses",
+   "opens": "2026-12-01",
+   "closes": "2027-03-01",
+   "deadlines": "Applications open December 1 (year not stated on the page) and are due March 1, 2027 at 4:30 p.m.",
+   "url": "https://arts.delaware.gov/project-support/",
+   "web": "https://arts.delaware.gov/grant-overview/",
+   "source_note": "A Delaware state agency. The opening date is from the grant overview page. The guidelines weren't opened. Arts organizations have other programs, not listed here. Delaware Humanities says its grants are paused.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "longwood-responsive",
+   "title": "Responsive grants, Spring and Fall cycles",
+   "agency": "Longwood Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Proposals that help a nonprofit grow, strengthen or improve its work.",
+   "who": "Nonprofit organizations located in or benefiting the state of Delaware, or within four miles of Longwood Gardens in Kennett Square, Pennsylvania.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's online grants system. Requests of $500,000 and above need a pre-meeting first.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-03-01",
+   "deadlines": "Spring cycle due March 1 and Fall cycle September 1 (year not stated on the page).",
+   "url": "https://longwoodfoundation.org/guidelines/",
+   "source_note": "A private foundation. Organizations are asked to wait two years after a request. The Kennett Square area, in Pennsylvania, isn't listed under that state.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "sussex-council-grant",
+   "title": "Non-Profit Grant Program",
+   "agency": "Sussex County Council",
+   "level": "County",
+   "counties": [
+    "Sussex"
+   ],
+   "objectives": "Programs or capital purchases that benefit Sussex County residents.",
+   "who": "Established nonprofit agencies serving Sussex County residents.",
+   "requires_501c3": null,
+   "application": "Fill out the online application; County Council considers it at a future meeting.",
+   "award": "Not stated per grant; $200,000 is available each fiscal year.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The page gives no application dates.",
+   "url": "https://sussexcountyde.gov/non-profit-grant-program",
+   "source_note": "The application form wasn't opened.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "sussex-human-service",
+   "title": "Human Service Grant Program",
+   "agency": "Sussex County Council",
+   "level": "County",
+   "counties": [
+    "Sussex"
+   ],
+   "objectives": "Programs or capital purchases that improve health and human services.",
+   "who": "Established county-wide nonprofit agencies that have served Sussex County for at least two years.",
+   "requires_501c3": null,
+   "application": "Fill out the application and send the required documents.",
+   "award": "$150 to $3,900 in FY 2026 (average $2,207, senior centers aside); $225,000 in all.",
+   "opens": null,
+   "closes": "2026-09-30",
+   "deadlines": "Requests for this cycle were due September 30, 2026; the page gives no next date.",
+   "url": "https://sussexcountyde.gov/node/4006",
+   "source_note": "The application wasn't opened.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "cendel-kent",
+   "title": "Grants for Kent County nonprofits",
+   "agency": "CenDel Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Kent"
+   ],
+   "objectives": "Critical community needs in Kent County.",
+   "who": "501(c)(3) nonprofits, or applicants with a 501(c)(3) fiscal sponsor, that serve residents of Kent County.",
+   "requires_501c3": null,
+   "application": "The foundation's board reviews applications; contact the foundation about the application process.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "rolling": true,
+   "deadlines": "Applications are accepted on a rolling basis throughout the year.",
+   "url": "https://cendelfoundation.org/apply-for-a-grant/",
+   "source_note": "The Kent County Fund for the Arts has its own deadline, was closed for 2026 and isn't listed separately.",
+   "checked": "2026-11-28"
+  }
+ ]
+}

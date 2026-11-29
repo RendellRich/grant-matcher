@@ -1,0 +1,79 @@
+{
+ "about": "New Jersey county government, community foundation and regional funder grant programs entered by hand from each program's own page. Not a complete list; New Jersey's state list is built separately. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "oceanfirst-general-operating",
+   "title": "General Operating/Flexible Support Grants",
+   "agency": "OceanFirst Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Atlantic",
+    "Burlington",
+    "Camden",
+    "Cape May",
+    "Cumberland",
+    "Gloucester",
+    "Mercer",
+    "Middlesex",
+    "Monmouth",
+    "Ocean",
+    "Somerset",
+    "Union"
+   ],
+   "objectives": "Flexible support for organizations whose missions match the foundation's priorities: economic stability, the next generation, health and wellness, higher education or housing.",
+   "who": "501(c)(3) nonprofits with a record of service in one or more of these counties, with limited exceptions for volunteer fire and first-aid squads. Organizations outside the area or not funded before must contact the foundation first.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's portal when it reopens.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The portal is closed (a two-year cycle); the foundation expects to reopen it in 2027.",
+   "url": "https://www.oceanfirstfdn.org/major-grants/",
+   "web": "https://www.oceanfirstfdn.org/oceanfirst-foundation-grant-eligibility/",
+   "source_note": "The counties and who may apply are from the foundation's eligibility page. Its other grant programs aren't listed separately.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "union-heart",
+   "title": "HEART Grant Program (2027)",
+   "agency": "Union County Office of Cultural and Heritage Affairs",
+   "level": "County",
+   "counties": [
+    "Union"
+   ],
+   "objectives": "Projects that bring local history, the arts and humanities to Union County residents.",
+   "who": "Union County-based nonprofits presenting programs in the county; resident artists and scholars may also apply.",
+   "requires_501c3": null,
+   "application": "Apply online through the county's grant portal.",
+   "award": "Nonprofits up to $2,200.",
+   "match": "25% cash for requests over $1,000",
+   "opens": null,
+   "closes": "2026-10-30",
+   "deadlines": "2027 applications closed October 30, 2026 (October 23 for first-time applicants).",
+   "url": "https://ucnj.org/heart-grant/",
+   "source_note": "No date for the next round is posted.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "cfnj-st-clares-delivery",
+   "title": "St. Clare's Healthcare Delivery Grant",
+   "agency": "Community Foundation of New Jersey",
+   "level": "Community foundation",
+   "counties": [
+    "Morris",
+    "Sussex"
+   ],
+   "objectives": "Gaps in healthcare delivery and access, healthcare infrastructure and health outcomes.",
+   "who": "Listed among the foundation's grant opportunities for area nonprofit organizations.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's grant portal, with the access code if the description lists one.",
+   "award": "Not stated on the page.",
+   "opens": "2027-02-01",
+   "closes": null,
+   "deadlines": "Available February 1, 2027; the page gives no closing date.",
+   "url": "https://cfnj.org/find-grants/",
+   "source_note": "The same page lists other county funds, mostly without dates; they aren't listed separately.",
+   "checked": "2026-11-28"
+  }
+ ]
+}

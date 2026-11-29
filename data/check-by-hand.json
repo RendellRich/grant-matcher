@@ -32,6 +32,26 @@
     {"state": "VA", "county": null, "name": "Community Foundation for a Greater Richmond (River Counties and other affiliates)", "url": "https://cfrichmond.org/", "why": "Its terms bar robots and spiders, and commercial use."},
     {"state": "VA", "county": null, "name": "Centra community health grants", "url": "https://centrahealth.com/", "why": "Its robots.txt answered 403."},
     {"state": "KY", "county": null, "name": "Hayswood Foundation", "url": "https://www.hayswood.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."},
-    {"state": "WV", "county": null, "name": "Greenbrier Valley Community Foundation", "url": "https://gvfoundation.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."}
+    {"state": "WV", "county": null, "name": "Greenbrier Valley Community Foundation", "url": "https://gvfoundation.org/", "why": "Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold."},
+    {"state": "DE", "county": null, "name": "Delaware Community Foundation", "url": "https://delcf.org/", "why": "Its policies page bars using its website's content without written consent."},
+    {"state": "MD", "county": null, "name": "Community Foundation of the Eastern Shore", "url": "https://cfes.org/", "why": "Its terms allow personal, non-commercial use only and bar reproducing its content."},
+    {"state": "NY", "county": null, "name": "Adirondack Community Foundation", "url": "https://adkcommunityfoundation.org/", "why": "Its privacy policy limits use of its text to non-commercial or personal use."},
+    {"state": "NY", "county": null, "name": "Rochester Area Community Foundation", "url": "https://www.racf.org/", "why": "Its terms bar scraping, copying and linking without permission."},
+    {"state": "NY", "county": null, "name": "Central New York Community Foundation", "url": "https://cnycf.org/", "why": "Its privacy policy bars copying or reproducing its material for commercial purposes."},
+    {"state": "NY", "county": null, "name": "The Community Foundations of the Hudson Valley", "url": "https://communityfoundationshv.org/", "why": "Its terms allow personal, noncommercial use only and bar linking that uses its content."},
+    {"state": "NY", "county": null, "name": "Community Foundation of Elmira-Corning and the Finger Lakes", "url": "https://communityfund.org/", "why": "Its privacy policy bars links that use its content without written consent."},
+    {"state": "NJ", "county": null, "name": "Princeton Area Community Foundation", "url": "https://pacf.org/", "why": "Its policy bars reproducing its content for any commercial purpose."},
+    {"state": "PA", "county": null, "name": "Community Foundation for the Alleghenies", "url": "https://www.cfalleghenies.org/", "why": "Its privacy policy bars copying or reposting its material for commercial purposes."},
+    {"state": "PA", "county": null, "name": "Community Giving Foundation", "url": "https://csgiving.org/", "why": "Its terms bar using its content for commercial purposes without written permission."},
+    {"state": "PA", "county": null, "name": "Centre Foundation", "url": "https://centrefoundation.org/", "why": "Its terms bar scraping, copying and republishing its content."},
+    {"state": "DE", "county": "Kent", "name": "Kent County government", "url": "https://www.kentcountyde.gov/", "why": "Held: its robots.txt keeps automated visitors off the disclaimer page, so its terms couldn't be read."},
+    {"state": "MD", "county": null, "name": "Chesapeake Bay Trust", "url": "https://cbtrust.org/", "why": "Held: its privacy policy is a PDF that wasn't opened."},
+    {"state": "NY", "county": null, "name": "Community Foundation of Herkimer and Oneida Counties", "url": "https://foundationhoc.org/", "why": "Held: its terms and privacy policy show only through a script, so they couldn't be read."},
+    {"state": "NY", "county": null, "name": "Community Foundation for the Greater Capital Region", "url": "https://cfgcr.org/", "why": "Held: its home page names a privacy policy but links none, so it couldn't be read."},
+    {"state": "PA", "county": null, "name": "First Community Foundation Partnership of Pennsylvania", "url": "https://www.fcfpartnership.org/", "why": "Held: its privacy policy is a PDF that wasn't opened."},
+    {"state": "PA", "county": null, "name": "Scranton Area Community Foundation", "url": "https://safdn.org/", "why": "Held: its privacy policy shows only through a script, so it couldn't be read."},
+    {"state": "NY", "county": null, "name": "Community Foundation for South Central New York", "url": "https://cfscny.org/", "why": "Its robots.txt keeps ClaudeBot out."},
+    {"state": "PA", "county": "Sullivan", "name": "Endless Mountains Visitors Bureau", "url": "https://endlessmountains.org/", "why": "Its robots.txt answered 403."},
+    {"state": "PA", "county": null, "name": "The Pittsburgh Foundation", "url": "https://pittsburghfoundation.org/", "why": "Its home page answered 403."}
   ]
 }
