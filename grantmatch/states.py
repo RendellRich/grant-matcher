@@ -31,7 +31,7 @@ skipped-report.yml downloads the state's skipped file, so the Friday report does
 and its sentence in the footer (web/src/app.tsx).
 
 A state read from web pages can use grantmatch/webpages.py (the crawling rule, record fields and dropped rows), as
-arkansas.py, kentucky.py, maryland.py, missouri.py, montana.py, northdakota.py, tennessee.py and wyoming.py do. A source
+arkansas.py, kentucky.py, maryland.py, missouri.py, montana.py and wyoming.py do. A source
 that requires its own words wherever its listings show goes in web/src/disclaimers.json (Missouri).
 
 To pause a built state's reads, give its entry "paused": {"why": ..., "hosts": [...]}. Nothing then asks those hosts for
@@ -153,12 +153,11 @@ STATES: dict[str, dict] = {
            "refresh": None, "in_skip_report": False,
            "pages": ["https://esupplier.sfs.ny.gov/psp/fscm/SUPPLIER/ERP/c/NY_SUPPUB_FL.AUC_RESP_INQ_AUC.GBL"]},
     "NC": {"status": "blocked", "source": "nc.gov terms allow copying for non-commercial use only"},
-    "ND": {"status": "built", "source": "North Dakota Council on the Arts pages only (one agency, not a statewide list)",
-           "file": "northdakota", "catalog": "North Dakota, 1 agency", "module": "northdakota",
-           "report": "North Dakota Council on the Arts", "refresh": None, "in_skip_report": False,
-           "pages": ["https://www.arts.nd.gov/grants"],
-           # Paused and held 2026-11-29 (docs/policy-scan.md): only Ren lifts it, with cycles.BLOCKED_HOSTS.
-           "paused": {"why": "while this project has a hold on the agency's website", "hosts": ["arts.nd.gov"]}},
+    # Held 2026-11-29 (docs/policy-scan.md): the calls read before the hold are removed. northdakota.py is kept; only Ren
+    # lifts the hold (cycles.BLOCKED_HOSTS).
+    "ND": {"status": "html",
+           "source": "North Dakota Council on the Arts pages (held: a linked policy was read after the grant pages, "
+                     "docs/policy-scan.md; the calls read before are removed)"},
     "OH": {"status": "built", "source": "Ohio Grants Partnership", "file": "ohio", "catalog": "Ohio", "module": "ohio",
            "report": "Ohio Grants Partnership", "refresh": "daily",
            "pages": ["https://grants.ohio.gov/funding-opportunities/find-current-opportunities"]},
@@ -173,12 +172,10 @@ STATES: dict[str, dict] = {
     "SD": {"status": "html",
            "source": "Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov "
                      "disclaimer has no readable text and the Arts Council's robots.txt couldn't be read)"},
-    "TN": {"status": "built", "source": "Tennessee Arts Commission grant pages only (one agency, not a statewide list)",
-           "file": "tennessee", "catalog": "Tennessee, 1 agency", "module": "tennessee",
-           "report": "Tennessee Arts Commission", "refresh": None, "in_skip_report": False,
-           "pages": ["https://tnartscommission.org/grants/"],
-           # Paused and held 2026-11-29 (docs/policy-scan.md): only Ren lifts it, with cycles.BLOCKED_HOSTS.
-           "paused": {"why": "while this project has a hold on the agency's website", "hosts": ["tnartscommission.org"]}},
+    # Held 2026-11-29 (docs/policy-scan.md), as North Dakota is.
+    "TN": {"status": "html",
+           "source": "Tennessee Arts Commission pages (held: the privacy statement its policy points to was never read, "
+                     "docs/policy-scan.md; the calls read before are removed)"},
     "TX": {"status": "blocked",
            "source": "txsmartbuy.gov robots.txt disallows all crawlers; no usable terms were confirmed for the eGrants page"},
     "UT": {"status": "html",
@@ -189,9 +186,10 @@ STATES: dict[str, dict] = {
     "VA": {"status": "html",
            "source": "Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant "
                      "pages (every listed deadline has passed): no call entered"},
-    "WA": {"status": "built", "source": "FundHubWA (Washington Department of Commerce)", "file": "washington",
-           "catalog": "FundHubWA", "module": "washington", "report": "FundHubWA (Washington)", "refresh": "daily",
-           "pages": ["https://fundhub.wa.gov/funding/"]},
+    # Held 2026-11-29 (docs/policy-scan.md): washington.py asks nothing and writes an empty list while it is held.
+    "WA": {"status": "html",
+           "source": "FundHubWA (held: the Department of Commerce's conditions of use, which cover its websites, bar "
+                     "commercial use, docs/policy-scan.md; the calls read before are removed)"},
     "WV": {"status": "built", "source": "West Virginia grants.wv.gov list of available grants", "file": "westvirginia",
            "catalog": "grants.wv.gov", "module": "westvirginia", "report": "grants.wv.gov (West Virginia)",
            "refresh": "weekly", "in_skip_report": False,

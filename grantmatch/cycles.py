@@ -139,6 +139,7 @@ BLOCKED_HOSTS = {
     "orlando.gov": "held: its robots.txt closes the legal notice, so the terms can't be read; only Ren can lift the hold",
     "arts.nd.gov": "held: a linked nd.gov policy page was read after the grant pages; only Ren can lift the hold",
     "tnartscommission.org": "held: the tn.gov privacy statement its policy points to was never read; only Ren can lift the hold",
+    "fundhub.wa.gov": "held: the Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -314,7 +315,12 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
                 "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
                 "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
-                "www.clcf.net": 10.0}
+                "www.clcf.net": 10.0,
+                # Kept hosts of the second policy pass (robots.txt read 2026-11-29).
+                "arts.alamedacountyca.gov": 10.0, "www.floridahealth.gov": 10.0, "humanitiesiowa.org": 10.0,
+                "www.humanitiesiowa.org": 10.0, "www.leefl.gov": 10.0, "www.maricopa.gov": 10.0,
+                "miamidadearts.org": 10.0, "www.miamidadearts.org": 10.0, "www.queensbp.nyc.gov": 10.0,
+                "www.tarrantcountytx.gov": 30.0, "tarrantcountytx.gov": 30.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

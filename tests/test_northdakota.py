@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from grantmatch import northdakota as nd
-from grantmatch import match_words, states, webpages
+from grantmatch import match_words, webpages
 
 FIXTURES = Path(__file__).parent / "fixtures"
 GRANTS = (FIXTURES / "northdakota-grants.html").read_text(encoding="utf-8")
@@ -88,12 +88,6 @@ def test_a_page_that_changed_shape_keeps_the_old_file():
         built(program_page=lambda url: PROGRAM.replace("will close on May 31, 2027", "closes in spring"))
     with pytest.raises(RuntimeError, match="no heading"):
         built(program_page=lambda url: "<main><p>Moved</p></main>")
-
-
-def test_the_labels_say_it_is_one_agency():
-    spec = states.STATE_PROGRAMS["ND"]
-    assert "one agency, not a statewide list" in spec["source"] and "1 agency" in spec["catalog"]
-    assert states.STATES["ND"]["pages"] == [nd.LIST]
 
 
 def test_saved_copies_are_read_without_the_network(tmp_path, monkeypatch):

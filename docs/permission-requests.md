@@ -57,7 +57,7 @@ Also held, not refused: **pbaf.org** (Permian Basin Area Foundation) shows its p
 
 ## Drafts for the sites held on November 29
 
-For the 33 sites held in the second policy pass ([policy-scan.md](policy-scan.md)) and the two arts agencies held the same day. **Nothing has been sent,** and no address is recorded here: Ren would find the contact in a browser. Where robots.txt is the reason, a yes also needs the site to change that file.
+For the 33 sites held in the second policy pass ([policy-scan.md](policy-scan.md)) and the two arts agencies and FundHubWA held the same day. **Nothing has been sent,** and no address is recorded here: Ren would find the contact in a browser. Where robots.txt is the reason, a yes also needs the site to change that file.
 
 Draft, to adjust per site:
 
@@ -101,4 +101,5 @@ Draft, to adjust per site:
 | 4culture.org (4Culture (King County's cultural funding agency)) | Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read | <https://www.4culture.org/grants/art-projects/>, <https://www.4culture.org/grants/heritage-projects/>, <https://www.4culture.org/grants/open-4culture/>, <https://www.4culture.org/grants/project-development/> |
 | arts.nd.gov (North Dakota Council on the Arts) | A linked nd.gov policy page was read after the grant pages | <https://www.arts.nd.gov/grants> |
 | tnartscommission.org (Tennessee Arts Commission) | The tn.gov privacy statement its policy points to was never read | <https://tnartscommission.org/grants/> |
+| fundhub.wa.gov (FundHubWA, Washington State Department of Commerce) | The Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes | <https://fundhub.wa.gov/funding/> |
 | agency.e-cimpact.com (United Way Suncoast application site) | Its robots.txt can't be read (it redirects to a sign-in page) | <https://agency.e-cimpact.com/login.aspx?org=11435F> |
