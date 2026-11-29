@@ -488,3 +488,17 @@ No list is built and no status changed: Alaska and Hawaii stay `decide`, Arizona
 | Idaho | Idaho Humanities Council Action Grants (monthly) | humanities council, a nonprofit |
 
 No state agency's program was entered. azarts.gov's robots.txt keeps this crawler out, hawaii.gov's terms bar automated access, Colorado's colorado.gov hosts answered 403 when last asked and were not asked again, and the Idaho Commission on the Arts' grant list page was read but no program from it was entered, because every deadline on it is "TBD" ([county-coverage.md](county-coverage.md) has the recommendation). Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
+
+## (t) Indiana, Maine, Michigan, Nebraska and Nevada by hand, November 29, 2026
+
+No list is built and no status changed: Indiana, Maine, Nebraska and Nevada stay `blocked`, Michigan as it was. At least one statewide program a nonprofit can apply to is entered by hand for each:
+
+| State | Program | What the funder is |
+|---|---|---|
+| Indiana | Ball Brothers Foundation General Grants (next February 15) | private family foundation; funding outside East Central Indiana is rare |
+| Maine | Maine Humanities Council Major Grants (December 8, 2026 to January 26, 2027) and Mini Grants (March 16 to April 13, 2027) | state humanities council, a nonprofit |
+| Michigan | Michigan Humanities Gathering Grants (open from November 2, 2026) | state humanities council, a nonprofit |
+| Nebraska | Humanities Nebraska program grants (every other month) | state humanities council, a nonprofit |
+| Nevada | Nevada Arts Council Project Grants for Organizations (closed February 3, 2026) | state arts agency |
+
+The refused state hosts stay refused: in.gov, gn.ecivis.com, maine.gov, nebraska.gov and Nevada's airtable.com view were not asked. Hosts held in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
