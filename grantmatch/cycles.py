@@ -405,6 +405,8 @@ ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grant
 # this project's own, and MIN_DELAY, which every host gets, is now longer.
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
                 "www.mass.gov": 2.5,
+                # Written down too, so a standalone DC run, which reads no robots.txt, keeps it.
+                "communityaffairs.dc.gov": 10.0,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
                 "cfcga.org": 10.0, "blackbeltfound.org": 10.0,
                 "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,

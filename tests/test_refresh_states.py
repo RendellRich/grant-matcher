@@ -9,6 +9,7 @@ import pytest
 import requests
 
 from grantmatch import cycles, districtofcolumbia, export_web, refresh_states, skipped, states
+from grantmatch import newjersey
 
 ROOT = export_web.LOCAL.parent
 CODES = ["AR", "DC", "KY", "MD", "MN", "MO", "MT", "NJ", "NY", "WV", "WY"]   # the registry's order
@@ -102,7 +103,8 @@ def test_a_state_that_comes_back_with_no_calls_keeps_its_old_file(tmp_path, monk
 
 
 def test_every_request_an_adapter_sends_waits_the_crawl_delay_robots_asked_for(monkeypatch):
-    """DC's robots.txt asks for 10 seconds: after it is read, the list request and a redirect hop each wait them."""
+    """After robots.txt is read, the list request and a redirect hop each wait what it asks (12 here, more than
+    the 10 written down for DC)."""
     root, slept, clock = "https://communityaffairs.dc.gov", [], [1000.0]
 
     def sleep(seconds):
@@ -118,11 +120,33 @@ def test_every_request_an_adapter_sends_waits_the_crawl_delay_robots_asked_for(m
 
     monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep))
     monkeypatch.setattr(cycles, "_last_turn", {})
-    monkeypatch.setitem(cycles._robots, root, (SimpleNamespace(crawl_delay=lambda agent: 10), []))
+    monkeypatch.setitem(cycles._robots, root, (SimpleNamespace(crawl_delay=lambda agent: 12), []))
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
     cycles.wait_turn(root + "/robots.txt")  # the check that ran just before the adapter
     assert districtofcolumbia.fetch_list() == "ok"
-    assert slept == [10, 10]
+    assert slept == [12, 12]
+
+
+@pytest.mark.parametrize("module, gap", [(newjersey, 3), (districtofcolumbia, 10)])
+def test_a_reader_run_on_its_own_still_waits_between_requests(monkeypatch, module, gap):
+    """No robots.txt read: the 3 second floor, or the delay written down in cycles.CRAWL_DELAYS."""
+    slept, clock = [], [1000.0]
+
+    def sleep(seconds):
+        slept.append(seconds)
+        clock[0] += seconds
+
+    def send(self, request, **kwargs):
+        r = requests.Response()
+        r.status_code, r.url, r.request, r._content, r._content_consumed = 200, request.url, request, b"ok", True
+        return r
+
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=sleep))
+    monkeypatch.setattr(cycles, "_last_turn", {})
+    monkeypatch.setattr(cycles, "_robots", {})
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    assert [module.fetch_list(), module.fetch_list()] == ["ok", "ok"]
+    assert slept == [gap]
 
 
 def test_no_weekly_adapter_has_an_unpaced_session():
