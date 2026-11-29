@@ -392,6 +392,8 @@ def main() -> None:
         write(out, "florida", {"fetched_at": payload.get("fetched_at", ""), "fiscal_year": payload.get("fiscal_year", ""),
                                "records": records}, ids, vecs)
         meta["florida"] = payload.get("fiscal_year", "")
+        if STATES["FL"].get("paused"):
+            meta["florida_paused"] = STATES["FL"]["paused"]["why"]
 
     # Other states' programs (STATE_PROGRAMS in grantmatch/states.py), one file each; the site's state tab follows
     # the profile's state. A state not yet refreshed into the release ships from its snapshot in data/.
