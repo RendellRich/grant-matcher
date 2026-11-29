@@ -127,6 +127,8 @@ By kind: 23 county government hosts, 56 requests, 0 candidate pages; 7 community
 
 **Classifier check** (offline, the saved pages of the four NO-POLICY and ALLOWED hosts, by script and reading). No terms text or bar was found that it missed. Pages it never asked for were not checked.
 
+Scope of this check: the 9 UNREAD hosts were not hand-checked, apart from Grant County's deferral sentence; the Hopkins and Horizon bar sentences were also read. Franklin County looks like a fourth false stop (legal notice news posts read as policy pages); **Recommended:** keep the refusal until a person has looked.
+
 - Possible miss, for a person: brackencounty.ky.gov has a footer link worded "policy" (`href="#"`, class `privacy-link`). The classifier ignored it because "policy" alone is not in `SCRIPT_WORDS`. The saved HTML cannot show whether a script opens anything from it.
 - Wrong label, no harm to the verdict's effect: christiancountyky.gov is ALLOWED on a "Legal Records" page, which is the county clerk's deeds office, not a policy. It should read NO-POLICY.
 - False bar (safe direction): hopkinscounty.ky.gov, a no-warranty sentence read as a bar.
