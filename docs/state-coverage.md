@@ -466,3 +466,5 @@ Why, and the choices still open, are in [policy-scan.md](policy-scan.md) ("State
 - **The fiscal year.** Florida's stays at the one last read, even after July 1.
 - **When it takes effect:** the jobs run from main, so they keep reading until this code is merged there.
 - A request to the Department of Financial Services has been drafted and not sent ([permission-requests.md](permission-requests.md)).
+
+One exception: if the release answers 404 for `florida.json.gz`, the job falls back to the repository's older copy (dated November 13) and uploads that.
