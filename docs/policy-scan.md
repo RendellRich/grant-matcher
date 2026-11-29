@@ -244,10 +244,10 @@ Of the Florida, California and Ohio hosts, the adapters asked apps.fldfs.com, da
 
 **Judgment calls and slips.**
 
-- data.ca.gov: its Open Data Policy cites State Administrative Manual sections on dgs.ca.gov, which were not read. They were taken as rules for state departments, not terms for visitors.
-- www.nj.gov: its legal statement says each department "may have additional privacy and use policies". The page the adapter reads is the Treasury's, and no grant page was opened to see whether it links one.
-- api.obm.ohio.gov: REFUSED follows the rule's wording ("cannot be read"), though nothing there refused this project.
-- data.ca.gov's accessibility page was asked for too, though it is not a terms, privacy or use policy.
+- data.ca.gov: its Open Data Policy cites State Administrative Manual sections on dgs.ca.gov, which were not read. They were taken as rules for state departments, not terms for visitors. **Recommended:** keep New Jersey and have a person check the Treasury page for its own policy link in a browser, because the legal statement allows copying and no grant page was opened. The other choice is to pause New Jersey until then.
+- www.nj.gov: its legal statement says each department "may have additional privacy and use policies". The page the adapter reads is the Treasury's, and no grant page was opened to see whether it links one. **Recommended:** keep New Jersey and have a person check the Treasury page for its own policy link in a browser, because the legal statement allows copying and no grant page was opened. The other choice is to pause New Jersey until then.
+- api.obm.ohio.gov: REFUSED follows the rule's wording ("cannot be read"), though nothing there refused this project. **Recommended:** keep this as written and let a person confirm it in a browser, because nothing more can be read without a new request. The other choice is to hold the host until then.
+- data.ca.gov's accessibility page was asked for too, though it is not a terms, privacy or use policy. **Recommended:** leave accessibility pages out of later reads, because they are not terms, privacy or use policies. The other choice is to count them as policy pages.
 
 ## Choices (November 28)
 
