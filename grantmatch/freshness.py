@@ -74,7 +74,7 @@ CENSUS_YEAR = "2020-01-01"  # the county names file is the 2020 places-by-county
 
 MAX_PAGES = 150     # pages asked for in one run (robots.txt, once a host, comes on top)
 PER_HOST = 20       # pages from one host in one run
-HOST_DELAY = 2.0    # seconds before each request to a host; more when its robots.txt asks
+HOST_DELAY = 2.0    # slept before each request; cycles.wait_turn still keeps one host's requests MIN_DELAY (3 s) apart
 # each asks for 10 seconds between requests
 SLOW_HOSTS = {"communityaffairs.dc.gov": 10.0, "artscouncil.ky.gov": 10.0, **cycles.CRAWL_DELAYS}
 TIME_BUDGET = 150   # seconds of link checking; no new request starts past it

@@ -327,3 +327,9 @@ def test_a_host_asking_a_huge_delay_is_skipped_not_waited_for(monkeypatch):
     assert "more than 120 seconds" in cycles.off_limits("https://huge.example/a")
     assert len(asked) == 1  # robots.txt only
 
+
+
+def test_a_host_asking_exactly_120_seconds_is_read_and_waited_for(monkeypatch):
+    asked = paced(monkeypatch, "User-agent: *\nCrawl-delay: 120\n")
+    cycles.fetch_page("https://limit.example/a")
+    assert len(asked) == 2 and gaps(asked) == [120]
