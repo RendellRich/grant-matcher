@@ -1,5 +1,5 @@
 {
-  "about": "Tennessee community and regional funder grants entered by hand from each program's own page, for the counties each names. State programs are in the Tennessee catalog, not here. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "about": "Tennessee grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Tennessee state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
   "programs": [
     {
       "slug": "etf-youth-endowment",
@@ -72,6 +72,24 @@
       "url": "https://cfgm.org/grants-scholarships/for-nonprofits/current-grantmaking-priorities/responsive-grants/",
       "source_note": "The page names west Tennessee, northern Mississippi and eastern Arkansas without listing counties. Only Shelby County (Memphis) is listed here.",
       "checked": "2026-11-28"
+    },
+    {
+      "slug": "tbf-iolta-grants",
+      "title": "IOLTA grants",
+      "agency": "Tennessee Bar Foundation",
+      "level": "Regional funder",
+      "counties": ["Statewide"],
+      "objectives": "Legal services to the poor, improving the administration of justice, and law student support.",
+      "who": "Organizations exempt under section 501(c)(3), or that agree to use the grant only for charitable or educational purposes, and are equal opportunity employers.",
+      "requires_501c3": null,
+      "application": "Send the interest form on the page; the foundation then sends the full application.",
+      "award": "Not stated per grant; over $4 million to 40 organizations in 2026.",
+      "opens": null,
+      "closes": "2026-09-17",
+      "deadlines": "The 2027 cycle closed September 17, 2026 and the page says applications are not being accepted.",
+      "url": "https://www.tnbarfoundation.org/2027-grants-process/",
+      "source_note": "The page shows yearly cycles but gives no date for the next one.",
+      "checked": "2026-11-29"
     }
   ]
 }

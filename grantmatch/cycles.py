@@ -106,6 +106,15 @@ BLOCKED_HOSTS = {
     "rihumanities.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
     "deuelcountycommunityfoundation.org": "held: its home page answers 404, so its policy links couldn't be found; only Ren can lift the hold",
     "parkstonareafoundation.com": "held: its robots.txt can't be read (the site's certificate does not verify); only Ren can lift the hold",
+    # Batch 9, November 29, 2026 (docs/policy-scan.md): a bar, a policy not read, or a refusal.
+    "humanitiestennessee.org": "held: its privacy policy names terms of use of the site that it does not link; only Ren can lift the hold",
+    "southarts.org": "held: its terms of use bar robots, copying and deep links without written permission; only Ren can lift the hold",
+    "zsr.org": "held: its terms and privacy policy are loaded from another company's pages that were not read; only Ren can lift the hold",
+    "goldenleaf.org": "held: its disclaimer is a PDF that was not read; only Ren can lift the hold",
+    "ndcf.net": "held: its terms allow personal use only and bar reproducing its materials; only Ren can lift the hold",
+    "bushfoundation.org": "held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold",
+    "ottobremer.org": "held: its terms of use bar robots, copying and deep links; only Ren can lift the hold",
+    "utahcf.org": "held: its privacy policy is a PDF that was not read; only Ren can lift the hold",
     # Policy scan, November 28, 2026 (docs/policy-scan.md): a policy not read, or read too late.
     "wacf.org": "held: its privacy, terms and cookie policies are PDFs that were not read; only Ren can lift the hold",
     "portal.ct.gov": "held: grant pages were read before one of its linked privacy pages; only Ren can lift the hold",
@@ -402,7 +411,10 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 # Kept hosts of batch 7 (robots.txt read 2026-11-29), www twins included.
                 "mainehumanities.org": 3.0, "www.mainehumanities.org": 3.0, "michiganhumanities.org": 30.0, "www.michiganhumanities.org": 30.0, "humanitiesnebraska.org": 10.0, "www.humanitiesnebraska.org": 10.0, "otcf.org": 10.0, "www.otcf.org": 10.0, "ninapulliamtrust.org": 10.0, "www.ninapulliamtrust.org": 10.0, "nvartscouncil.org": 10.0, "www.nvartscouncil.org": 10.0,
                 # Kept host of batch 8 (robots.txt read 2026-11-29), www twin included.
-                "sdhumanities.org": 3.0, "www.sdhumanities.org": 3.0}
+                "sdhumanities.org": 3.0, "www.sdhumanities.org": 3.0,
+                # Kept hosts of batch 9 (robots.txt read 2026-11-29), www twins included.
+                "cthumanities.org": 10.0, "www.cthumanities.org": 10.0, "wisconsinhumanities.org": 20.0,
+                "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 10.0, "www.sanjuancountyut.gov": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

@@ -143,6 +143,7 @@ def test_a_statewide_foundation_program_counts_as_statewide():
     text = cs.report({"GA": state}, {"2026-11-19"}, cs.date(2026, 11, 29))
     row = next(line for line in text.splitlines() if line.startswith("| Georgia |"))
     assert row.startswith("| Georgia | present: 1 by hand |") and "other programs by hand" not in row
+    assert "All 1 hold at least one statewide grant program." in text and "Reasons are from" not in text
 
 
 def test_hand_notes_are_not_sources_and_are_shown():

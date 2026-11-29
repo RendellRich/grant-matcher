@@ -170,6 +170,21 @@ Alaska, Arizona, Colorado, Hawaii and Idaho ([policy-scan.md](policy-scan.md), "
 | deuelcountycommunityfoundation.org (Deuel County Community Foundation) | Its home page answers 404, so its policy links couldn't be found | Its grant page | not recorded |
 | parkstonareafoundation.com (Parkston Area Foundation) | Its robots.txt can't be read (the site's certificate does not verify) | Its grant page | not recorded |
 
+## Sites held in batch 9, November 29
+
+Connecticut, North Carolina, North Dakota, Tennessee, Utah, Vermont, Virginia and Wisconsin ([policy-scan.md](policy-scan.md), "Batch 9"). **Nothing has been sent.** The draft above can be adjusted for each.
+
+| Site | What it refused | What we would want to read | Who to ask |
+|---|---|---|---|
+| humanitiestennessee.org (Humanities Tennessee) | Its privacy policy names terms of use it does not link, so it is held | Grant pages | not recorded |
+| southarts.org (South Arts) | Its terms bar robots and spiders, copying and deep links | Grant pages | not recorded |
+| zsr.org (Z. Smith Reynolds Foundation) | Its terms and privacy policy are not written on its own page, so they were not read | Grant program pages | not recorded |
+| goldenleaf.org (Golden LEAF Foundation) | Its disclaimer is a PDF that was not read, so it is held | Grant program pages | not recorded |
+| ndcf.net (North Dakota Community Foundation) | Its terms allow personal use only and bar reproducing or publishing its materials | Statewide and county fund grant pages | not recorded |
+| bushfoundation.org (Bush Foundation) | Its robots.txt keeps ClaudeBot out | Grant pages | not recorded |
+| ottobremer.org (Otto Bremer Trust) | Its terms bar robots, scripts, copying and deep links | Grant pages | not recorded |
+| utahcf.org (Community Foundation of Utah) | Its privacy policy is a PDF that was not read, so it is held | Grant pages and the counties each fund serves | not recorded |
+
 ## Draft for the Florida Department of Financial Services (not sent)
 
 Reading the Catalog of State Financial Assistance is paused ([policy-scan.md](policy-scan.md)): the Department's [Terms of Site Use](https://www.myfloridacfo.com/required/terms-of-site-use) bar copying and republishing. **Nothing has been sent,** and no address is recorded here: Ren would find the contact in a browser.
