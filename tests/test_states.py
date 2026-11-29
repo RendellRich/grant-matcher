@@ -48,13 +48,25 @@ def test_a_state_not_yet_in_the_release_ships_from_its_snapshot_in_data(monkeypa
         ok = False
 
     monkeypatch.setattr(export_web, "LOCAL_ONLY", False)
-    monkeypatch.setattr(export_web.requests, "get", lambda url, timeout=None: Missing())
+    monkeypatch.setattr(export_web.requests, "get", lambda url, **kwargs: Missing())
     for code in ("WV", "NJ", "NY", "DC", "MN", "AR", "MD", "MT", "WY", "KY", "MO"):
         name = states.STATE_PROGRAMS[code]["file"]
         raw = export_web.fetch(f"{name}.json.gz")
         assert raw == (export_web.LOCAL / f"{name}.json.gz").read_bytes(), code
         # no vectors in data/: export_web embeds those records itself (program_vectors)
         assert export_web.fetch(f"{name}.npz") is None
+
+
+def test_a_release_read_names_the_project(monkeypatch):
+    sent = {}
+
+    class Found:
+        ok, content = True, b"x"
+
+    monkeypatch.setattr(export_web, "LOCAL_ONLY", False)
+    monkeypatch.setattr(export_web.requests, "get", lambda url, **kwargs: sent.update(kwargs) or Found())
+    assert export_web.fetch("states.json") == b"x"
+    assert sent["headers"] == {"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"}
 
 
 def test_the_committed_snapshots_have_the_same_record_fields_as_ohio():

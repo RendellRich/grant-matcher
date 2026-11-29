@@ -8,8 +8,8 @@ shows and can narrow the list to. When the company's own page limits its grants 
 ("counties": {"FL": [...]}), "_corp" also carries those places, and the scorers treat the foundation like a
 county program: it ranks lower for work outside those counties.
 
-A national program (Walmart's Spark Good grants, given through every store) is shown in each state
-it serves, even when the foundation's IRS return lists other states among its top 12.
+A national program (Walmart's Spark Good grants, given through every store) (removed 2026-11-29) is
+shown in each state it serves, even when the foundation's IRS return lists other states among its top 12.
 
 Run:  python -m grantmatch.corporate      # check the file
 """
