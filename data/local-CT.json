@@ -1,0 +1,62 @@
+{
+  "about": "Connecticut grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Connecticut state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "programs": [
+    {
+      "slug": "cth-mini-grants",
+      "title": "Mini Grants",
+      "agency": "CT Humanities (Connecticut's state humanities council)",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Small public humanities activities: discussion programs, small exhibitions, tours and community reads. Smaller organizations are prioritized.",
+      "who": "501(c)(3) nonprofits incorporated in Connecticut for at least a year with a board that meets regularly, Connecticut municipalities, and Connecticut-based federally or state recognized tribes.",
+      "requires_501c3": true,
+      "application": "Apply through CT Humanities' grant portal.",
+      "award": "$250 to $2,500; 12-month grant period.",
+      "match": "100%, in cash or in-kind",
+      "opens": null,
+      "closes": "2026-12-01",
+      "deadlines": "Deadlines October 1 and December 1, 2026 and February 1, April 1 and June 1, 2027.",
+      "url": "https://cthumanities.org/grants/mini-grants/",
+      "source_note": "The guidelines (PDF) were not opened.",
+      "checked": "2026-11-29"
+    },
+    {
+      "slug": "cth-project-grants",
+      "title": "Project Grants",
+      "agency": "CT Humanities (Connecticut's state humanities council)",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Research, planning or implementation of public humanities programs, exhibitions, digital media and documentaries.",
+      "who": "501(c)(3) nonprofits incorporated in Connecticut for at least a year with a board that meets regularly, Connecticut municipalities, and Connecticut-based federally or state recognized tribes.",
+      "requires_501c3": true,
+      "application": "Apply through CT Humanities' grant portal.",
+      "award": "$5,000 to $25,000 for planning, $5,000 to $35,000 for implementation; 24 months.",
+      "match": "Planning: 100% (cash or in-kind). Implementation: 25% from outside funds up to $24,999, 50% for $25,000 or more",
+      "opens": null,
+      "closes": "2027-05-01",
+      "deadlines": "Deadlines November 1, 2026 (past) and May 1, 2027.",
+      "url": "https://cthumanities.org/grants/project-grants/",
+      "source_note": "Match is taken from the grant line chart at https://cthumanities.org/grants/. The guidelines (PDF) were not opened.",
+      "checked": "2026-11-29"
+    },
+    {
+      "slug": "cth-capacity-grants",
+      "title": "Capacity Grants",
+      "agency": "CT Humanities (Connecticut's state humanities council)",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Assessments, training, planning, digitization, conservation and technology for organizations that present the humanities.",
+      "who": "501(c)(3) nonprofits incorporated in Connecticut for at least a year with a board that meets regularly, Connecticut municipalities, and Connecticut-based federally or state recognized tribes.",
+      "requires_501c3": true,
+      "application": "Apply through CT Humanities' grant portal.",
+      "award": "$1,500 to $20,000; consultant-led work no more than $10,000; 12 months.",
+      "match": "100%, in cash or in-kind",
+      "opens": null,
+      "closes": "2027-05-01",
+      "deadlines": "Deadlines November 1, 2026 (past) and May 1, 2027.",
+      "url": "https://cthumanities.org/grants/capacity-grants/",
+      "source_note": "Match is taken from the grant line chart at https://cthumanities.org/grants/. The guidelines (PDF) were not opened.",
+      "checked": "2026-11-29"
+    }
+  ]
+}

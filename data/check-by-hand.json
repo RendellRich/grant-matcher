@@ -155,6 +155,14 @@
     {"state": "NH", "county": null, "name": "New Hampshire Humanities", "url": "https://www.nhhumanities.org/", "why": "Held: its robots.txt can't be read (it answers with a web page). Only Ren can lift the hold."},
     {"state": "RI", "county": null, "name": "Rhode Island Humanities", "url": "https://rihumanities.org/", "why": "Held: its robots.txt keeps ClaudeBot out. Only Ren can lift the hold."},
     {"state": "SD", "county": "Deuel", "name": "Deuel County Community Foundation", "url": "https://www.deuelcountycommunityfoundation.org/", "why": "Held: its home page answers 404, so its policy links couldn't be found. Only Ren can lift the hold."},
-    {"state": "SD", "county": "Hutchinson", "name": "Parkston Area Foundation", "url": "https://parkstonareafoundation.com/", "why": "Held: its robots.txt can't be read (the site's certificate does not verify). Only Ren can lift the hold."}
+    {"state": "SD", "county": "Hutchinson", "name": "Parkston Area Foundation", "url": "https://parkstonareafoundation.com/", "why": "Held: its robots.txt can't be read (the site's certificate does not verify). Only Ren can lift the hold."},
+    {"state": "TN", "county": null, "name": "Humanities Tennessee", "url": "https://www.humanitiestennessee.org/", "why": "Held: its privacy policy names terms of use of the site that it does not link. Only Ren can lift the hold."},
+    {"state": "TN", "county": null, "name": "South Arts (a regional arts funder for southern states)", "url": "https://www.southarts.org/", "why": "Held: its terms of use bar robots, copying and deep links without written permission. Only Ren can lift the hold."},
+    {"state": "NC", "county": null, "name": "Z. Smith Reynolds Foundation", "url": "https://zsr.org/", "why": "Held: its terms and privacy policy are loaded from another company's pages that were not read. Only Ren can lift the hold."},
+    {"state": "NC", "county": null, "name": "Golden LEAF Foundation", "url": "https://goldenleaf.org/", "why": "Held: its disclaimer is a PDF that was not read. Only Ren can lift the hold."},
+    {"state": "ND", "county": null, "name": "North Dakota Community Foundation", "url": "https://www.ndcf.net/", "why": "Held: its terms allow personal use only and bar reproducing its materials. Only Ren can lift the hold."},
+    {"state": "ND", "county": null, "name": "Bush Foundation", "url": "https://bushfoundation.org/", "why": "Held: its robots.txt keeps ClaudeBot out. Only Ren can lift the hold."},
+    {"state": "ND", "county": null, "name": "Otto Bremer Trust", "url": "https://ottobremer.org/", "why": "Held: its terms of use bar robots, copying and deep links. Only Ren can lift the hold."},
+    {"state": "UT", "county": null, "name": "Community Foundation of Utah", "url": "https://utahcf.org/", "why": "Held: its privacy policy is a PDF that was not read. Only Ren can lift the hold."}
   ]
 }
