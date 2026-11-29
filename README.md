@@ -59,7 +59,7 @@ The public site is a static site in `web/` (Vite, TypeScript, Preact) on GitHub 
 - **Matching happens in the browser.** The first time you search with your own mission, the page downloads the same embedding model the data pipeline uses (BAAI/bge-small-en-v1.5, about 67 MB, once) and runs it on your device with [transformers.js](https://github.com/huggingface/transformers.js). The profile and that vector then go to the search function (`supabase/functions/search`), which ranks visitors and free accounts on the server with the same code and returns the top matches; Pro accounts get short-lived links to the data and rank in the browser. Search profiles are not stored; a signed-in search is logged only as a hash. The three examples are scored without the download.
 - **The scoring is the Python scoring, ported.** `web/src/score.ts` is a line-by-line TypeScript port of `grantmatch/match.py` and `grantmatch/rank_more.py`. A parity test scores 18 example profiles in both, including the checkbox groups, fiscal sponsor, online nationwide and young organization cases, and requires the same results, reasons and cautions.
 - **The data lives in a private bucket.** After each refresh, `grantmatch/export_web.py` writes the records and their embeddings (as float16), the deploy workflow uploads them to the Supabase bucket `data` through the ingest function (`grantmatch/server_data.py`), and only the small public files (meta, examples, coverage, changes, counties, local funders) ship with the site. The site rebuilds after every successful refresh (federal, Florida, California, Illinois, foundations, funder websites) and whenever the site code or a hand-kept list (`data/corporate.json`, `data/local-*.json`, `data/skip-review.csv`) changes on main.
-- **Functions deploy themselves.** The search gate, the weekly email and the deadline reminders each run from one bundled file built in `web/`. When the code they bundle changes on main, the Deploy functions workflow tests it, rebuilds the three bundles, deploys them with the Supabase command-line tool (settings in `supabase/config.toml`) and checks that search answers a visitor. The billing and Stripe webhook functions deploy from source in the same run, with a check that each refuses a caller with no sign-in or signature. It needs the repository secret `SUPABASE_ACCESS_TOKEN`. The ingest function is deployed by hand.
+- **Functions deploy themselves.** The search gate, the weekly email and the deadline reminders each run from one bundled file built in `web/`. When the code they bundle changes on main, the Deploy functions workflow tests it, rebuilds the three bundles, deploys them with the Supabase command-line tool (settings in `supabase/config.toml`) and checks that search answers a visitor. The billing and Stripe webhook functions deploy from source in the same run, with a check that each refuses a caller with no sign-in or signature. It needs the repository secret `SUPABASE_ACCESS_TOKEN`. The ingest and eto-signin functions are deployed by hand (see "Signing in").
 - **Paid plans and the weekly email** run through Stripe Checkout, a signed Stripe webhook and a scheduled email job. Profiles are saved only for an account that turns the weekly email on. See [docs/billing.md](docs/billing.md) for how it fits together and the go-live steps.
 
 ## Design and accessibility
@@ -83,6 +83,7 @@ With `?embed=eto`, and only when framed by an allowed site (`ALLOWED_PARENTS` in
 - ETO sends its saved profile, and the matcher applies it. "Keep this profile" becomes "Save profile to ETO".
 - "Add to shortlist" becomes "Send to funding pipeline". ETO adds the funder and the opportunity at Prospect and answers; the card then reads "In pipeline: Prospect". If ETO doesn't answer within 15 seconds, the page says so.
 - The browser shortlist is off, and the hide list gains "Already in our pipeline" and "Declined or closed before", from what ETO reports.
+- It signs in by itself with the ETO account (an Owner or Admin), because Google sign-in can't run inside a frame. The Google button is left out of the sign-in dialog here; the email code stays. See "Signing in" for how, and for what it opens.
 - Opened any other way, `?embed=eto` changes nothing.
 
 The two pages talk with `postMessage`. The matcher listens only to its parent window at an allowed origin, posts only to that origin, cleans every incoming message, and sends back only the profile and public facts about a grant. The messages:
@@ -96,6 +97,7 @@ The two pages talk with `postMessage`. The matcher listens only to its parent wi
 | `eto:sent` | ETO | `key`, `ok`, `status` (saved, exists, error), `stage`, `message` |
 | `gm:save-profile` | Matcher | the profile |
 | `eto:profile-saved` | ETO | `ok`, `message` |
+| `eto:assertion` | ETO | `assertion`: ETO's signed sign-in handoff, a compact JWS of at most 4096 characters. ETO sends it only after `gm:ready`, only to `https://rendellrich.github.io`. Anything else in that field is dropped. |
 
 [`docs/embed-harness.html`](docs/embed-harness.html) stands in for ETO to try it by hand; the steps are at the top of the file.
 
@@ -306,6 +308,22 @@ A Consultant account keeps up to 10 client profiles (`supabase/migrations/202611
 ## Signing in
 
 People sign in with a code sent by email, or with Google; there are no passwords (`web/src/signin.tsx`). The Google button shows only once the Google provider is switched on in Supabase (the page reads Supabase's public auth settings). Google sends people back to the page, which finishes the sign-in itself (PKCE). Someone who used the email code before and then picks Google with the same address gets the same account.
+
+**Inside ETO's admin page** the matcher signs in with ETO's own account, with no click (Google refuses to run in a frame, so the button is hidden there). It is a signed handoff, built to the contract ETO shares:
+
+1. After the matcher posts `gm:ready`, ETO posts `eto:assertion` with a compact JWS: ES256, header `kid` `gm-eto-2026-11`, claims `iss` `exceed-the-odds`, `aud` `grant-matcher`, `sub`, `email` (lowercase), `role` (`owner` or `admin`), `iat`, `exp` (`iat` + 60 seconds) and `jti` (a uuid).
+2. The page sends it to the `eto-signin` function (`supabase/functions/eto-signin`, with the check in `supabase/functions/_shared/eto-assertion.ts` and ETO's public key in the same file). The function accepts only ES256 with that `kid`, the right issuer and audience, an `exp` not more than 60 seconds after `iat` (5 seconds of clock difference allowed), an Owner or Admin role and a sane email. It burns the `jti` in `public.eto_jti`, so an assertion works once. It finds or makes the matcher account for that email, and returns only `{ email, token_hash }`: no link, and no token in any address.
+3. The page calls `verifyOtp` with the token hash, unless it is already signed in as that email, then asks the search again. If any step fails it says so in one line and the email-code sign-in is still there.
+
+What it opens: **full search results for 12 hours**, for that email, granted in the matcher (`public.eto_access`, read by `record_search`). It does not change the account's plan, so the saved workspace, the weekly email, billing and Consultant stay what the account has paid for (and none of them shows inside ETO's page anyway). The access is account-wide for the email: the same account opened outside ETO's page, in the same browser, also gets full results until it ends. Each new handoff renews it. An existing matcher account with the same email is reused. Only an ETO Owner or Admin can get one; nothing about families, students or donors is sent.
+
+Deploying `eto-signin` (by hand, like ingest; it is not in the Deploy functions workflow). Apply the migration `20261129120000_eto_signin.sql` first, then:
+
+```
+supabase functions deploy eto-signin --project-ref lthfecwgvpekrjjqszof
+```
+
+It uses the function environment's own `SUPABASE_URL` and service role key, and `ALLOWED_ORIGINS` as the search function does. To rotate ETO's signing key, replace the key (and its `kid`) in `_shared/eto-assertion.ts` in step with ETO, then redeploy.
 
 Google setup (done Nov 2026): the Google Cloud project "Grant Matcher" (`grant-matcher-515400`) belongs to ren@solutionsbyrich.com, a free Cloud Identity account on the verified solutionsbyrich.com domain. Its web OAuth client "Grant Matcher web" has one redirect URI, `https://lthfecwgvpekrjjqszof.supabase.co/auth/v1/callback`, and no JavaScript origins, since sign-in goes through Supabase. The client ID and secret live only in Supabase (Authentication, Sign In / Providers, Google). Supabase's Site URL is `https://rendellrich.github.io/grant-matcher/` and `https://rendellrich.github.io/grant-matcher/**` is its only redirect URL.
 

@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { googleEnabled, sendCode, signInWithGoogle, verifyCode } from "./access";
 
-export function SignIn({ open, onClose }: { open: boolean; onClose: () => void }) {
+// `embedded` (inside ETO's page) leaves the Google button out: Google refuses to sign in inside a frame.
+export function SignIn({ open, onClose, embedded = false }: { open: boolean; onClose: () => void; embedded?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"email" | "code">("email");
@@ -11,7 +12,7 @@ export function SignIn({ open, onClose }: { open: boolean; onClose: () => void }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [google, setGoogle] = useState(false); // shown once the Google sign-in is switched on in Supabase
-  useEffect(() => { if (open) void googleEnabled().then(setGoogle); }, [open]);
+  useEffect(() => { if (open && !embedded) void googleEnabled().then(setGoogle); }, [open, embedded]);
 
   useEffect(() => {
     const d = ref.current;
@@ -51,7 +52,7 @@ export function SignIn({ open, onClose }: { open: boolean; onClose: () => void }
       </div>
       {step === "email" ? (
         <form onSubmit={submitEmail} noValidate>
-          {google ? (
+          {google && !embedded ? (
             <>
               <button type="button" class="btn google-btn" disabled={busy}
                       onClick={async () => { setBusy(true); setError(""); const p = await signInWithGoogle(); if (p) { setBusy(false); setError(p); } }}>
