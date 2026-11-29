@@ -688,7 +688,7 @@ These were the last states with no statewide program. (Batch 10 held CT Humaniti
 - Page watch (Thursdays): 16 more pages on 12 hosts (11 of them new), plus robots.txt once a host and any redirects.
 - Website check (Wednesdays): 16 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
 - Freshness check (with the page watch): the 16 pages join its link pool; its cap of 150 pages a run is unchanged.
-- `cycles.CRAWL_DELAYS` holds the delays wisconsinhumanities.org (20 seconds) and sanjuancountyut.gov (10 seconds) ask, bare and www names. cthumanities.org's was removed when it was held in batch 10.
+- `cycles.CRAWL_DELAYS` holds the delays wisconsinhumanities.org (20 seconds) and sanjuancountyut.gov (20 seconds, the longest line recorded; which group it belongs to was not checked) ask, bare and www names. cthumanities.org's was removed when it was held in batch 10.
 
 **Not checked:** guideline, application, form and other linked documents, so matches, tax status rules or county limits written only there may be missing. It is not legal advice.
 
