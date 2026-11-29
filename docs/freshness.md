@@ -25,6 +25,8 @@ The page watch writes its own report and readings first. If the freshness check 
 
 Illinois is paused (grantmatch/states.py, "paused"): its daily job keeps republishing the last files unchanged, so its date stops moving and it is flagged as old after 3 days. The report says the pause is why. See [state-coverage.md](state-coverage.md) section (f).
 
+Florida and Ohio are paused the same way ([state-coverage.md](state-coverage.md) section (q)): Ohio is flagged as old after 3 days and the Florida catalog after 10.
+
 A source with no readable date counts as old. A release file whose read failed, or was skipped because the 90 seconds for reading the release ran out, is reported as "could not read": it is not counted as old, and the older copy in `data/` is not read in its place. The built states and their limits come from the registry (`grantmatch/states.py`), so a new state joins with no change here.
 
 **Whether links open.** The public pages the sources are read from (each built state's `pages` in the registry; Grants.gov, the two IRS pages, the Census county file and the funder directory's HUD and Census pages for the others), the links on state calls, and the pages behind the hand-kept and company programs. The hand-kept pages are the ones the page watch has just read, so they aren't asked for twice.
@@ -34,7 +36,7 @@ A source with no readable date counts as old. A release file whose read failed, 
 | ok | the page answers 2xx | no |
 | dead | 404 or 410, or unreachable (a timeout, a refused connection, a 5xx) on two checks in a row, on separate days. It stays dead until it answers 2xx | yes |
 | unreachable | unreachable once | not yet; it is asked for first next week |
-| blocked | robots.txt keeps this crawler or an Anthropic agent out, robots.txt couldn't be read, the host's terms forbid automation, or the host's state is paused (omb.illinois.gov and il.amplifund.com; not even robots.txt is asked for) | never; not asked for |
+| blocked | robots.txt keeps this crawler or an Anthropic agent out, robots.txt couldn't be read, the host's terms forbid automation, or the host's state is paused (omb.illinois.gov, il.amplifund.com, apps.fldfs.com, myfloridacfo.com, api.obm.ohio.gov, grants.ohio.gov and grantsportal.ohio.gov; not even robots.txt is asked for) | never; not asked for |
 | refused | any other answer that isn't 2xx, 404, 410 or 5xx (400, 401, 403, 405, 406, 429, 451 and so on) | never, unless it was already dead |
 
 Every request goes through the project's crawling rule (`off_limits` in `grantmatch/cycles.py`), redirects included, with the project's own user agent. Only the status is read, not the page. Requests to one host are 2 seconds apart, 10 for communityaffairs.dc.gov, and longer when robots.txt asks. One run asks for at most 150 pages, 20 from one host, and starts no request after 150 seconds of link checking. What doesn't fit waits for a later week, longest unchecked first. With the links in `data/` and the release on November 25, the links it may open come round about every two to three weeks (estimate).
@@ -46,7 +48,7 @@ Every request goes through the project's crawling rule (`off_limits` in `grantma
 ### Not link-checked
 
 - **Federal grant links.** No job opens them: the Grants.gov refresh reads the API, not the grant pages.
-- **Florida catalog links.** The weekly Florida refresh reads the catalog pages, but no link result is recorded.
+- **Florida catalog links.** No link result is recorded. While Florida is paused, nothing reads the catalog pages at all.
 - **Foundation websites.** The weekly website check reads them, but no link result is recorded.
 - **Local funder directory websites.** About 1,200 government sites. Nothing opens them: checking them every week would lengthen the paid weekly job. Only the directory's two source pages are checked, which adds 2 pages to a run.
 - **Off-limits hosts**, and pages that turn scripts away.

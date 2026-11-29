@@ -103,3 +103,11 @@ Draft, to adjust per site:
 | tnartscommission.org (Tennessee Arts Commission) | The tn.gov privacy statement its policy points to was never read | <https://tnartscommission.org/grants/> |
 | fundhub.wa.gov (FundHubWA, Washington State Department of Commerce) | The Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes | <https://fundhub.wa.gov/funding/> |
 | agency.e-cimpact.com (United Way Suncoast application site) | Its robots.txt can't be read (it redirects to a sign-in page) | <https://agency.e-cimpact.com/login.aspx?org=11435F> |
+
+## Draft for the Florida Department of Financial Services (not sent)
+
+Reading the Catalog of State Financial Assistance is paused ([policy-scan.md](policy-scan.md)): the Department's [Terms of Site Use](https://www.myfloridacfo.com/required/terms-of-site-use) bar copying and republishing. **Nothing has been sent,** and no address is recorded here: Ren would find the contact in a browser.
+
+> Subject: Permission to list the programs in the Catalog of State Financial Assistance
+>
+> Hello. I run Grant Matcher, a tool that helps small nonprofits find funding they can apply to. It has paid plans, and its code is public. It has listed the programs in your Catalog of State Financial Assistance, read from apps.fldfs.com about once a week: each program's title, agency, number, objectives, applicant types, restrictions, application and award steps, deadlines and contact, some of them shortened, with a link to its catalog page. Your Terms of Site Use bar copying and republishing, so I am stopping the weekly read. The copy read before is still shown, marked with its date. May I read the catalog again and show those fields? May I keep showing the earlier copy in the meantime? If you would prefer that I show less, use a data file you provide, or only link to the catalog, that works too. If the answer is no, I will take the catalog's programs down. Thank you.

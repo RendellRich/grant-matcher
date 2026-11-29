@@ -538,7 +538,7 @@ def findings(sources: list[dict], links: dict[str, list[str]], memory: dict, pas
             out.append((f"stale:{s['key']}", "stale",
                         f"- **{s['name']}** (`{s['key']}`): {said}; the limit is {s['limit']} days "
                         f"(refresh: {s['every']})."
-                        + (f" Reading is paused {s['paused']}, so this is expected." if s.get("paused") else "")))
+                        + (f" Reading is paused {s['paused']}. This is expected." if s.get("paused") else "")))
     for url in sorted(links):
         m = memory.get(url) or {}
         if m.get("s") == "dead":
