@@ -69,7 +69,7 @@ def test_open_today_needs_a_closing_date_ahead():
     def entry(county, opens=None, closes=None):
         return {"counties": [county], "opens": opens, "closes": closes}
 
-    entries = [entry("a", closes="2026-12-01"), entry("b", closes="2026-01-01"), entry("c"),
+    entries = [entry("a", opens="2026-11-28", closes="2026-12-01"), entry("b", closes="2026-01-01"), entry("c", closes="2027-01-01"),
                entry("d", opens="2027-01-01", closes="2027-02-01"), entry("Statewide", closes="2027-01-01")]
     assert cs.open_today(entries, cs.date(2026, 11, 28)) == {"a"}
 
