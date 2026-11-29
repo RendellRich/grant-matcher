@@ -73,6 +73,11 @@ BLOCKED_HOSTS = {
     "jaxcf.org": "its terms bar reproducing, linking to or using the site commercially without permission",
     "uwwa.org": "its terms prohibit unauthorized reproduction of its content",
     "highlandsfl.gov": "its terms allow personal, educational or non-commercial use only",
+    "cfmt.org": "its terms bar reproducing its content and allow personal, non-commercial use only",
+    "firstelectric.coop": "its terms of service bar robots and spiders, and commercial use",
+    "ckcf4people.org": "its privacy policy bars links that use its content without written consent",
+    "cumberlandvalley.coop": "its terms allow viewing and printing pages for personal use",
+    "demco.org": "its terms bar robots and data mining, commercial use and deep links",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -247,7 +252,8 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "www.mass.gov": 2.5,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
                 "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
-                "nchumanities.org": 10.0, "lreci.coop": 3.0}
+                "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
+                "www.clcf.net": 10.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

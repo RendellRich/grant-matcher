@@ -301,16 +301,16 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
     # CA, IL, NY and WA have their own adapters
-    states = ["AL", "AZ", "CT", "GA", "KS", "MA", "MS", "NC", "NV", "PA", "SC", "TX"]
+    states = ["AL", "AZ", "CT", "GA", "KS", "LA", "MA", "MS", "NC", "NV", "PA", "SC", "TX"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state and local programs).
-    assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in ("AL", "GA", "NC", "SC"))
-    assert all(meta["programs"][s]["mixed"] is True for s in ("AL", "GA", "NC", "SC"))
-    assert meta["programs"]["TX"]["mixed"] is False and meta["programs"]["MS"]["mixed"] is False
-    assert not meta["programs"]["MA"]["local"] and meta["programs"]["MS"]["source"] == "state programs entered by hand"
+    assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in ("AL", "GA", "LA", "MS", "NC", "SC"))
+    assert all(meta["programs"][s]["mixed"] is True for s in ("AL", "GA", "LA", "MS", "NC", "SC"))
+    assert meta["programs"]["TX"]["mixed"] is False
+    assert not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
     assert not meta["programs"]["CT"]["local"] and meta["programs"]["KS"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
     assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-25T12:00+00:00"
@@ -398,7 +398,7 @@ def test_connecticut_and_kansas_hand_entries_are_loaded_and_watched():
 def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
     from grantmatch import cycles, freshness
 
-    ma, ms = local.load(state="MA"), local.load(state="MS")
+    ma, ms = local.load(state="MA"), [r for r in local.load(state="MS") if r["level"] == "State"]
     assert [(r["id"], r["closes"], r["rolling"]) for r in ma + ms] == [
         ("local-ma-pathmaker-training-provider", "2027-04-16", False),
         ("local-ma-cyber-resilient-massachusetts", None, True),
@@ -420,7 +420,7 @@ def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
     assert all("nonprofit" in r["applicant_types"].lower() or "501(c)(3)" in r["applicant_types"] for r in ma + ms)
     assert all(r["level"] == "State" and len(f"fl:{r['id']}") <= 63 for r in ma + ms)
     watched = {row["key"] for row in freshness.hand_pages(local.LOCAL) if row["list"] in ("local-MA", "local-MS")}
-    assert watched == {r["id"].split("-", 2)[2] for r in ma + ms}
+    assert {r["id"].split("-", 2)[2] for r in ma + ms} <= watched  # MS also holds community foundation entries
     assert {r["id"] for r in ma + ms} <= set(local.site_targets())
     # no entry reads a host whose terms keep this use out; doe.mass.edu isn't swept up by the www.mass.edu entry
     assert not any(cycles.blocked_by_terms(u) for r in ma + ms for u in (r["url"], r["web"]))
@@ -579,3 +579,18 @@ def test_batch_states_have_a_statewide_program_and_regional_funders():
     for host in ("https://www.jaxcf.org/", "https://uwwa.org/", "https://www.highlandsfl.gov/"):
         assert cycles.blocked_by_terms(host), host
     assert local.check(entry(level="Regional funder"), COUNTIES) == []
+
+
+def test_third_batch_states_hold_local_entries_and_louisiana_a_statewide_one():
+    from grantmatch import cycles
+
+    for st in ("AR", "KY", "LA", "MS", "TN"):
+        rows = local.load(state=st)
+        assert any(r["level"] != "State" for r in rows), st
+        assert all(r["id"].startswith(f"local-{st.lower()}-") and len(f"fl:{r['id']}") <= 63 for r in rows)
+        assert not [r["url"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])], st
+    assert [r["id"] for r in local.load(state="LA") if r["level"] == "State"] == ["local-la-leh-program-mini-grants"]
+    for host in ("https://www.cfmt.org/", "https://firstelectric.coop/", "https://ckcf4people.org/",
+                 "https://www.cumberlandvalley.coop/", "https://demco.org/"):
+        assert cycles.blocked_by_terms(host), host
+

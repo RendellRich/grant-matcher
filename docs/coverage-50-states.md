@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,849 of 3,134 county entries have at least one local source; 285 have none.** Only 264 have an actual grant program (entered by hand); 58 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,585 counties with a source have only funders to ask (774 of them private foundations only): that is not an open call. Among those, 225 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
+**2,890 of 3,134 county entries have at least one local source; 244 have none.** Only 424 have an actual grant program (entered by hand); 68 of them have a dated call open today, and the others are closed, between rounds or undated (including any that take applications at any time). The other 2,466 counties with a source have only funders to ask (716 of them private foundations only): that is not an open call. Among those, 200 rest on one past grant only (one kept grant from one funder based elsewhere, with no HUD-funded government). They are still counted.
 
 ## (a) States and kinds of source
 
@@ -13,7 +13,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 5 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
 | Alaska | missing | missing | present: foundations 2 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
 | Arizona | missing | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155 |
-| Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
+| Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 2 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 6; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | blocked | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243 |
 | Connecticut | present: 2 by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
@@ -27,14 +27,14 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Indiana | blocked | missing | present: foundations 73 | present: HUD-funded governments 26; public foundations and United Ways 65; private foundations 323 |
 | Iowa | present: 19 listed (IowaGrants), 6 by hand | missing | present: foundations 34 | present: HUD-funded governments 12; public foundations and United Ways 34; private foundations 318 |
 | Kansas | present: 1 by hand | missing | present: foundations 32 | present: HUD-funded governments 9; public foundations and United Ways 39; private foundations 302 |
-| Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153 |
-| Louisiana | blocked | missing | present: foundations 7 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134 |
+| Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 2 |
+| Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
 | Maine | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
 | Maryland | present: 4 listed (Maryland, short list) | missing | present: foundations 15 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
 | Massachusetts | present: 13 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
 | Michigan | missing | missing | present: foundations 58 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290 |
-| Mississippi | present: 3 by hand | missing | present: foundations 7 | present: HUD-funded governments 6; public foundations and United Ways 12; private foundations 69 |
+| Mississippi | present: 3 by hand | missing | present: foundations 7; programs by hand 5 | present: HUD-funded governments 6; public foundations and United Ways 12; private foundations 69 |
 | Missouri | present: 8 listed (Missouri, 3 agencies) | missing | present: foundations 16 | present: HUD-funded governments 16; public foundations and United Ways 45; private foundations 307 |
 | Montana | present: 3 listed (Montana, 1 agency) | missing | present: foundations 18 | present: HUD-funded governments 4; public foundations and United Ways 10; private foundations 119 |
 | Nebraska | blocked | missing | present: foundations 25 | present: HUD-funded governments 4; public foundations and United Ways 23; private foundations 175 |
@@ -52,7 +52,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Rhode Island | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 2 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 2 |
 | South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
-| Tennessee | present: 12 listed (Tennessee, 1 agency) | missing | present: foundations 7 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229 |
+| Tennessee | present: 12 listed (Tennessee, 1 agency) | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
 | Texas | blocked | present: programs 2; counties 1 | present: foundations 42 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 6 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
@@ -69,7 +69,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Alabama | 67 | 65 | 34 | 31 | 6 | 0 | 2 |
 | Alaska | 30 | 23 | 0 | 23 | 12 | 1 | 7 |
 | Arizona | 15 | 13 | 1 | 12 | 1 | 0 | 2 |
-| Arkansas | 75 | 59 | 0 | 59 | 33 | 5 | 16 |
+| Arkansas | 75 | 66 | 12 | 54 | 28 | 5 | 9 |
 | California | 58 | 58 | 4 | 54 | 6 | 3 | 0 |
 | Colorado | 64 | 62 | 0 | 62 | 22 | 3 | 2 |
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
@@ -83,14 +83,14 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Indiana | 92 | 92 | 0 | 92 | 2 | 0 | 0 |
 | Iowa | 99 | 97 | 0 | 97 | 30 | 3 | 2 |
 | Kansas | 105 | 99 | 0 | 99 | 30 | 8 | 6 |
-| Kentucky | 120 | 86 | 0 | 86 | 29 | 17 | 34 |
-| Louisiana | 64 | 57 | 0 | 57 | 24 | 16 | 7 |
+| Kentucky | 120 | 100 | 34 | 66 | 24 | 12 | 20 |
+| Louisiana | 64 | 61 | 20 | 41 | 15 | 10 | 3 |
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
 | Maryland | 23 | 23 | 0 | 23 | 2 | 0 | 0 |
 | Massachusetts | 14 | 14 | 0 | 14 | 0 | 0 | 0 |
 | Michigan | 83 | 79 | 0 | 79 | 8 | 4 | 4 |
 | Minnesota | 87 | 84 | 0 | 84 | 22 | 4 | 3 |
-| Mississippi | 82 | 67 | 0 | 67 | 23 | 14 | 15 |
+| Mississippi | 82 | 76 | 43 | 33 | 8 | 6 | 6 |
 | Missouri | 114 | 95 | 0 | 95 | 51 | 16 | 19 |
 | Montana | 56 | 52 | 0 | 52 | 23 | 5 | 4 |
 | Nebraska | 93 | 81 | 0 | 81 | 27 | 9 | 12 |
@@ -108,7 +108,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 46 | 12 | 34 | 7 | 3 | 0 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
-| Tennessee | 95 | 80 | 0 | 80 | 41 | 11 | 15 |
+| Tennessee | 95 | 87 | 51 | 36 | 17 | 5 | 8 |
 | Texas | 254 | 222 | 4 | 218 | 108 | 21 | 32 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
@@ -117,26 +117,22 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 52 | 0 | 52 | 13 | 4 | 3 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,849 | 264 | 2,585 | 774 | 225 | 285 |
+| **All** | 3,134 | 2,890 | 424 | 2,466 | 716 | 200 | 244 |
 
 ## (c) Counties with no local source
 
-285 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+244 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
 - Alaska (5): Aleutians East, Petersburg, Skagway, Wrangell, Yakutat.
 - Arizona (1): La Paz.
-- Arkansas (10): Bradley, Clay, Cleveland, Lee, Newton, Perry, Randolph, St. Francis, Stone, Woodruff.
 - Colorado (1): Mineral.
 - Idaho (2): Butte, Oneida.
 - Illinois (4): Gallatin, Hardin, Pope, Stark.
 - Iowa (1): Osceola.
 - Kansas (3): Greeley, Stanton, Trego.
-- Kentucky (17): Anderson, Crittenden, Edmonson, Elliott, Estill, Lee, Lewis, Magoffin, McCreary, Metcalfe, Nicholas, Owsley, Rockcastle, Russell, Todd, Wayne, Webster.
-- Louisiana (3): Assumption, Sabine, St. Helena.
 - Michigan (3): Baraga, Montmorency, Oscoda.
-- Mississippi (8): Attala, Carroll, Greene, Issaquena, Lawrence, Panola, Perry, Walthall.
 - Missouri (7): Carter, Dallas, Oregon, Pemiscot, Ripley, Worth, Wright.
 - Montana (2): Treasure, Wibaux.
 - Nebraska (9): Banner, Blaine, Franklin, Gosper, Grant, Keya Paha, Loup, McPherson, Wheeler.
@@ -145,7 +141,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Oklahoma (6): Coal, Dewey, Ellis, Grant, Love, Roger Mills.
 - Oregon (1): Gilliam.
 - South Dakota (13): Bon Homme, Campbell, Douglas, Faulk, Gregory, Haakon, Harding, Hyde, Jones, Kingsbury, McCook, Sanborn, Sully.
-- Tennessee (10): Bledsoe, Clay, Hancock, Hardeman, Jackson, Overton, Pickett, Stewart, Trousdale, Wayne.
 - Texas (20): Andrews, Borden, Camp, Castro, Cochran, Culberson, Delta, Fisher, Glasscock, Hudspeth, Irion, Kenedy, Kent, King, Lipscomb, Loving, Newton, Reagan, Terrell, Upton.
 - Utah (2): Beaver, Piute.
 - Virginia (5): Amelia, Craig, King and Queen, Spotsylvania, Surry.
@@ -153,11 +148,9 @@ present means at least one is held, not that the kind is complete. A statewide g
 
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither.
 
-- Arkansas (1): Fulton.
 - Idaho (1): Cassia.
 - Kansas (1): Logan.
 - Minnesota (1): Wadena.
-- Mississippi (2): Amite, Wilkinson.
 - Missouri (2): Barry, Clinton.
 - Oklahoma (1): Tillman.
 - South Dakota (2): Deuel, Dewey.
@@ -168,16 +161,12 @@ present means at least one is held, not that the kind is complete. A statewide g
 ### A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
 - Alaska (2): Bristol Bay, Lake and Peninsula.
-- Arkansas (4): Lincoln, Madison, Poinsett, Searcy.
 - Colorado (1): San Juan.
 - Idaho (2): Bear Lake, Benewah.
 - Illinois (4): Calhoun, Massac, Pulaski, Saline.
 - Kansas (2): Harper, Ness.
-- Kentucky (15): Bath, Bell, Breckinridge, Carlisle, Cumberland, Larue, Leslie, Lincoln, Martin, Menifee, Monroe, Powell, Pulaski, Robertson, Wolfe.
-- Louisiana (4): Caldwell, Concordia, Morehouse, St. James.
 - Michigan (1): Luce.
 - Minnesota (1): Lincoln.
-- Mississippi (5): Franklin, Jasper, Kemper, Tishomingo, Wayne.
 - Missouri (8): Bates, Butler, Dunklin, Hickory, McDonald, Mississippi, St. Clair, Texas.
 - Montana (1): Roosevelt.
 - Nebraska (3): Boyd, Butler, Pierce.
@@ -187,7 +176,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Oregon (2): Sherman, Wheeler.
 - Pennsylvania (1): Sullivan.
 - South Dakota (14): Aurora, Beadle, Bennett, Buffalo, Clark, Fall River, Hand, Hanson, Hutchinson, Jerauld, Mellette, Miner, Tripp, Union.
-- Tennessee (5): Fayette, Houston, Scott, Smith, Van Buren.
 - Texas (4): Kinney, McCulloch, Mills, Sabine.
 - Utah (1): San Juan.
 - Vermont (1): Essex.
@@ -198,10 +186,8 @@ present means at least one is held, not that the kind is complete. A statewide g
 ### A foundation or United Way uses a place name found in this county and at least one other, so it was counted for neither. A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
 - Arizona (1): Apache.
-- Arkansas (1): Phillips.
 - Illinois (1): Marion.
 - Iowa (1): Adams.
-- Kentucky (2): Knox, Laurel.
 - Minnesota (1): Sibley.
 - Missouri (2): Reynolds, Scott.
 - Montana (1): Madison.
@@ -214,10 +200,56 @@ present means at least one is held, not that the kind is complete. A statewide g
 
 - Alabama, Bibb (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
 - Alabama, Lamar (checked 2026-11-28): The Community Foundation of West Alabama takes grant applications, but none of its pages read names the counties it serves. United Way of West Alabama's terms prohibit reproducing its content. No other funder naming the county was found.
+- Arkansas, Bradley (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
+- Arkansas, Cleveland (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
+- Arkansas, Madison (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
+- Arkansas, Newton (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
+- Arkansas, Perry (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. First Electric Cooperative, found by search, has terms that bar robots. Its county government was not researched.
+- Arkansas, Poinsett (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. The Community Foundation of Greater Memphis names eastern Arkansas without listing counties, so it isn't counted. Its county government was not researched.
+- Arkansas, Searcy (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. North Arkansas Electric's Operation Round Up page names no counties. Its county government was not researched.
+- Arkansas, Stone (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. North Arkansas Electric's Operation Round Up page names no counties. Its county government was not researched.
+- Arkansas, Woodruff (checked 2026-11-28): The Arkansas Community Foundation says it serves all 75 counties, but its Giving Tree grants go to areas with a participating affiliate, and no affiliate page read names this county. Searches found no co-op or other grant page naming it, and its county government was not researched.
 - Georgia, Candler (checked 2026-11-28): Excelsior EMC names the county in its service area but its pages read show no grant program. The Canoochee EMC Foundation takes requests from organizations, but its pages read don't name its counties.
 - Georgia, Dade (checked 2026-11-28): The North Georgia EMC and Community Foundation of Northwest Georgia grant pages name other counties. The Community Foundation of Greater Chattanooga's terms page is closed to automated reading, so nothing is taken from its site.
 - Georgia, Meriwether (checked 2026-11-28): Diverse Power's site keeps ClaudeBot out. The Coweta-Fayette EMC Operation Round Up Trust takes requests, but its pages read don't name its counties.
 - Georgia, Wayne (checked 2026-11-28): The Satilla REMC Foundation has a grant application and the Okefenoke REMC Foundation takes requests, but the pages read for neither name the counties served.
+- Kentucky, Anderson (checked 2026-11-28): Blue Grass Community Foundation's county funds don't include Anderson. Searches found no funder grant page naming it, and no co-op or county government site was read for it.
+- Kentucky, Bath (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it.
+- Kentucky, Bell (checked 2026-11-28): The Foundation for Appalachian Kentucky's Thompson regranting program named Bell for 2026, closed May 31, and shows no later round; its Upper Cumberland affiliate page shows no open call. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, Breckinridge (checked 2026-11-28): Central Kentucky Community Foundation's policy bars links that use its content, and United Way of Central Kentucky's robots.txt couldn't be read. Its county government was not researched.
+- Kentucky, Cumberland (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Knox (checked 2026-11-28): No funder page read gives an open grant for Knox. Cumberland Valley Electric's terms allow personal use only. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, Larue (checked 2026-11-28): Central Kentucky Community Foundation's policy bars links that use its content, and United Way of Central Kentucky's robots.txt couldn't be read. Its county government was not researched.
+- Kentucky, Leslie (checked 2026-11-28): The Foundation for Appalachian Kentucky's Thompson regranting program named Leslie for 2026, closed May 31, and shows no later round; its Leslie affiliate page shows no open call. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, Lincoln (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Martin (checked 2026-11-28): The Forward Martin County affiliate, established in 2026, shows no grant program. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, McCreary (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Menifee (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, Nicholas (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it.
+- Kentucky, Powell (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Kentucky, Pulaski (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Russell (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Todd (checked 2026-11-28): The Community Foundation of Christian, Todd and Trigg Counties turned up by search as an affiliate of the Community Foundation of Middle Tennessee, whose terms bar this use. No other funder naming Todd was found, and its county government was not researched.
+- Kentucky, Wayne (checked 2026-11-28): South Kentucky RECC's People Fund turned up in search, but no page for it was found on the co-op's site. No other funder naming the county was found, and its county government was not researched.
+- Kentucky, Webster (checked 2026-11-28): The Green River Area Community Foundation names Webster, but its page shows no open way to apply: the 2026 needs survey is closed and no next round is given.
+- Kentucky, Wolfe (checked 2026-11-28): Searches found no funder grant page naming it, and no co-op or county government site was read for it. The E.O. Robinson Mountain Fund's web pages speak of 30 mountain counties without naming them.
+- Louisiana, Assumption (checked 2026-11-28): No open program on the Greater New Orleans Foundation pages read names the parish (its IMPACT grants are by invitation). No other funder was found, and its parish government was not researched.
+- Louisiana, St. Helena (checked 2026-11-28): DEMCO's terms bar robots and commercial use. No Northshore Community Foundation page read names the parish, and the Baton Rouge Area Foundation's Impact Grants name seven other parishes. Its parish government was not researched.
+- Louisiana, St. James (checked 2026-11-28): No open program on the Greater New Orleans Foundation pages read names the parish (its IMPACT grants are by invitation). No other funder was found, and its parish government was not researched.
+- Mississippi, Carroll (checked 2026-11-28): The Community Foundation of Northwest Mississippi's competitive grants name 12 counties, not Carroll. No other funder was found, and its county government was not researched.
+- Mississippi, Greene (checked 2026-11-28): The Mississippi Gulf Coast Community Foundation's grant district is six counties, not Greene. No other funder was found, and its county government was not researched.
+- Mississippi, Issaquena (checked 2026-11-28): The Community Foundation of Washington County, which a state foundation map gives for Issaquena, shows no grant application page. Its county government was not researched.
+- Mississippi, Perry (checked 2026-11-28): The Pinebelt Foundation names the county only for an aid fund for individuals; its grants for organizations don't name it. Its county government was not researched.
+- Mississippi, Tishomingo (checked 2026-11-28): CREATE Foundation's Tishomingo affiliate was established in 2026 and its page shows no grant cycle. Its county government was not researched.
+- Mississippi, Wayne (checked 2026-11-28): The Pinebelt Foundation names the county only for an aid fund for individuals; its grants for organizations don't name it. Its county government was not researched.
+- Tennessee, Bledsoe (checked 2026-11-28): The Community Foundation of Greater Chattanooga's terms page is closed to automated reading. No co-op page read or found by search gives an organization grant naming Bledsoe, and its county government was not researched.
+- Tennessee, Clay (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
+- Tennessee, Houston (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. Meriwether Lewis Electric turned up by search for school grants only; its site was not read. Its county government was not researched.
+- Tennessee, Pickett (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
+- Tennessee, Stewart (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. Cumberland Electric's community programs page shows no grant for organizations. Its county government was not researched.
+- Tennessee, Trousdale (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. No other funder page naming it was found, and its county government was not researched.
+- Tennessee, Van Buren (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. No co-op grant page naming it was found by search, and its county government was not researched.
+- Tennessee, Wayne (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. Meriwether Lewis Electric turned up by search for school grants only; its site was not read. Its county government was not researched.
 
 ### Not listed in data/counties.json.gz, so nothing can be matched to it.
 
@@ -229,7 +261,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-24 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
+23 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
 - **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
 - **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
@@ -238,7 +270,6 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Hawaii**: left out by decision: HANDS, Hawaii Awards and Notices Data System (undocumented JSON, mostly procurement).
 - **Idaho**: web pages only, no list built: Education, Serve Idaho, Health and Welfare, and Parks and Recreation grant pages.
 - **Indiana**: blocked: gn.ecivis.com robots.txt disallows all crawlers; in.gov terms bar storing its content in a retrieval system.
-- **Louisiana**: blocked: The arts division's robots.txt disallows ClaudeBot; health, law enforcement, volunteer and parks sites turn scripts away.
 - **Maine**: blocked: maine.gov turns scripts away, robots.txt included.
 - **Michigan**: web pages only, no list built: MI Funding Hub (not practical: its search page has no grant rows without script, and its site map lists about 1,500 grant pages).
 - **Nebraska**: blocked: nebraska.gov terms bar robots and scrapers without written permission.
@@ -256,7 +287,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (17): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), South Carolina (1 by hand), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (18): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (13 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), South Carolina (1 by hand), Tennessee (1 agency), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -277,13 +308,20 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Alabama, statewide or regional: [Alabama Department of Economic and Community Affairs](https://adeca.alabama.gov/). Its robots.txt disallows ClaudeBot.
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Alabama, Lamar County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
+- Arkansas, statewide or regional: [First Electric Cooperative](https://firstelectric.coop/). Its terms of service bar robots and spiders, and commercial use.
 - Florida, Charlotte County: [Charlotte County government](https://www.charlottecountyfl.gov/). Its robots.txt keeps ClaudeBot out.
 - Florida, Highlands County: [Highlands County government](https://www.highlandsfl.gov/). Its terms allow personal, educational or non-commercial use only.
 - Florida, statewide or regional: [Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)](https://www.jaxcf.org/suwannee-valley-community-foundation/). The site's terms bar using it commercially without permission.
 - Georgia, statewide or regional: [Georgia Council for the Arts](https://gaarts.org/). Its robots.txt answered 403, so what it allows can't be confirmed.
 - Georgia, Dade County: [Community Foundation of Greater Chattanooga](https://www.cfgc.org/). Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed.
 - Georgia, Meriwether County: [Diverse Power](https://www.diversepower.com/). Its robots.txt keeps ClaudeBot out.
+- Kentucky, Breckinridge County: [Central Kentucky Community Foundation](https://ckcf4people.org/). Its privacy policy bars links that use its content without written consent.
+- Kentucky, Larue County: [Central Kentucky Community Foundation](https://ckcf4people.org/). Its privacy policy bars links that use its content without written consent.
+- Kentucky, statewide or regional: [United Way of Central Kentucky](https://www.uwcky.org/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
+- Kentucky, Knox County: [Cumberland Valley Electric](https://www.cumberlandvalley.coop/). Its terms allow viewing and printing pages for personal use.
+- Louisiana, St. Helena County: [DEMCO](https://demco.org/). Its terms bar robots and data mining, commercial use and deep links.
 - North Carolina, statewide or regional: [North Carolina state agencies (nc.gov)](https://www.nc.gov/). The nc.gov terms allow copying for non-commercial use only.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
 - South Carolina, statewide or regional: [South Carolina Developmental Disabilities Council](https://scddc.sc.gov/). Its robots.txt answered 400, so what it allows can't be confirmed.
+- Tennessee, statewide or regional: [Community Foundation of Middle Tennessee](https://www.cfmt.org/). Its terms bar reproducing its content and allow personal, non-commercial use only.

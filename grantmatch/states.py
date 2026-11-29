@@ -103,7 +103,8 @@ STATES: dict[str, dict] = {
            "file": "kentucky", "catalog": "Kentucky, 1 agency", "module": "kentucky", "report": "Kentucky Arts Council",
            "refresh": None, "in_skip_report": False, "pages": ["https://artscouncil.ky.gov/grants/"]},
     "LA": {"status": "blocked",
-           "source": "The arts division's robots.txt disallows ClaudeBot; health, law enforcement, volunteer and parks sites turn scripts away"},
+           "source": "The arts division's robots.txt disallows ClaudeBot; health, law enforcement, volunteer and parks sites "
+                     "turn scripts away; a Louisiana Endowment for the Humanities program is entered by hand"},
     "ME": {"status": "blocked", "source": "maine.gov turns scripts away, robots.txt included"},
     "MD": {"status": "built",
            "source": "Maryland Department of Commerce State Grants table only (a short list, not a statewide list)",

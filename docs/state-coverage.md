@@ -438,3 +438,7 @@ No list is built and no status changed: Alabama and North Carolina stay `blocked
 | South Carolina | Festivals Grants | South Carolina Arts Commission, a state agency | closed April 23, 2026; no next date given. The page speaks of returning applicants, which is the only sign it comes round again |
 
 Hosts that refused or couldn't be confirmed were not read for grants and are in `data/check-by-hand.json`. gaarts.org, adeca.alabama.gov, nc.gov and ed.sc.gov were not asked again: what is said of them rests on the earlier research. Request counts for the whole batch are in [county-coverage.md](county-coverage.md).
+
+## (o) Louisiana by hand, November 28, 2026
+
+No list is built and no status changed: Louisiana stays `blocked`, Mississippi `html`. One statewide program a nonprofit can apply to is entered by hand for Louisiana: the Louisiana Endowment for the Humanities' Program Mini Grants (a nonprofit, not a state agency), with deadlines January 26, March 15 and April 30, 2027. No state agency site was asked again. Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).

@@ -1,6 +1,6 @@
 # Permission requests Ren could make
 
-Sites that kept this project out on November 28, 2026, and what would be read if they said yes. **Nothing has been sent.** The pages stay in [data/check-by-hand.json](../data/check-by-hand.json) until a site allows reading. A yes covers terms only, not robots.txt: where robots.txt keeps out ClaudeBot or can't be read, the site would have to change the file. Virginia has its own record ([virginia-permission-request.md](virginia-permission-request.md)).
+Sites that kept this project out on November 28, 2026 (two batches), and what would be read if they said yes. **Nothing has been sent.** The pages stay in [data/check-by-hand.json](../data/check-by-hand.json) until a site allows reading. A yes covers terms only, not robots.txt: where robots.txt keeps out ClaudeBot or can't be read, the site would have to change the file. Virginia has its own record ([virginia-permission-request.md](virginia-permission-request.md)).
 
 "Who to ask" is filled in only where this repository or the page read says. It records no contact for any of these.
 
@@ -18,5 +18,11 @@ Sites that kept this project out on November 28, 2026, and what would be read if
 | schumanities.org (South Carolina Humanities) | robots.txt keeps ClaudeBot out | Grant program pages | not recorded |
 | ed.sc.gov (South Carolina Department of Education) | Terms bar reproducing the site's material without permission | The grant opportunities page | not recorded |
 | scddc.sc.gov (South Carolina Developmental Disabilities Council) | robots.txt answered 400 | The funding page | not recorded |
+| cfmt.org (Community Foundation of Middle Tennessee) | Terms bar reproducing its content and allow personal, non-commercial use only | Nonprofit grant pages and the counties served | not recorded |
+| firstelectric.coop (First Electric Cooperative) | Terms of service bar robots and spiders, and commercial use | The Operation Round-Up pages | not recorded |
+| ckcf4people.org (Central Kentucky Community Foundation) | Privacy policy bars links that use its content without written consent | Grant pages | not recorded |
+| uwcky.org (United Way of Central Kentucky) | robots.txt couldn't be read (connection error) | Community funding pages | not recorded |
+| cumberlandvalley.coop (Cumberland Valley Electric) | Terms allow viewing and printing pages for personal use | Any community grant page | not recorded |
+| demco.org (DEMCO) | Terms bar robots and data mining, commercial use and deep links | Community grant pages | not recorded |
 
 Also held, not refused: **uwce.org** (United Way of the Coastal Empire) shows its terms of use only through a script, so they couldn't be read. Its counties (Bryan, Chatham, Effingham, Liberty, Long) have other entries or sources; nothing is entered from it.
