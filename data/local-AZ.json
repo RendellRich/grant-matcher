@@ -1,5 +1,5 @@
 {
- "about": "Arizona county and city grant programs, entered by hand from each program's own page. Not a complete list. Change an entry only from the official page, and update its checked date (docs/county-coverage.md).",
+ "about": "Arizona grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Arizona state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
  "programs": [
   {
    "slug": "maricopa-esg-cdbg-ps-py27",
@@ -100,6 +100,51 @@
    "url": "https://www.maricopa.gov/DocumentCenter/View/124208/NOFA-HOME-CHDO-Application-Information-Packet-PY27-28",
    "web": "https://www.maricopa.gov/3893/Notices-Documents",
    "checked": "2026-11-25"
+  },
+  {
+   "slug": "acf-competitive",
+   "title": "Competitive grants (statewide and regional cycles)",
+   "agency": "Arizona Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Arts and culture, community improvement and development, environment and sustainability, health and education.",
+   "who": "For the open cycles listed: 501(c)(3) nonprofits, schools, faith-based organizations, tribal entities or government agencies.",
+   "requires_501c3": null,
+   "application": "Apply online through the foundation's grants portal during a grant cycle.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The foundation says it awards grants year-round, with competitive opportunities each year statewide and in six regions. No statewide cycle or date was listed when read.",
+   "url": "https://www.azfoundation.org/nonprofits/grant-opportunities/",
+   "source_note": "When read, the one open cycle listed was the Summer Youth Program Fund, for Maricopa County (November 30, 2026 to January 8, 2027). Its guidelines weren't opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "health-first-community",
+   "title": "Community Health Grant Cycle",
+   "agency": "Health First Foundation Northern Arizona",
+   "level": "Regional funder",
+   "counties": [
+    "Apache",
+    "Coconino",
+    "Mohave",
+    "Navajo",
+    "Yavapai"
+   ],
+   "objectives": "For 2026: Native American-led and Native-serving organizations that strengthen mental, emotional and spiritual well-being for Native children and elders.",
+   "who": "Arizona 501(c)(3)s, government agencies, schools, universities, municipalities or tribal entities serving these counties; organizations without 501(c)(3) status need a fiscal agent. Religious organizations may apply for non-sectarian work.",
+   "requires_501c3": null,
+   "application": "Send a letter of intent of no more than two pages first.",
+   "award": "No set amount; the foundation prefers requests of $50,000 or more.",
+   "opens": null,
+   "closes": "2026-02-20",
+   "deadlines": "Letters of intent for the 2026 cycle were due February 20, 2026. The foundation calls the cycle annual and posts no 2027 dates.",
+   "url": "https://www.healthfirstforall.org/2026-grant-cycle",
+   "web": "https://www.healthfirstforall.org/grant-funding",
+   "source_note": "The focus changes from year to year. The page says the foundation won't fund programs it has funded before.",
+   "checked": "2026-11-29"
   }
  ]
 }

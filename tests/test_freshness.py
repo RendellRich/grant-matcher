@@ -43,7 +43,8 @@ def fake_data(tmp_path):
 def test_the_inventory_has_every_source_and_every_built_state():
     sources, links, _ = freshness.inventory(TODAY, no_release)
     keys = {s["key"] for s in sources}
-    assert {"federal", "foundations", "community", "corporate", "counties", "websites", "coverage"} <= keys
+    assert {"federal", "foundations", "community", "counties", "websites", "coverage"} <= keys
+    assert "corporate" not in keys  # no company program since their sites were held, so nothing to date
     built = {c for c, s in states.STATES.items() if s["status"] == "built"}
     assert {f"state:{c}" for c in built} <= keys and "state:FL" in keys
     assert {f"local:{p.stem.split('-')[1]}" for p in freshness.DATA.glob("local-??.json")} <= keys
@@ -54,6 +55,11 @@ def test_the_inventory_has_every_source_and_every_built_state():
         assert s["limit"] == freshness.MAX_DAYS[s["every"]], s["key"]
     # Florida's catalog pages are read by the Florida refresh, so they aren't opened again
     assert not [u for u in links if "searchCatalogResultsDetail" in u]
+
+
+def test_company_programs_are_a_source_when_there_are_any(tmp_path):
+    sources, links, _ = freshness.inventory(TODAY, no_release, fake_data(tmp_path))
+    assert "corporate" in {s["key"] for s in sources} and "https://sample.example.com/giving" in links
 
 
 def test_the_registry_pages_match_what_the_adapters_read():
@@ -376,18 +382,14 @@ def test_an_entry_whose_page_cannot_be_read_is_named_once_then_counted_with_its_
     assert "hand:local-FL/any-time" not in third["memory"]["flagged"]
 
 
-def test_every_hand_kept_page_the_county_notes_list_as_unreadable_is_named(monkeypatch):
-    """docs/county-coverage.md, "Watched pages that are now off limits": each entry is named for a person."""
-    from urllib.parse import urlparse
-    listed = {"childrensboard.org", "www.bradentonpd.com", "unitedwaysuncoast.org", "cms1files.revize.com",
-              "www.ohiohistory.org", "humanitiesiowa.submittable.com", "www.scgov.net", "s3.us-east-1.amazonaws.com",
-              "www.fldoe.org", "www.myfloridalegal.com", "www.ilsos.gov", "agency.e-cimpact.com"}
-    doc = (export_web.LOCAL.parent / "docs" / "county-coverage.md").read_text(encoding="utf-8")
-    table = doc.split("### Watched pages that are now off limits")[1].split("\n## ")[0]
-    slugs = set(__import__("re").findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", table))
-    assert len(slugs) == 12 and all(h in table for h in listed)
-    watched = {r["url"]: {"s": "blocked", "why": "robots.txt could not be read"}
-               if (urlparse(r["url"]).hostname or "") in listed else {"s": "ok", "text": "x"} for r in watch.targets()}
+def test_every_watched_hand_kept_page_that_is_off_limits_is_named(monkeypatch):
+    """A watched entry nothing may read is named for a person. The 11 that docs/county-coverage.md listed were
+    removed in the second policy pass (docs/policy-scan.md), so three current entries stand in."""
+    rows = list({r["key"]: r for r in watch.targets() if r["list"].startswith("local-")}.values())[:3]
+    slugs, listed = {r["key"] for r in rows}, {r["url"] for r in rows}
+    assert len(slugs) == 3
+    watched = {r["url"]: {"s": "blocked", "why": "robots.txt could not be read"} if r["url"] in listed
+               else {"s": "ok", "text": "x"} for r in watch.targets()}
     linker = lambda urls: ({}, {"pages": 0, "hosts": 0, "deferred": len(urls), "seconds": 0})  # noqa: E731
     first = freshness.check(None, watched, TODAY, release=no_release, linker=linker)
     named = {h["key"] for h in first["hand"]}

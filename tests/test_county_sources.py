@@ -81,7 +81,7 @@ def test_florida_counts_only_programs_nonprofits_can_apply_to(tmp_path):
     records = [program("1"), program("2", earmark=True), program("3", nonprofit=False), program("local-x")]
     (tmp_path / "florida.json.gz").write_bytes(gzip.compress(json.dumps({"records": records}).encode()))
     assert cs.catalog_count("FL", tmp_path) == 1
-    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA)"
+    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA, reading paused)"
 
 
 def test_state_sources_leaves_statewide_programs_out_and_keeps_a_few_ids():
@@ -133,7 +133,17 @@ def test_an_export_without_community_records_stops_the_run(tmp_path):
 def test_catalog_count_leaves_out_hand_kept_records(monkeypatch):
     payload = {"programs": [{"id": "wa-1", "closes": None}, {"id": "local-wa-x"}, {"id": "wa-old", "closes": "2020-01-01"}]}
     monkeypatch.setattr(cs.export_web, "fetch", lambda name: gzip.compress(json.dumps(payload).encode()))
-    assert cs.catalog_count("WA", None) == 1
+    assert cs.catalog_count("CA", None) == 1
+
+
+def test_a_statewide_foundation_program_counts_as_statewide():
+    entry = {"level": "Regional funder", "counties": ["Statewide"], "slug": "x"}
+    state = {"counties": {"Bibb": {}}, "notes": {}, "passing": cs.Counter(), "one_grant": set(), "entries": [entry],
+             "hud": 0, "listed": None}
+    text = cs.report({"GA": state}, {"2026-11-19"}, cs.date(2026, 11, 29))
+    row = next(line for line in text.splitlines() if line.startswith("| Georgia |"))
+    assert row.startswith("| Georgia | present: 1 by hand |") and "other programs by hand" not in row
+    assert "All 1 hold at least one statewide grant program." in text and "Reasons are from" not in text
 
 
 def test_hand_notes_are_not_sources_and_are_shown():
@@ -155,6 +165,15 @@ def test_committed_hand_notes_are_valid_and_current():
     assert links and notes
     for n in notes:  # a county that has since been given a program needs no reason
         assert not any(n["county"] in e["counties"] for e in cs.hand_entries(n["state"])), n
+
+
+def test_every_county_without_a_source_has_a_written_reason():
+    counties = json.loads(gzip.decompress(cs.OUT.read_bytes()))["counties"]  # the committed county-by-county build
+    empty = {(s, c) for s, rows in counties.items() for c, row in rows.items() if not row}
+    _, notes = cs.hand_notes(json.loads(gzip.decompress((cs.local.LOCAL / "counties.json.gz").read_bytes())))
+    noted = {(n["state"], n["county"]) for n in notes}
+    assert sorted(empty - noted) == [], "no source and no reason"
+    assert sorted(noted - empty) == [], "a reason kept for a county that has a source"
 
 
 def test_a_hand_note_for_an_unknown_county_stops_the_run(tmp_path, monkeypatch):

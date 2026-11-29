@@ -1,0 +1,172 @@
+{
+ "about": "Michigan grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Michigan state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "michigan-humanities-gathering",
+   "title": "Gathering Grants",
+   "agency": "Michigan Humanities (Michigan's state humanities council)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Public humanities programming that brings people and communities together, such as reflective conversations, reading series, film screenings with discussion, walking tours, lectures and exhibits.",
+   "who": "Michigan nonprofits.",
+   "requires_501c3": null,
+   "application": "Apply through the Michigan Humanities grant portal, from November 2, 2026.",
+   "award": "Up to $2,500.",
+   "match": "1:1 in cash or in-kind",
+   "opens": "2026-11-02",
+   "closes": null,
+   "rolling": true,
+   "deadlines": "Applications open November 2, 2026; the page gives no closing date. Projects must be finished within one year of the award.",
+   "url": "https://www.michiganhumanities.org/gathering-grants/",
+   "source_note": "\"Rolling\" is inferred: the page gives an opening date and no closing date, and says applicants are notified within two weeks. The general guidelines and sample application weren't opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "cfnem-vision",
+   "title": "Vision Grants",
+   "agency": "Community Foundation for Northeast Michigan",
+   "level": "Community foundation",
+   "counties": [
+    "Alpena",
+    "Alcona",
+    "Montmorency",
+    "Presque Isle"
+   ],
+   "objectives": "Programs serving Alpena, Alcona, Montmorency and Presque Isle counties.",
+   "who": "The page speaks of organizations and schools applying through the online portal, for programs serving these counties.",
+   "requires_501c3": null,
+   "application": "Send a letter of intent, then a full application, through the foundation's online grants portal.",
+   "award": "Up to $15,000.",
+   "opens": null,
+   "closes": "2026-12-01",
+   "deadlines": "The cycle opens in mid-October; letter of intent due December 1, full application January 15 (year not stated on the page).",
+   "url": "https://www.cfnem.org/grants/apply-for-grants.html",
+   "web": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "The guidelines weren't opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "cfnem-community",
+   "title": "Community Grants",
+   "agency": "Community Foundation for Northeast Michigan",
+   "level": "Community foundation",
+   "counties": [
+    "Alpena",
+    "Alcona",
+    "Montmorency",
+    "Presque Isle"
+   ],
+   "objectives": "Programs serving Alpena, Alcona, Montmorency and Presque Isle counties.",
+   "who": "The page speaks of organizations and schools applying through the online portal, for programs serving these counties.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's online grants portal.",
+   "award": "Up to $3,000.",
+   "opens": null,
+   "closes": "2027-07-15",
+   "deadlines": "Applications are due July 15 (year not stated on the page). One page says the cycle opens May 20, another early May.",
+   "url": "https://www.cfnem.org/grants/apply-for-grants.html",
+   "web": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "The guidelines weren't opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "ncmcf-community-impact",
+   "title": "Community Impact Grants",
+   "agency": "North Central Michigan Community Foundation (an affiliate of the Community Foundation for Northeast Michigan)",
+   "level": "Community foundation",
+   "counties": [
+    "Crawford",
+    "Ogemaw",
+    "Oscoda"
+   ],
+   "objectives": "Programs serving Crawford, Ogemaw and Oscoda counties.",
+   "who": "Not stated on the page.",
+   "requires_501c3": null,
+   "application": "See the foundation's grants pages.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-06-30",
+   "deadlines": "Due June 30 (year not stated on the page).",
+   "url": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "Only the deadlines page was read for this affiliate.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "cloverland-cares",
+   "title": "Cloverland Cares grants to food banks",
+   "agency": "Cloverland Cares (Cloverland Electric Cooperative's foundation)",
+   "level": "Regional funder",
+   "counties": [
+    "Chippewa",
+    "Delta",
+    "Luce",
+    "Mackinac",
+    "Schoolcraft"
+   ],
+   "objectives": "Food banks in the Eastern Upper Peninsula. The application also offers school meal programs.",
+   "who": "Non-profit, charitable food banks serving the five counties. Generally no operating expenses, fundraising, political campaigns, loans or deficits, endowments, retroactive projects or individuals; faith-based groups only for services open to all.",
+   "requires_501c3": null,
+   "application": "Apply with the online grant application, with the IRS letter (for a 501(c)(3)), two years of financial statements and bylaws.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "rolling": true,
+   "deadlines": "Grant cycles are ongoing: apply anytime.",
+   "url": "https://www.cloverland.com/community-news/outreach/cloverland-cares/",
+   "source_note": "Only for food banks and meal programs, not a general grant.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "iccf-community-improvement",
+   "title": "Community Improvement Grants",
+   "agency": "Iosco County Community Foundation (an affiliate of the Community Foundation for Northeast Michigan)",
+   "level": "Community foundation",
+   "counties": [
+    "Iosco"
+   ],
+   "objectives": "Programs serving Iosco County.",
+   "who": "Not stated on the page.",
+   "requires_501c3": null,
+   "application": "See the foundation's grants pages.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-05-01",
+   "deadlines": "Due May 1 (year not stated on the page).",
+   "url": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "Only the deadlines page was read for this affiliate.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "sacf-community-impact",
+   "title": "Community Impact Grants",
+   "agency": "Straits Area Community Foundation (an affiliate of the Community Foundation for Northeast Michigan)",
+   "level": "Community foundation",
+   "counties": [
+    "Cheboygan",
+    "Emmet"
+   ],
+   "area": "Cheboygan County and Mackinaw City",
+   "places": [
+    "Cheboygan County",
+    "Cheboygan",
+    "Indian River",
+    "Mackinaw City",
+    "Tower",
+    "Wolverine"
+   ],
+   "objectives": "Programs serving Cheboygan County and Mackinaw City.",
+   "who": "Not stated on the page.",
+   "requires_501c3": null,
+   "application": "See the foundation's grants pages.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-06-01",
+   "deadlines": "Due June 1 (year not stated on the page).",
+   "url": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
+   "source_note": "Only the deadlines page was read for this affiliate.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

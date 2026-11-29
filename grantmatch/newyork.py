@@ -32,6 +32,7 @@ from pathlib import Path
 
 import requests
 
+from .cycles import paced_session
 from .display import without_email
 
 LIST = "https://esupplier.sfs.ny.gov/psc/fscm/SUPPLIER/ERP/c/NY_SUPPUB_FL.AUC_RESP_INQ_AUC.GBL"
@@ -54,7 +55,7 @@ CELLS = {
     "due": "RESP_INQA1_WK_AUC_DTTM_FINISH",
 }
 
-session = requests.Session()  # a session keeps the anonymous cookies the page's redirect sets
+session = paced_session()  # a session keeps the anonymous cookies the page's redirect sets
 session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"})
 
 INVITATION = re.compile(r"\bby invitation only\b|\binvitation[- ]only\b", re.I)

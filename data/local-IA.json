@@ -1,29 +1,6 @@
 {
- "about": "Iowa grant programs with their own application windows that aren't posted on IowaGrants.gov, entered by hand from each program's own page: Humanities Iowa's Mini Grants, the Iowa Arts Council's SlideRoom grants, the State Historical Society of Iowa's Historical Resource Development Program, and the Attorney General's opioid settlement and victim services grants. grantmatch/local.py checks this file and turns each entry into an Iowa program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "about": "Iowa grant programs with their own application windows that aren't posted on IowaGrants.gov, entered by hand from each program's own page: the Iowa Arts Council's SlideRoom grants and the State Historical Society of Iowa's Historical Resource Development Program. grantmatch/local.py checks this file and turns each entry into an Iowa program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
  "programs": [
-  {
-   "slug": "humanities-iowa-mini-grants",
-   "title": "Humanities Iowa Mini Grants",
-   "agency": "Humanities Iowa",
-   "level": "State",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "Small grants for public humanities projects in Iowa that don't fit Humanities Iowa's other programs, such as talks, discussions, exhibits and local history events for out-of-school adults.",
-   "who": "Iowa nonprofit organizations serving the out-of-school adult public. The project must engage the humanities and fit Humanities Iowa's mission.",
-   "requires_501c3": false,
-   "application": "Apply on Humanities Iowa's Submittable page (humanitiesiowa.submittable.com). Staff encourage a call or email before you apply. No application fee.",
-   "award": "Up to $3,000. A 1:1 cash or in-kind match is required.",
-   "opens": null,
-   "closes": null,
-   "rolling": true,
-   "deadlines": "Rolling. Decisions take about 6 to 8 weeks, so apply at least six weeks before the project starts.",
-   "contact": "Humanities Iowa, info@humanitiesiowa.org, PO Box 881, Ames, IA 50010",
-   "subjects": "Humanities; History; Public programs; Adult education; Culture",
-   "url": "https://humanitiesiowa.submittable.com/",
-   "web": "https://www.humanitiesiowa.org/grants/",
-   "checked": "2026-11-24"
-  },
   {
    "slug": "iac-art-project-organizations",
    "title": "Art Project Grant for Organizations",
@@ -91,49 +68,40 @@
    "checked": "2026-11-24"
   },
   {
-   "slug": "ag-opioid-settlement-grants",
-   "title": "Opioid Settlement Grants",
-   "agency": "Iowa Attorney General (Iowa Department of Justice)",
-   "level": "State",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "Programs, services and initiatives that respond to the opioid crisis in Iowa, paid from the Attorney General's 25% share of Iowa's opioid settlement money. Projects must fit the national opioid settlements' core strategies and approved uses and the Iowa Opioid Allocation Memorandum of Understanding.",
-   "who": "Organizations with an eligible opioid abatement project. The office encourages projects of all sizes and scopes.",
-   "requires_501c3": false,
-   "application": "Apply in the Iowa Department of Justice grants system (iowadoj.intelligrants.com). The funding page links the application and instructions for creating a new user for the opioid grant.",
-   "award": "About $20 million is expected to be available through June 30, 2030. No per-award limit is stated.",
+   "slug": "adams-community-foundation",
+   "title": "Adams Community Foundation grants",
+   "agency": "Adams Community Foundation",
+   "level": "Community foundation",
+   "counties": ["Adams"],
+   "objectives": "Community projects that make a difference for Adams County residents.",
+   "who": "Local nonprofits and governmental entities. A group that is not a 501(c)(3) needs a fiscal sponsor.",
+   "requires_501c3": null,
+   "application": "Use the form for requests under or over $5,000.",
+   "award": "Not stated on the page.",
    "opens": null,
-   "closes": null,
-   "rolling": true,
-   "deadlines": "Open; applications are reviewed on a rolling basis.",
-   "contact": "Jen Green, jen.green@ag.iowa.gov; opioid.funding@ag.iowa.gov",
-   "subjects": "Opioids; Substance use; Prevention; Harm reduction; Treatment; Recovery",
-   "url": "https://www.iowaattorneygeneral.gov/for-crime-victims/grants/victimservices-funding-opportunities",
-   "web": "https://www.iowaattorneygeneral.gov/newsroom/attorney-general-brenna-bird-announces-competitive-grants-for-fighting-opioid-crisis",
-   "checked": "2026-11-24"
+   "closes": "2027-01-04",
+   "deadlines": "Due by noon January 4, 2027 and June 4, 2027.",
+   "url": "https://www.adamscountyiowa.com/community/adams-community-foundation/",
+   "source_note": "The application forms (PDF) hold further rules and were not opened.",
+   "checked": "2026-11-29"
   },
   {
-   "slug": "ag-victim-services-competitive",
-   "title": "Victim Services Competitive Grants",
-   "agency": "Iowa Attorney General, Victim Assistance Section",
-   "level": "State",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "Multi-year funding for victim services in Iowa, awarded by region: sexual abuse and rape crisis centers, domestic abuse programs and shelters, services for survivors of homicide and other violent crime, culturally specific programs and statewide hotlines. Separate competitive rounds cover training and technical assistance and criminal justice projects.",
-   "who": "Agencies that provide victim services, justice support to crime victims, training, community education, crime prevention, or technical assistance to victim service providers. See Iowa Administrative Code 61-9 for the full rules.",
-   "requires_501c3": false,
-   "application": "Watch for the notice of funding opportunity and application webinar on the funding page. Applications go through the Iowa Department of Justice grants system.",
-   "award": "Set in each round's notice of funding opportunity.",
+   "slug": "osceola-community-foundation",
+   "title": "Community Foundation of Osceola County grants",
+   "agency": "Community Foundation of Osceola County",
+   "level": "Community foundation",
+   "counties": ["Osceola"],
+   "objectives": "Quality of life in Osceola County, through grants to area nonprofits.",
+   "who": "Area nonprofits.",
+   "requires_501c3": null,
+   "application": "Use the application form on the county's page; applications go to the Community Foundation of Greater Des Moines for approval.",
+   "award": "Not stated on the page.",
    "opens": null,
    "closes": null,
-   "deadlines": "Awarded on a multi-year cycle. The current round is closed; the office expects the next victim services round to start around January 2029, with an application webinar.",
-   "contact": "Iowa Attorney General, Victim Assistance Section, Hoover Building, 1305 E Walnut St, Des Moines, IA 50319",
-   "subjects": "Crime victims; Victim services; Domestic violence; Sexual assault; Homicide survivors",
-   "url": "https://www.iowaattorneygeneral.gov/for-crime-victims/grants/victimservices-funding-opportunities",
-   "web": "https://www.iowaattorneygeneral.gov/for-crime-victims/grants",
-   "checked": "2026-11-24"
+   "deadlines": "No dates stated on the page; a 2026-2027 application form is linked.",
+   "url": "https://osceolacountyia.gov/living-here/community-foundation-of-osceola-county/",
+   "source_note": "The application form (a document download) was not opened, so dates and rules are unchecked.",
+   "checked": "2026-11-29"
   }
  ]
 }

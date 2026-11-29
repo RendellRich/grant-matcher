@@ -10,6 +10,9 @@ longer gives its closing date. robots.txt and North Dakota's disclaimer, privacy
 
 Records use the same fields as Ohio's (grantmatch/ohio.py), so the same scorer reads them.
 
+While the registry marks the state "paused" (grantmatch/states.py), the command asks the agency nothing and
+republishes its last published files unchanged (illinois.keep_published), old date and all.
+
 Run:  python -m grantmatch.northdakota --out data/northdakota.json.gz [--skipped build/skipped-northdakota.json.gz]
       add --dir <folder> to read saved copies (grants.html and one <last part of the program's address>.html each)
 """
@@ -21,9 +24,10 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
-from . import webpages
+from . import illinois, webpages
 from .cycles import page_text
 from .minnesota import NONPROFIT, _lines
+from .states import STATES
 
 LIST = "https://www.arts.nd.gov/grants"
 AGENCY = "North Dakota Council on the Arts"
@@ -176,6 +180,9 @@ def build_records(rows: list[dict], today: str | None = None, skips: list[dict] 
 
 
 def build(out: Path, skipped_out: Path | None = None, saved: Path | None = None) -> int:
+    if STATES["ND"].get("paused") and not saved:  # held: republish the last files, ask the agency nothing
+        return illinois.keep_published(out, skipped_out, "ND")
+
     def read_saved(name: str) -> str:
         return (saved / f"{name}.html").read_text(encoding="utf-8", errors="replace")
 

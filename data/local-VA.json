@@ -1,28 +1,6 @@
 {
- "about": "Virginia grant programs entered by hand from each program's own page: a statewide call a nonprofit can apply to, and community and regional funder grants for the counties each names. No Virginia state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "about": "Virginia grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Virginia state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
  "programs": [
-  {
-   "slug": "vh-community-action",
-   "title": "Community Action Grants",
-   "agency": "Virginia Humanities",
-   "level": "State",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "Humanities engagement built into festivals, public events and community gatherings.",
-   "who": "501(c)(3) nonprofits or another eligible organization; the full list is in the funder's FAQ.",
-   "requires_501c3": null,
-   "application": "Apply through the funder's online grants portal.",
-   "award": "Up to $1,500.",
-   "opens": null,
-   "closes": null,
-   "rolling": true,
-   "deadlines": "Rolling, with decisions every two months beginning in January. The project must be at least three months after you apply.",
-   "url": "https://virginiahumanities.org/grants/community/",
-   "web": "https://virginiahumanities.org/grants/",
-   "source_note": "The FAQ with the full list of who may apply wasn't read.",
-   "checked": "2026-11-28"
-  },
   {
    "slug": "cfrrr-green-fund-small",
    "title": "Duff McDuff Green, Jr. Fund (grants of $7,500 or less)",
@@ -105,6 +83,7 @@
     "Roanoke",
     "Salem"
    ],
+   "area": "Botetourt, Craig, Franklin, Henry, Patrick and Roanoke counties and the cities of Martinsville, Roanoke and Salem",
    "objectives": "Food assistance, affordable housing, homelessness prevention, shelter and basic supplies.",
    "who": "Organizations located in and serving Martinsville, Roanoke, Salem, or Botetourt, Craig, Franklin, Henry, Patrick or Roanoke counties.",
    "requires_501c3": null,
@@ -144,6 +123,43 @@
    "web": "https://www.cfnova.org/grants-and-scholarships/grants/community-investment-funds/fy2027-grant-guidelines-and-timeline",
    "source_note": "The timeline gives January 6 and February 3 without a year; the page says this year's cycle opens in January 2027.",
    "checked": "2026-11-28"
+  },
+  {
+   "slug": "vee-virginia-program",
+   "title": "Virginia Program grants",
+   "agency": "Virginia Environmental Endowment",
+   "level": "Regional funder",
+   "counties": ["Statewide"],
+   "objectives": "Water quality, Chesapeake Bay restoration, land conservation, environmental education, climate adaptation and emerging issues. No land purchases.",
+   "who": "Not stated on the page.",
+   "requires_501c3": null,
+   "application": "Complete the program's application form and email it to the endowment.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2026-12-01",
+   "deadlines": "Due June 15 and December 1 each year, by 5 p.m. Eastern (year not stated on the page).",
+   "url": "https://www.vee.org/grant-programs-application/general-grants/",
+   "source_note": "The page gives priorities adopted in 2013. The application document was not opened, so who may apply and any match are unchecked.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "vee-community-conservation",
+   "title": "Community Conservation Program grants",
+   "agency": "Virginia Environmental Endowment",
+   "level": "Regional funder",
+   "counties": ["Craig", "Franklin", "Giles", "Montgomery", "Pittsylvania", "Roanoke", "Salem"],
+   "area": "Craig, Franklin, Giles, Montgomery, Pittsylvania and Roanoke counties and the cities of Roanoke and Salem",
+   "objectives": "Water quality, land conservation and environmental literacy in the listed counties and the cities of Salem and Roanoke.",
+   "who": "Open to any qualified organization.",
+   "requires_501c3": null,
+   "application": "A one to two page letter first is strongly suggested; then email the program's application.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-01-15",
+   "deadlines": "Due January 15 by 5 p.m. Eastern (year not stated on the page); decisions normally in April.",
+   "url": "https://www.vee.org/grant-programs-application/community-conservation-program/",
+   "source_note": "The program overview page still describes the 2019 to 2020 offering as by invitation; this program page says it is open to any qualified organization. The application document was not opened.",
+   "checked": "2026-11-29"
   }
  ]
 }
