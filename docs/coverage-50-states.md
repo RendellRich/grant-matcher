@@ -11,7 +11,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | State | Statewide grant programs | County government programs | Community foundations | Other local funders |
 |---|---|---|---|---|
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
-| Alaska | present: 2 by hand | present: programs 1; counties 1 | present: foundations 2; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
+| Alaska | present: 3 by hand | present: programs 1; counties 1 | present: foundations 2; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
 | Arizona | present: 1 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 1 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
@@ -352,7 +352,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (24): Alabama (1 by hand), Alaska (2 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (24): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 

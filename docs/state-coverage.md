@@ -481,9 +481,10 @@ No list is built and no status changed: Alaska and Hawaii stay `decide`, Arizona
 |---|---|---|
 | Alaska | Alaska Humanities Forum Dialogues Grants (December 2, 2026 to February 19, 2027) | humanities council, a nonprofit |
 | Alaska | Rasmuson Foundation Tier 1 grants (any time) | private foundation |
+| Alaska | The Alaska Community Foundation's Vocational Fund for Alaska's Future (November 1 to December 13, 2026) | community foundation |
 | Arizona | Arizona Community Foundation competitive grants (no dated statewide cycle when read) | community foundation |
 | Colorado | El Pomar Foundation competitive grants (rolling) | private foundation |
 | Hawaii | Kosasa Foundation capital funding (due January 15, 2027) | private foundation |
 | Idaho | Idaho Humanities Council Action Grants (monthly) | humanities council, a nonprofit |
 
-No state agency's program was entered. azarts.gov's robots.txt keeps this crawler out, hawaii.gov's terms bar automated access, Colorado's colorado.gov hosts answered 403 when last asked and were not asked again, and the Idaho Commission on the Arts' grant list page was read but no program from it was entered. Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
+No state agency's program was entered. azarts.gov's robots.txt keeps this crawler out, hawaii.gov's terms bar automated access, Colorado's colorado.gov hosts answered 403 when last asked and were not asked again, and the Idaho Commission on the Arts' grant list page was read but no program from it was entered, because every deadline on it is "TBD" ([county-coverage.md](county-coverage.md) has the recommendation). Hosts that refused in this batch are in `data/check-by-hand.json`; request counts are in [county-coverage.md](county-coverage.md).
