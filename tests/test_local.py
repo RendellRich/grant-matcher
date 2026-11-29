@@ -460,7 +460,7 @@ def test_every_county_without_a_source_in_the_fourth_batch_has_a_reason_and_refu
 
     notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
     counts = {st: sum(n["state"] == st for n in notes) for st in ("MO", "OK", "TX", "VA", "WV")}
-    assert counts == {"MO": 19, "OK": 9, "TX": 20, "VA": 7, "WV": 1}
+    assert counts == {"MO": 19, "OK": 9, "TX": 20, "VA": 7, "WV": 2}
     for st in counts:
         path = local.file_for(st)
         rows = json.loads(path.read_text(encoding="utf-8"))["programs"] if path.exists() else []

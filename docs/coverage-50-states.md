@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,908 of 3,134 county entries have at least one local source; 226 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 522 have a grant program entered by hand: 21 with a county government program and 501 with only city, United Way, community foundation or other entries; 25 of the 522 have a call that has opened and has a closing date ahead. The other 2,386 counties with a source have only funders to ask (687 of them private foundations only): that is not an open call. 340 of those 2,386 rest on a single funder of any kind, some of them scholarship or education-only foundations. 195 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,907 of 3,134 county entries have at least one local source; 227 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 519 have a grant program entered by hand: 21 with a county government program and 498 with only city, United Way, community foundation or other entries; 25 of the 519 have a call that has opened and has a closing date ahead. The other 2,388 counties with a source have only funders to ask (687 of them private foundations only): that is not an open call. 340 of those 2,388 rest on a single funder of any kind, some of them scholarship or education-only foundations. 195 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -58,7 +58,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
 | Virginia | present: 1 by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
 | Washington | present: 12 listed (FundHubWA), 10 by hand | present: programs 4; counties 1 | present: foundations 23 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
-| West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 2 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
+| West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 1 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
 | Wisconsin | blocked | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
 | Wyoming | present: 4 listed (Wyoming, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 1; public foundations and United Ways 4; private foundations 70 |
 
@@ -114,14 +114,14 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Vermont | 14 | 13 | 0 | 13 | 2 | 0 | 1 |
 | Virginia | 128 | 121 | 40 | 81 | 21 | 5 | 7 |
 | Washington | 39 | 35 | 1 | 34 | 5 | 1 | 4 |
-| West Virginia | 55 | 54 | 9 | 45 | 13 | 4 | 1 |
+| West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,908 | 522 | 2,386 | 687 | 195 | 226 |
+| **All** | 3,134 | 2,907 | 519 | 2,388 | 687 | 195 | 227 |
 
 ## (c) Counties with no local source
 
-226 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+227 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -291,6 +291,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Virginia, Mecklenburg (checked 2026-11-28): The Southeast Virginia Community Foundation's pages read don't name it, and Mecklenburg Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
 - Virginia, Surry (checked 2026-11-28): The Obici Healthcare Foundation's service area page names no county in its text. No other funder page naming it was read, and its county government was not researched.
 - Virginia, Westmoreland (checked 2026-11-28): Northern Neck Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched.
+- West Virginia, Monroe (checked 2026-11-28): The one entry for this county was removed and its site is held after a denied command. Its county government was not researched.
 - West Virginia, Pendleton (checked 2026-11-28): No funder grant page naming it was found. The Parkersburg Area Community Foundation's service area leaves it out, and no county government or electric cooperative site was read for it.
 
 ### Not listed in data/counties.json.gz, so nothing can be matched to it.
@@ -378,3 +379,4 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Texas, statewide or regional: [Community Foundation of West Texas](https://www.cfwtx.org/). Its privacy policy is a .doc file that was never requested, so it hasn't been read.
 - Virginia, statewide or regional: [Community Foundation for a Greater Richmond (River Counties and other affiliates)](https://cfrichmond.org/). Its terms bar robots and spiders, and commercial use.
 - Virginia, statewide or regional: [Centra community health grants](https://centrahealth.com/). Its robots.txt answered 403.
+- West Virginia, statewide or regional: [Greenbrier Valley Community Foundation](https://gvfoundation.org/). Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold.

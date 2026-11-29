@@ -112,6 +112,7 @@
     {"state": "VA", "county": "Westmoreland", "checked": "2026-11-28", "reason": "Northern Neck Electric's community page lists no grant program. No other funder page naming it was read, and its county government was not researched."},
     {"state": "WV", "county": "Pendleton", "checked": "2026-11-28", "reason": "No funder grant page naming it was found. The Parkersburg Area Community Foundation's service area leaves it out, and no county government or electric cooperative site was read for it."},
     {"state": "KY", "county": "Lewis", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."},
-    {"state": "KY", "county": "Robertson", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."}
+    {"state": "KY", "county": "Robertson", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."},
+    {"state": "WV", "county": "Monroe", "checked": "2026-11-28", "reason": "The one entry for this county was removed and its site is held after a denied command. Its county government was not researched."}
   ]
 }
