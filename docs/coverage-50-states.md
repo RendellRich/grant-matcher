@@ -1,6 +1,6 @@
 # Coverage of the 50 states and DC
 
-Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
+Made by `python -m grantmatch.county_sources` on 2026-11-29; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
 **2,881 of 3,134 county entries have at least one local source; 253 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 420 have a grant program entered by hand: 20 with a county government program and 400 with only city, United Way, community foundation or other entries; 25 of the 420 have a call that has opened and has a closing date ahead. The other 2,461 counties with a source have only funders to ask (723 of them private foundations only): that is not an open call. 362 of those 2,461 rest on a single funder of any kind, some of them scholarship or education-only foundations. 207 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
@@ -56,7 +56,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 1 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 8 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | blocked | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
-| Virginia | present: 1 by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
+| Virginia | check by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 1 |
 | Washington | present: 12 listed (FundHubWA), 10 by hand | present: programs 4; counties 1 | present: foundations 23 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244 |
 | West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 1 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
 | Wisconsin | blocked | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
@@ -330,7 +330,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-22 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
+23 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
 - **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
 - **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
@@ -353,9 +353,10 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **South Dakota**: web pages only, no list built: Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov disclaimer has no readable text and the Arts Council's robots.txt couldn't be read).
 - **Utah**: web pages only, no list built: Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found.
 - **Vermont**: blocked: agriculture.vermont.gov (its robots.txt disallows ClaudeBot).
+- **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (19): Alabama (1 by hand), Arkansas (1 agency), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Dakota (1 agency), Oklahoma (1 by hand), South Carolina (1 by hand), Tennessee (1 agency), Texas (1 by hand), Virginia (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (18): Alabama (1 by hand), Arkansas (1 agency), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Dakota (1 agency), Oklahoma (1 by hand), South Carolina (1 by hand), Tennessee (1 agency), Texas (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -422,4 +423,5 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Texas, statewide or regional: [Rio Grande Electric Cooperative](https://www.riogrande.coop/). Its terms were read but its privacy policy wasn't. Only Ren can lift the hold.
 - Virginia, statewide or regional: [Community Foundation for a Greater Richmond (River Counties and other affiliates)](https://cfrichmond.org/). Its terms bar robots and spiders, and commercial use.
 - Virginia, statewide or regional: [Centra community health grants](https://centrahealth.com/). Its robots.txt answered 403.
+- Virginia, statewide or regional: [Virginia Humanities](https://virginiahumanities.org/). It says it follows the University of Virginia's privacy policy, which wasn't read. Only Ren can lift the hold.
 - West Virginia, statewide or regional: [Greenbrier Valley Community Foundation](https://gvfoundation.org/). Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold.

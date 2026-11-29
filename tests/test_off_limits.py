@@ -203,7 +203,7 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
     # the policy scan of November 28 (docs/policy-scan.md)
     "wacf.org", "plantersemc.com", "cfnf.org", "ngcf.org", "meadowsnewfoundation.org", "coastalelectric.coop",
     "riogrande.coop", "cfsga.net", "cfdrr.org", "coastalcommunityfoundation.org", "nchumanities.org", "lreci.coop",
-    "collier.gov", "portal.ct.gov"])
+    "collier.gov", "portal.ct.gov", "virginiahumanities.org"])
 def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
     robots(monkeypatch, "")  # fails the test if anything is requested
     for url in (f"https://{host}/grants", f"https://www.{host}/grants"):

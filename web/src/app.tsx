@@ -1284,7 +1284,7 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           <ul>
             <li>Iowa applications go through <a href="https://www.iowagrants.gov" target="_blank" rel="noopener">IowaGrants.gov</a>. Register for an account well before the deadline.</li>
             <li>Iowa's listing doesn't say who may apply, so it is read from each description. When a grant says "read the notice", check the RFP before you start.</li>
-            <li>Programs that apply outside IowaGrants, such as Humanities Iowa's Mini Grants, the Iowa Arts Council's grants and the Attorney General's opioid settlement grants, are entered by hand from each program's page, with the date they were checked.</li>
+            <li>Programs that apply outside IowaGrants, such as the Iowa Arts Council's grants and the Attorney General's opioid settlement grants, are entered by hand from each program's page, with the date they were checked.</li>
           </ul>
         </>
       ) : null}

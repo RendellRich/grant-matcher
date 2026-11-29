@@ -243,8 +243,19 @@ describe("a hand-kept list with both statewide and local programs", () => {
       catalogs: { GA: { status: "html", source: "x" } },
     };
     const note = noCatalogNote(ga, "GA", "Georgia")!;
-    expect(note).toContain("The Georgia programs tab has only programs entered by hand from each program's own page, state and local: a partial list.");
+    expect(note).toContain("The Georgia programs tab has only programs entered by hand from each program's own page, state or local: a partial list.");
     expect(note).not.toContain("county and city");
+  });
+
+  it("doesn't claim both levels: a mixed list can hold local programs only (North Carolina, Virginia)", () => {
+    const nc: Meta = {
+      states: ["NC"],
+      programs: { NC: { file: "programs-NC", source: "programs entered by hand", local_only: true, local: true, mixed: true } },
+      catalogs: { NC: { status: "blocked", source: "x" } },
+    };
+    const note = noCatalogNote(nc, "NC", "North Carolina")!;
+    expect(note).toContain("state or local");
+    expect(note).not.toContain("state and local");
   });
 });
 
