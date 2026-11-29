@@ -1,0 +1,167 @@
+{
+ "about": "South Dakota grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No South Dakota state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "sdcf-south-dakota-fund",
+   "title": "South Dakota Fund grants",
+   "agency": "South Dakota Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Culture, economic development, education, financial literacy, health and human services, and from 2026 child well-being, housing and workforce development.",
+   "who": "Public nonprofit organizations as defined by IRS Publication 78, or a project with a verified fiscal sponsor. No political campaigns, discriminatory practices or personal gain.",
+   "requires_501c3": null,
+   "application": "Send a letter of inquiry through GOapply; the foundation answers in about 15 business days and invites a full application, decided in about 90 days.",
+   "award": "Requests under $2,000 or over $20,000 are usually not considered.",
+   "match": "Encouraged; a challenge match may be required. Requests for more than half the project cost get low priority.",
+   "opens": null,
+   "closes": null,
+   "rolling": true,
+   "deadlines": "Letters of inquiry are accepted throughout the year. One application per organization in 12 months.",
+   "url": "https://www.sdcommunityfoundation.org/grants/south-dakota-fund-grant",
+   "source_note": "The sample application, booklet and guides (PDFs) were not opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "sdcf-county-savings-grants",
+   "title": "Local community savings account grants (county funds)",
+   "agency": "South Dakota Community Foundation local funds: Fall River Area Fund; Harding County, Jones County and Mellette County community foundations",
+   "level": "Community foundation",
+   "counties": [
+    "Fall River",
+    "Harding",
+    "Jones",
+    "Mellette"
+   ],
+   "objectives": "Local projects and programs that meet needs and improve quality of life in the county.",
+   "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
+   "requires_501c3": null,
+   "application": "Each local advisory council has its own application; there is no central one. Contact the local fund for its form.",
+   "award": "Not stated on the pages.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "No dates are posted for these four funds.",
+   "url": "https://www.sdcommunityfoundation.org/grants/local-grants",
+   "source_note": "Each county is named on its fund's page under https://www.sdcommunityfoundation.org/local-impact/community-foundations. Harding's page says money will be made available each year but describes no application of its own.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "sdcf-town-savings-grants",
+   "title": "Local community savings account grants (town funds)",
+   "agency": "South Dakota Community Foundation local funds: Martin, Faulkton, Miller and Wessington Springs area foundations",
+   "level": "Community foundation",
+   "counties": [
+    "Bennett",
+    "Faulk",
+    "Hand",
+    "Jerauld"
+   ],
+   "places": [
+    "Martin",
+    "Faulkton",
+    "Miller",
+    "Wessington Springs"
+   ],
+   "area": "the Martin, Faulkton, Miller and Wessington Springs areas",
+   "objectives": "Nonprofit and community projects in and around the town.",
+   "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
+   "requires_501c3": null,
+   "application": "Each local advisory council has its own application; there is no central one. Contact the local fund for its form.",
+   "award": "Not stated on the pages.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "No dates are posted for these four funds.",
+   "url": "https://www.sdcommunityfoundation.org/grants/local-grants",
+   "source_note": "Each fund serves its town's area; the county names come from its list of past grants (pages under https://www.sdcommunityfoundation.org/local-impact/community-foundations). The linked forms were not opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "sully-county-cf-grants",
+   "title": "Sully County Community Foundation grants",
+   "agency": "Sully County Community Foundation (a South Dakota Community Foundation local fund)",
+   "level": "Community foundation",
+   "counties": [
+    "Sully"
+   ],
+   "objectives": "Basic needs and quality of life within and around the area.",
+   "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
+   "requires_501c3": null,
+   "application": "Use the grant application on the fund's page.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Applications are received in March and September each year; no day is given.",
+   "url": "https://www.sdcommunityfoundation.org/local-impact/community-foundations/sully",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "tripp-county-cf-grants",
+   "title": "Tripp County Community Foundation grants",
+   "agency": "First Fidelity Bank & Tripp County Community Foundation (a South Dakota Community Foundation local fund)",
+   "level": "Community foundation",
+   "counties": [
+    "Tripp"
+   ],
+   "objectives": "Community grants to nonprofit organizations or causes in Tripp County.",
+   "who": "Eligible institutions; the page speaks of nonprofit organizations or causes and does not state a tax status for grant requests.",
+   "requires_501c3": null,
+   "application": "Application forms are available from board members or on the fund's page; read the grant guidelines first.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Recipients are chosen each spring and fall; no dates are given.",
+   "url": "https://www.sdcommunityfoundation.org/local-impact/community-foundations/tripp-county",
+   "source_note": "The grant guidelines and application were not opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "huron-community-foundation-grants",
+   "title": "Huron Community Foundation grants",
+   "agency": "Huron Community Foundation (a South Dakota Community Foundation local fund)",
+   "level": "Community foundation",
+   "counties": [
+    "Beadle"
+   ],
+   "places": [
+    "Huron"
+   ],
+   "area": "the Huron area",
+   "objectives": "Quality of life in and around the Huron area.",
+   "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
+   "requires_501c3": null,
+   "application": "Email the application from the fund's page so it arrives by February 1; decisions in March.",
+   "award": "Not stated on the page.",
+   "opens": "2027-01-01",
+   "closes": "2027-02-01",
+   "deadlines": "Applications are accepted January 1 to February 1 each year (year not stated on the page).",
+   "url": "https://www.sdcommunityfoundation.org/local-impact/community-foundations/huron-1",
+   "source_note": "The county name comes from the list of past grants. The guidelines and application were not opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "burke-community-foundation-grants",
+   "title": "Burke Community Foundation grants",
+   "agency": "Burke Community Foundation (a South Dakota Community Foundation local fund)",
+   "level": "Community foundation",
+   "counties": [
+    "Gregory"
+   ],
+   "places": [
+    "Burke"
+   ],
+   "area": "the Burke area",
+   "objectives": "Programs that revitalize and stabilize the social and economic well-being of people of the Burke area.",
+   "who": "The South Dakota Community Foundation says applicants should be public nonprofit organizations as defined by IRS Publication 78, and that a group without that status may still be eligible for a local grant by completing a grant acceptance policy. The project must be in South Dakota, and a local council may add limits.",
+   "requires_501c3": null,
+   "application": "Contact the fund to request a grant application.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-05-01",
+   "deadlines": "Deadlines May 1 and November 1; grants in May and November (year not stated on the page). The next is taken as May 1, 2027.",
+   "url": "https://www.sdcommunityfoundation.org/local-impact/community-foundations/burke",
+   "source_note": "The county name comes from the list of past grants.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

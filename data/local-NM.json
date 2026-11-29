@@ -1,0 +1,50 @@
+{
+ "about": "New Mexico grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No New Mexico state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "nmcf-thriving-new-mexico",
+   "title": "Thriving New Mexico grants",
+   "agency": "New Mexico Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Three priorities: Thriving Rural (healthy food access, physical activity, social connections, livability), Thriving Environments (local food, small freshwater ecosystems, land regeneration, outdoor access) and Thriving Indigenous (Indigenous-led food, water, family and entrepreneurship work).",
+   "who": "Community partners. The page does not state which organizations may apply.",
+   "requires_501c3": null,
+   "application": "Not stated on the page yet.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The page says the grant cycle opens in 2027; no dates are posted.",
+   "url": "https://nmcf.org/thriving-new-mexico/",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "nmcf-northeastern-health-fund",
+   "title": "Northeastern Regional Health Fund",
+   "agency": "New Mexico Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "San Miguel",
+    "Mora",
+    "Guadalupe",
+    "Colfax",
+    "Harding",
+    "Union",
+    "Quay"
+   ],
+   "objectives": "Health and well-being of community members, with priority for food security, access to healthcare including mental health, and health awareness and education. Program or general operating support.",
+   "who": "Organizations supporting health and well-being in the seven counties. The page does not state a tax status.",
+   "requires_501c3": null,
+   "application": "Apply online from the fund's page.",
+   "award": "Up to $5,000.",
+   "opens": "2026-11-02",
+   "closes": "2026-11-30",
+   "deadlines": "Applications open November 2 and close 5 p.m. November 30, 2026. Grants are announced in mid-December for January to December 2027.",
+   "url": "https://nmcf.org/northeastern-health-fund/",
+   "source_note": "The Word copy of the application was not opened.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

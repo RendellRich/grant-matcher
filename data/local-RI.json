@@ -1,0 +1,62 @@
+{
+ "about": "Rhode Island grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No Rhode Island state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "rif-1829-legacy-fund",
+   "title": "1829 Legacy Fund grants",
+   "agency": "Rhode Island Foundation (the state's community foundation)",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Human services and healthcare (with a focus on the homeless), education and youth, arts and culture, and responsible and ethical journalism.",
+   "who": "Qualified nonprofit organizations; the primary geographic focus is Rhode Island.",
+   "requires_501c3": null,
+   "application": "Apply once per calendar year through the foundation's online system; decisions take about three months.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2026-12-03",
+   "deadlines": "2026 deadlines April 9, July 9, October 9 and December 3. A donor-advised fund; advisors recommend the grants.",
+   "url": "https://rifoundation.org/grant/1829-legacy-fund",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "rif-black-philanthropy-bannister",
+   "title": "Black Philanthropy Bannister Fund grants",
+   "agency": "Rhode Island Foundation (the state's community foundation)",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Financial stability and economic empowerment for Black Rhode Islanders with low incomes, and youth development and mentoring for Black youth.",
+   "who": "Nonprofit 501(c)(3) organizations located or delivering services in Rhode Island; groups using a fiscal sponsor with 501(c)(3) status are also considered. No individuals, scholarships, capital or endowment efforts, fundraising events or candidate campaigns.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's online grants portal with the budgets and board list it asks for.",
+   "award": "Requests up to $15,000.",
+   "opens": null,
+   "closes": "2026-12-03",
+   "deadlines": "Applications close December 3, 2026.",
+   "url": "https://rifoundation.org/grant/black-philanthropy-bannister-fund-grants",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "rif-juanita-sanchez-fund",
+   "title": "Juanita Sánchez Community Fund grants",
+   "agency": "Rhode Island Foundation (the state's community foundation)",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "One-time projects that enrich or improve the lives of Latinos in Rhode Island.",
+   "who": "Nonprofit 501(c)(3) organizations located or delivering services in Rhode Island; groups using a fiscal sponsor with 501(c)(3) status are also considered. No individuals, scholarships, capital or endowment efforts, fundraising events or candidate campaigns.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's online grants portal with a project budget and board list.",
+   "award": "Generally $500 to $1,500.",
+   "opens": null,
+   "closes": "2026-12-10",
+   "deadlines": "Applications close December 10, 2026.",
+   "url": "https://rifoundation.org/grant/juanita-s%C3%A1nchez-fund",
+   "checked": "2026-11-29"
+  }
+ ]
+}

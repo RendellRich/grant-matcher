@@ -1,0 +1,45 @@
+{
+ "about": "New Hampshire grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to, and county government, community foundation and other funder grants for the counties each names. No New Hampshire state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "lchip-grants",
+   "title": "Preservation planning, historic rehabilitation and land conservation grants",
+   "agency": "Land and Community Heritage Investment Program (LCHIP)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Conserving and preserving New Hampshire's most important natural, cultural and historic resources.",
+   "who": "Municipalities and other political subdivisions of New Hampshire, and publicly supported nonprofit corporations exempt under section 501(c).",
+   "requires_501c3": null,
+   "application": "Send a letter of intent for eligibility screening; those that qualify are invited to submit a full proposal.",
+   "award": "Not stated on the pages read.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "One round a year: materials in March, letter of intent in April, full proposals in mid-June, decisions in mid-November. The page gives no exact 2027 dates.",
+   "url": "https://lchip.org/grant-round-schedule-events/",
+   "source_note": "The pages for the three grant types may set match and size rules; only the historic rehabilitation page was fetched, and no linked schedule or form was opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "nh-womens-foundation-grants",
+   "title": "Annual grants",
+   "agency": "New Hampshire Women's Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Projects, advocacy, general operating support and capacity building that benefit New Hampshire women and girls: economic security; health, wellness and safety; leadership and education.",
+   "who": "New Hampshire organizations with 501(c)(3) status that pass the foundation's eligibility questions (including that the organization is inclusive, open to all faiths and does not discourage access to reproductive health choices). Not funded: individuals, academic research, capital projects, sectarian or partisan activities, one-day conferences, or organizations the foundation funded in the prior 3 years.",
+   "requires_501c3": true,
+   "application": "Apply through the foundation's online system after its eligibility questions.",
+   "award": "Typically $2,500 to $7,500.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The 2026 application is closed. The page's general timeline has applications received in April; no 2027 date is posted.",
+   "url": "https://nhwomensfoundation.org/grantmaking/apply-for-a-grant/",
+   "source_note": "The page says both that organizations funded in the prior 3 years are not funded and that those funded 3 years in a row should take a year off.",
+   "checked": "2026-11-29"
+  }
+ ]
+}

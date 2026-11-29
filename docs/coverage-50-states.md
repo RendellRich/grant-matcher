@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-29; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,891 of 3,134 county entries have at least one local source; 243 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 489 have a grant program entered by hand: 20 with a county government program and 469 with only city, United Way, community foundation or other entries; 25 of the 489 have a call that has opened and has a closing date ahead. The other 2,402 counties with a source have only funders to ask (715 of them private foundations only): that is not an open call. 359 of those 2,402 rest on a single funder of any kind, some of them scholarship or education-only foundations. 203 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,905 of 3,134 county entries have at least one local source; 229 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 512 have a grant program entered by hand: 20 with a county government program and 492 with only city, United Way, community foundation or other entries; 32 of the 512 have a call that has opened and has a closing date ahead. The other 2,393 counties with a source have only funders to ask (712 of them private foundations only): that is not an open call. 359 of those 2,393 rest on a single funder of any kind, some of them scholarship or education-only foundations. 203 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -39,19 +39,19 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Montana | present: 3 listed (Montana, 1 agency) | missing | present: foundations 18 | present: HUD-funded governments 4; public foundations and United Ways 10; private foundations 119 |
 | Nebraska | present: 1 by hand | missing | present: foundations 25 | present: HUD-funded governments 4; public foundations and United Ways 23; private foundations 175 |
 | Nevada | present: 1 by hand | present: programs 1; counties 1 | present: foundations 4 | present: HUD-funded governments 7; public foundations and United Ways 9; private foundations 72 |
-| New Hampshire | blocked | missing | present: foundations 3 | present: HUD-funded governments 5; public foundations and United Ways 6; private foundations 134 |
+| New Hampshire | present: 2 by hand | missing | present: foundations 3 | present: HUD-funded governments 5; public foundations and United Ways 6; private foundations 134 |
 | New Jersey | present: 31 listed (New Jersey) | present: programs 1; counties 1 | present: foundations 6; programs by hand 1 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339; other programs by hand 1 |
-| New Mexico | blocked | missing | present: foundations 8 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
+| New Mexico | present: 1 by hand | missing | present: foundations 8; programs by hand 1 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43; programs by hand 3 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
 | North Carolina | check by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | check by hand | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
 | Ohio | present: 14 listed (Ohio, reading paused), 1 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
-| Oregon | missing | missing | present: foundations 20 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
+| Oregon | present: 1 by hand | missing | present: foundations 20; programs by hand 1 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | present: 1 by hand | missing | present: foundations 39; programs by hand 1 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
-| Rhode Island | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
+| Rhode Island | present: 3 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 1 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 1 |
-| South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
+| South Dakota | present: 1 by hand | missing | present: foundations 6; programs by hand 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
 | Tennessee | check by hand | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
 | Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 1 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 7 |
 | Utah | missing | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
@@ -97,17 +97,17 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Nevada | 17 | 14 | 1 | 13 | 6 | 4 | 3 |
 | New Hampshire | 10 | 10 | 0 | 10 | 1 | 0 | 0 |
 | New Jersey | 21 | 21 | 14 | 7 | 1 | 0 | 0 |
-| New Mexico | 33 | 33 | 0 | 33 | 9 | 0 | 0 |
+| New Mexico | 33 | 33 | 7 | 26 | 6 | 0 | 0 |
 | New York | 62 | 62 | 17 | 45 | 5 | 1 | 0 |
 | North Carolina | 100 | 99 | 41 | 58 | 8 | 0 | 1 |
 | North Dakota | 53 | 41 | 0 | 41 | 11 | 8 | 12 |
 | Ohio | 88 | 88 | 0 | 88 | 7 | 3 | 0 |
 | Oklahoma | 77 | 68 | 11 | 57 | 35 | 14 | 9 |
-| Oregon | 36 | 33 | 0 | 33 | 8 | 1 | 3 |
+| Oregon | 36 | 35 | 4 | 31 | 8 | 1 | 1 |
 | Pennsylvania | 67 | 66 | 7 | 59 | 6 | 1 | 1 |
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 44 | 7 | 37 | 8 | 3 | 2 |
-| South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
+| South Dakota | 66 | 48 | 12 | 36 | 16 | 10 | 18 |
 | Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
 | Texas | 254 | 230 | 48 | 182 | 83 | 20 | 24 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
@@ -117,11 +117,11 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,891 | 489 | 2,402 | 715 | 203 | 243 |
+| **All** | 3,134 | 2,905 | 512 | 2,393 | 712 | 203 | 229 |
 
 ## (c) Counties with no local source
 
-243 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
+229 county entries, plus the county equivalents the county list doesn't hold on its own. Each is listed under what is true of it in these files. None of these counties' government sites was checked for this report.
 
 ### Nothing in these files points here.
 
@@ -130,8 +130,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Kansas (3): Greeley, Stanton, Trego.
 - Montana (2): Treasure, Wibaux.
 - North Dakota (5): Adams, Grant, Logan, Oliver, Sheridan.
-- Oregon (1): Gilliam.
-- South Dakota (13): Bon Homme, Campbell, Douglas, Faulk, Gregory, Haakon, Harding, Hyde, Jones, Kingsbury, McCook, Sanborn, Sully.
 - Utah (2): Beaver, Piute.
 - Washington (1): Ferry.
 
@@ -139,7 +137,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 
 - Kansas (1): Logan.
 - Minnesota (1): Wadena.
-- South Dakota (2): Deuel, Dewey.
 
 ### A funder the rules leave out names a place here: it is based in another state, is not shown to give more than half in the state (including returns with no recipient addresses), or is marked preselected only.
 
@@ -148,8 +145,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Minnesota (1): Lincoln.
 - Montana (1): Roosevelt.
 - North Dakota (7): Cavalier, Dunn, Griggs, McHenry, McIntosh, Mercer, Towner.
-- Oregon (2): Sherman, Wheeler.
-- South Dakota (14): Aurora, Beadle, Bennett, Buffalo, Clark, Fall River, Hand, Hanson, Hutchinson, Jerauld, Mellette, Miner, Tripp, Union.
 - Utah (1): San Juan.
 - Vermont (1): Essex.
 - Washington (3): Pend Oreille, Skamania, Wahkiakum.
@@ -160,7 +155,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Iowa (1): Adams.
 - Minnesota (1): Sibley.
 - Montana (1): Madison.
-- South Dakota (1): Ziebach.
 
 ### Looked for, and no source entered
 
@@ -284,9 +278,28 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Oklahoma, McIntosh (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Electric cooperative sites for the area were not read. No funder grant page naming it was read, and its county government was not researched.
 - Oklahoma, Okfuskee (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Electric cooperative sites for the area were not read. No funder grant page naming it was read, and its county government was not researched.
 - Oklahoma, Roger Mills (checked 2026-11-28): The Communities Foundation of Oklahoma grant pages read don't name this county. No co-op page was read for it. No funder grant page naming it was read, and its county government was not researched.
+- Oregon, Wheeler (checked 2026-11-29): The Oregon Community Foundation's statewide Community Grants name it in the Central Oregon region. No other funder page naming this county was read, and its county government was not researched.
 - Pennsylvania, Sullivan (checked 2026-11-28): The Community Foundation for the Twin Tiers has a Sullivan County page saying a local advisory board awards grants, but no application, cycle or deadline for Sullivan was found on its pages read. endlessmountains.org's robots.txt answered 403, so nothing there was read. The county government and the electric co-op were not researched.
 - South Carolina, Allendale (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
 - South Carolina, McCormick (checked 2026-11-28): The one hand-kept entry for this county was removed in the policy scan and its site is held: its policy was not read before the site was used. Its county government was not researched.
+- South Dakota, Aurora (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Bon Homme (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The Tyndall fund page names no county as the area served or among past grants, the Avon fund page shows no grant details, and the Scotland fund page was not read. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Buffalo (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Campbell (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Herreid) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Clark (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Clark and Willow Lake) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Deuel (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The Deuel County Community Foundation's own site is held: its home page answers 404, so its policies could not be found. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Dewey (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Douglas (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Armour and Corsica) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Haakon (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Philip) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Hanson (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Hutchinson (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Freeman and Menno-Olivet) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched. The Parkston Area Foundation's site is held: its robots.txt could not be read.
+- South Dakota, Hyde (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Highmore) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Kingsbury (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Arlington and Iroquois-Carthage) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, McCook (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The pages of its local funds (Salem and Montrose) name no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Miner (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Sanborn (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. Its Woonsocket fund page shows no grant details. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Union (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. The page of its local fund (Alcester) names no county as the area served or among past grants. No other funder page naming this county was read, and its county government was not researched.
+- South Dakota, Ziebach (checked 2026-11-29): The South Dakota Community Foundation's statewide fund is open to the county. No other funder page naming this county was read, and its county government was not researched.
 - Tennessee, Bledsoe (checked 2026-11-28): The Community Foundation of Greater Chattanooga's terms page is closed to automated reading. No co-op page read or found by search gives an organization grant naming Bledsoe, and its county government was not researched.
 - Tennessee, Clay (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
 - Tennessee, Fayette (checked 2026-11-28): The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched.
@@ -341,23 +354,18 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-13 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
+8 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
 - **Connecticut**: web pages only, no list built: OPM and Office of the Arts pages (held since the November 28 policy scan, docs/policy-scan.md); the CTsource Bid Board is filled by script.
-- **New Hampshire**: blocked: nh.gov agency sites turn scripts away.
-- **New Mexico**: blocked: New Mexico Arts (Cultural Affairs terms bar reproducing its sites' content without permission).
 - **North Carolina**: blocked: nc.gov terms allow copying for non-commercial use only.
 - **North Dakota**: web pages only, no list built: North Dakota Council on the Arts pages (held: a linked policy was read after the grant pages, docs/policy-scan.md; the calls read before are removed).
-- **Oregon**: no current list found: Two housing datasets on data.oregon.gov, both empty.
-- **Rhode Island**: blocked: gn.ecivis.com robots.txt disallows all crawlers.
-- **South Dakota**: web pages only, no list built: Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov disclaimer has no readable text and the Arts Council's robots.txt couldn't be read).
 - **Tennessee**: web pages only, no list built: Tennessee Arts Commission pages (held: the privacy statement its policy points to was never read, docs/policy-scan.md; the calls read before are removed).
 - **Utah**: web pages only, no list built: Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found.
 - **Vermont**: blocked: agriculture.vermont.gov (its robots.txt disallows ClaudeBot).
 - **Virginia**: web pages only, no list built: Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant pages (every listed deadline has passed): no call entered.
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (29): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (34): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), New Hampshire (2 by hand), New Mexico (1 by hand), Oklahoma (1 by hand), Oregon (1 by hand), Pennsylvania (1 by hand), Rhode Island (3 by hand), South Carolina (1 by hand), South Dakota (1 by hand), Texas (1 by hand), Washington (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -467,6 +475,8 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Nevada, statewide or regional: [Clark County Social Service](https://www.clarkcountynv.gov/residents/assistance_programs/outside-agency-grant). Its policy links appear only by script, so none was read. Only Ren can lift the hold.
 - Nevada, Lincoln County: [United Way of Southern Nevada](https://uwsn.org/). Held: its privacy notice names terms and conditions it does not link. Only Ren can lift the hold.
 - Nevada, Lincoln County: [Lincoln County government](https://lincolncountynv.org/). Held: its privacy policy and terms of service links answer 404. Only Ren can lift the hold.
+- New Hampshire, statewide or regional: [New Hampshire Charitable Foundation](https://www.nhcf.org/). Held: its terms of use allow noncommercial use only and bar copying or publishing its content. Only Ren can lift the hold.
+- New Hampshire, statewide or regional: [New Hampshire Humanities](https://www.nhhumanities.org/). Held: its robots.txt can't be read (it answers with a web page). Only Ren can lift the hold.
 - New Jersey, statewide or regional: [Princeton Area Community Foundation](https://pacf.org/). Its policy bars reproducing its content for any commercial purpose.
 - New York, statewide or regional: [New York City Council](https://council.nyc.gov/budget/fy2027-discretionary-funding-expense-application-filing-period/). Its privacy statement points to the nyc.gov policy, which wasn't read (nyc.gov robots.txt answered 403). Only Ren can lift the hold.
 - New York, statewide or regional: [Adirondack Community Foundation](https://adkcommunityfoundation.org/). Its privacy policy limits use of its text to non-commercial or personal use.
@@ -496,11 +506,14 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Pennsylvania, Sullivan County: [Endless Mountains Visitors Bureau](https://endlessmountains.org/). Its robots.txt answered 403.
 - Pennsylvania, statewide or regional: [The Pittsburgh Foundation](https://pittsburghfoundation.org/). Its home page answered 403.
 - Pennsylvania, statewide or regional: [PA Humanities](https://pahumanities.org/). Held: its privacy policy names Terms of Use that weren't read. Only Ren can lift the hold.
+- Rhode Island, statewide or regional: [Rhode Island Humanities](https://rihumanities.org/). Held: its robots.txt keeps ClaudeBot out. Only Ren can lift the hold.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
 - South Carolina, statewide or regional: [South Carolina Developmental Disabilities Council](https://scddc.sc.gov/). Its robots.txt answered 400, so what it allows can't be confirmed.
 - South Carolina, statewide or regional: [Coastal Community Foundation](https://coastalcommunityfoundation.org/). A grant page was requested in the same step as its privacy policy. Only Ren can lift the hold.
 - South Carolina, statewide or regional: [Little River Electric Cooperative](https://lreci.coop/). A grant page was requested before its privacy policy. Only Ren can lift the hold.
+- South Dakota, Deuel County: [Deuel County Community Foundation](https://www.deuelcountycommunityfoundation.org/). Held: its home page answers 404, so its policy links couldn't be found. Only Ren can lift the hold.
+- South Dakota, Hutchinson County: [Parkston Area Foundation](https://parkstonareafoundation.com/). Held: its robots.txt can't be read (the site's certificate does not verify). Only Ren can lift the hold.
 - Tennessee, statewide or regional: [Community Foundation of Middle Tennessee](https://www.cfmt.org/). Its terms bar reproducing its content and allow personal, non-commercial use only.
 - Tennessee, statewide or regional: [Tennessee Arts Commission](https://tnartscommission.org/grants/). The tn.gov privacy statement its policy points to was never read. Only Ren can lift the hold.
 - Texas, statewide or regional: [South Plains Electric Cooperative](https://www.spec.coop/). Its terms bar reusing its content for commercial purposes without written permission.
