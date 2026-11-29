@@ -158,6 +158,8 @@ Foundations that check the box saying they only fund preselected organizations a
 
 ## Florida state programs
 
+**Reading is paused (2026-11-29): the Department of Financial Services' terms bar copying and republishing, and it is held while permission is decided.** Nothing is asked of apps.fldfs.com or myfloridacfo.com; the weekly job republishes the last data unchanged, and the Florida tab says so with the data's date. [docs/state-coverage.md](docs/state-coverage.md) section (q) has the details, including that the pause takes effect once it is on main.
+
 Florida's Department of Financial Services keeps the Catalog of State Financial Assistance, a list of every state program that pays money to local governments, nonprofits, and businesses. Many entries are money the Legislature set aside for a named organization; those are flagged and hidden by default. An entry counts as set aside when its award or application steps say so: a proviso or line item, a named recipient, "direct appropriation" or "sole source award", and similar wording. The catalog lists programs rather than open calls, so each result links to the agency for its next application window.
 
 ## California state grants
@@ -185,6 +187,8 @@ Open calls are scored like Florida's programs, with three checks of their own:
 | Pays by reimbursement only | a caution, no points off |
 
 ## Ohio state grants
+
+**Reading is paused (2026-11-29): the list's robots.txt could not be read (certificate error).** Nothing is asked of api.obm.ohio.gov, grants.ohio.gov or grantsportal.ohio.gov; the daily job republishes the last data unchanged, and the Ohio tab says so with the data's date. What follows is how the list is read when it isn't paused. [docs/state-coverage.md](docs/state-coverage.md) section (q) has the details.
 
 Ohio's grants policy (Office of Budget and Management, under ORC 126.22) requires every state agency that offers a state or federal funding opportunity to post it on the Ohio Grants Partnership site. Its [current opportunities](https://grants.ohio.gov/funding-opportunities/find-current-opportunities) table is filled from a public JSON list (`api.obm.ohio.gov/grants/getfundingopportunities`), and `grantmatch/ohio.py` reads that list daily: title, number, agency, application window, award floor and ceiling, total funding, match, the description, and the state's own eligible applicant types. Who may apply comes from those types: "Non-Profit" and "Faith-based Associations/Organizations" count; "Houses of Worship" alone does not. A listing with no types is kept with a note on its card. Each record links to the opportunity's public page on the Ohio Grants Portal. The list is short (about 15 open at a time), since many Ohio agencies also run calls on their own sites. Programs that don't post to the list are kept by hand in `data/local-OH.json`: the OneOhio Recovery Foundation's regional opioid settlement grants. The Ohio Arts Council and Children's Trust Fund post their calls to the state list, so they aren't kept by hand.
 
@@ -360,7 +364,7 @@ A GitHub Action runs twice a day and pulls every posted and forecasted opportuni
 | [California Grants Portal](https://data.ca.gov/dataset/california-grants-portal) open data, open and forecasted calls | daily | `refresh-california.yml` |
 | Illinois [CSFA list of open funding notices](https://omb.illinois.gov/PUBLIC/GATA/CSFA/OpportunityList.aspx) and each notice's page | paused pending the state's OK: the daily job republishes the last data | `refresh-illinois.yml` |
 | [IowaGrants.gov](https://www.iowagrants.gov/storefrontFOList.do) posted opportunities and each one's page | daily | `refresh-iowa.yml` |
-| [Ohio Grants Partnership](https://grants.ohio.gov/funding-opportunities/find-current-opportunities) current opportunities (JSON) | daily | `refresh-ohio.yml` |
+| [Ohio Grants Partnership](https://grants.ohio.gov/funding-opportunities/find-current-opportunities) current opportunities (JSON) | paused, robots.txt unread: the daily job republishes the last data | `refresh-ohio.yml` |
 | [grants.wv.gov](https://grants.wv.gov/) AvailableGrants list (SharePoint REST, JSON) | weekly; until a run publishes the file, the snapshot in `data/`, made November 25, 2026 | `refresh-states.yml` |
 | New Jersey Treasury [State Grant Opportunities](https://www.nj.gov/treasury/grants-management/opportunities/state) (CSV) | weekly; until a run publishes the file, the snapshot in `data/`, made November 25, 2026 | `refresh-states.yml` |
 | New York [Search for Grant Opportunities](https://esupplier.sfs.ny.gov/psp/fscm/SUPPLIER/ERP/c/NY_SUPPUB_FL.AUC_RESP_INQ_AUC.GBL) (web page) | weekly; until a run publishes the file, the snapshot in `data/`, made November 25, 2026 | `refresh-states.yml` |
@@ -371,7 +375,7 @@ A GitHub Action runs twice a day and pulls every posted and forecasted opportuni
 | Pages behind the hand-kept lists (`local-<ST>.json`, `corporate.json`) | weekly | `watch-pages.yml` |
 | [Freshness check](docs/freshness.md): how old the data is, and whether source pages and state call links still open | weekly | `watch-pages.yml` (the same run) |
 | Skipped grants review (`skipped-grants.csv` and the `skip-review` issue) | weekly | `skipped-report.yml` |
-| Florida [Catalog of State Financial Assistance](https://apps.fldfs.com/fsaa/catalog.aspx), current fiscal year | weekly | `refresh-florida.yml` |
+| Florida [Catalog of State Financial Assistance](https://apps.fldfs.com/fsaa/catalog.aspx), current fiscal year | paused over its terms: the weekly job republishes the last data | `refresh-florida.yml` |
 | Each foundation's own website (the home page and the grants or apply page it links to), for an open cycle, a deadline ahead, an application link, or a note that it isn't taking requests | weekly | `refresh-websites.yml` |
 
 The website check (`grantmatch/cycles.py`) honors robots.txt, identifies itself, reads at most two pages per site, treats a site that keeps out ClaudeBot or another Anthropic agent as off limits, reads nothing from a site whose robots.txt it can't read (anything but 404, 410, or a 200 that isn't a web page), never requests a host whose terms forbid automation or commercial reuse (a hand-kept blocklist), and visits a site shared by several funders once. The site quotes the sentence it found, with the page and the date checked, since a page can change after it was read. It never changes a score.

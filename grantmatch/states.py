@@ -77,7 +77,11 @@ STATES: dict[str, dict] = {
            "pages": ["https://communityaffairs.dc.gov/node/26"]},
     "FL": {"status": "built", "source": "Florida Catalog of State Financial Assistance", "file": "florida",
            "catalog": "CSFA", "module": "florida", "report": "Florida state catalog", "refresh": "weekly",
-           "pages": ["https://apps.fldfs.com/fsaa/catalog.aspx"]},
+           "pages": ["https://apps.fldfs.com/fsaa/catalog.aspx"],
+           # Paused 2026-11-29 (docs/policy-scan.md): the Department of Financial Services' Terms of Site Use bar
+           # copying and republishing. Remove this key to resume.
+           "paused": {"why": "because its terms bar copying and republishing; held while permission is decided",
+                      "hosts": ["apps.fldfs.com", "myfloridacfo.com"]}},
     "GA": {"status": "html",
            "source": "Georgia Grants Portal (no applications available) and Criminal Justice Coordinating Council pages "
                      "(no call ahead that a nonprofit can apply to); a Georgia Humanities program is entered by hand"},
@@ -160,7 +164,11 @@ STATES: dict[str, dict] = {
                      "docs/policy-scan.md; the calls read before are removed)"},
     "OH": {"status": "built", "source": "Ohio Grants Partnership", "file": "ohio", "catalog": "Ohio", "module": "ohio",
            "report": "Ohio Grants Partnership", "refresh": "daily",
-           "pages": ["https://grants.ohio.gov/funding-opportunities/find-current-opportunities"]},
+           "pages": ["https://grants.ohio.gov/funding-opportunities/find-current-opportunities"],
+           # Paused 2026-11-29 (docs/policy-scan.md): api.obm.ohio.gov's certificate does not verify, so its robots.txt
+           # can't be read. Remove this key to resume.
+           "paused": {"why": "because its robots.txt could not be read (certificate error)",
+                      "hosts": ["api.obm.ohio.gov", "grants.ohio.gov", "grantsportal.ohio.gov"]}},
     "OK": {"status": "html",
            "source": "oklahoma.gov pages (skipped by decision 2026-11-27: Tyler Technologies terms bar bots)"},
     "OR": {"status": "none", "source": "Two housing datasets on data.oregon.gov, both empty"},
