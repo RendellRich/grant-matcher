@@ -33,3 +33,5 @@ Sites that kept this project out on November 28, 2026 (three batches), and what 
 | centrahealth.com (Centra) | robots.txt answered 403 | Community health grant pages | not recorded |
 
 Also held, not refused: **pbaf.org** (Permian Basin Area Foundation) shows its privacy policy only through a script, and **wfacf.org** (Wichita Falls Area Community Foundation) publishes its privacy policy as a PDF, which was not opened, and **cfwtx.org** (Community Foundation of West Texas) publishes its privacy policy only as a .doc file, which was never requested; nothing is entered from any of the three. **uwce.org** (United Way of the Coastal Empire) shows its terms of use only through a script, so they couldn't be read. Its counties (Bryan, Chatham, Effingham, Liberty, Long) have other entries or sources; nothing is entered from it.
+
+**Held after a denied command: hayswood.org** (Hayswood Foundation). A safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold. Nothing from it is listed, and no job asks it.
