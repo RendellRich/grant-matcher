@@ -5,7 +5,7 @@ Finds **candidate** county government and community foundation grant pages for c
 ## Run
 
 ```
-python -m grantmatch.discover --state MI --limit 5 --out build/discover/MI
+python -m grantmatch.discover --state MI --limit 5 --out build/discover/MI --persist-refusals
 python -m grantmatch.discover --state MI --limit 5 --out build/discover/MI --census gov_units_2026.zip
 ```
 
@@ -27,7 +27,7 @@ Per host, enforced in code:
 
 1. robots.txt. Unreadable, redirected off site, or keeping out this crawler or an Anthropic agent: refused.
 2. The site root, whatever path the listing gave.
-3. Every link on it whose words or path name a terms, privacy, use, legal, copyright or disclaimer page (or a site, web, county or agency policies page, or just "Policies"), and any such link on those pages. Other "policy" matches ("illegal dumping", "legal aid", "board policies") are not asked for. A policy link, or a home or policy redirect, whose words or path read as a grants link (`cycles.GRANT_LINK`) is not asked for either, and stops the host.
+3. Every link on it whose words or path name a terms, privacy, use, legal, copyright, disclaimer, rules of use, user or website agreement page (or a site, web, county or agency policies page, or just "Policies"), and any such link on those pages. Other "policy" matches ("illegal dumping", "legal aid", "board policies") are not asked for. A policy link, or a home or policy redirect, whose words or path read as a grants link (`cycles.GRANT_LINK`) is not asked for either, and stops the host.
 4. Verdict.
 5. Only after **NO-POLICY** or **ALLOWED**: the home page's best grants page, then that page's best.
 
@@ -60,7 +60,7 @@ Requests: at most 8 per host (robots.txt not counted), one at a time, at least 2
 - **Strict wording rules, false bars included.** **Recommended:** keep them, because a false bar costs one candidate and a missed bar breaks a site's terms. After Data's audit, consider one narrow exception for sentences about customer or mailing lists, a common privacy template.
 - **On home and grant pages, only sentences about the site or its content can bar.** **Recommended:** keep it, because "Commercial vehicles only" is county news, not terms. Policy pages are read in full.
 - **A third party's policy linked as a policy (Google's, say) makes the host UNREAD.** **Recommended:** keep it, because the program can't tell a third party's notice from a policy the site follows.
-- **Only links that name a site policy are read; investment, board and spending policies are not.** **Recommended:** keep it, because a looser match fetched grant, legal aid and illegal dumping pages before any verdict. The hand check covers a site that keeps its terms under another name.
+- **Only links that name a site policy are read; investment, board and spending policies are not.** **Recommended:** keep it, because a looser match fetched grant, legal aid and illegal dumping pages before any verdict. A site that keeps its terms under a name not listed here would be read as having none; the hand check of each candidate must look for it before anything is entered.
 - **No policy linked allows grant pages, even on a script-heavy home page.** **Recommended:** keep it, because it matches the policy scan's PASS-NONE and nearly every site runs scripts. Only an empty footer counts as script-filled, and the hand check covers the rest.
 - **A crawl delay over 120 seconds refuses the host.** **Recommended:** keep it, because waiting that long stalls a run and asking sooner would ignore the site.
 - **Cached pages are asked again after 30 days.** **Recommended:** keep it, because a month spares sites repeat requests while no verdict rests on an old policy for long.
@@ -82,3 +82,5 @@ Michigan, community foundations only (no Census file was at hand), 5 hosts, 17 r
 | barrycf.org | NO-POLICY | No policy link or mention on the pages read. Agrees. |
 
 No host was classified ALLOWED, so that verdict has not been tried on a real site.
+
+**Before any live run:** use `--persist-refusals` and commit `data/refused-hosts.json`, or a refusal is forgotten by the next folder. **Recommended:** keep the flag in every example. The other choice is to copy refusals by hand.
