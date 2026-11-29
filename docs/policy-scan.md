@@ -1,0 +1,442 @@
+# Policy scan of the hand-kept entry hosts, November 28 and 29, 2026
+
+The sites with no record on November 28 were read on November 29: see [the second pass](#second-pass-november-29-the-71-no-record-sites).
+
+**The question.** For every host a `data/local-<ST>.json` entry pointed at (`url` and `web`, as of commit d11e636): was its terms, privacy or use policy read before any other page was requested? A policy that says another policy governs the site counts as linking that one. A home page and robots.txt read first, to find the policy link, are allowed. The scan was made offline, on the night of November 28 to 29: no site was asked anything.
+
+**Evidence used.** The request logs, terms records and saved pages of the November 28 sessions (kept outside the repository), and this repository's docs for hosts read before them. Session transcripts were not used. A log shows what was requested and when. It cannot show that a page's words were printed and read. The host, time, status and path of each logged request of November 28 and 29, with no query strings, are copied to [policy-scan-log.jsonl](policy-scan-log.jsonl).
+
+**Second pass, November 29, offline.** The saved policy pages of the PASS hosts were searched for wording that puts the site under another policy. One was found: virginiahumanities.org says it is governed by the University of Virginia's Privacy Policy (https://www.virginia.edu/siteinfo/privacy), which no log shows was requested, so it moved from PASS to FAIL-UNREAD. No other saved page does the same. masstech.org and www.mdhs.ms.gov have no saved policy page, so they could not be searched.
+
+**Results.**
+
+- **PASS**: the policy was requested and read before any grant or other page, or the home page links no policy at all, or a recorded permission stands in place of terms.
+- **FAIL-UNREAD**: a policy is linked but was never read. A host that is also FAIL-ORDER is counted here once.
+- **FAIL-ORDER**: a grant or other page was requested before the policy was read, the same step included.
+- **NO RECORD**: nothing shows either way. Nothing was changed for these.
+
+Internal governance documents (board, conflict of interest, gift, social media and service tariff pages) were not treated as website policies. See choice 2.
+
+| Result | Sites | Host names | What changed |
+|---|---|---|---|
+| PASS | 50 | 50 | nothing |
+| FAIL-UNREAD | 11 | 11 | entries removed, host held |
+| FAIL-ORDER | 5 | 5 | entries removed, host held |
+| NO RECORD | 71 | 75 | nothing |
+| **All** | 137 | 141 | |
+
+A site is a host name with its `www.` twin counted once. 17 of 206 entries were removed, 189 remain. `data/local-CT.json` had only failed entries and was deleted, so Connecticut has no hand-kept list or programs tab. The held hosts are in `cycles.BLOCKED_HOSTS` and `data/check-by-hand.json` (humanitiesiowa.submittable.com was already blocked under submittable.com), and only Ren can lift a hold. humanitiesiowa.org is not held, but its one entry also pointed at the held application site, so it was removed. Nothing from a held page is used.
+
+**Coverage after the removals.** 2,881 of 3,134 county entries have a local source (2,907 before); 253 have none (227 before). 420 have a program entered by hand (519 before). Counties that lost their last source of any kind, 26: Alabama (1) Marion; Florida (2) Jefferson, Wakulla; Georgia (16) Banks, Ben Hill, Berrien, Clay, Decatur, Early, Echols, Effingham, Irwin, Long, Mitchell, Pierce, Screven, Ware, Wheeler, Worth; North Carolina (1) Caswell; South Carolina (2) Allendale, McCormick; Texas (4) Culberson, Hudspeth, Kinney, Terrell. North Carolina, Connecticut and Virginia no longer have a statewide program. Full counts are in [coverage-50-states.md](coverage-50-states.md).
+
+## Second pass, November 29: the 71 NO RECORD sites
+
+Choice 3 below was carried out for NO RECORD (71 sites, 75 host names): for each site, only robots.txt, the home page and the linked terms, privacy or use policies were asked for, in two reading passes (235 requests, listed with the others in [policy-scan-log.jsonl](policy-scan-log.jsonl)). No grant page was read on purpose, and no host already held was asked. These verdicts replace NO RECORD in the table further down, which stays as the record of November 28.
+
+| Verdict | Sites | What changed |
+|---|---|---|
+| PASS | 23 | nothing |
+| PASS-NONE (no terms, privacy or use policy linked) | 15 | nothing |
+| FAIL-BAR (a policy bars or may bar this use) | 10 | entries removed, site held |
+| FAIL-UNREAD (a linked policy could not be read) | 11 | entries removed, site held |
+| REFUSED (robots.txt keeps this project out or cannot be read) | 12 | entries removed, site held |
+| **All** | 71 | 38 kept, 33 held |
+
+**Entries: 189 before, 138 after (51 removed).** By state, removed of the state's entries before: CA 1 of 6, FL 26 of 65, IA 2 of 5, IL 1 of 13, NV 1 of 1, NY 1 of 3, OH 5 of 6, TX 1 of 12, WA 13 of 14. `data/local-NV.json` had only the removed entry and was deleted, so Nevada has no hand-kept list or programs tab. Each removed program stays findable through a check-by-hand link (`data/check-by-hand.json`, route 4), and [permission-requests.md](permission-requests.md) has a draft request (route 5). Nothing was sent. Nothing from a held page is used.
+
+**Also held and removed: North Dakota's, Tennessee's and Washington's state lists.** arts.nd.gov and tnartscommission.org are held for the slips recorded in [state-coverage.md](state-coverage.md) section (g), the same kind that got other sites' entries removed. fundhub.wa.gov is held after the check below. North Dakota's 3 published calls and Tennessee's 12 are removed from the site and from `data/`, and so is Washington's list (12 calls when last counted, read from the release; no copy was kept in `data/`). The three states are no longer built (`grantmatch/states.py`), no job asks the hosts, and each has a check-by-hand link and a permission draft. The `data-latest` release may still hold copies from earlier runs; the site no longer reads them, and deleting them is Ren's call.
+
+**Coverage.** Counties with a program entered by hand: 420 before, 408 after; with a county government program, 20 and 14; with a call open and a closing date ahead, 25 and 19. Counties that lost their last hand-kept program: Florida (Broward, Charlotte, DeSoto, Osceola, Sarasota, Seminole), Nevada (Clark), New York (Bronx, New York, Richmond), Texas (Dallas), Washington (King). No county lost its last source of any kind (2,881 of 3,134 have one, as before), so no county note was added. Because each check-by-hand link has no county, as for the other held sites, [coverage-50-states.md](coverage-50-states.md) lists them as statewide or regional, and Nevada's state programs column now reads "check by hand". Removing the three state lists changes no county count, because a state list is not a county source. North Dakota has no programs tab now, and Tennessee's and Washington's tabs hold only programs entered by hand. North Dakota's and Tennessee's state programs columns read "check by hand", and 25 of 51 hold no statewide grant program (23 before). The site now has state lists for 15 states and DC (18 before).
+
+### FundHubWA, policy-only check
+
+Asked for, with the project's agent: fundhub.wa.gov's robots.txt, home page and privacy policy (<https://fundhub.wa.gov/privacy-policy/>), 3 requests, and nothing else. robots.txt disallows nothing, and the privacy policy has no bar on automation or reuse. It says FundHubWA is a Washington State Department of Commerce website. Commerce's conditions of use (read earlier the same day, searched again offline) define the site they cover as Commerce information reached through a Commerce website, and bar exploiting it for commercial purposes. **Verdict: FAIL-BAR.** The home page also links an accessibility page, which is not a terms, privacy or use policy and was not asked for.
+
+### Florida removals
+
+26 of Florida's 65 entries were removed; 39 remain. An entry naming several counties counts once in each, so the county column adds to more than 26.
+
+| County | Entries removed | Entries still naming it |
+|---|---|---|
+| Broward | 1 | 0 |
+| Charlotte | 2 | 0 |
+| Citrus | 1 | 1 |
+| DeSoto | 3 | 0 |
+| Hillsborough | 5 | 6 |
+| Lee | 1 | 1 |
+| Manatee | 2 | 3 |
+| Orange | 2 | 2 |
+| Osceola | 1 | 0 |
+| Pasco | 2 | 1 |
+| Pinellas | 6 | 9 |
+| Polk | 2 | 3 |
+| Sarasota | 5 | 0 |
+| Seminole | 1 | 0 |
+| Statewide | 2 | 5 |
+
+| Entry | Program | Counties | Site |
+|---|---|---|---|
+| `pinellas-jwb-community-events` | Community Event Funding | Pinellas | www.jwbpinellas.org |
+| `hillsborough-historic-preservation` | Historic Preservation Challenge Grant | Hillsborough | hcfl.gov |
+| `hillsborough-opioid-settlement` | Opioid Settlement Fund Request for Applications | Hillsborough | hcfl.gov |
+| `hillsborough-childrens-board-emerging-needs` | Emerging Needs Grant | Hillsborough | childrensboard.org |
+| `pinellas-alcohol-drug-trust-fund` | Alcohol and Drug Abuse Trust Fund | Pinellas | pinellas.gov |
+| `sarasota-contracted-human-services` | Contracted Human Services | Sarasota | www.scgov.net |
+| `sarasota-tourist-cultural-arts` | Tourist Development Cultural/Arts Program | Sarasota | www.sarasotaarts.org |
+| `pasco-opioid-fund` | Opioid Treatment, Prevention and Recovery Fund | Pasco | cms1files.revize.com |
+| `polk-cdbg-esg-services` | CDBG and ESG Public and Homeless Services RFA | Polk | www.polkfl.gov |
+| `pinellas-housing-community-development` | Housing and Community Development Funding (CDBG, HOME, ESG) | Pinellas | pinellas.gov |
+| `bradenton-police-forfeiture` | Florida Contraband Forfeiture Grant Program | Manatee | www.bradentonpd.com |
+| `pasco-community-development-public-services` | Community Development Public Services Funding | Pasco | www.pascocountyfl.gov |
+| `orlando-community-investment` | Community Investment Program Grant | Orange | www.orlando.gov |
+| `fort-myers-arts-culture` | Arts and Culture Grant Program | Lee | www.fortmyers.gov |
+| `citrus-tourist-development-grants` | Tourist Development Council Grants | Citrus | s3.us-east-1.amazonaws.com |
+| `gulf-coast-community-grants` | Community Grants (program support and event sponsorship) | Sarasota, Charlotte, DeSoto | gulfcoastcf.org |
+| `gulf-coast-catalytic-grants` | Catalytic Grants | Sarasota, Charlotte, DeSoto | gulfcoastcf.org |
+| `fldoe-21st-cclc` | 21st Century Community Learning Centers | Statewide | www.fldoe.org |
+| `oag-voca-victim-assistance` | Victims of Crime Act (VOCA) Victim Assistance Grants | Statewide | www.myfloridalegal.com |
+| `pinellas-social-action-funding` | Social Action Funding | Pinellas | pinellas.gov |
+| `childrens-board-aso-flexible-funds` | ASO Flexible Funds for Non-Children's Board Programs | Hillsborough | childrensboard.org |
+| `pinellas-jwb-program-funding` | Program Funding (Competitive Procurements) | Pinellas | www.jwbpinellas.org |
+| `uws-summer-care-2027` | Summer Care 2027 Partner Funding | DeSoto, Hillsborough, Manatee, Pinellas, Sarasota | unitedwaysuncoast.org |
+| `uwcf-george-jenkins-youth-opportunity` | George Jenkins Foundation Youth Opportunity Grant | Polk | uwcf.org |
+| `hfuw-partner-inquiry` | Partner Agency Inquiry | Orange, Osceola, Seminole | www.hfuw.org |
+| `broward-csc-sponsorships` | Sponsorships | Broward | www.cscbroward.org |
+
+### Judgment calls
+
+- **floridahealth.gov: PASS.** **Recommended:** keep it. Its disclaimer and privacy policy were read, with no bar on text. The one linked page not read, a HIPAA Notice of Privacy Practices (a PDF), is about patient data and not about use of the site. The other choice is to hold it until that PDF is read, which removes its two Florida entries.
+- **hcfl.gov: Held.** **Recommended:** hold it. Its privacy notice names an External Link Policy and gives no link, the same standard that held cfgcr.org. The other choice is to keep it, because the notice itself has no bar.
+- **arts.wa.gov: Held.** **Recommended:** hold it. The bar is worded as a recommendation to ask before using content, which is ambiguous, so the conservative reading is taken. The other choice is to keep it, because the wording does not require permission.
+- **tampa.gov: PASS, while fortmyers.gov is held.** Both say site data is generally available to copy, but Tampa's limit covers artwork on its art program pages and the city seal, while Fort Myers' covers any copyright material, which could take in the page text. **Recommended:** keep it, because Tampa's limit names artwork and the city seal, not page text. The other choice is to hold it as Fort Myers is held, which removes its two entries.
+- **ocfl.net: PASS.** Its terms allow use only for the site's "lawful, intended purposes". **Recommended:** keep it, because the terms have no bar on automation or reuse. The other choice is to hold it, reading a weekly automated read as an unintended use, as was done for pascocountyfl.gov.
+- **fortmyers.gov: Held.** **Recommended:** hold it. The page claims copyright and bars copying copyright material, and also says data is generally available to copy. It is ambiguous, so the conservative reading is taken. The other choice is to keep it, because entries restate facts and copy no material.
+- **pinellas.gov: Held.** **Recommended:** hold it. Its user agreement names electronic data harvesting among uses that hurt performance and may end access. A weekly reread is automated, so the conservative reading is taken. The other choice is to keep it, because a weekly request or two hurts no performance.
+- **pascocountyfl.gov: Held.** **Recommended:** hold it. The same data harvesting clause, plus a bar on use the site did not intend. It is ambiguous, so the conservative reading is taken. The other choice is to keep it, on the same ground as pinellas.gov.
+- **North Dakota's and Tennessee's calls: removed.** **Recommended:** keep them removed, because their site policy slips are the same kind that got other sites' content removed, and nothing from a held page is used. The other choice is to restore the November 26 files and show them marked as paused, as Illinois' are, once Ren has read the missing policy pages.
+- **FundHubWA: held and removed.** **Recommended:** keep it held, because Commerce's conditions cover any Commerce website by their own definition and bar commercial use, and Grant Matcher has paid plans. The other choice is to restore it, because neither fundhub.wa.gov's home page nor its privacy policy links those conditions.
+- **Entries Ren had decided to keep.** On November 25 Ren decided that entries whose pages had gone off limits stay, to be rechecked by hand ([county-coverage.md](county-coverage.md)). The November 29 run plan says a site that does not allow this is removed and held, so all of them are removed. **Recommended:** keep them removed, because the newer instruction is the stricter one. The other choice is to restore them as hand-checked entries.
+
+### Where the reading passes slipped
+
+- agency.e-cimpact.com: robots.txt redirected to a sign-in page, which was downloaded once.
+- www.ohioattorneygeneral.gov: the privacy statement's address turned out to be a PDF. It was requested once and the body was not downloaded.
+- www.southcarolinaarts.com robots.txt: the logs show one request today (November 29) and one on November 28.
+- www.iowa.gov/robots.txt and www.iowa.gov/policies: each was asked for twice, once by each reader.
+
+### Every site
+
+| Site | State | Entries | Verdict | Read | Result | Route used |
+|---|---|---|---|---|---|---|
+| 4culture.org | WA | 4 removed | FAIL-UNREAD | robots.txt, home page; <https://www.4culture.org/about-4culture/privacy/> | Its privacy policy follows the King County policy, and kingcounty.gov is blocked, so it wasn't read | 4 (check by hand), 5 (permission draft) |
+| agency.e-cimpact.com | FL | 1 removed (one shared with unitedwaysuncoast.org) | REFUSED | robots.txt | Its robots.txt can't be read (it redirects to a sign-in page) | 4 (check by hand), 5 (permission draft) |
+| arts.alamedacountyca.gov | CA | 1 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| arts.illinois.gov | IL | 2 kept | PASS | robots.txt, home page; <https://arts.illinois.gov/personal-identity-information-protection-policy.html>, <https://www.illinois.gov/about/privacy.html> | Read; no bar | none needed |
+| arts.wa.gov | WA | 2 removed | FAIL-BAR | robots.txt, home page; <https://www.arts.wa.gov/agency-policies/> | Its agency policies say to ask its webmaster before using any content | 4 (check by hand), 5 (permission draft) |
+| bdm.saccounty.gov | CA | 1 kept | PASS | robots.txt, home page; <https://www.saccounty.gov/us/en/Conditions-of-Use.html>, <https://www.saccounty.gov/us/en/privacy-policy.html> | Read; no bar | none needed |
+| bradentonpd.com | FL | 1 removed | REFUSED | robots.txt | Its robots.txt keeps ClaudeBot out | 4 (check by hand), 5 (permission draft) |
+| brooklynbp.nyc.gov | NY | 1 kept | PASS-NONE | robots.txt, home page; <https://www.brooklynbp.nyc.gov/foil-policy-2/> | No policy linked | none needed |
+| cdh.sbcounty.gov | CA | 1 kept | PASS | robots.txt, home page; <https://main.sbcounty.gov/policy/> | Read; no bar | none needed |
+| cftampabay.org | FL | 1 kept | PASS | robots.txt, home page; <https://www.cftampabay.org/privacy-policy> | Read; no bar | none needed |
+| childrensboard.org | FL | 2 removed | REFUSED | robots.txt | Its robots.txt keeps Claude-Web out | 4 (check by hand), 5 (permission draft) |
+| clarkcountynv.gov | NV | 1 removed | FAIL-UNREAD | robots.txt, home page | Its policy links appear only by script, so none was read | 4 (check by hand), 5 (permission draft) |
+| cms1files.revize.com | FL | 1 removed | REFUSED | robots.txt | Its robots.txt asks automated visitors to stay out | 4 (check by hand), 5 (permission draft) |
+| commerce.wa.gov | WA | 7 removed | FAIL-BAR | robots.txt, home page; <https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/>, <https://www.commerce.wa.gov/about/standards-policies/privacy-information/>, <https://www.commerce.wa.gov/about/standards-policies/> | Its conditions of use bar exploiting its information for commercial purposes | 4 (check by hand), 5 (permission draft); not checked: data.wa.gov open data portal |
+| cookcountyil.gov | IL | 3 kept | PASS | robots.txt, home page; <https://www.cookcountyil.gov/terms-use>, <https://www.cookcountyil.gov/privacy-policy/> | Read; no bar | none needed |
+| council.nyc.gov | NY | 1 removed | FAIL-UNREAD | robots.txt, home page; <https://council.nyc.gov/privacy-statement/> | Its privacy statement points to the nyc.gov policy, which wasn't read (nyc.gov robots.txt answered 403) | 4 (check by hand), 5 (permission draft); not checked: NYC Open Data (data.cityofnewyork.us), which has Council discretionary awards |
+| creativepinellas.org | FL | 1 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| cscbroward.org | FL | 1 removed | FAIL-UNREAD | robots.txt, home page; <https://www.cscbroward.org/policies-and-procedures/> | Its website privacy policy is a PDF that wasn't opened | 4 (check by hand), 5 (permission draft) |
+| dallascityhall.com | TX | 1 removed | FAIL-UNREAD | robots.txt, home page | Its policy links appear only by script, so none was read | 4 (check by hand), 5 (permission draft); not checked: Dallas OpenData (dallasopendata.com); no arts grant feed known there |
+| fldoe.org | FL | 1 removed | REFUSED | robots.txt | Its robots.txt answered 403 | 4 (check by hand), 5 (permission draft) |
+| floridahealth.gov | FL | 2 kept | PASS | robots.txt, home page; <https://www.floridahealth.gov/disclaimer/>, <https://www.floridahealth.gov/privacy-policy/>, <https://www.floridahealth.gov/about-us/resources/health-insurance-portability-and-accountability-act/> | Read; no bar (decided, see below) | none needed |
+| floridahumanities.org | FL | 1 kept | PASS | robots.txt, home page; <https://floridahumanities.org/privacy-policy/> | Read; no bar | none needed |
+| fortmyers.gov | FL | 1 removed | FAIL-BAR | robots.txt, home page; <https://www.fortmyers.gov/policies> | Its policies say copyright material may not be copied without permission | 4 (check by hand), 5 (permission draft) |
+| gulfcoastcf.org | FL | 2 removed | FAIL-BAR | robots.txt, home page; <https://gulfcoastcf.org/privacy-policy> | Its privacy policy limits reuse of text to non-commercial or personal use | 4 (check by hand), 5 (permission draft) |
+| hcfl.gov | FL | 2 removed | FAIL-UNREAD | robots.txt, home page; <https://hcfl.gov/about-hillsborough/open-data/privacy> | Its privacy notice names an External Link Policy it doesn't link, which wasn't read | 4 (check by hand), 5 (permission draft) |
+| hernandoarts.org | FL | 1 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| hernandocounty.us | FL | 2 kept | PASS | robots.txt, home page; <https://www.hernandocounty.us/privacy-policy/> | Read; no bar | none needed |
+| hfuw.org | FL | 1 removed | FAIL-BAR | robots.txt, home page; <https://www.hfuw.org/terms-and-conditions/>, <https://www.hfuw.org/privacy-policy/> | Its terms bar using site materials without written permission | 4 (check by hand), 5 (permission draft) |
+| hillsborougharts.org | FL | 3 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| history.iowa.gov | IA | 1 kept | PASS | robots.txt, home page; <https://www.iowa.gov/policies> | Read; no bar | none needed |
+| houstonartsalliance.com | TX | 4 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| humanitiesiowa.org | none | 0 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| ilhumanities.org | IL | 4 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| illinoisattorneygeneral.gov | IL | 3 kept | PASS | robots.txt, home page; <https://illinoisattorneygeneral.gov/Privacy/> | Read; no bar | none needed |
+| ilsos.gov | IL | 1 removed | REFUSED | robots.txt | Its robots.txt timed out | 4 (check by hand), 5 (permission draft); not checked: Illinois Catalog of State Financial Assistance (grants.illinois.gov), if it lists this program |
+| iowaattorneygeneral.gov | IA | 2 removed | FAIL-UNREAD | robots.txt, home page; <https://www.iowaattorneygeneral.gov/privacy-statement> | The server dropped the connection on its privacy statement, so it wasn't read | 4 (check by hand), 5 (permission draft); not checked: IowaGrants.gov, the state grant portal this project already reads |
+| jcod.lacounty.gov | CA | 1 removed | FAIL-UNREAD | robots.txt, home page; <https://jcod.lacounty.gov/privacypolicy/>, <https://jcod.lacounty.gov/user-rights/> | Its terms take in County policies it doesn't link, which weren't read | 4 (check by hand), 5 (permission draft); not checked: Los Angeles County open data portal (data.lacounty.gov) |
+| jwbpinellas.org | FL | 2 removed | FAIL-BAR | robots.txt, home page; <https://www.jwbpinellas.org/terms-of-use/>, <https://www.jwbpinellas.org/privacy-policy/> | Its terms allow personal, non-commercial use only | 4 (check by hand), 5 (permission draft) |
+| lacountyarts.org | CA | 2 kept | PASS | robots.txt, home page; <https://www.lacountyarts.org/privacy-and-terms-use> | Read; no bar | none needed |
+| lakelandgov.net | FL | 3 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| largo.com | FL | 1 kept | PASS | robots.txt, home page; <https://www.largo.com/disclaimer.php>, <https://www.largo.com/privacy_policy.php>, <https://www.largo.com/website_use/index.php> | Read; no bar | none needed |
+| leefl.gov | FL | 1 kept | PASS | robots.txt, home page; <https://www.leefl.gov/copyright> | Read; no bar | none needed |
+| maricopa.gov | AZ | 3 kept | PASS | robots.txt, home page; <https://www.maricopa.gov/124/Site-Terms-Privacy-Policy>, <https://www.maricopa.gov/site/copyright>, <https://www.maricopa.gov/6576/Virtual-Agent-Privacy-Policy> | Read; no bar | none needed |
+| miamidadearts.org | FL | 6 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| mih.ohio.gov | OH | 2 removed | FAIL-UNREAD | robots.txt, home page | Its home page answers 404, so its policy links couldn't be found | 4 (check by hand), 5 (permission draft) |
+| myclearwater.com | FL | 1 kept | PASS | robots.txt, home page; <https://www.myclearwater.com/Privacy-Notice> | Read; no bar | none needed |
+| myfloridalegal.com | FL | 1 removed | REFUSED | robots.txt | Its robots.txt answered 403 | 4 (check by hand), 5 (permission draft) |
+| mymanatee.org | FL | 3 kept | PASS | robots.txt, home page; <https://www.mymanatee.org/government/government-information/policies> | Read; no bar | none needed |
+| ocfl.net | FL | 2 kept | PASS | robots.txt, home page; <https://www.ocfl.net/Home/PrivacyPolicyTermsofUse.aspx>, <https://www.ocfl.net/AIDisclaimer.aspx> | Read; no bar | none needed |
+| ohioattorneygeneral.gov | OH | 2 removed | FAIL-UNREAD | robots.txt, home page; <https://www.ohioattorneygeneral.gov/Files/Services/OAGPrivacyNotice> | Its only privacy statement is a PDF that wasn't read | 4 (check by hand), 5 (permission draft) |
+| ohiohistory.org | OH | 1 removed | REFUSED | robots.txt | Its robots.txt keeps ClaudeBot out | 4 (check by hand), 5 (permission draft) |
+| oneohiofoundation.com | OH | 1 kept | PASS | robots.txt, home page; <https://www.oneohiofoundation.com/privacy-policy> | Read; no bar | none needed |
+| opportunityiowa.gov | IA | 2 kept | PASS | robots.txt, home page; <https://www.iowa.gov/policies> | Read; no bar | none needed |
+| orlando.gov | FL | 1 removed | REFUSED | robots.txt | Its robots.txt closes the legal notice, so the terms can't be read | 4 (check by hand), 5 (permission draft); not checked: City of Orlando open data portal (data.cityoforlando.net) |
+| pascocountyfl.gov | FL | 1 removed | FAIL-BAR | robots.txt, home page; <https://www.pascocountyfl.gov/how_do_i/view/legal_disclaimer.php>, <https://www.pascocountyfl.gov/how_do_i/view/privacy_notice.php> | Its legal disclaimer says electronic data harvesting that hurts performance may end access | 4 (check by hand), 5 (permission draft) |
+| philaculturalfund.org | PA | 2 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| pinellas.gov | FL | 3 removed | FAIL-BAR | robots.txt, home page; <https://pinellas.gov/pinellas-county-liability-disclaimer-and-user-agreement/>, <https://pinellas.gov/privacy-and-security-notice/> | Its user agreement says electronic data harvesting that hurts performance may end access | 4 (check by hand), 5 (permission draft) |
+| polkfl.gov | FL | 1 removed | FAIL-BAR | robots.txt, home page; <https://www.polkfl.gov/terms-of-service/> | Its terms bar reproducing or copying any part of the service without written permission | 4 (check by hand), 5 (permission draft) |
+| queensbp.nyc.gov | NY | 1 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| s3.us-east-1.amazonaws.com | FL | 1 removed | REFUSED | robots.txt | Its robots.txt answered 403 | 4 (check by hand), 5 (permission draft) |
+| sa.gov | TX | 1 kept | PASS | robots.txt, home page; <https://www.sa.gov/Disclaimer> | Read; no bar | none needed |
+| sarasotaarts.org | FL | 1 removed | FAIL-UNREAD | robots.txt, home page; <https://sarasotaarts.org/privacy-policy/> | Its linked privacy policy answers 404, so it wasn't read | 4 (check by hand), 5 (permission draft) |
+| scgov.net | FL | 1 removed | REFUSED | robots.txt | Its robots.txt answered 403 | 4 (check by hand), 5 (permission draft) |
+| southcarolinaarts.com | SC | 1 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| stpete.org | FL | 5 kept | PASS | robots.txt, home page; <https://www.stpete.org/government/transparency/privacy_policy.php> | Read; no bar | none needed |
+| tampa.gov | FL | 2 kept | PASS | robots.txt, home page; <https://www.tampa.gov/about-us/tampagov/site-policies>, <https://www.tampa.gov/about-us/tampagov/conditions-and-use>, <https://www.tampa.gov/about-us/tampagov/privacy-policy>, <https://www.tampa.gov/about-us/tampagov/security-policy>, <https://www.tampa.gov/about-us/tampagov/site-policies/chatbot-automated-assistance-disclaimer> | Read; no bar | none needed |
+| tarrantcountytx.gov | TX | 2 kept | PASS | robots.txt, home page; <https://www.tarrantcountytx.gov/en/county/website-use/privacy-policy.html> | Read; no bar | none needed |
+| theathenaforum.org | WA | 1 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+| unitedwaysuncoast.org | FL | 1 removed | REFUSED | robots.txt | Its robots.txt keeps ClaudeBot out | 4 (check by hand), 5 (permission draft) |
+| uwcf.org | FL | 1 removed | FAIL-BAR | robots.txt, home page; <https://uwcf.org/terms-and-conditions/> | Its terms allow private, personal, non-commercial use only | 4 (check by hand), 5 (permission draft) |
+| volunteerflorida.org | FL | 2 kept | PASS-NONE | robots.txt, home page | No policy linked | none needed |
+
+## State adapter hosts, November 29
+
+The same question for the hosts the state adapters read or link to: was the host's terms, privacy or use policy read before any page that carries its calls? It was first checked offline, from this repository's docs and the request log of the November 26 session. Hosts with nothing on record, and artscouncil.ky.gov, were then given the policy-only read of the second pass (robots.txt, home page, linked terms, privacy or use policies; 42 requests, listed in [policy-scan-log.jsonl](policy-scan-log.jsonl)). **This section records the results. Florida's and Ohio's reads were paused afterwards (below); no data, adapter, hold or job was changed for any other row.** A verdict from the new read says what the policies say now. It does not show that anyone had read them when the adapter was built.
+
+| Host | State | Result | Evidence |
+|---|---|---|---|
+| www.arkansasheritage.com | AR | PASS | Offline: log, November 26, /privacy-policy before the grant page. |
+| data.ca.gov | CA | PASS | Open Data Policy read; no bar. The home page links no terms of use or privacy policy. |
+| www.grants.ca.gov | CA | **FAIL-UNREAD** | Its privacy and use policies are on www.library.ca.gov, whose robots.txt answered 403. |
+| communityaffairs.dc.gov | DC | PASS | dc.gov's privacy and terms pages read: content under CC BY 3.0, no automation or commercial bar. |
+| apps.fldfs.com | FL | **FAIL-BAR** | The Department of Financial Services' Terms of Site Use bar copying and republishing. |
+| omb.illinois.gov, il.amplifund.com | IL | NO RECORD | Already paused ([state-coverage.md](state-coverage.md) section (f)): nothing is asked. |
+| www.iowagrants.gov | IA | PASS-NONE | The home page (/index.do, reached through two page redirects) links no policy. |
+| artscouncil.ky.gov | KY | Ren's decision stands | See below. |
+| business.maryland.gov | MD | PASS | Offline: no terms for the site are linked (section (g)); home page before the grant page. |
+| www.health.state.mn.us, dps.mn.gov | MN | PASS | Privacy policies read: no automation or commercial bar (dps.mn.gov restricts photographs and images). |
+| dnr.mo.gov, missouriartscouncil.org, serv.mo.gov | MO | PASS | Offline: mo.gov's two policies, which they link, were read before their home pages (section (i)). |
+| art.mt.gov | MT | PASS | Offline: no terms for the site are linked (section (g)). |
+| www.nj.gov | NJ | PASS | Legal statement and privacy notice read: "anyone may view, copy or distribute State information". |
+| esupplier.sfs.ny.gov | NY | PASS | Offline: the search page links no terms (section (e)). |
+| api.obm.ohio.gov | OH | **REFUSED** | robots.txt cannot be read: the server's certificate does not verify. Nothing else was asked. |
+| grants.ohio.gov | OH | **FAIL-UNREAD** | robots.txt and the home page answer 404, so its policy links couldn't be found. |
+| grantsportal.ohio.gov | OH | **FAIL-UNREAD** | The home page redirects to me.obm.ohio.gov, whose robots.txt cannot be read. |
+| grants.wv.gov | WV | PASS-NONE | The home page links no policy. |
+| wyoarts.state.wy.us | WY | PASS | Offline: log, the Attorney General's privacy policy before the grant page. |
+| www.arts.nd.gov | ND | FAIL | Held and removed (above). |
+| tnartscommission.org | TN | FAIL | Held and removed (above). |
+| fundhub.wa.gov | WA | FAIL-BAR | Held and removed (above). |
+
+Of the Florida, California and Ohio hosts, the adapters asked apps.fldfs.com, data.ca.gov and api.obm.ohio.gov when this was checked; since the pause they ask only data.ca.gov. www.grants.ca.gov, grants.ohio.gov and grantsportal.ohio.gov are only linked to.
+
+**Paused, November 29.** Florida's and Ohio's reads are paused with the `"paused"` key in `grantmatch/states.py`, as Illinois' are ([state-coverage.md](state-coverage.md) section (q)). No job asks apps.fldfs.com, myfloridacfo.com, api.obm.ohio.gov, grants.ohio.gov or grantsportal.ohio.gov for anything, robots.txt included. The refresh jobs republish the last published files unchanged, with their old date. Nothing was removed.
+
+**Open, for Ren.**
+
+- **apps.fldfs.com** (Florida's state list, read weekly on Mondays). <https://www.myfloridacfo.com/required/terms-of-site-use> says "No material from www.myfloridacfo.com or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DFS may be copied, reproduced, republished", except downloads for "personal, educational, or training usage". apps.fldfs.com's home page does nothing but forward to myfloridacfo.com. **Paused:** apps.fldfs.com and myfloridacfo.com. The last published catalog is still shown and republished, with the date it was read. **Recommended:** keep it paused and send the Department the draft in [permission-requests.md](permission-requests.md), because the terms bar its sites' material from being copied and republished and Grant Matcher has paid plans. The other choice is to take the catalog off the site until the Department says yes, as was done for FundHubWA; it is the more cautious one, since the pause stops the reading but not the republishing.
+- **api.obm.ohio.gov** (Ohio's list, read daily). The project's own check cannot read its robots.txt. `grantmatch/ohio.py` records that the server leaves out an intermediate certificate, fetches it, and does not read robots.txt. The new read did neither. **Paused:** api.obm.ohio.gov, grants.ohio.gov and grantsportal.ohio.gov. **Recommended:** keep Ohio paused until its robots.txt and policies have been read with the certificate completed and verified, which needs Ren's go-ahead for the certificate download, because an unread robots.txt counts as off limits. The other choice is to resume daily reading by removing the key, since the failure looks like a server setup fault and not a refusal; `grantmatch/ohio.py` would again read the list without reading robots.txt.
+- **www.grants.ca.gov** (linked only; data.ca.gov carries California's data). **Recommended:** keep California as it is and have a person read the two library.ca.gov policies in a browser, because the adapter asks this host for nothing. The other choice is to hold the host and California's list until they are read.
+- **grants.ohio.gov and grantsportal.ohio.gov** (linked only). Paused with api.obm.ohio.gov: no job asks them, the freshness link check included. The cards still link to them for a person to open. **Recommended:** keep the links, because nothing is asked of them and an applicant needs the opportunity's page. The other choice is to remove the links now.
+
+**artscouncil.ky.gov.** Nothing was asked in the new read: the project's own rule lets only the pages under /grants/ be read on this host, so the home page was refused before any request. On November 27 all three policy links answered 404 (section (i)), which would be FAIL-UNREAD on the rule used for sarasotaarts.org. Ren approved the grant pages knowing this, and that decision stands.
+
+**Judgment calls and slips.**
+
+- data.ca.gov: its Open Data Policy cites State Administrative Manual sections on dgs.ca.gov, which were not read. They were taken as rules for state departments, not terms for visitors. **Recommended:** keep New Jersey and have a person check the Treasury page for its own policy link in a browser, because the legal statement allows copying and no grant page was opened. The other choice is to pause New Jersey until then.
+- www.nj.gov: its legal statement says each department "may have additional privacy and use policies". The page the adapter reads is the Treasury's, and no grant page was opened to see whether it links one. **Recommended:** keep New Jersey and have a person check the Treasury page for its own policy link in a browser, because the legal statement allows copying and no grant page was opened. The other choice is to pause New Jersey until then.
+- api.obm.ohio.gov: REFUSED follows the rule's wording ("cannot be read"), though nothing there refused this project. **Recommended:** keep this as written and let a person confirm it in a browser, because nothing more can be read without a new request. The other choice is to hold the host until then.
+- data.ca.gov's accessibility page was asked for too, though it is not a terms, privacy or use policy. **Recommended:** leave accessibility pages out of later reads, because they are not terms, privacy or use policies. The other choice is to count them as policy pages.
+
+## Choices (November 28)
+
+1. **Eleven batch 1 hosts pass on request order alone** (altamahaemc.com, cf-lowcountry.org, cfcga.org, cfnea.org, clayelectric.com, flintenergies.com, nccommunityfoundation.org, ocmulgeeemc.com, rayleemc.com, sumteremc.coop, unitedwsv.org). That batch had no terms gate: the log shows the policy asked for in an earlier step than the first grant page, with a pause, but not that it was printed and read, and county-coverage.md records that on some hosts the two were asked for in one step without naming them. **Recommended:** keep them as PASS, because the log's order and pauses are consistent with a read and nothing shows otherwise for these hosts, and check the session transcripts before treating them as settled. The other choice is to hold all eleven until a person confirms them. masstech.org and mdhs.ms.gov are thinner still: they pass on state-coverage.md section (k)'s account of its method, with no log; the same recommendation applies.
+2. **Documents not counted as website policies** (clayelectric.com's service tariff, formississippi.org's "Confidentiality Statement", easttennesseefoundation.org's "Reports and Policies", and the board, conflict of interest and social media policies noted in the table). **Recommended:** keep those hosts, because the labels name internal rules and not terms for visitors. The other choice is to hold them, formississippi.org first, since a confidentiality statement is the closest to a privacy policy. In the second pass, two things were also not counted: mentions of how a third party such as Google or Stripe handles data (cf-lowcountry.org, nccommunityfoundation.org, tgkvf.org, unitedwsv.org), and the "Employment Application Terms" that tcec.coop's privacy statement names for job applicants. **Recommended:** keep those hosts, because neither puts a grant page reader under another policy. The other choice is to hold them until those documents are read.
+3. **NO RECORD (71 sites, 75 host names)**, mostly the older Florida, Illinois, Iowa, Ohio, Washington and county work. **Recommended:** keep them unchanged for now, then run one policy-only pass (robots.txt, home page, linked policies, no grant page), with Ren's go-ahead, before their entries are next edited, and hold what fails, because no evidence says they failed, and holding them would take out 125 of the 189 remaining entries, 63 of Florida's 65. The other choice is to hold them all until that pass is done. The weekly page watch goes on reading their pages meanwhile.
+4. **portal.ct.gov.** The late page was one secondary privacy notice, and section (j) records the disclaimer and privacy policy read with no ban. It is held all the same, as the rule asks. **Recommended:** Ren lifts this hold after a person reads the notice, because the record says it carries no relevant clause and Connecticut loses its whole list. The other choice is to keep it held.
+5. **humanitiesiowa.submittable.com.** The entry's page text may have come from humanitiesiowa.org, which is NO RECORD; the failed host was its application address. It was removed all the same. **Recommended:** re-enter it from humanitiesiowa.org after that site's policies are read, with no link to the application site. The other choice is to leave it out.
+6. **southcarolinaarts.com** is NO RECORD. [state-coverage.md](state-coverage.md) section (b) says "No terms page is linked." and section (h) records All Grants and the 19 grant pages it lists as read on November 26. Neither mentions a privacy policy, the log shows no home page request, and the saved grant pages link no policy, so nothing shows whether one was skipped. **Recommended:** read its home page first at the next visit, and hold it if a policy is linked. The other choice is to hold it now.
+7. **cfdrr.org** fails both ways and is counted once, as FAIL-UNREAD. **Recommended:** keep the one result and name both in the table. The other choice is to count it as FAIL-ORDER.
+8. **North Carolina's tab note** (`web/src/data.ts`) said its programs are "state and local", but only a community foundation program is left. The wording is now "state or local" for every mixed list, which is also true of Virginia's. **Recommended:** keep it, because it holds whichever levels a list has. The other choice is to word each tab from its own levels.
+9. **nchumanities.org** fails on timing: its policy and a grant page of another host were asked for 3 s apart with no step between, and its own grant page followed as soon as its 10 s crawl delay allowed. **Recommended:** keep it held, because nothing shows a pause in which the policy was read. The other choice is to treat it like cfgm.org, which passes with the same spacing because that batch had a terms gate and a terms record.
+10. **Connecticut's status** stays `html` in `grantmatch/states.py`, not `blocked`, because the site did not refuse; the hold is ours. **Recommended:** keep `html`. The other choice is `blocked`.
+
+## Every host
+
+Times are the log's, November 28. "removed" marks an entry taken out.
+
+| Host | Entries | Result | Evidence |
+|---|---|---|---|
+| www.4culture.org | `king-4culture-art-projects` (WA)<br>`king-4culture-heritage-projects` (WA)<br>`king-4culture-open` (WA)<br>`king-4culture-facility-development` (WA) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| agency.e-cimpact.com | `uws-summer-care-2027` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt answers with a web page". |
+| alabamahumanities.org | `alabama-humanities-grants` (AL) | PASS | Saved home page links no terms, privacy or use policy. |
+| altamahaemc.com | `altamaha-emc-foundation-grants` (GA) | PASS | Log: /privacy-policy.html requested by 17:41:33; first other page 17:41:54. Order from the log only (see choice 1). |
+| www.arcf.org | `arcf-giving-tree` (AR)<br>`arcf-giving-tree-other-affiliates` (AR)<br>`arcf-delta-area-giving-tree` (AR) | PASS | Log: /privacy-policy/ requested by 18:32:57; first other page 18:33:09. Terms record: "privacy policy only; no automation or reuse clause". |
+| arts.alamedacountyca.gov | `alameda-artsfund-2027` (CA) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| arts.illinois.gov | `iac-general-operating-support` (IL)<br>`iac-creative-projects-grant` (IL) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| arts.ms.gov | `creative-aging-grant` (MS) | PASS | state-coverage.md section (k): "its home page links none". No saved page. |
+| www.arts.wa.gov | `artswa-arts-in-education-project` (WA)<br>`artswa-art-project` (WA) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| bdm.saccounty.gov | `sacramento-tot-grant-fy2627` (CA) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| www.bgcf.org | `bgcf-magoffin-urgent-needs` (KY) | PASS | Log: /privacy-policy/ requested by 18:36:17; first other page 18:36:42. Terms record: "privacy policy only; no automation or reuse clause". |
+| bigcountry.coop | `bcec-operation-round-up` (TX) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy link on home". |
+| blackbeltfound.org | `black-belt-cf-arts-community-grants` (AL) | PASS | Saved home page links no terms, privacy or use policy. |
+| www.bradentonpd.com | `bradenton-police-forfeiture` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt keeps out ClaudeBot". |
+| www.broadriverelectric.com | `broad-river-electric-charities` (SC) | PASS | Saved home page links no terms, privacy or use policy. |
+| www.brooklynbp.nyc.gov | `nyc-brooklyn-bp-expense` (NY) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| cacfinfo.org | `southeast-alabama-cf-trust-grants` (AL)<br>`east-alabama-cf-trust-grants` (AL) | PASS | Saved home page links no terms, privacy or use policy. An accessibility widget's text mentions a privacy policy; the page has no link to one. |
+| cdh.sbcounty.gov | `sbc-cdbg-py2027` (CA) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| cf-lowcountry.org | `cf-lowcountry-opportunity-grants` (SC) | PASS | Log: /privacy requested by 17:28:23; first other page 17:28:43. Order from the log only (see choice 1). |
+| www.cfabilene.org | `cfa-windham-rural` (TX) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy link on home". |
+| cfcga.org | `cf-central-georgia-nonprofit-grants` (GA) | PASS | Log: /privacy-policy/ requested by 17:22:44; first other page 17:23:19. Order from the log only (see choice 1). |
+| www.cfdrr.org | `dan-river-region-competitive-grants` (NC) removed | FAIL-UNREAD | Home links two privacy policies; /privacy-2/ was never requested. Also FAIL-ORDER: /privacy/ (17:25:34) and the grant page (17:25:37) were one step. |
+| cfem.org | `cf-east-ms-grant-cycles` (MS) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| cfgm.org | `cfgm-responsive-grants` (TN) | PASS | Log: /privacy-policy/ requested by 18:51:52; first other page 18:52:03. Terms record: "privacy policy only linked; no automation, linking or reuse limit". A linked social media policy was not requested. Its 10 s crawl delay hides where one step ended and the next began: policy 18:51:52, first grant page 18:52:03. |
+| www.cfnea.org | `cf-northeast-alabama-spring-grants` (AL) | PASS | Log: /learn/financial-and-legal-information requested by 17:27:53; first other page 17:28:40. Order from the log only (see choice 1). |
+| www.cfnf.org | `cfnf-helping-today-shaping-tomorrow` (FL) removed | FAIL-UNREAD | Home links a privacy policy and a cookie policy, never requested. Terms of service and disclaimer were requested first. |
+| cfnm.org | `cf-northwest-ms-competitive` (MS) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". Its "Legals" link goes to financial statements, not a policy. |
+| www.cfnova.org | `cfnova-community-investment` (VA) | PASS | Log: /about/our-financials/privacy-policy requested by 19:47:03; first other page 19:47:59. Terms record: "privacy read". |
+| www.cfrrr.org | `cfrrr-green-fund-small` (VA) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy link on home". |
+| cfsga.net | `cf-south-georgia-legacy-fund` (GA) removed | FAIL-UNREAD | Home's cookie notice has a "Privacy Policy" button to /privacy-policy/, never requested. No policy page was requested at all. |
+| cfsky.org | `cfsky-impact-grants` (KY) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| www.cftampabay.org | `cftb-annual-competitive` (FL) | NO RECORD | First entered 2026-11-21, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.cfwesternva.org | `cfwva-community-wellness` (VA) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy link on home". |
+| cfwestky.org | `cfwk-philanthropy-360` (KY) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| childrensboard.org | `hillsborough-childrens-board-emerging-needs` (FL)<br>`childrens-board-aso-flexible-funds` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt keeps out Claude-Web". |
+| www.clarkcountynv.gov | `clark-outside-agency-grant-fy2728` (NV) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| www.clayelectric.com | `clay-electric-foundation-grants` (FL) | PASS | Log: /privacy requested by 17:35:45; first other page 17:36:01. Order from the log only (see choice 1). "Standards & Terms for Electric Service" (a service tariff) was not read. |
+| www.clcf.net | `clcf-opportunity-grants` (LA) | PASS | Log: /privacy-policy requested by 19:00:40; first other page 19:01:04. Terms record: "privacy policy read: no limit". |
+| cms1files.revize.com | `pasco-opioid-fund` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt keeps automated visitors out". |
+| coastalcommunityfoundation.org | `winthrop-allendale-hampton-fund` (SC) removed | FAIL-ORDER | Same step: /privacy-policy/ 17:30:44, first grant page 17:30:47, no pause beyond the rate limit. |
+| coastalelectric.coop | `coastal-electric-foundation-grants` (GA) removed | FAIL-UNREAD | Home links a privacy policy (/privacy/), never requested. Only the terms of use were requested before the grant pages. |
+| www.collier.gov | `collier-county-cdbg` (FL) removed | FAIL-ORDER | Division pages 17:50:10 and 17:50:22, "E-mail Privacy Policy and Disclaimer" 17:50:30. Recorded in county-coverage.md. |
+| www.commerce.wa.gov | `commerce-workfirst-providers` (WA)<br>`commerce-behavioral-health-closure` (WA)<br>`commerce-building-communities-fund` (WA)<br>`commerce-youth-recreational-facilities` (WA)<br>`commerce-building-for-the-arts` (WA)<br>`ocva-crime-victim-services` (WA)<br>`commerce-capital-project-capacity` (WA) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.cookcountyil.gov | `cook-jac-cvi-2026` (IL)<br>`cook-cdbg-2026` (IL)<br>`cook-esg-2026` (IL) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| www.cottonelectric.com | `cotton-electric-operation-round-up` (OK) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy link on home". |
+| council.nyc.gov | `nyc-council-discretionary-fy27` (NY) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| creativepinellas.org | `pinellas-arts-tourism` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.cscbroward.org | `broward-csc-sponsorships` (FL) | NO RECORD | county-coverage.md: "None was found linked from the www.cscbroward.org pages read for its sponsorships either." Nothing on its home page or on order. |
+| dallascityhall.com | `dallas-artsactivate-2027-r3` (TX) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| easttennesseefoundation.org | `etf-youth-endowment` (TN)<br>`etf-arts-fund` (TN) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". A linked "Reports and Policies" publications page was not requested. |
+| www.fldoe.org | `fldoe-21st-cclc` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt answers 403". |
+| flintenergies.com | `flint-energies-foundation-grants` (GA) | PASS | Log: /terms-privacy-policies requested by 17:27:50; first other page 17:28:37. Order from the log only (see choice 1). |
+| www.floridahealth.gov | `doh-cinotti-screening-grants` (FL)<br>`doh-florida-cancer-innovation-fund` (FL) | NO RECORD | First entered 2026-11-23, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| floridahumanities.org | `florida-humanities-public-programs` (FL) | NO RECORD | First entered 2026-11-21, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.formississippi.org | `cfm-community-impact-project` (MS)<br>`cfm-capacity-mini-grants` (MS) | PASS | Log: /privacy-policy requested by 18:54:34; first other page 18:55:08. Terms record: "privacy policy read: no limit". A linked "Confidentiality Statement" was not requested. |
+| www.fortmyers.gov | `fort-myers-arts-culture` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.georgiahumanities.org | `georgia-humanities-grants` (GA) | PASS | Saved home page links no terms, privacy or use policy. |
+| gulfcoastcf.org | `gulf-coast-community-grants` (FL)<br>`gulf-coast-catalytic-grants` (FL) | NO RECORD | First entered 2026-11-21, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| hcfl.gov | `hillsborough-historic-preservation` (FL)<br>`hillsborough-opioid-settlement` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.hernandoarts.org | `hernando-community-arts-grants` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.hernandocounty.us | `hernando-cdbg-public-services` (FL)<br>`hernando-opioid-settlement` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.hfuw.org | `hfuw-partner-inquiry` (FL) | NO RECORD | First entered 2026-11-23, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.hillsborougharts.org | `hillsborough-arts-cultural-development` (FL)<br>`hillsborough-arts-community-impact` (FL)<br>`hillsborough-arts-special-event` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| history.iowa.gov | `shsi-historical-resource-development` (IA) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| houstonartsalliance.com | `houston-haa-support-orgs` (TX)<br>`houston-haa-festival` (TX)<br>`houston-haa-citys-initiative` (TX)<br>`houston-haa-let-creativity` (TX) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| www.humanitiesiowa.org | `humanities-iowa-mini-grants` (IA) removed | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| humanitiesiowa.submittable.com | `humanities-iowa-mini-grants` (IA) removed | FAIL-UNREAD | The terms page sits behind a bot check and was never read (cycles.BLOCKED_HOSTS; county-coverage.md: "terms can't be confirmed"). county-coverage.md said the entry's other address, humanitiesiowa.org, was still read. |
+| www.humanitiestexas.org | `htx-exhibition-grants` (TX) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no policy link on home". |
+| ilhumanities.org | `ih-project-grants` (IL)<br>`ih-collaborative-project-grants` (IL)<br>`ih-general-operating-grants` (IL)<br>`ih-envisioning-justice-organizations` (IL) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| illinoisattorneygeneral.gov | `ag-violent-crime-victims-assistance` (IL)<br>`ag-domestic-violence-fund` (IL)<br>`ag-violence-prevention-special-project` (IL) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.ilsos.gov | `isl-adult-volunteer-literacy` (IL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt times out". |
+| www.iowaattorneygeneral.gov | `ag-opioid-settlement-grants` (IA)<br>`ag-victim-services-competitive` (IA) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.jacksonenergy.com | `jackson-energy-operation-roundup` (KY) | PASS | Log: /legal-information, /privacy-policy requested by 18:40:40; first other page 18:40:51. Terms record: "legal information and privacy pages: no automation or reuse clause". A linked conflict of interest policy PDF was not opened. |
+| jcod.lacounty.gov | `lac-jcod-cfci-y5` (CA) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| www.jwbpinellas.org | `pinellas-jwb-community-events` (FL)<br>`pinellas-jwb-program-funding` (FL) | NO RECORD | First entered 2026-11-17, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| kschildrenscabinet.gov | `early-childhood-block-grant` (KS) | PASS | state-coverage.md section (j): "none linked from its home page". No saved page. |
+| www.lacountyarts.org | `lac-arts-ogp` (CA)<br>`lac-arts-ciag` (CA) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| lakelandgov.net, www.lakelandgov.net | `lakeland-public-services` (FL)<br>`lakeland-mayors-council-arts` (FL)<br>`lakeland-neighborhood-matching` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.largo.com | `largo-cdbg-public-services` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.leefl.gov | `lee-opioid-abatement` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| leh.org | `leh-program-mini-grants` (LA) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| livingwellfoundation.net | `living-well-foundation-grants` (LA) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| lreci.coop | `little-river-electric-trust` (SC) removed | FAIL-ORDER | Grant page 17:37:08, privacy policy 17:37:30. The home page was never requested. Recorded in county-coverage.md. |
+| www.maricopa.gov | `maricopa-esg-cdbg-ps-py27` (AZ)<br>`maricopa-cdbg-py27` (AZ)<br>`maricopa-home-chdo-py27` (AZ) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| www.mass.gov | `social-enterprise-operating` (MA)<br>`wastewater-energy-recovery` (MA)<br>`masstrails` (MA)<br>`forest-reserves` (MA)<br>`landscape-partnership` (MA)<br>`tribal-land-acquisition` (MA)<br>`community-transit` (MA)<br>`coastal-resilience` (MA)<br>`helping-hand-mini-grant` (MA) | PASS | Permission by phone to Ren stands in place of terms (state-coverage.md section (l); verbal, not yet in writing). DCJS, covered by the same kind of permission, has no entry. |
+| masstech.org | `pathmaker-training-provider` (MA)<br>`cyber-resilient-massachusetts` (MA) | PASS | state-coverage.md section (k): "/privacy-policy: no reuse or automation clause; no terms are linked", method "a home page was asked for after robots.txt and its links read before the terms". No per-request log. |
+| www.mdhs.ms.gov | `sexual-risk-avoidance-education` (MS) | PASS | state-coverage.md section (k): "the page its "Privacy Policy" link leads to: no reuse or automation clause", same method, no order slip recorded. No per-request log. |
+| meadowsnewfoundation.org | `meadows-new-foundation-grants` (GA) removed | FAIL-UNREAD | Home's "Privacy Policy" and "Terms & Services" buttons have no address (script only), never read. /grant-opportunities/ was requested 5 s after the home page. county-coverage.md had treated the terms button as leading nowhere. |
+| miamidadearts.org, www.miamidadearts.org | `miami-dade-community-grants` (FL)<br>`miami-dade-cultural-advancement` (FL)<br>`miami-dade-cultural-development` (FL)<br>`miami-dade-developing-arts` (FL)<br>`miami-dade-festivals-events` (FL)<br>`miami-dade-hannibal-cox` (FL) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| mih.ohio.gov | `ocmh-minority-health-month` (OH)<br>`ocmh-miscellaneous-supplemental` (OH) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.myclearwater.com | `clearwater-public-services` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.myfloridalegal.com | `oag-voca-victim-assistance` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt answers 403". |
+| mymanatee.org, www.mymanatee.org | `manatee-childrens` (FL)<br>`manatee-health-human-services` (FL)<br>`manatee-cdbg-home-esg` (FL) | NO RECORD | First entered 2026-11-17, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.myrec.coop | `rec-power-of-change` (VA) | PASS | Log: /privacy-policy requested by 19:43:08; first other page 19:43:38. Terms record: "privacy read". |
+| www.nccommunityfoundation.org | `nccf-burevitch-endowment` (NC) | PASS | Log: /privacy-policy requested by 17:22:47; first other page 17:23:36. Order from the log only (see choice 1). |
+| nchumanities.org | `nc-humanities-small-project-grants` (NC) removed | FAIL-ORDER | Same step: /privacy-policy/ 17:38:31, then another host's grant page 3 s later in the same run and this host's /grants/ at 17:38:41, exactly its 10 s crawl delay. |
+| www.ngcf.org | `north-georgia-cf-community-grants` (GA) removed | FAIL-UNREAD | Home's "Privacy Policy" link has no address (script only), so it was never read. /who-we-are/financial-information/ came before the grant page. |
+| ocfl.net, www.ocfl.net | `orange-ccc-citizens-review-panel` (FL)<br>`orange-ccc-youth-violence-mini-grants` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.ocmulgeeemc.com | `ocmulgee-emc-foundation-grants` (GA) | PASS | Log: /privacy-policy/ requested by 17:44:35; first other page 17:45:07. Order from the log only (see choice 1). |
+| www.ohioattorneygeneral.gov | `ohio-ag-voca-svaa` (OH)<br>`ohio-ag-rape-crisis-trust-fund` (OH) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.ohiohistory.org | `ohio-history-fund` (OH) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt keeps out ClaudeBot". |
+| www.okhumanities.org | `okh-humanities-discussions` (OK) | PASS | Log: /privacy-policy requested by 19:39:35; first other page 19:40:28. Terms record: "privacy read". |
+| oneohiofoundation.com | `oneohio-regional-grants` (OH) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| opportunityiowa.gov | `iac-art-project-organizations` (IA)<br>`iac-cultural-capacity-building` (IA) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.orlando.gov | `orlando-community-investment` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.pascocountyfl.gov | `pasco-community-development-public-services` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.philaculturalfund.org | `phila-cultural-fund-art-culture` (PA)<br>`phila-cultural-fund-community-impact` (PA) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| www.pinebeltfoundation.org | `pinebelt-members-helping-members` (MS) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| pinellas.gov | `pinellas-alcohol-drug-trust-fund` (FL)<br>`pinellas-housing-community-development` (FL)<br>`pinellas-social-action-funding` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| plantersemc.com | `planters-emc-round-up-grants` (GA) removed | FAIL-UNREAD | Home links a privacy statement and terms PDF, never requested. Only /legal-information was read before /roundup. |
+| www.polkfl.gov | `polk-cdbg-esg-services` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| portal.ct.gov | `arts-endowment-fund` (CT) removed<br>`opm-nonprofit-grant-program` (CT) removed | FAIL-ORDER | state-coverage.md section (g), "Where this fell short": its Connecticut Personal Data Act page, a linked policy, was "read later the same day (no such clause), before any further page there". |
+| www.queensbp.nyc.gov | `nyc-queens-bp-expense` (NY) | NO RECORD | county-coverage.md: "No terms page was found linked from" this host, "among others that link only a privacy policy". It does not say whether this one links a privacy policy, whether one was read, or in what order. |
+| rayleemc.com | `rayle-emc-foundation-grants` (GA) | PASS | Log: /disclaimer, /privacy-policy requested by 17:41:30; first other page 17:41:45. Order from the log only (see choice 1). |
+| www.riogrande.coop | `rgec-sharing-success` (TX) removed | FAIL-UNREAD | Home links a privacy policy (/privacy/), never requested. Terms of use were read (batch 4 terms record: "terms read"). |
+| s3.us-east-1.amazonaws.com | `citrus-tourist-development-grants` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt answers 403". |
+| www.sa.gov | `san-antonio-arts-operational-fy27` (TX) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| www.sarasotaarts.org | `sarasota-tourist-cultural-arts` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.scgov.net | `sarasota-contracted-human-services` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt answers 403". |
+| www.southcarolinaarts.com | `sc-arts-festivals-grants` (SC) | NO RECORD | state-coverage.md section (b): "No terms page is linked." Section (h): All Grants and 19 grant pages read November 26. No privacy policy is mentioned. The home page was never requested in the log, and the six saved pages, none of them the home page, link no policy. |
+| www.stpete.org | `stpete-city-of-the-arts` (FL)<br>`stpete-level-up-arts` (FL)<br>`stpete-social-action` (FL)<br>`stpete-mlk-grant` (FL)<br>`stpete-youth-opportunity` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| sumteremc.coop | `sumter-emc-foundation-grants` (GA) | PASS | Log: /privacy-policy requested by 17:27:47; first other page 17:28:34. Order from the log only (see choice 1). |
+| www.tampa.gov | `tampa-cdbg-public-services` (FL)<br>`tampa-tpd-cares` (FL) | NO RECORD | First entered 2026-11-20, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.tarrantcountytx.gov | `tarrant-cdbg-ps-py2027` (TX)<br>`tarrant-esg-py2027` (TX) | NO RECORD | First entered 2026-11-25. Only the general statement in county-coverage.md: "The check of terms was a search for automation and reuse wording on the pages linked from each site, then a reading of what it found." Nothing on this host or on order. |
+| www.tcec.coop | `tcec-operation-round-up` (OK) | PASS | Log: /terms/, /privacy-policy/ requested by 19:54:51; first other page 19:55:16. Terms record: "terms and privacy read, no bar". |
+| tgkvf.org | `tgkvf-discretionary` (WV) | PASS | Log: /privacy-policy/ requested by 19:39:54; first other page 19:40:46. Terms record: "privacy read". |
+| theathenaforum.org | `doh-youth-cannabis-tobacco-prevention` (WA) | NO RECORD | First entered 2026-11-24, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| tlltemple.foundation | `tll-temple-foundation` (TX) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy link on home". |
+| tristatefoundation.org | `tristate-elliott-county-fund` (KY) | PASS | Saved home page links no terms, privacy or use policy. Terms record: "no terms or privacy page linked from home page". |
+| www.ucemc.com | `ucemc-cares` (TN) | PASS | Log: /privacy-policy/ requested by 18:45:54; first other page 18:46:31. Terms record: "privacy policy read: no automation, linking or reuse limit". A linked "Board Policies" page was not requested. |
+| unitedwaysuncoast.org | `uws-summer-care-2027` (FL) | NO RECORD | No record of its terms. county-coverage.md lists it as off limits to the jobs: "robots.txt keeps out ClaudeBot". |
+| unitedwsv.org | `uw-suwannee-valley-community-investment` (FL) | PASS | Log: /privacy-policy/ requested by 17:35:48; first other page 17:35:58. Order from the log only (see choice 1). |
+| uwcf.org | `uwcf-george-jenkins-youth-opportunity` (FL) | NO RECORD | First entered 2026-11-23, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| virginiahumanities.org | `vh-community-action` (VA) removed | FAIL-UNREAD | Its privacy page (read, 19:39:32) says it is governed by the University of Virginia's Privacy Policy, https://www.virginia.edu/siteinfo/privacy, which no log shows was requested. |
+| www.volunteerflorida.org | `volunteer-florida-americorps` (FL)<br>`volunteer-florida-vgf` (FL) | NO RECORD | First entered 2026-11-21, before the county batch of November 25 and its terms blocklist. No log, saved page or doc statement about its terms. |
+| www.volunteermississippi.org | `americorps-state-formula` (MS) | PASS | state-coverage.md section (k): "its home page links none". No saved page. |
+| www.wacf.org | `walker-area-cf-competitive-grants` (AL) removed | FAIL-UNREAD | Home links privacy, terms and cookie policies, all PDFs, never requested. /grants/ and four more pages were requested. |
+
+## Batch 5
+
+The 17 hosts of the Delaware, Maryland, New Jersey, New York and Pennsylvania entries (November 28), scanned offline on November 29 by the same method, from that batch's request log, terms record and saved pages. The saved policy pages were read for bars and for other policies they name. No site was asked anything. The batch's requests are already in [policy-scan-log.jsonl](policy-scan-log.jsonl). Times are the log's, November 28.
+
+**Result.** 9 PASS, 7 PASS-NONE, 1 FAIL-UNREAD. One entry removed (`lancfound-passion`) and lancfound.org held: `cycles.BLOCKED_HOSTS`, a check-by-hand link and a permission draft. Lancaster County keeps other sources. frederickcountygives.org was held before this scan ([county-coverage.md](county-coverage.md)).
+
+| Host | Result | Evidence |
+|---|---|---|
+| arts.delaware.gov | PASS | delaware.gov's privacy policy, which it links, read 22:37:50; first grant page 22:38:35. No bar. The third-party add-in terms that policy points to are those services' own |
+| cendelfoundation.org | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+| cfnj.org | PASS | Privacy policy 22:52:34; grant page 22:53:15. No bar, no other policy named |
+| longwoodfoundation.org | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+| nnycf.org | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+| sussexcountyde.gov | PASS | Privacy policy 22:39:41 and legal notices 22:39:51; grant pages from 22:40:57. No bar (decided, see below) |
+| ucnj.org | PASS | Privacy statement 22:52:31; grant page 22:53:11. No bar |
+| www.aacounty.org | PASS | Terms and conditions of use 22:57:57; grant page 22:58:11. No bar (decided, see below) |
+| www.artsmidhudson.org | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+| www.berkshiretaconic.org | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+| www.cfgb.org | PASS | Privacy policy 22:56:17; first grant page 22:56:31. No bar, no other policy of the foundation named |
+| www.lancfound.org | **FAIL-UNREAD** | Its privacy policy names the foundation's Terms of Use ("to enforce our Terms of Use") and no saved page links them, so they were never read |
+| www.mscf.org | PASS | Privacy policy 22:37:56; grant page 22:38:38. No bar |
+| www.oceanfirstfdn.org | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+| www.pa.gov | PASS | Privacy policy 22:37:53 and security policy 22:38:20; first agency page 22:38:44. No bar (decided, see below) |
+| www.tfec.org | PASS | Privacy statement 22:48:08; first grant page 22:48:27. No bar |
+| www.washco-md.net | PASS-NONE | robots.txt and home page; no terms, privacy or use policy linked on any saved page |
+
+Social media, accessibility, translation, nondiscrimination and whistleblower pages were not counted as website policies, as in choice 2. As in choice 1, the log and the terms record show the order, not that the words were printed and read; every PASS host's saved policy page holds the policy's text, not a link to a file.
+
+**Judgment calls.**
+
+- **lancfound.org: Held.** **Recommended:** hold it, because its privacy policy names Terms of Use that were not read, the same standard that held hcfl.gov. The other choice is to keep it, because the words look like standard wording, no page links such terms and the privacy policy has no bar.
+- **sussexcountyde.gov: PASS.** Its privacy page's source holds a link to a Sussex County Linking Policy inside an HTML comment, so no visitor sees it, and it was not read. **Recommended:** keep it, because a commented-out link is not linked. The other choice is to hold it until that policy is read, which removes two Delaware entries.
+- **www.pa.gov: PASS.** Not read: the information technology policies its security policy points to, any added agency privacy policy (its privacy policy says some agencies publish one), the "Policies" page in the arts council's section, and the translation disclaimer. **Recommended:** keep it and have a person check the arts council's Policies page in a browser, because the technology policies read as security rules for the state's systems, as data.ca.gov's manual sections did, and the footer's privacy link is the one that was read. The other choice is to hold it, which removes Pennsylvania's one statewide entry.
+- **www.aacounty.org: PASS.** Its terms say the site is for "viewing and retrieving information only". **Recommended:** keep it, because nothing there bars automated reading, linking or reuse. The other choice is to read that line as a bar, as pascocountyfl.gov's intended-use clause was, and hold it.

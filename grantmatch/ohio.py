@@ -10,6 +10,9 @@ also has a public detail page on grantsportal.ohio.gov.
 Records use the same fields as California's and Illinois' (grantmatch/california.py), so the same scorer
 reads them.
 
+While the registry marks Ohio "paused" (grantmatch/states.py), the command asks Ohio's hosts nothing and
+republishes the last published files unchanged (illinois.keep_published).
+
 Run:  python -m grantmatch.ohio --out data/ohio.json.gz [--skipped build/skipped-ohio.json.gz]
 """
 from __future__ import annotations
@@ -24,6 +27,9 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import requests
+
+from .illinois import keep_published
+from .states import STATES
 
 LIST = "https://api.obm.ohio.gov/grants/getfundingopportunities/0/0/1"
 DETAIL = "https://grantsportal.ohio.gov/Public/FundingOpportunityDetails?detailid={}"
@@ -222,6 +228,8 @@ def fetch_list() -> list[dict]:
 
 
 def build(out: Path, skipped_out: Path | None = None) -> int:
+    if STATES["OH"].get("paused"):
+        return keep_published(out, skipped_out, state="OH")
     items = fetch_list()
     if len(items) < MIN_ROWS:
         raise RuntimeError(f"Only {len(items)} rows on the Ohio list; keeping the previous data file")
