@@ -82,6 +82,7 @@ BLOCKED_HOSTS = {
     "cfrichmond.org": "its terms bar robots and spiders, and commercial use",
     "spec.coop": "its terms bar reusing its content for commercial purposes without written permission",
     "lcra.org": "its terms bar robots and spiders, and commercial use",
+    "hayswood.org": "held after a denied command; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
