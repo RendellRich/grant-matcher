@@ -133,6 +133,26 @@ Draft, to adjust per site:
 | fundhub.wa.gov (FundHubWA, Washington State Department of Commerce) | The Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes | <https://fundhub.wa.gov/funding/> |
 | agency.e-cimpact.com (United Way Suncoast application site) | Its robots.txt can't be read (it redirects to a sign-in page) | <https://agency.e-cimpact.com/login.aspx?org=11435F> |
 
+## Sites held in batch 6, November 29
+
+Alaska, Arizona, Colorado, Hawaii and Idaho ([policy-scan.md](policy-scan.md), "Batch 6"). **Nothing has been sent.** The draft above can be adjusted for each. The State of Hawaii's row is for every hawaii.gov and eHawaii.gov site; its terms say permission to use a service's data comes from the agency that provides it.
+
+| Site | What it refused | What we would want to read | Who to ask |
+|---|---|---|---|
+| skagway.org (Municipality of Skagway) | It answered this project's crawler with 403 | Community funding grant pages | not recorded |
+| wrangell.com (City and Borough of Wrangell) | Its robots.txt could not be read | Any community or nonprofit funding page | not recorded |
+| lapaz.gov (La Paz County government) | Its program page was read before the legal notices page it links, so it is held | Community Partners Funding Program page | not recorded |
+| azarts.gov (Arizona Commission on the Arts) | Its robots.txt asks automated visitors to stay out | Grant program pages | not recorded |
+| azhumanities.org (Arizona Humanities) | Its terms bar reproducing or distributing its content without written permission | Grant program pages | not recorded |
+| swcommunityfoundation.org (Community Foundation Serving Southwest Colorado) | Its home page names a privacy policy but links none, so no policy could be read | The policy it names, then its grant pages | not recorded |
+| hawaiicommunityfoundation.org (Hawaii Community Foundation) | Its terms allow personal, noncommercial use only and bar robots and scrapers | Grant pages | not recorded |
+| athertonfamilyfoundation.org (Atherton Family Foundation) | Its pages appear to be run by the Hawaii Community Foundation, whose terms bar robots | Grant seeker pages | not recorded |
+| sfca.hawaii.gov (State Foundation on Culture and the Arts) | The State of Hawaii's terms bar automated access to hawaii.gov sites and commercial use | Grant program pages | the agency, as the terms say |
+| hihumanities.org (Hawaii Council for the Humanities) | Its home page answered 500, so its policies could not be found | The policy pages, then its grant pages | not recorded |
+| oha.org (Office of Hawaiian Affairs) | Its terms bar commercial use of its content | Grant program pages | not recorded |
+| idahocf.org (Idaho Community Foundation) | Its privacy policy asks that a request be sent before publishing information from the site | Regional grant pages and the counties each serves | not recorded |
+| rockymountainpower.net (Rocky Mountain Power Foundation) | Its terms bar using the site's content without written permission | Foundation grant pages | not recorded |
+
 ## Draft for the Florida Department of Financial Services (not sent)
 
 Reading the Catalog of State Financial Assistance is paused ([policy-scan.md](policy-scan.md)): the Department's [Terms of Site Use](https://www.myfloridacfo.com/required/terms-of-site-use) bar copying and republishing. **Nothing has been sent,** and no address is recorded here: Ren would find the contact in a browser.

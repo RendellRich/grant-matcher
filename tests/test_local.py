@@ -240,7 +240,8 @@ def test_every_county_and_city_file_is_clean():
     from grantmatch import cycles
     email = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
     for st in ("AZ", "CA", "NY", "PA", "TX", "IL"):
-        rows = [r for r in local.load(state=st) if r["level"] != "State"]
+        # statewide programs (Arizona Community Foundation) name no places
+        rows = [r for r in local.load(state=st) if r["level"] != "State" and not r["area"].startswith("all of ")]
         assert rows, st
         for r in rows:
             assert r["id"].startswith(f"local-{st.lower()}-") and len(f"fl:{r['id']}") <= 63
@@ -300,16 +301,17 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
     # CA, IL and NY have their own adapters; Nevada's one entry was removed (docs/policy-scan.md)
-    states = ["AL", "AZ", "DE", "GA", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA", "WA"]
+    states = ["AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "KS", "LA", "MA", "MS", "NC", "OK", "PA", "SC", "TN",
+              "TX", "VA", "WA"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
-    mixed = ("AL", "DE", "GA", "LA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA")
+    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "LA", "MS", "NC", "OK", "PA", "SC", "TN", "TX", "VA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
-    assert meta["programs"]["AZ"]["mixed"] is False
+    assert not export_web.is_mixed([{"level": "County"}, {"level": "City"}])
     assert not meta["programs"]["WA"]["local"] and not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
     assert meta["programs"]["KS"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
@@ -673,3 +675,26 @@ def test_dates_the_page_gives_without_a_year_are_labelled():
     for key in ("local-tx-cfa-windham-rural", "local-va-rec-power-of-change",
                 "local-va-cfnova-community-investment"):
         assert "year not stated on the page" in records[key]["deadlines"], key
+
+
+def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_a_reason():
+    from grantmatch import cycles
+
+    by_state = {st: local.load(state=st) for st in ("AK", "AZ", "CO", "HI", "ID")}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 5, "CO": 3, "HI": 1, "ID": 2}
+    rows = [r for state_rows in by_state.values() for r in state_rows]
+    assert {r["id"] for r in rows} <= set(local.site_targets())
+    assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
+    assert not [r["id"] for r in rows if cycles.blocked_by_terms(r["url"]) or cycles.blocked_by_terms(r["web"])]
+    for st, state_rows in by_state.items():
+        assert any(r["area"].startswith("all of ") for r in state_rows), st
+    # the counties that had no source of any kind before this batch (docs/county-coverage.md)
+    gaps = {"AK": {"Aleutians East", "Bristol Bay", "Lake and Peninsula", "Petersburg", "Skagway", "Wrangell", "Yakutat"},
+            "AZ": {"Apache", "La Paz"}, "CO": {"Mineral", "San Juan"},
+            "ID": {"Bear Lake", "Benewah", "Butte", "Cassia", "Oneida"}}
+    notes = json.loads((local.LOCAL / "county-notes.json").read_text(encoding="utf-8"))["notes"]
+    for st, counties in gaps.items():
+        entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
+        named = {c for e in entries for c in e["counties"]}
+        noted = {n["county"] for n in notes if n["state"] == st}
+        assert counties - named == noted, st

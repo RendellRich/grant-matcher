@@ -176,6 +176,21 @@ BLOCKED_HOSTS = {
     "bankofamerica.com": "held: the Cookie Policy its privacy notice sends readers to is a PDF that wasn't opened; only Ren can lift the hold",
     "pahumanities.org": "held: its privacy policy names its Terms of Use, whose link goes to another company's page that wasn't read; only Ren can lift the hold",
     "grants.ca.gov": "held: its privacy and use policies are on library.ca.gov, whose robots.txt answered 403; only Ren can lift the hold",
+    # Batch 6, November 29, 2026 (docs/policy-scan.md): a bar, a refusal or a policy not read.
+    "lapaz.gov": "held: its program page was read before the legal notices page it links; only Ren can lift the hold",
+    "skagway.org": "held: it answered this crawler with 403; only Ren can lift the hold",
+    "wrangell.com": "held: its robots.txt can't be read; only Ren can lift the hold",
+    "azarts.gov": "held: its robots.txt asks automated visitors to stay out; only Ren can lift the hold",
+    "azhumanities.org": "held: its terms bar reproducing or distributing its content without written permission; only Ren can lift the hold",
+    "swcommunityfoundation.org": "held: its home page names a privacy policy but links none; only Ren can lift the hold",
+    "hawaiicommunityfoundation.org": "held: its terms allow noncommercial use only and bar robots and scrapers; only Ren can lift the hold",
+    "athertonfamilyfoundation.org": "held: it appears to be run by the Hawaii Community Foundation, whose terms bar robots; only Ren can lift the hold",
+    "hawaii.gov": "held: the State of Hawaii's terms bar automated access and commercial use; only Ren can lift the hold",
+    "ehawaii.gov": "held: the State of Hawaii's terms bar automated access and commercial use; only Ren can lift the hold",
+    "hihumanities.org": "held: its home page answered 500, so its policies couldn't be found; only Ren can lift the hold",
+    "oha.org": "held: its terms bar commercial use of its content; only Ren can lift the hold",
+    "idahocf.org": "held: its privacy policy asks that a request be sent before publishing its information; only Ren can lift the hold",
+    "rockymountainpower.net": "held: its terms bar using its content without written permission; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable
@@ -360,7 +375,11 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                  # Kept hosts of batch 5 (robots.txt read 2026-11-28), www twins included.
                  "cendelfoundation.org": 3.0, "www.cendelfoundation.org": 3.0, "sussexcountyde.gov": 10.0, "www.sussexcountyde.gov": 10.0,
                  "tfec.org": 3.0, "www.tfec.org": 3.0,
-                 "cfnj.org": 10.0, "www.cfnj.org": 10.0}
+                 "cfnj.org": 10.0, "www.cfnj.org": 10.0,
+                 # Kept hosts of batch 6 (robots.txt read 2026-11-29), www twins included.
+                 "alaskacf.org": 10.0, "www.alaskacf.org": 10.0, "petersburgcf.org": 10.0, "www.petersburgcf.org": 10.0,
+                 "elpomar.org": 10.0, "www.elpomar.org": 10.0,
+                 "searhc.org": 10.0, "www.searhc.org": 10.0, "lakeandpen.com": 15.0, "www.lakeandpen.com": 15.0}
 _next_turn: dict[str, float] = {}
 _turn_lock = threading.Lock()
 _local = threading.local()

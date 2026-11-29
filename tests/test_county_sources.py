@@ -136,6 +136,15 @@ def test_catalog_count_leaves_out_hand_kept_records(monkeypatch):
     assert cs.catalog_count("CA", None) == 1
 
 
+def test_a_statewide_foundation_program_counts_as_statewide():
+    entry = {"level": "Regional funder", "counties": ["Statewide"], "slug": "x"}
+    state = {"counties": {"Bibb": {}}, "notes": {}, "passing": cs.Counter(), "one_grant": set(), "entries": [entry],
+             "hud": 0, "listed": None}
+    text = cs.report({"GA": state}, {"2026-11-19"}, cs.date(2026, 11, 29))
+    row = next(line for line in text.splitlines() if line.startswith("| Georgia |"))
+    assert row.startswith("| Georgia | present: 1 by hand |") and "other programs by hand" not in row
+
+
 def test_hand_notes_are_not_sources_and_are_shown():
     state = {"counties": {"Bibb": {}, "Clay": {}}, "notes": {}, "passing": cs.Counter(), "one_grant": set(), "entries": [],
              "hud": 0, "listed": None,
