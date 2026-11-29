@@ -306,7 +306,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
-    # A mix of state calls and local ones is local and mixed (web/src words it as state and local programs).
+    # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
     mixed = ("AL", "GA", "LA", "MS", "NC", "OK", "SC", "TX", "VA")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)

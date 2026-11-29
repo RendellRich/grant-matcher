@@ -139,7 +139,7 @@ export function noCatalogNote(meta: Meta | null, state: string, name: string): s
     : "";
   const partial = !localOnly ? ""
     : meta.programs?.[state]?.mixed
-      ? ` The ${name} programs tab has only programs entered by hand from each program's own page, state and local: a partial list.`
+      ? ` The ${name} programs tab has only programs entered by hand from each program's own page, state or local: a partial list.`
       : meta.programs?.[state]?.local
       ? ` The ${name} local programs tab has county and city programs only, entered by hand from each program's own page: a partial list, not every county or city.`
       : ` The ${name} programs tab has state programs only, entered by hand from each program's own page: not a statewide list.`;

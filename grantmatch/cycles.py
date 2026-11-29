@@ -102,6 +102,7 @@ BLOCKED_HOSTS = {
     "coastalcommunityfoundation.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
     "lreci.coop": "held: a grant page was asked for before its privacy policy; only Ren can lift the hold",
     "riogrande.coop": "held: its privacy policy was not read; only Ren can lift the hold",
+    "virginiahumanities.org": "held: the University of Virginia privacy policy it follows was not read; only Ren can lift the hold",
 }
 MAX_REDIRECTS = 10
 MAX_ROBOTS_BYTES = 5_000_000  # far past any real robots.txt; a bigger one counts as unreadable

@@ -192,13 +192,13 @@ From the `data/local-<ST>.json` files. Counties named gives each county with the
 | South Carolina | 3 | 1 | 2 | Beaufort 1, Cherokee 1, Colleton 1, Hampton 1, Jasper 1, Spartanburg 1, Union 1 |
 | Tennessee | 4 | 0 | 4 | 31 counties |
 | Texas | 12 | 1 | 11 | 49 counties |
-| Virginia | 5 | 1 | 4 | 40 counties |
+| Virginia | 4 | 0 | 4 | 40 counties |
 | Washington | 14 | 10 | 4 | King 4 |
 | West Virginia | 1 | 0 | 1 | Boone 1, Clay 1, Fayette 1, Kanawha 1, Lincoln 1, Putnam 1 |
 
 Iowa, Kansas, Massachusetts and Ohio have statewide calls only. A state with no row, and the District of Columbia, has no hand-kept list.
 
-On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona, Nevada and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina, Texas and Virginia have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state and local, as a partial list. North Carolina's list gets the same tab and note, though since the November 28 policy scan it holds one community foundation program and no statewide one. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington, West Virginia and the others) joins that state's tab. In Arizona, Nevada and Pennsylvania, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, Oklahoma, South Carolina and Texas have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state or local, as a partial list. North Carolina's and Virginia's lists get the same tab and note, though since the November 28 policy scan neither holds a statewide program: North Carolina has one community foundation program, Virginia community foundation and regional funder programs. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -399,7 +399,7 @@ The next batch of the 50-state job: the counties in these five states with no lo
 
 **Counties without a source: 78 before, 57 after.** Virginia 12 to 7, West Virginia 3 to 2, Missouri 19 to 19, Oklahoma 12 to 9, Texas 32 to 20. Each of the 57 has its reason in `data/county-notes.json`, which also says where a county government or co-op was not researched. **Missouri is the weak result:** the Community Foundation of the Ozarks, which searches linked to most of its gap counties, bars linking to or using its site, the United Way of the Ozarks' robots.txt couldn't be read, and few Missouri co-op sites were looked at. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
 
-**After the policy scan (November 28).** 1 of the 14 (a Texas electric co-op fund) was removed ([policy-scan.md](policy-scan.md)): 13 remain (Virginia 5, West Virginia 1, Oklahoma 3, Texas 4; 3 statewide). Counties without a source in these five states: 61, not 57 (Texas 24).
+**After the policy scan (November 28).** 2 of the 14 (a Texas electric co-op fund and the Virginia Humanities grants) were removed ([policy-scan.md](policy-scan.md)): 12 remain (Virginia 4, West Virginia 1, Oklahoma 3, Texas 4; 2 statewide). Counties without a source in these five states: 61, not 57 (Texas 24).
 
 **Judgment calls a person may want to change:**
 
