@@ -13,6 +13,13 @@
     {"state": "NC", "county": null, "name": "North Carolina state agencies (nc.gov)", "url": "https://www.nc.gov/", "why": "The nc.gov terms allow copying for non-commercial use only."},
     {"state": "SC", "county": null, "name": "South Carolina Humanities", "url": "https://schumanities.org/", "why": "Its robots.txt keeps ClaudeBot out."},
     {"state": "SC", "county": null, "name": "South Carolina Department of Education", "url": "https://ed.sc.gov/", "why": "Its terms bar reproducing the site's material without permission."},
-    {"state": "SC", "county": null, "name": "South Carolina Developmental Disabilities Council", "url": "https://scddc.sc.gov/", "why": "Its robots.txt answered 400, so what it allows can't be confirmed."}
+    {"state": "SC", "county": null, "name": "South Carolina Developmental Disabilities Council", "url": "https://scddc.sc.gov/", "why": "Its robots.txt answered 400, so what it allows can't be confirmed."},
+    {"state": "AR", "county": null, "name": "First Electric Cooperative", "url": "https://firstelectric.coop/", "why": "Its terms of service bar robots and spiders, and commercial use."},
+    {"state": "KY", "county": "Breckinridge", "name": "Central Kentucky Community Foundation", "url": "https://ckcf4people.org/", "why": "Its privacy policy bars links that use its content without written consent."},
+    {"state": "KY", "county": "Larue", "name": "Central Kentucky Community Foundation", "url": "https://ckcf4people.org/", "why": "Its privacy policy bars links that use its content without written consent."},
+    {"state": "KY", "county": null, "name": "United Way of Central Kentucky", "url": "https://www.uwcky.org/", "why": "Its robots.txt couldn't be read, so what it allows can't be confirmed."},
+    {"state": "KY", "county": "Knox", "name": "Cumberland Valley Electric", "url": "https://www.cumberlandvalley.coop/", "why": "Its terms allow viewing and printing pages for personal use."},
+    {"state": "LA", "county": "St. Helena", "name": "DEMCO", "url": "https://demco.org/", "why": "Its terms bar robots and data mining, commercial use and deep links."},
+    {"state": "TN", "county": null, "name": "Community Foundation of Middle Tennessee", "url": "https://www.cfmt.org/", "why": "Its terms bar reproducing its content and allow personal, non-commercial use only."}
   ]
 }

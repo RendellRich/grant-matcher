@@ -1,0 +1,59 @@
+{
+  "about": "Louisiana grant programs entered by hand from each program's own page: a statewide call a nonprofit can apply to, and community and regional funder grants for the parishes each names. Louisiana has no state catalog here (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "programs": [
+    {
+      "slug": "leh-program-mini-grants",
+      "title": "Program Mini Grants",
+      "agency": "Louisiana Endowment for the Humanities",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Small public humanities programs, such as lectures, film discussions, author talks and panels, with a humanities scholar, free to the public. The Endowment is a nonprofit, not a state agency.",
+      "who": "Humanities-based organizations in Louisiana: 501(c)(3) nonprofits, public-facing units of accredited colleges, state or local government agencies, and tribal governments.",
+      "requires_501c3": null,
+      "application": "Send a letter of intent; if it goes forward you are given an application.",
+      "award": "Up to $1,500.",
+      "match": "1:1, in cash or in kind",
+      "opens": "2026-11-16",
+      "closes": "2027-01-26",
+      "deadlines": "Letters of intent from November 16, 2026 to April 30, 2027 while funds last. Deadlines January 26, March 15 and April 30, 2027.",
+      "url": "https://leh.org/grants/apply-now/program-mini-grants/",
+      "checked": "2026-11-28"
+    },
+    {
+      "slug": "clcf-opportunity-grants",
+      "title": "Opportunity Grants",
+      "agency": "Central Louisiana Community Foundation",
+      "level": "Community foundation",
+      "counties": ["Allen", "Avoyelles", "Catahoula", "Concordia", "Evangeline", "Grant", "LaSalle", "Natchitoches", "Rapides", "Sabine", "Vernon", "Winn"],
+      "objectives": "Small grants for community needs in any area of interest. Not for capital or personnel costs.",
+      "who": "501(c)(3) and 501(c)(19) organizations, government entities, and Louisiana nonprofits approved in advance, based in the 12 parishes.",
+      "requires_501c3": null,
+      "application": "Apply through the application portal linked on the page.",
+      "award": "$250 to $2,000.",
+      "opens": "2027-01-01",
+      "closes": "2027-01-31",
+      "deadlines": "Four windows a year: January 1 to 31, April 1 to 30, July 1 to 31 and October 1 to 31.",
+      "url": "https://www.clcf.net/opportunity-grant",
+      "web": "https://www.clcf.net/about",
+      "checked": "2026-11-28"
+    },
+    {
+      "slug": "living-well-foundation-grants",
+      "title": "Living Well Foundation grant cycle",
+      "agency": "Living Well Foundation",
+      "level": "Regional funder",
+      "counties": ["Caldwell", "Franklin", "Jackson", "Lincoln", "Morehouse", "Ouachita", "Richland", "Union"],
+      "objectives": "Medical, dental and behavioral health and general well-being. Each announcement names its areas of emphasis.",
+      "who": "501(c)(3) organizations that are not private foundations, governmental entities, and state colleges and universities in the eight parishes.",
+      "requires_501c3": null,
+      "application": "Apply online when a call for proposals is posted.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "The 2026 cycle is closed. Cycles are typically announced in early spring.",
+      "url": "https://livingwellfoundation.net/grants/",
+      "source_note": "The guidelines and forms weren't opened, so amounts or a match may be missing.",
+      "checked": "2026-11-28"
+    }
+  ]
+}

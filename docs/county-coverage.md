@@ -169,6 +169,7 @@ San Diego, Orange, Riverside, Santa Clara, Bexar and the other "not read" notes 
 |---|---|---|---|---|
 | Alabama | 6 | 1 | 5 | 34 counties |
 | Arizona | 3 | 0 | 3 | Maricopa 3 |
+| Arkansas | 2 | 0 | 2 | 12 counties |
 | California | 6 | 0 | 6 | Los Angeles 3, San Bernardino 1, Alameda 1, Sacramento 1 |
 | Connecticut | 2 | 2 | 0 | none |
 | Florida | 67 | 7 | 60 | Pinellas 15, Hillsborough 11, Miami-Dade 6, Manatee 5, Sarasota 5, Polk 5, Orange 4, Hernando 4, Pasco 3, DeSoto 3, Lee 2, Citrus 2, Charlotte 2, Osceola 1, Seminole 1, Broward 1, and the counties of the four entries added November 28 |
@@ -176,20 +177,23 @@ San Diego, Orange, Riverside, Santa Clara, Bexar and the other "not read" notes 
 | Illinois | 13 | 10 | 3 | Cook 3 |
 | Iowa | 6 | 6 | 0 | none |
 | Kansas | 1 | 1 | 0 | none |
+| Kentucky | 6 | 0 | 6 | 34 counties |
+| Louisiana | 3 | 1 | 2 | 20 counties |
 | Massachusetts | 13 | 13 | 0 | none |
-| Mississippi | 3 | 3 | 0 | none |
+| Mississippi | 8 | 3 | 5 | 43 counties |
 | Nevada | 1 | 0 | 1 | Clark 1 |
 | New York | 3 | 0 | 3 | Kings 2, Queens 2, Bronx 1, New York 1, Richmond 1 |
 | North Carolina | 3 | 1 | 2 | 42 counties |
 | Ohio | 6 | 6 | 0 | none |
 | Pennsylvania | 2 | 0 | 2 | Philadelphia 2 |
 | South Carolina | 5 | 1 | 4 | 12 counties |
+| Tennessee | 4 | 0 | 4 | 51 counties |
 | Texas | 8 | 0 | 8 | Harris 4, Tarrant 2, Dallas 1, Bexar 1 |
 | Washington | 14 | 10 | 4 | King 4 |
 
-Every other state and the District of Columbia has no county or city list (the Connecticut, Kansas, Massachusetts and Mississippi lists are state calls only).
+Every other state and the District of Columbia has no county or city list (the Connecticut, Kansas and Massachusetts lists are state calls only).
 
-On the site, a list in a state with a state catalog (Florida, California, Illinois, New York, Washington and the others) joins that state's tab. In Arizona, Nevada, Pennsylvania and Texas, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Connecticut, Kansas, Massachusetts and Mississippi have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, North Carolina and South Carolina have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state and local, as a partial list. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
+On the site, a list in a state with a state catalog (Florida, Arkansas, California, Illinois, Kentucky, New York, Tennessee, Washington and the others) joins that state's tab. In Arizona, Nevada, Pennsylvania and Texas, which have no state catalog, the tab is "<state> local programs", and the note above the tabs says it holds county and city programs only, entered by hand, as a partial list. Connecticut, Kansas and Massachusetts have no state catalog either: their tab is "<state> programs" and the note says it holds state programs only, entered by hand, not a statewide list. Alabama, Georgia, Louisiana, Mississippi, North Carolina and South Carolina have no state catalog and hold both statewide and local programs: their tab is "<state> programs" and the note says it has only programs entered by hand, state and local, as a partial list. Iowa, Illinois, Ohio and Washington lists join their tab only when that state's data file is in the release, as before.
 
 ## Local funder directory
 
@@ -336,3 +340,36 @@ The first batch of the 50-state job: every county in these five states with no l
 - `cycles.CRAWL_DELAYS` holds the delay asked by cfcga.org, www.cfnf.org, www.ngcf.org, blackbeltfound.org, nchumanities.org (10 seconds) and lreci.coop (3 seconds).
 
 **Not checked:** guideline and application documents (Walker Area, Northeast Alabama, Planters, Ocmulgee, Little River, Suwannee Valley and others), so matches, tax status rules or county limits written only there may be missing; whether any co-op serves a given address; and terms beyond a search for automation and reuse wording followed by a reading of what it found. It is not legal advice.
+
+## Tennessee, Mississippi, Kentucky, Arkansas and Louisiana, November 28, 2026
+
+The next batch of the 50-state job: every county in these five states with no local source was looked at, and Louisiana got a statewide program. Counts are in [coverage-50-states.md](coverage-50-states.md).
+
+**Entered: 20.** Arkansas 2, Kentucky 6, Louisiana 3, Mississippi 5, Tennessee 4. One is statewide: the Louisiana Endowment for the Humanities' Program Mini Grants (a nonprofit, not a state agency). The rest are community foundations and regional funders. Arkansas, Kentucky and Tennessee already have a state list, so their entries join that tab; Louisiana gets a new tab and Mississippi's now holds state and local programs.
+
+**Counties without a source: 87 before, 46 after.** Arkansas 16 to 9, Kentucky 34 to 20, Louisiana 7 to 3, Mississippi 15 to 6, Tennessee 15 to 8. Each of the 46 has its reason in `data/county-notes.json`, which also says where a county government or co-op was not researched. This is a much weaker result than the first batch: several regional funders refuse this use (the Community Foundation of Middle Tennessee above all), and many counties were reached only by web search. "Has a source" is not "has an open call": several entries are between rounds or give no dates.
+
+**Judgment calls a person may want to change:**
+
+- Greater Memphis says "west Tennessee, northern Mississippi and eastern Arkansas". Only the 21 counties of the West Tennessee grand division are listed; no Mississippi or Arkansas county is.
+- Jackson Energy's page speaks of seven primary counties; they are read from the headings of its recipient lists, which are from past years.
+- The Arkansas Giving Tree entry lists the counties of the affiliate pages read (North Delta, Twin Lakes, Lee, Phillips, St. Francis). Which affiliates take part in the spring 2027 cycle is in a PDF that wasn't opened.
+- UCEMC Cares uses the co-op's stated main area (Jackson, Overton, Putnam, Smith and northern DeKalb).
+- Hayswood's deadline is August 1 or the next business day, so 2027 is entered as August 2.
+
+**Not entered, though looked at:** Foundation for Appalachian Kentucky's Thompson regranting (Bell, Clay, Laurel, Leslie; closed May 31, 2026, no next round shown) and Civic Experiment programs; Green River Area Community Foundation (no open way to apply); E.O. Robinson Mountain Fund (counties not named on its web pages); Community Foundation of North Louisiana (competitive grants limited to Caddo and Bossier); Community Foundation of West Tennessee (no current grant page found; /grants answered 404); Mississippi Gulf Coast Community Foundation (its district has no gap county); Greater New Orleans and Baton Rouge Area Foundations (no open program naming a gap parish); Louisiana Endowment for the Humanities Rebirth Grants (2026 closed, no next round stated).
+
+**Check by hand.** cfmt.org, firstelectric.coop, ckcf4people.org, cumberlandvalley.coop and demco.org were added to `cycles.BLOCKED_HOSTS` for their terms; uwcky.org's robots.txt couldn't be read. All are in `data/check-by-hand.json` and [permission-requests.md](permission-requests.md). Earlier refusals were honoured: no Louisiana state agency site and not cfgc.org were asked again.
+
+**How it was read.** A throwaway script asked every address through `cycles.AGENT`, `cycles.off_limits` and `cycles.fetch_page`: robots.txt first on each host, at least 2.5 seconds between requests (longer where robots.txt asks), no address twice, and no grant page until the host's linked terms or privacy page had been read or its home page showed none. No PDF or download link was requested, no form was sent, no account made. Web search was used only to find addresses. Limits of this: a home page was read before the terms on every host (that is where the terms link is); on firstelectric.coop, demco.org, ckcf4people.org, cumberlandvalley.coop and cfmt.org only robots.txt, the home page and the terms page were asked for; policy pages published only as a PDF (appalachianky.org) were not opened. fmenergy.com, cfccla.org and skrecc.com/people-fund were guessed addresses (a parked domain that answered 403, a name that doesn't resolve, and a 404).
+
+**Requests: 257 to 59 host names**, robots.txt, policy pages and redirects included: www.appalachianky.org 15, www.arcf.org 23, www.bgcf.org 6, www.braf.org 9, cemc.org 4, www.cemc.org 3, www.cfccla.org 1, cfem.org 5, www.cfem.org 2, cfgm.org 9, www.cfgm.org 2, www.cflouisville.org 6, www.cfmt.org 3, cfnla.org 7, www.cfnla.org 2, cfnm.org 3, www.cfnm.org 2, cfsky.org 4, www.cfsky.org 2, cfwashco.org 2, cfwestky.org 5, www.cfwestky.org 2, www.cfwtn.org 8, ckcf4people.org 3, www.ckcf4people.org 2, www.clarkenergy.com 2, www.clcf.net 6, createfoundation.com 7, www.createfoundation.com 2, www.cumberlandvalley.coop 3, demco.org 4, www.demco.org 2, domains.atom.com 2, easttennesseefoundation.org 10, eorobinson.org 5, firstelectric.coop 3, www.fmenergy.com 2, www.formississippi.org 6, www.gnof.org 5, www.hayswood.org 3, www.jacksonenergy.com 5, leh.org 6, livingwellfoundation.net 3, www.livingwellfoundation.net 2, www.mgccf.org 3, mte.com 4, www.mte.com 2, naeci.com 3, www.naeci.com 6, northshorefoundation.org 4, www.northshorefoundation.org 2, www.pinebeltfoundation.org 4, www.skrecc.com 6, svalleyec.com 3, www.svalleyec.com 2, tristatefoundation.org 3, www.tristatefoundation.org 2, www.ucemc.com 4, www.uwcky.org 1.
+
+**What the weekly jobs now ask for** (no workflow or schedule change; billed time not measured):
+
+- Page watch (Thursdays): 23 more pages on 17 hosts, plus robots.txt once a host and any redirects.
+- Website check (Wednesdays): 20 more entry pages, each with at most one grants page it links to on the same site, plus robots.txt.
+- Freshness check (with the page watch): the 23 pages join its link pool; its cap of 150 pages a run is unchanged.
+- `cycles.CRAWL_DELAYS` holds the 10 seconds asked by cfgm.org, www.pinebeltfoundation.org and www.clcf.net.
+
+**Not checked:** guideline and application documents (Delta Area and other Arkansas affiliates, Magoffin, UCEMC, Pinebelt, Living Well, CFSKY and others), so matches, tax status rules or county limits written only there may be missing; whether any co-op serves a given address; and terms beyond a search for automation, linking and reuse wording followed by a reading of what it found. It is not legal advice.

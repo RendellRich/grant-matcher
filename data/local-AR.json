@@ -1,0 +1,43 @@
+{
+  "about": "Arkansas community foundation grants entered by hand from each program's own page, for the counties each names. State programs are in the Arkansas catalog, not here. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "programs": [
+    {
+      "slug": "arcf-giving-tree",
+      "title": "Giving Tree Grants (spring cycle)",
+      "agency": "Arkansas Community Foundation",
+      "level": "Community foundation",
+      "counties": ["Baxter", "Clay", "Fulton", "Izard", "Lawrence", "Lee", "Marion", "Phillips", "Randolph", "St. Francis"],
+      "objectives": "General charitable purposes: capacity building or program and project support, as each affiliate's local committee decides.",
+      "who": "501(c)(3) public charities, schools, hospitals and government agencies serving a county where grants are being made.",
+      "requires_501c3": null,
+      "application": "Apply online through the Foundation's portal for the affiliate that serves your county.",
+      "award": "Varies by affiliate. Twin Lakes (Baxter, Marion, Izard and Fulton) gives $500 to $2,000.",
+      "opens": "2027-01-10",
+      "closes": "2027-02-15",
+      "deadlines": "The application period is January 10 to February 15, 2027.",
+      "url": "https://www.arcf.org/apply-for-giving-tree-grants/",
+      "web": "https://www.arcf.org/affiliates/",
+      "source_note": "The list of affiliates taking proposals this cycle is a PDF that wasn't opened. The Twin Lakes and Phillips County pages give this window; the North Delta (Clay, Lawrence, Randolph), Lee County and St. Francis County pages read give no cycle, so confirm yours is taking part.",
+      "checked": "2026-11-28"
+    },
+    {
+      "slug": "arcf-delta-area-giving-tree",
+      "title": "Delta Area Giving Tree Grants",
+      "agency": "Arkansas Community Foundation (Delta Area Community Foundation)",
+      "level": "Community foundation",
+      "counties": ["Desha", "Lincoln"],
+      "objectives": "Local grants from the Delta Area Giving Tree: education, poverty and community development in Desha and Lincoln counties.",
+      "who": "501(c)(3) public charities, schools, hospitals and government agencies serving the area.",
+      "requires_501c3": null,
+      "application": "Apply online through the Foundation's portal.",
+      "award": "Not stated on the page.",
+      "opens": "2027-07-10",
+      "closes": "2027-08-15",
+      "deadlines": "Yearly, July 10 through August 15.",
+      "url": "https://www.arcf.org/affiliates/delta-area/",
+      "web": "https://www.arcf.org/apply-for-giving-tree-grants/",
+      "source_note": "The Delta Area page gives the months but no year. Who may apply is from the Foundation's Giving Tree page.",
+      "checked": "2026-11-28"
+    }
+  ]
+}
