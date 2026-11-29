@@ -1,5 +1,5 @@
 {
- "about": "Pennsylvania county and city grant programs, entered by hand from each program's own page. Not a complete list. Change an entry only from the official page, and update its checked date (docs/county-coverage.md).",
+ "about": "Pennsylvania state, city and community foundation grant programs, entered by hand from each program's own page. Not a complete list. Change an entry only from the official page, and update its checked date (docs/county-coverage.md).",
  "programs": [
   {
    "slug": "phila-cultural-fund-art-culture",
@@ -42,6 +42,75 @@
    "url": "https://www.philaculturalfund.org/grants-programs",
    "source_note": "The fund's resource guide couldn't be read (its host doesn't allow it), so check it for matching funds rules.",
    "checked": "2026-11-25"
+  },
+  {
+   "slug": "pci-creative-catalyst",
+   "title": "Creative Catalyst Grants",
+   "agency": "Pennsylvania Creative Industries (Pennsylvania Council on the Arts)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "New initiatives that empower, connect and amplify creatives and creative industries, with statewide or broad regional reach.",
+   "who": "Listed by the agency as a grant for nonprofits; the full eligibility rules are in the guidelines.",
+   "requires_501c3": null,
+   "application": "Read the guidelines, send the project form and, if eligible, apply through the state's grants system.",
+   "award": "Up to $25,000, paid as reimbursement.",
+   "match": "1:1 cash",
+   "opens": null,
+   "closes": "2027-02-12",
+   "deadlines": "Quarterly; the next listed deadline is February 12, 2027.",
+   "url": "https://www.pa.gov/agencies/coa/funding/creative-catalyst",
+   "web": "https://www.pa.gov/agencies/coa/grant-resources/due-dates-for-grants",
+   "source_note": "A Pennsylvania state agency. The guidelines are a PDF that wasn't opened. Not for established programs or ongoing operations, and once every three years.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "tfec-community-equity",
+   "title": "TFEC Community Equity Grants",
+   "agency": "The Foundation for Enhancing Communities",
+   "level": "Community foundation",
+   "counties": [
+    "Cumberland",
+    "Dauphin",
+    "Franklin",
+    "Lebanon",
+    "Perry",
+    "York"
+   ],
+   "objectives": "Community leadership and development, resource inequities, racial and cultural education, and remedying systemic injustice, among other areas.",
+   "who": "501(c)(3) nonprofits, or projects with a 501(c)(3) fiscal sponsor, serving Cumberland, Dauphin, Franklin, Lebanon and Perry counties or the Dillsburg area of northern York County.",
+   "requires_501c3": null,
+   "application": "Apply online through the foundation.",
+   "award": "Grants average $5,000 to $10,000.",
+   "opens": "2026-11-01",
+   "closes": "2027-02-01",
+   "deadlines": "Opened November 1, 2026; due February 1, 2027.",
+   "url": "https://www.tfec.org/grants/tfec-community-equity-grants/",
+   "web": "https://www.tfec.org/nonprofits/grants-overview/",
+   "source_note": "In York County only the Dillsburg area is served. The foundation's other funds aren't listed separately.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "lancfound-passion",
+   "title": "Passion Grants",
+   "agency": "Lancaster County Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Lancaster"
+   ],
+   "objectives": "Human services, the environment, human rights and inclusion, the arts, early child development, and projects in Eastern Lancaster County.",
+   "who": "Organizations with current 501(c)(3) status serving Lancaster County residents, registered with the state's charities bureau unless exempt, filing Form 990 and with an audit or financial review in the last 12 months.",
+   "requires_501c3": true,
+   "application": "Apply through the foundation's grant portal when applications reopen.",
+   "award": "$7,500 to $37,000, by fund.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Grant applications are closed and will reopen in March 2027.",
+   "url": "https://www.lancfound.org/grant/passion-grants/",
+   "web": "https://www.lancfound.org/grants/",
+   "source_note": "The John J. Snyder, Jr. historic preservation fund has its own application, also serves Cumberland County and isn't listed separately.",
+   "checked": "2026-11-28"
   }
  ]
 }

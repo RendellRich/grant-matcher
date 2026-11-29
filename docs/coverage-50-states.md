@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-28; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,907 of 3,134 county entries have at least one local source; 227 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 519 have a grant program entered by hand: 21 with a county government program and 498 with only city, United Way, community foundation or other entries; 25 of the 519 have a call that has opened and has a closing date ahead. The other 2,388 counties with a source have only funders to ask (687 of them private foundations only): that is not an open call. 340 of those 2,388 rest on a single funder of any kind, some of them scholarship or education-only foundations. 195 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,907 of 3,134 county entries have at least one local source; 227 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 565 have a grant program entered by hand: 25 with a county government program and 540 with only city, United Way, community foundation or other entries; 31 of the 565 have a call that has opened and has a closing date ahead. The other 2,342 counties with a source have only funders to ask (685 of them private foundations only): that is not an open call. 340 of those 2,342 rest on a single funder of any kind, some of them scholarship or education-only foundations. 195 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -17,7 +17,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | California | present: 157 listed (Grants Portal) | present: programs 6; counties 4 | present: foundations 91 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | blocked | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243 |
 | Connecticut | present: 2 by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
-| Delaware | missing | missing | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33 |
+| Delaware | present: 1 by hand | present: programs 2; counties 1 | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33; other programs by hand 2 |
 | District of Columbia | present: 8 listed (DC Clearinghouse) | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 28 |
 | Florida | present: 200 programs nonprofits can apply to (CSFA), 7 by hand | present: programs 33; counties 12 | present: foundations 35; programs by hand 4 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 23 |
 | Georgia | present: 1 by hand | missing | present: foundations 43; programs by hand 3 | present: HUD-funded governments 28; public foundations and United Ways 50; private foundations 297; other programs by hand 8 |
@@ -30,7 +30,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 1 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
 | Maine | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
-| Maryland | present: 4 listed (Maryland, short list) | missing | present: foundations 15 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
+| Maryland | present: 4 listed (Maryland, short list) | present: programs 2; counties 2 | present: foundations 15; programs by hand 2 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
 | Massachusetts | present: 11 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
 | Michigan | missing | missing | present: foundations 58 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290 |
@@ -40,15 +40,15 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Nebraska | blocked | missing | present: foundations 25 | present: HUD-funded governments 4; public foundations and United Ways 23; private foundations 175 |
 | Nevada | blocked | present: programs 1; counties 1 | present: foundations 4 | present: HUD-funded governments 7; public foundations and United Ways 9; private foundations 72 |
 | New Hampshire | blocked | missing | present: foundations 3 | present: HUD-funded governments 5; public foundations and United Ways 6; private foundations 134 |
-| New Jersey | present: 31 listed (New Jersey) | missing | present: foundations 6 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339 |
+| New Jersey | present: 31 listed (New Jersey) | present: programs 1; counties 1 | present: foundations 6; programs by hand 1 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339; other programs by hand 1 |
 | New Mexico | blocked | missing | present: foundations 8 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
-| New York | present: 36 listed (NY SFS) | missing | present: foundations 43 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
+| New York | present: 36 listed (NY SFS) | missing | present: foundations 43; programs by hand 3 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 4 |
 | North Carolina | present: 1 by hand | missing | present: foundations 29; programs by hand 2 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | present: 3 listed (North Dakota, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
 | Ohio | present: 14 listed (Ohio), 6 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
 | Oregon | missing | missing | present: foundations 20 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
-| Pennsylvania | missing | missing | present: foundations 39 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
+| Pennsylvania | present: 1 by hand | missing | present: foundations 39; programs by hand 2 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
 | Rhode Island | blocked | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 2 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 2 |
 | South Dakota | missing | missing | present: foundations 6 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
@@ -73,7 +73,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | California | 58 | 58 | 4 | 54 | 6 | 3 | 0 |
 | Colorado | 64 | 62 | 0 | 62 | 22 | 3 | 2 |
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
-| Delaware | 3 | 3 | 0 | 3 | 0 | 0 | 0 |
+| Delaware | 3 | 3 | 2 | 1 | 0 | 0 | 0 |
 | District of Columbia | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
 | Florida | 67 | 67 | 45 | 22 | 2 | 0 | 0 |
 | Georgia | 159 | 155 | 113 | 42 | 11 | 4 | 4 |
@@ -86,7 +86,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kentucky | 120 | 98 | 29 | 69 | 25 | 12 | 22 |
 | Louisiana | 64 | 61 | 20 | 41 | 15 | 10 | 3 |
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
-| Maryland | 23 | 23 | 0 | 23 | 2 | 0 | 0 |
+| Maryland | 23 | 23 | 8 | 15 | 2 | 0 | 0 |
 | Massachusetts | 14 | 14 | 0 | 14 | 0 | 0 | 0 |
 | Michigan | 83 | 79 | 0 | 79 | 8 | 4 | 4 |
 | Minnesota | 87 | 84 | 0 | 84 | 22 | 4 | 3 |
@@ -96,15 +96,15 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Nebraska | 93 | 81 | 0 | 81 | 27 | 9 | 12 |
 | Nevada | 17 | 13 | 1 | 12 | 6 | 4 | 4 |
 | New Hampshire | 10 | 10 | 0 | 10 | 1 | 0 | 0 |
-| New Jersey | 21 | 21 | 0 | 21 | 1 | 0 | 0 |
+| New Jersey | 21 | 21 | 14 | 7 | 1 | 0 | 0 |
 | New Mexico | 33 | 33 | 0 | 33 | 9 | 0 | 0 |
-| New York | 62 | 62 | 5 | 57 | 6 | 1 | 0 |
+| New York | 62 | 62 | 20 | 42 | 5 | 1 | 0 |
 | North Carolina | 100 | 100 | 42 | 58 | 8 | 0 | 0 |
 | North Dakota | 53 | 41 | 0 | 41 | 11 | 8 | 12 |
 | Ohio | 88 | 88 | 0 | 88 | 7 | 3 | 0 |
 | Oklahoma | 77 | 68 | 11 | 57 | 35 | 14 | 9 |
 | Oregon | 36 | 33 | 0 | 33 | 8 | 1 | 3 |
-| Pennsylvania | 67 | 66 | 1 | 65 | 7 | 1 | 1 |
+| Pennsylvania | 67 | 66 | 8 | 58 | 6 | 1 | 1 |
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 46 | 12 | 34 | 7 | 3 | 0 |
 | South Dakota | 66 | 36 | 0 | 36 | 16 | 10 | 30 |
@@ -117,7 +117,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,907 | 519 | 2,388 | 687 | 195 | 227 |
+| **All** | 3,134 | 2,907 | 565 | 2,342 | 685 | 195 | 227 |
 
 ## (c) Counties with no local source
 
@@ -163,7 +163,6 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Nevada (3): Esmeralda, Lander, Lincoln.
 - North Dakota (7): Cavalier, Dunn, Griggs, McHenry, McIntosh, Mercer, Towner.
 - Oregon (2): Sherman, Wheeler.
-- Pennsylvania (1): Sullivan.
 - South Dakota (14): Aurora, Beadle, Bennett, Buffalo, Clark, Fall River, Hand, Hanson, Hutchinson, Jerauld, Mellette, Miner, Tripp, Union.
 - Utah (1): San Juan.
 - Vermont (1): Essex.
@@ -254,6 +253,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 - Oklahoma, McIntosh (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Electric cooperative sites for the area were not read. No funder grant page naming it was read, and its county government was not researched.
 - Oklahoma, Okfuskee (checked 2026-11-28): The Oklahoma City Community Foundation, whose rural affiliate a search linked to this county, keeps ClaudeBot out. Electric cooperative sites for the area were not read. No funder grant page naming it was read, and its county government was not researched.
 - Oklahoma, Roger Mills (checked 2026-11-28): The Communities Foundation of Oklahoma grant pages read don't name this county. No co-op page was read for it. No funder grant page naming it was read, and its county government was not researched.
+- Pennsylvania, Sullivan (checked 2026-11-28): The Community Foundation for the Twin Tiers has a Sullivan County page saying a local advisory board awards grants, but no application, cycle or deadline for Sullivan was found on its pages read. endlessmountains.org's robots.txt answered 403, so nothing there was read. The county government and the electric co-op were not researched.
 - Tennessee, Bledsoe (checked 2026-11-28): The Community Foundation of Greater Chattanooga's terms page is closed to automated reading. No co-op page read or found by search gives an organization grant naming Bledsoe, and its county government was not researched.
 - Tennessee, Clay (checked 2026-11-28): The Community Foundation of Middle Tennessee, the regional foundation found by search, has terms that bar this use. UCEMC Cares names no counties, and the co-op's stated main area leaves this county out. Its county government was not researched.
 - Tennessee, Fayette (checked 2026-11-28): The Community Foundation of Greater Memphis names west Tennessee without listing counties, so it isn't counted for this county. No other funder page naming it was read, and its county government was not researched.
@@ -304,12 +304,11 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 ## (d) States without state-level coverage
 
-20 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
+18 of 51 hold no statewide grant program. Reasons are from grantmatch/states.py:
 
 - **Alaska**: left out by decision: State of Alaska Online Public Notices (RSS of every notice; a few are grants).
 - **Arizona**: no current list found: grants.az.gov points to Euna Grants (eCivis), behind a subscriber login.
 - **Colorado**: blocked: colorado.gov agency sites turn scripts away; cde.state.co.us robots.txt disallows all crawlers.
-- **Delaware**: no current list found: Past awards on data.delaware.gov; no open-call dataset.
 - **Hawaii**: left out by decision: HANDS, Hawaii Awards and Notices Data System (undocumented JSON, mostly procurement).
 - **Idaho**: web pages only, no list built: Education, Serve Idaho, Health and Welfare, and Parks and Recreation grant pages.
 - **Indiana**: blocked: gn.ecivis.com robots.txt disallows all crawlers; in.gov terms bar storing its content in a retrieval system.
@@ -320,14 +319,13 @@ Each of these shares one entry with a city or county of the same name, so the tw
 - **New Hampshire**: blocked: nh.gov agency sites turn scripts away.
 - **New Mexico**: blocked: New Mexico Arts (Cultural Affairs terms bar reproducing its sites' content without permission).
 - **Oregon**: no current list found: Two housing datasets on data.oregon.gov, both empty.
-- **Pennsylvania**: left out by decision: pa.gov Discover State Grants (the site's own search proxy).
 - **Rhode Island**: blocked: gn.ecivis.com robots.txt disallows all crawlers.
 - **South Dakota**: web pages only, no list built: Department of Social Services and Arts Council pages (skipped by decision 2026-11-27: the sd.gov disclaimer has no readable text and the Arts Council's robots.txt couldn't be read).
 - **Utah**: web pages only, no list built: Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found.
 - **Vermont**: blocked: agriculture.vermont.gov (its robots.txt disallows ClaudeBot).
 - **Wisconsin**: blocked: wisconsin.gov policy limits agency pages to noncommercial use.
 
-Counted as present but partial, not a statewide list (21): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), Oklahoma (1 by hand), South Carolina (1 by hand), Tennessee (1 agency), Texas (1 by hand), Virginia (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (23): Alabama (1 by hand), Arkansas (1 agency), Connecticut (2 by hand), Delaware (1 by hand), Georgia (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maryland (short list), Massachusetts (11 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), North Carolina (1 by hand), North Dakota (1 agency), Oklahoma (1 by hand), Pennsylvania (1 by hand), South Carolina (1 by hand), Tennessee (1 agency), Texas (1 by hand), Virginia (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -352,6 +350,8 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Alabama, Lamar County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
 - Arkansas, statewide or regional: [First Electric Cooperative](https://firstelectric.coop/). Its terms of service bar robots and spiders, and commercial use.
+- Delaware, statewide or regional: [Delaware Community Foundation](https://delcf.org/). Its policies page bars using its website's content without written consent.
+- Delaware, Kent County: [Kent County government](https://www.kentcountyde.gov/). Held: its robots.txt keeps automated visitors off the disclaimer page, so its terms couldn't be read.
 - Florida, Charlotte County: [Charlotte County government](https://www.charlottecountyfl.gov/). Its robots.txt keeps ClaudeBot out.
 - Florida, Highlands County: [Highlands County government](https://www.highlandsfl.gov/). Its terms are an unfilled template that restricts reproduction and other use without written permission.
 - Florida, statewide or regional: [Suwannee Valley Community Foundation (Columbia, Hamilton, Lafayette, Suwannee and Union)](https://www.jaxcf.org/suwannee-valley-community-foundation/). The site's terms bar using it commercially without permission.
@@ -364,10 +364,28 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Kentucky, Knox County: [Cumberland Valley Electric](https://www.cumberlandvalley.coop/). Its terms allow viewing and printing pages for personal use.
 - Kentucky, statewide or regional: [Hayswood Foundation](https://www.hayswood.org/). Held: a safety check denied a command that marked its policy read and fetched its grant page in one step, and the work was then split to get the same result. Only Ren can lift the hold.
 - Louisiana, St. Helena County: [DEMCO](https://demco.org/). Its terms bar robots and data mining, commercial use and deep links.
+- Maryland, statewide or regional: [Community Foundation of the Eastern Shore](https://cfes.org/). Its terms allow personal, non-commercial use only and bar reproducing its content.
+- Maryland, statewide or regional: [Chesapeake Bay Trust](https://cbtrust.org/). Held: its privacy policy is a PDF that wasn't opened.
 - Missouri, statewide or regional: [Community Foundation of the Ozarks](https://www.cfozarks.org/). Its terms bar linking to or using the site without written permission.
 - Missouri, statewide or regional: [United Way of the Ozarks](https://uwozarks.com/). Its robots.txt couldn't be read, so what it allows can't be confirmed.
+- New Jersey, statewide or regional: [Princeton Area Community Foundation](https://pacf.org/). Its policy bars reproducing its content for any commercial purpose.
+- New York, statewide or regional: [Adirondack Community Foundation](https://adkcommunityfoundation.org/). Its privacy policy limits use of its text to non-commercial or personal use.
+- New York, statewide or regional: [Rochester Area Community Foundation](https://www.racf.org/). Its terms bar scraping, copying and linking without permission.
+- New York, statewide or regional: [Central New York Community Foundation](https://cnycf.org/). Its privacy policy bars copying or reproducing its material for commercial purposes.
+- New York, statewide or regional: [The Community Foundations of the Hudson Valley](https://communityfoundationshv.org/). Its terms allow personal, noncommercial use only and bar linking that uses its content.
+- New York, statewide or regional: [Community Foundation of Elmira-Corning and the Finger Lakes](https://communityfund.org/). Its privacy policy bars links that use its content without written consent.
+- New York, statewide or regional: [Community Foundation of Herkimer and Oneida Counties](https://foundationhoc.org/). Held: its terms and privacy policy show only through a script, so they couldn't be read.
+- New York, statewide or regional: [Community Foundation for the Greater Capital Region](https://cfgcr.org/). Held: its home page names a privacy policy but links none, so it couldn't be read.
+- New York, statewide or regional: [Community Foundation for South Central New York](https://cfscny.org/). Its robots.txt keeps ClaudeBot out.
 - North Carolina, statewide or regional: [North Carolina state agencies (nc.gov)](https://www.nc.gov/). The nc.gov terms allow copying for non-commercial use only.
 - Oklahoma, statewide or regional: [Oklahoma City Community Foundation (Carolyn Watson Rural Oklahoma Community Foundation)](https://occf.org/). Its robots.txt keeps ClaudeBot out.
+- Pennsylvania, statewide or regional: [Community Foundation for the Alleghenies](https://www.cfalleghenies.org/). Its privacy policy bars copying or reposting its material for commercial purposes.
+- Pennsylvania, statewide or regional: [Community Giving Foundation](https://csgiving.org/). Its terms bar using its content for commercial purposes without written permission.
+- Pennsylvania, statewide or regional: [Centre Foundation](https://centrefoundation.org/). Its terms bar scraping, copying and republishing its content.
+- Pennsylvania, statewide or regional: [First Community Foundation Partnership of Pennsylvania](https://www.fcfpartnership.org/). Held: its privacy policy is a PDF that wasn't opened.
+- Pennsylvania, statewide or regional: [Scranton Area Community Foundation](https://safdn.org/). Held: its privacy policy shows only through a script, so it couldn't be read.
+- Pennsylvania, Sullivan County: [Endless Mountains Visitors Bureau](https://endlessmountains.org/). Its robots.txt answered 403.
+- Pennsylvania, statewide or regional: [The Pittsburgh Foundation](https://pittsburghfoundation.org/). Its home page answered 403.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
 - South Carolina, statewide or regional: [South Carolina Developmental Disabilities Council](https://scddc.sc.gov/). Its robots.txt answered 400, so what it allows can't be confirmed.

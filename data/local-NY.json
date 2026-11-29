@@ -1,5 +1,5 @@
 {
- "about": "New York county and city grant programs, entered by hand from each program's own page. Not a complete list. Change an entry only from the official page, and update its checked date (docs/county-coverage.md).",
+ "about": "New York county, city, community foundation and regional funder grant programs, entered by hand from each program's own page. Not a complete list. Change an entry only from the official page, and update its checked date (docs/county-coverage.md).",
  "programs": [
   {
    "slug": "nyc-council-discretionary-fy27",
@@ -92,6 +92,96 @@
    "url": "https://www.brooklynbp.nyc.gov/departments/budget/",
    "source_note": "The page gives no tax status or matching rules for this funding, and the application form wasn't read.",
    "checked": "2026-11-25"
+  },
+  {
+   "slug": "nnycf-grant-funds",
+   "title": "Grant funds for Jefferson, Lewis and St. Lawrence counties",
+   "agency": "Northern New York Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Jefferson",
+    "Lewis",
+    "St. Lawrence"
+   ],
+   "objectives": "Programs, projects and initiatives that improve quality of life; several funds award grants each year.",
+   "who": "Generally registered 501(c)(3) nonprofits located in and serving these counties. Municipalities and school districts may be eligible for some projects, and a fiscal sponsor must be confirmed before applying.",
+   "requires_501c3": null,
+   "application": "See the active grant opportunities and apply in the foundation's grant portal.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The page gives no dates; each opportunity has its own.",
+   "url": "https://nnycf.org/apply-for-a-grant/",
+   "source_note": "The grant portal, which lists the open funds and their dates, wasn't opened.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "btcf-columbia-operating",
+   "title": "Fund for Columbia County: General Operating Support Grants",
+   "agency": "Berkshire Taconic Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Columbia"
+   ],
+   "objectives": "Operating support for organizations with a lasting, positive effect on Columbia County residents, with focus on youth, education, older people, health and social services, and civic engagement through arts and culture.",
+   "who": "501(c)(3) organizations, or those with a fiscal sponsor, serving Columbia County, with at least three years of operating history; strong preference for budgets under $5 million.",
+   "requires_501c3": null,
+   "application": "Apply through the foundation's online grants portal.",
+   "award": "$5,000 to $15,000.",
+   "opens": "2027-01-01",
+   "closes": "2027-02-15",
+   "deadlines": "Opens January 1 (year not stated on the page); due February 15, 2027.",
+   "url": "https://www.berkshiretaconic.org/grants/fund-for-columbia-county-general-operating-support-grants",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "cfgb-competitive",
+   "title": "Community Foundation Competitive Grants",
+   "agency": "Community Foundation for Greater Buffalo",
+   "level": "Community foundation",
+   "counties": [
+    "Allegany",
+    "Cattaraugus",
+    "Chautauqua",
+    "Erie",
+    "Genesee",
+    "Niagara",
+    "Orleans",
+    "Wyoming"
+   ],
+   "objectives": "Four community goals: racial and ethnic equity; economic mobility; environmental resources and climate resilience; and regional vibrancy through architecture, arts and culture.",
+   "who": "Organizations with current 501(c)(3) status located or delivering services in at least one of the eight counties of Western New York.",
+   "requires_501c3": true,
+   "application": "Submit one full application online.",
+   "award": "Up to $50,000; the average over the past decade is $18,000 to $20,000.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The process is closed; the page says to check back in January 2027.",
+   "url": "https://www.cfgb.org/nonprofits/grants/community-foundation/",
+   "source_note": "The guidelines document wasn't opened. The foundation's other funds aren't listed separately.",
+   "checked": "2026-11-28"
+  },
+  {
+   "slug": "amh-community-regrants",
+   "title": "Community Arts and Arts Learning Grants (Statewide Community Regrants)",
+   "agency": "Arts Mid-Hudson, with New York State Council on the Arts money",
+   "level": "Regional funder",
+   "counties": [
+    "Dutchess",
+    "Orange",
+    "Ulster"
+   ],
+   "objectives": "Arts and cultural activities open to the public, and skill-based arts workshop series.",
+   "who": "Nonprofit organizations, Tribal Nations, unincorporated groups, individuals, libraries and municipalities in Dutchess, Orange or Ulster counties.",
+   "requires_501c3": false,
+   "application": "Apply to Arts Mid-Hudson using its guidelines and application.",
+   "award": "Not stated per grant; over $170,000 in all for the 2026 round.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The 2026 deadline has passed; the page says to stay tuned for the 2027 application period.",
+   "url": "https://www.artsmidhudson.org/statewide-community-regrants",
+   "source_note": "The guidelines weren't opened.",
+   "checked": "2026-11-28"
   }
  ]
 }
