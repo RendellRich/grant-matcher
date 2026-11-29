@@ -50,6 +50,7 @@
     {"state": "SC", "county": null, "name": "Little River Electric Cooperative", "url": "https://lreci.coop/", "why": "A grant page was requested before its privacy policy. Only Ren can lift the hold."},
     {"state": "TX", "county": null, "name": "Rio Grande Electric Cooperative", "url": "https://www.riogrande.coop/", "why": "Its terms were read but its privacy policy wasn't. Only Ren can lift the hold."},
     {"state": "CA", "county": null, "name": "Los Angeles County Justice, Care and Opportunities Department", "url": "https://jcod.lacounty.gov/program/care-first-community-investment-cfci-year-5-care-grants/", "why": "Its terms take in County policies it doesn't link, which weren't read. Only Ren can lift the hold."},
+    {"state": "CA", "county": null, "name": "California Grants Portal", "url": "https://www.grants.ca.gov/", "why": "Held: its privacy and use policies are on library.ca.gov, whose robots.txt answered 403. Only Ren can lift the hold."},
     {"state": "FL", "county": null, "name": "Juvenile Welfare Board of Pinellas County", "url": "https://www.jwbpinellas.org/about/funding-opportunities/", "why": "Its terms allow personal, non-commercial use only. Only Ren can lift the hold."},
     {"state": "FL", "county": null, "name": "Hillsborough County", "url": "https://hcfl.gov/HPCG", "why": "Its privacy notice names an External Link Policy it doesn't link, which wasn't read. Only Ren can lift the hold."},
     {"state": "FL", "county": null, "name": "Hillsborough County", "url": "https://hcfl.gov/residents/health-care-plan/opioid-use-disorder-resources/opioid-settlement-fund-rfa-information", "why": "Its privacy notice names an External Link Policy it doesn't link, which wasn't read. Only Ren can lift the hold."},
@@ -123,6 +124,7 @@
     {"state": "PA", "county": null, "name": "Scranton Area Community Foundation", "url": "https://safdn.org/", "why": "Held: its privacy policy shows only through a script, so it couldn't be read."},
     {"state": "NY", "county": null, "name": "Community Foundation for South Central New York", "url": "https://cfscny.org/", "why": "Its robots.txt keeps ClaudeBot out."},
     {"state": "PA", "county": "Sullivan", "name": "Endless Mountains Visitors Bureau", "url": "https://endlessmountains.org/", "why": "Its robots.txt answered 403."},
-    {"state": "PA", "county": null, "name": "The Pittsburgh Foundation", "url": "https://pittsburghfoundation.org/", "why": "Its home page answered 403."}
+    {"state": "PA", "county": null, "name": "The Pittsburgh Foundation", "url": "https://pittsburghfoundation.org/", "why": "Its home page answered 403."},
+    {"state": "PA", "county": null, "name": "PA Humanities", "url": "https://pahumanities.org/", "why": "Held: its privacy policy names Terms of Use that weren't read. Only Ren can lift the hold."}
   ]
 }
