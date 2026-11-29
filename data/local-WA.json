@@ -1,5 +1,5 @@
 {
-  "about": "Washington grant programs entered by hand from each program's own page: the Department of Health's youth cannabis and tobacco prevention grant, a state call FundHubWA leaves out, and the Gorge Community Foundation's grants for Klickitat and Skamania counties. grantmatch/local.py checks this file and turns each entry into a Washington program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "about": "Washington grant programs entered by hand from each program's own page: the Department of Health's youth cannabis and tobacco prevention grant (a state call FundHubWA leaves out), the Gorge Community Foundation's grants for Klickitat and Skamania counties, and Innovia and Health Care Foundation grants. grantmatch/local.py checks this file and turns each entry into a Washington program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
   "programs": [
     {
       "slug": "doh-youth-cannabis-tobacco-prevention",
@@ -42,6 +42,42 @@
       "deadlines": "An annual cycle. The last deadline posted was April 30, 2026; the next is not posted.",
       "url": "https://gorgecf.org/grants/community-grants/",
       "source_note": "The page still says it is accepting proposals, but its deadline has passed. The service counties are named on the home page. The guidelines were not opened.",
+      "checked": "2026-11-29"
+    },
+    {
+      "slug": "innovia-community-grant",
+      "title": "Community Grant Program",
+      "agency": "Innovia Foundation",
+      "level": "Community foundation",
+      "counties": ["Adams", "Asotin", "Columbia", "Ferry", "Garfield", "Lincoln", "Pend Oreille", "Spokane", "Stevens", "Whitman"],
+      "objectives": "Changing community needs and opportunities (the 2026 theme was Building Stability and Belonging).",
+      "who": "501(c)(3) public charities, federally recognized tribes, public entities such as school districts and municipalities, and unincorporated groups; in some cases other organizations. One application per cycle.",
+      "requires_501c3": null,
+      "application": "Apply online when the cycle opens.",
+      "award": "Up to $15,000; most grants $2,500 to $15,000.",
+      "opens": "2025-12-01",
+      "closes": "2026-02-06",
+      "deadlines": "The 2026 cycle ran December 1, 2025 to February 6, 2026; one cycle a year. Watch the page.",
+      "url": "https://innovia.org/nonprofits/apply-for-a-grant/",
+      "source_note": "The foundation also serves 10 north Idaho counties. The grant guidelines were not opened. Its library grant for rural public libraries (due January 8, 2027) is not entered.",
+      "checked": "2026-11-29"
+    },
+    {
+      "slug": "health-care-foundation-grants",
+      "title": "2027 competitive grants",
+      "agency": "The Health Care Foundation",
+      "level": "Regional funder",
+      "counties": ["Cowlitz", "Wahkiakum"],
+      "objectives": "Programs that promote physical and mental well-being; preference for one-time requests, especially equipment.",
+      "who": "Nonprofits or public charities with an IRS 501(c) determination letter that serve Cowlitz or Wahkiakum counties. Not for religious purposes.",
+      "requires_501c3": null,
+      "application": "Apply online and upload the determination letter and the required documents.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": "2027-01-31",
+      "deadlines": "2027 applications are open and due January 31, 2027; results by April 1, 2027.",
+      "url": "https://thehealthcarefoundation.org/grant-information/",
+      "source_note": "An optional challenge program matches donations the organization raises.",
       "checked": "2026-11-29"
     }
   ]

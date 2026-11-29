@@ -60,16 +60,18 @@ def county_places(state: str = "FL") -> dict[str, list[str]]:
 
 def check_places(entry: dict, counties: dict[str, list[str]], state: str) -> list[str]:
     """What is wrong with "places", "exclude_places" and "area": a program that serves only part of its counties
-    (one city, or the county outside its big cities) says which places, and what the card calls them."""
+    (one city, or the county outside its big cities) says which places, and what the card calls them. "area" alone
+    only rewords the counties, for example where one of them is an independent city."""
     given = [k for k in ("places", "exclude_places") if k in entry]
+    worded = isinstance(entry.get("area"), str) and bool(entry["area"].strip())
     if not given:
-        return ["area is only used with places or exclude_places"] if "area" in entry else []
+        return [] if worded or "area" not in entry else ["area must be words"]
     problems = []
     if len(given) == 2:
         problems.append("use places or exclude_places, not both")
     if STATEWIDE in (entry.get("counties") or []):
         problems.append("a statewide program has no places")
-    if not (isinstance(entry.get("area"), str) and entry["area"].strip()):
+    if not worded:
         problems.append(f"{given[0]} needs an area, the words the card uses for them")
     names = [c for c in entry.get("counties") or [] if c in counties]
     inside = {p.lower() for c in names for p in counties[c]}

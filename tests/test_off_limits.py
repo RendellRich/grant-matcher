@@ -306,7 +306,11 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
     "lincolncountynv.org",
     # batch 8 holds
     "nhcf.org", "nhhumanities.org", "rihumanities.org", "deuelcountycommunityfoundation.org",
-    "parkstonareafoundation.com"])
+    "parkstonareafoundation.com",
+    # batch 10 holds
+    "cthumanities.org", "cthealth.org", "ctbarfdn.org", "southeasternillinois.org", "landmarks.org",
+    "danehansenfoundation.org", "heartlandcommunityfoundation.org", "gnwkcf.org", "mwenergy.com", "swifoundation.org",
+    "smifoundation.org", "mvec.net", "cfsww.org"])
 def test_a_held_host_is_refused_and_no_entry_points_at_it(monkeypatch, host):
     robots(monkeypatch, "")  # fails the test if anything is requested
     for url in (f"https://{host}/grants", f"https://www.{host}/grants"):

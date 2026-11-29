@@ -1,0 +1,25 @@
+{
+  "about": "Connecticut grant programs entered by hand from each program's own page: statewide programs a nonprofit can apply to. No Connecticut state catalog is loaded (docs/state-coverage.md), so this is not a full list. grantmatch/local.py checks this file and turns each entry into a program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "programs": [
+    {
+      "slug": "pct-1772-matching",
+      "title": "1772 Foundation Connecticut Matching Grants for Historic Preservation",
+      "agency": "Preservation Connecticut (with The 1772 Foundation)",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Preservation work on historic buildings: exterior painting and surfaces, fire, lightning and security systems, porches, roofs and windows, foundations and sills, chimneys and masonry.",
+      "who": "Nonprofits, excluding churches, schools and municipalities.",
+      "requires_501c3": null,
+      "application": "Send a letter of inquiry through Preservation Connecticut's grants portal. Invited applicants send a final application with two bids; finalists need a site visit.",
+      "award": "Up to $10,000.",
+      "match": "1:1 (one to one)",
+      "opens": null,
+      "closes": "2026-11-25",
+      "deadlines": "Letters of inquiry for the 2027 round were due November 25, 2026. Invited final applications are due February 12, 2027; awards May 2027. The page says funding is available annually.",
+      "url": "https://preservationct.org/1772foundationgrants",
+      "web": "https://preservationct.org/fund",
+      "source_note": "Work already finished or in progress is not paid for. The page also names a new pilot, the Climate Action Matching Grant, which is not entered.",
+      "checked": "2026-11-29"
+    }
+  ]
+}
