@@ -520,6 +520,21 @@ def wait_turn(url: str) -> None:
         time.sleep(at - now)
 
 
+class _Paced(requests.adapters.HTTPAdapter):
+    def send(self, request, **kwargs):  # called once for each request sent, redirect hops included
+        wait_turn(request.url)
+        return super().send(request, **kwargs)
+
+
+def paced_session() -> requests.Session:
+    """For a reader with its own headers: each request waits its turn, so a Crawl-delay already read from robots.txt
+    is kept. This only paces; whether a page may be read at all is still off_limits' question."""
+    s = requests.Session()
+    s.mount("http://", _Paced())
+    s.mount("https://", _Paced())
+    return s
+
+
 def _robots_for(root: str) -> tuple[robotparser.RobotFileParser, list[str]] | None:
     """The site's rules, or None when they couldn't be read. Only two answers settle it: 200 (the rules) and 404 or
     410 (there are none). A 200 that is a web page (a sign-in, a bot check, a "not found" page) isn't the rules. That,

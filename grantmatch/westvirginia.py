@@ -30,13 +30,14 @@ from pathlib import Path
 
 import requests
 
+from .cycles import paced_session
 from .display import without_email
 
 LIST = "https://grants.wv.gov/_api/web/lists/getbytitle('AvailableGrants')/items?$top=500"
 SITE = "https://grants.wv.gov/"
 MIN_ROWS = 20  # the list holds about 125 rows, most of them old; fewer than this means it changed shape
 
-session = requests.Session()
+session = paced_session()
 session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)",
                         "Accept": "application/json;odata=nometadata"})
 
