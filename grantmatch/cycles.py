@@ -52,7 +52,7 @@ BLOCKED_HOSTS = {
     "eunasolutions.com": "the Euna Supplier Network terms bar screen scraping without a license",
     "gobonfire.com": "the Euna Supplier Network terms bar screen scraping without a license",
     "bonfirehub.com": "the Euna Supplier Network terms bar screen scraping without a license",
-    "submittable.com": "its terms page sits behind a bot check, so permission can't be established",
+    "submittable.com": "its terms page sits behind a bot check, so permission can't be established; only Ren can lift the hold",
     "in.gov": "its terms bar putting its content into an information retrieval system",
     "nc.gov": "its terms allow copying for non-commercial use only",
     "wisconsin.gov": "its site policy limits the material to noncommercial use",
@@ -313,7 +313,7 @@ ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grant
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
                 "www.mass.gov": 2.5,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
-                "cfcga.org": 10.0, "www.cfnf.org": 10.0, "www.ngcf.org": 10.0, "blackbeltfound.org": 10.0,
+                "cfcga.org": 10.0, "blackbeltfound.org": 10.0,
                 "nchumanities.org": 10.0, "lreci.coop": 3.0, "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
                 "www.clcf.net": 10.0,
                 # Kept hosts of the second policy pass (robots.txt read 2026-11-29).
