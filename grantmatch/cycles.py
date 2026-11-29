@@ -405,6 +405,8 @@ ONLY_UNDER = {"artscouncil.ky.gov": "/grants/", "www.dcjs.virginia.gov": "/grant
 # this project's own, and MIN_DELAY, which every host gets, is now longer.
 CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volunteermississippi.org": 10.0,
                 "www.mass.gov": 2.5,
+                # Written down too, so a standalone DC run, which reads no robots.txt, keeps it.
+                "communityaffairs.dc.gov": 10.0,
                 # Hand-kept entry pages whose robots.txt asks for a delay (read 2026-11-28).
                 "cfcga.org": 10.0, "blackbeltfound.org": 10.0,
                 "cfgm.org": 10.0, "www.pinebeltfoundation.org": 10.0,
@@ -518,6 +520,21 @@ def wait_turn(url: str) -> None:
         _last_turn[host] = at
     if at > now:
         time.sleep(at - now)
+
+
+class _Paced(requests.adapters.HTTPAdapter):
+    def send(self, request, **kwargs):  # called once for each request sent, redirect hops included
+        wait_turn(request.url)
+        return super().send(request, **kwargs)
+
+
+def paced_session() -> requests.Session:
+    """For a reader with its own headers: each request waits its turn, so a Crawl-delay already read from robots.txt
+    is kept. This only paces; whether a page may be read at all is still off_limits' question."""
+    s = requests.Session()
+    s.mount("http://", _Paced())
+    s.mount("https://", _Paced())
+    return s
 
 
 def _robots_for(root: str) -> tuple[robotparser.RobotFileParser, list[str]] | None:
