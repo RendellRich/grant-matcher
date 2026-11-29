@@ -94,6 +94,7 @@ let burned: Set<string>;
 let calls: { path: string; method: string; body: Record<string, unknown> | null }[];
 let known: Map<string, string>; // email -> auth user id
 let linkOk = true;
+let burnStatus: number | null = null; // makes the jti insert answer with this status
 
 function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
   const path = String(input instanceof Request ? input.url : input).replace(BASE, "");
@@ -102,6 +103,7 @@ function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<R
   calls.push({ path, method, body });
   const res = (status: number, b: unknown = {}) => Promise.resolve(new Response(JSON.stringify(b), { status }));
   if (path === "/rest/v1/eto_jti" && method === "POST") {
+    if (burnStatus) return res(burnStatus);
     if (burned.has(body.jti)) return res(409);
     burned.add(body.jti);
     return res(201);
@@ -127,7 +129,7 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", fakeFetch);
   handle = (await import("../../supabase/functions/eto-signin/index")).handle;
 });
-beforeEach(() => { burned = new Set(); calls = []; known = new Map(); linkOk = true; });
+beforeEach(() => { burned = new Set(); calls = []; known = new Map(); linkOk = true; burnStatus = null; });
 
 const post = async (assertion: unknown, origin: string | null = "https://rendellrich.github.io", raw?: string) => {
   const res = await handle(new Request(`${BASE}/functions/v1/eto-signin`, {
@@ -197,6 +199,19 @@ describe("the eto-signin function", () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain(jws.split(".")[1]);
     expect(JSON.stringify(log.mock.calls)).not.toContain("ren@example.org");
     expect(calls.some((c) => c.path.startsWith("/rest/v1/eto_access"))).toBe(false);
+    log.mockRestore();
+  });
+  it("fails closed when burning the jti fails with a status other than 409", async () => {
+    burnStatus = 500;
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const jws = await fresh();
+    const r = await post(jws);
+    expect(r.status).toBe(500);
+    expect(JSON.parse(r.text)).toEqual({ error: "Sign-in is unavailable right now." });
+    // It stopped at the jti: no user made, no link, no access granted, nothing cleaned up.
+    expect(calls.map((c) => c.path)).toEqual(["/rest/v1/eto_jti"]);
+    const logged = JSON.stringify(log.mock.calls);
+    for (const secret of [jws, jws.split(".")[1], "ren@example.org", "hash-1", "123456"]) expect(logged).not.toContain(secret);
     log.mockRestore();
   });
 });
