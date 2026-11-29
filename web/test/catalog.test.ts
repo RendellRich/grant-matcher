@@ -198,8 +198,8 @@ describe("a state with county and city programs but no state catalog", () => {
 
   it("counts them as county and city programs, not state calls", () => {
     expect(localTally("Texas", 8)).toBe(
-      "8 county and city programs in Texas, entered by hand from each program's own page. This is partial coverage, with no Texas state catalog; each card shows when it was checked.");
-    expect(localTally("Nevada", 1)).toContain("1 county and city program in Nevada");
+      "8 programs in Texas, entered by hand from each program's own page. This is partial coverage, with no Texas state catalog; each card shows when it was checked.");
+    expect(localTally("Nevada", 1)).toContain("1 program in Nevada");
   });
 
   it("names the tab local and leaves the state-call wording out", () => {
@@ -232,6 +232,19 @@ describe("hand-kept state programs in a state with no state catalog", () => {
     const note = noCatalogNote(ma, "MA", "Massachusetts")!;
     expect(note).toContain("Key grant sites for Massachusetts can't be used here");
     expect(note).toContain("The Massachusetts programs tab has state programs only");
+  });
+});
+
+describe("a hand-kept list with both statewide and local programs", () => {
+  it("is not called a county and city list", () => {
+    const ga: Meta = {
+      states: ["GA"],
+      programs: { GA: { file: "programs-GA", source: "programs entered by hand", local_only: true, local: true, mixed: true } },
+      catalogs: { GA: { status: "html", source: "x" } },
+    };
+    const note = noCatalogNote(ga, "GA", "Georgia")!;
+    expect(note).toContain("The Georgia programs tab has only programs entered by hand from each program's own page, state and local: a partial list.");
+    expect(note).not.toContain("county and city");
   });
 });
 
