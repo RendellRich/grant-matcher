@@ -2,7 +2,7 @@
 // publishes each state's status in meta.json), and a state with a catalog sees its tab and no note.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { callsTally, grantsPhrase, localTally, noCatalogNote, programsFile, shownSources, type Meta } from "../src/data";
+import { callsTally, grantsPhrase, localTally, noCatalogNote, pausedNote, programsFile, shownSources, type Meta } from "../src/data";
 import { callState, programState } from "../src/entries";
 import { STATE_NAMES } from "../src/profile";
 
@@ -117,7 +117,7 @@ describe("the line above a state's open calls", () => {
       "3 of 7 open West Virginia state grant and loan calls list nonprofits as eligible; 1 more doesn't say who may apply. From the West Virginia grants.wv.gov list of available grants, updated Nov 25. County and city programs aren't covered for West Virginia yet.");
     // a paused list (grantmatch/states.py) says so, with the date it was read
     expect(callsTally("IL", "Illinois", calls(3), { source: "Illinois Catalog of State Financial Assistance", paused: "pending the state's written OK" }, "Nov 25")).toContain(
-      "updated Nov 25. Reading the Illinois state list is paused pending the state's written OK, so these state calls are as read on Nov 25. Newer calls aren't here, and a call may have changed or closed since. County");
+      "updated Nov 25. Reading the Illinois state list is paused pending the state's written OK. These state calls are as read on Nov 25. Newer calls aren't here, and a call may have changed or closed since. County");
     expect(callsTally("IL", "Illinois", calls(3), { paused: "pending the state's written OK" }, "")).toContain("paused pending the state's written OK. Newer calls aren't here");
     expect(callsTally("OH", "Ohio", calls(3), { source: "Ohio" }, "Nov 25")).not.toContain("paused");
     expect(callsTally("IA", "Iowa", calls(0, 2), undefined, "")).toBe(
@@ -278,5 +278,13 @@ describe("a hand-kept program on an export", () => {
     expect(programState("fl:local-wa-x")).toBe("Washington");
     expect(programState("fl:local-manatee-childrens")).toBe("Florida");
     expect(programState("fl:48.001")).toBe("Florida");
+  });
+});
+
+describe("a paused catalog of programs", () => {
+  it("says why reading is paused and the date the programs were read", () => {
+    const why = "because its terms bar copying and republishing; held while permission is decided";
+    expect(pausedNote("Florida", why, "Nov 25", "program")).toBe(
+      ` Reading the Florida state list is paused ${why}. These state programs are as read on Nov 25. Newer programs aren't here, and a program may have changed or closed since.`);
   });
 });

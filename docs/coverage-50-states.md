@@ -19,7 +19,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Connecticut | check by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
 | Delaware | missing | missing | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33 |
 | District of Columbia | present: 8 listed (DC Clearinghouse) | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 28 |
-| Florida | present: 200 programs nonprofits can apply to (CSFA), 5 by hand | present: programs 19; counties 7 | present: foundations 35; programs by hand 1 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 14 |
+| Florida | present: 200 programs nonprofits can apply to (CSFA, reading paused), 5 by hand | present: programs 19; counties 7 | present: foundations 35; programs by hand 1 | present: HUD-funded governments 88; public foundations and United Ways 118; private foundations 640; other programs by hand 14 |
 | Georgia | present: 1 by hand | missing | present: foundations 43; programs by hand 1 | present: HUD-funded governments 28; public foundations and United Ways 50; private foundations 297; other programs by hand 5 |
 | Hawaii | missing | missing | present: foundations 3 | present: HUD-funded governments 4; public foundations and United Ways 11; private foundations 127 |
 | Idaho | missing | missing | present: foundations 1 | present: HUD-funded governments 9; public foundations and United Ways 12; private foundations 81 |
@@ -45,7 +45,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 2 |
 | North Carolina | check by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | check by hand | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41 |
-| Ohio | present: 14 listed (Ohio), 1 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
+| Ohio | present: 14 listed (Ohio, reading paused), 1 by hand | missing | present: foundations 63 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
 | Oregon | missing | missing | present: foundations 20 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | missing | missing | present: foundations 39 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
@@ -416,6 +416,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Florida, statewide or regional: [Heart of Florida United Way](https://www.hfuw.org/our-impact/investments/). Its terms bar using site materials without written permission. Only Ren can lift the hold.
 - Florida, statewide or regional: [Children's Services Council of Broward County](https://www.cscbroward.org/categories/funding-opportunity/sponsorships/). Its website privacy policy is a PDF that wasn't opened. Only Ren can lift the hold.
 - Florida, statewide or regional: [United Way Suncoast application site](https://agency.e-cimpact.com/login.aspx?org=11435F). Its robots.txt can't be read (it redirects to a sign-in page). Only Ren can lift the hold.
+- Florida, statewide or regional: [Florida Catalog of State Financial Assistance (Department of Financial Services)](https://apps.fldfs.com/fsaa/catalog.aspx). Its terms bar copying and republishing; reading is held while permission is decided.
 - Georgia, statewide or regional: [Georgia Council for the Arts](https://gaarts.org/). Its robots.txt answered 403, so what it allows can't be confirmed.
 - Georgia, Dade County: [Community Foundation of Greater Chattanooga](https://www.cfgc.org/). Its robots.txt closes the terms page to automated reading, so the terms can't be confirmed.
 - Georgia, Meriwether County: [Diverse Power](https://www.diversepower.com/). Its robots.txt keeps ClaudeBot out.
@@ -445,6 +446,7 @@ Pages this project may not or could not read automatically (data/check-by-hand.j
 - Ohio, statewide or regional: [Ohio Commission on Minority Health](https://mih.ohio.gov/grant-opportunities/annual-grants). Its home page answers 404, so its policy links couldn't be found. Only Ren can lift the hold.
 - Ohio, statewide or regional: [Ohio History Connection](https://www.ohiohistory.org/preserving-ohio/ohio-history-fund-grant/apply-for-a-grant/). Its robots.txt keeps ClaudeBot out. Only Ren can lift the hold.
 - Ohio, statewide or regional: [Ohio Attorney General, Crime Victim Services Section](https://www.ohioattorneygeneral.gov/Individuals-and-Families/Victims/VOCA-SVAA-Grants-for-Advocates). Its only privacy statement is a PDF that wasn't read. Only Ren can lift the hold.
+- Ohio, statewide or regional: [Ohio Grants Partnership, current funding opportunities](https://grants.ohio.gov/funding-opportunities/find-current-opportunities). Its robots.txt could not be read (certificate error), so reading is paused.
 - Oklahoma, statewide or regional: [Oklahoma City Community Foundation (Carolyn Watson Rural Oklahoma Community Foundation)](https://occf.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Humanities](https://schumanities.org/). Its robots.txt keeps ClaudeBot out.
 - South Carolina, statewide or regional: [South Carolina Department of Education](https://ed.sc.gov/). Its terms bar reproducing the site's material without permission.
