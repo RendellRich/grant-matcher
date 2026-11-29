@@ -415,6 +415,17 @@ def blocked_by_terms(url: str) -> str | None:
     return None
 
 
+def outside_only_under(url: str) -> str | None:
+    """Why this address is outside the only part of an ONLY_UNDER host that may be read, or None."""
+    p = urlparse(url)
+    under = ONLY_UNDER.get((p.hostname or "").lower().rstrip("."))
+    # A "." or ".." part, written out or encoded, is refused: what is sent could be a different path than the one checked.
+    if under and ({".", ".."} & set(unquote(p.path).split("/"))
+                  or not (p.path == under or p.path.startswith(under.rstrip("/") + "/"))):
+        return f"only the pages under {under} on this host may be read"
+    return None
+
+
 def robots_disallows(lines: list[str], token: str, path: str) -> bool:
     """Whether robots.txt keeps `token` off `path`, read as RFC 9309 says: the groups naming it (else "*"), `*`
     and `$` in paths, the longest matching rule winning and Allow on a tie. Python's own parser ignores the
@@ -509,12 +520,10 @@ def off_limits(url: str) -> str | None:
     why = blocked_by_terms(url)
     if why:
         return f"site terms: {why}"  # nothing is asked of the host, robots.txt included
+    why = outside_only_under(url)
+    if why:
+        return why  # nothing is asked of the host, robots.txt included
     p = urlparse(url)
-    under = ONLY_UNDER.get((p.hostname or "").lower().rstrip("."))
-    # A "." or ".." part, written out or encoded, is refused: what is sent could be a different path than the one checked.
-    if under and ({".", ".."} & set(unquote(p.path).split("/"))
-                  or not (p.path == under or p.path.startswith(under.rstrip("/") + "/"))):
-        return f"only the pages under {under} on this host may be read"
     rules = _robots_for(f"{p.scheme}://{p.netloc}")
     if rules is None:
         return UNREAD_ROBOTS

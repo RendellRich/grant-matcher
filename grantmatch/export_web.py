@@ -29,6 +29,7 @@ from .skipped import load_decisions
 from .display import assistance_label, bracket_caps, format_address, present, shouting, tidy_name, tidy_text
 
 RELEASE = "https://github.com/RendellRich/grant-matcher/releases/download/data-latest/"
+AGENT = "grant-matcher (github.com/RendellRich/grant-matcher)"
 LOCAL = Path(__file__).resolve().parent.parent / "data"
 
 # The examples on the page are scored before any model download, from vectors made here with the same
@@ -64,7 +65,7 @@ def fetch(name: str, local: str | None = None) -> bytes | None:
         path = LOCAL / (local or name)
         return path.read_bytes() if path.exists() else None
     try:
-        r = requests.get(RELEASE + name, timeout=60)
+        r = requests.get(RELEASE + name, timeout=60, headers={"User-Agent": AGENT})
         if r.ok:
             return r.content
     except requests.RequestException:

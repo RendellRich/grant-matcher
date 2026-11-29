@@ -323,7 +323,14 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
 
 def test_a_built_states_hand_kept_programs_join_its_tab():
+    """Needs the network: hand_kept reads the published release."""
+    import socket
+
     from grantmatch import export_web
+    try:
+        socket.create_connection(("github.com", 443), timeout=5).close()
+    except Exception:  # offline, or sockets blocked (a blocker may raise anything)
+        pytest.skip("needs the network, and sockets are blocked or there is none")
     for st, n in (("IL", 3), ("CA", 5), ("NY", 6)):
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
