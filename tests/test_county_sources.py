@@ -81,7 +81,7 @@ def test_florida_counts_only_programs_nonprofits_can_apply_to(tmp_path):
     records = [program("1"), program("2", earmark=True), program("3", nonprofit=False), program("local-x")]
     (tmp_path / "florida.json.gz").write_bytes(gzip.compress(json.dumps({"records": records}).encode()))
     assert cs.catalog_count("FL", tmp_path) == 1
-    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA)"
+    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA, reading paused)"
 
 
 def test_state_sources_leaves_statewide_programs_out_and_keeps_a_few_ids():
