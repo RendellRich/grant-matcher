@@ -1,0 +1,179 @@
+[
+ {
+  "state": "KY",
+  "host": "adairconnections.com",
+  "seed": "https://www.adairconnections.com/",
+  "counties": [
+   "Adair"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:41:58+00:00",
+    "kind": "robots",
+    "url": "https://www.adairconnections.com/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "fd6941921b51fa72239d1c90048f278fe1cb8d676036a95f58f18fd8f021baee.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "appalachianky.org",
+  "seed": "https://www.appalachianky.org/",
+  "counties": [
+   "Breathitt",
+   "Clinton",
+   "Floyd",
+   "Harlan",
+   "Johnson",
+   "Knott",
+   "Letcher",
+   "Madison",
+   "Perry",
+   "Pike",
+   "Rowan"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "UNREAD",
+  "reason": "a policy address is a file: https://www.appalachianky.org/wp-content/uploads/2021/10/Privacy-Policy.pdf",
+  "policy_urls": [],
+  "delay": 3.0,
+  "events": [
+   {
+    "at": "2026-11-29T11:41:58+00:00",
+    "kind": "robots",
+    "url": "https://www.appalachianky.org/robots.txt",
+    "status": 200,
+    "cached": false,
+    "file": "c433a0996d9fc18d8c1fdafe073df1a659606bd93034dd8ab4efc6fb737b48c4.json"
+   },
+   {
+    "at": "2026-11-29T11:42:06+00:00",
+    "kind": "home",
+    "url": "https://www.appalachianky.org/",
+    "status": 200,
+    "cached": false,
+    "file": "7de59e8e0460f1101c65969d42e6fd0eb41cb8ae97205f733211ee2574dc0b5a.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "bgcf.org",
+  "seed": "https://www.bgcf.org/",
+  "counties": [
+   "Clark",
+   "Fayette",
+   "Franklin",
+   "Harrison",
+   "Jefferson",
+   "Letcher",
+   "Perry",
+   "Rowan",
+   "Scott"
+  ],
+  "kinds": [
+   "community foundation"
+  ],
+  "verdict": "REFUSED",
+  "reason": "403 from https://www.bgcf.org/robots.txt",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:07+00:00",
+    "kind": "robots",
+    "url": "https://www.bgcf.org/robots.txt",
+    "status": 403,
+    "cached": false,
+    "file": "18ad05ca13a8e7d09f75cdb84855f90a1902d0871eec78cd3d97e1c25e489671.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "boonecountyky.org",
+  "seed": "https://www.boonecountyky.org/",
+  "counties": [
+   "Boone"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "UNREAD",
+  "reason": "a grant page links a policy the home page didn't lead to: https://www.boonecountyky.org/Documents/Services/Community Services/Policies and Procedures 6-2024.pdf",
+  "policy_urls": [
+   "https://www.boonecountyky.org/government/transparency_accountablity/privacy_statement.php"
+  ],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:07+00:00",
+    "kind": "robots",
+    "url": "https://www.boonecountyky.org/robots.txt",
+    "status": 404,
+    "cached": false,
+    "file": "f072eafb4bbea6e862380272d4a139c6e2f17b7cbf8cbb760c48955782426252.json"
+   },
+   {
+    "at": "2026-11-29T11:42:10+00:00",
+    "kind": "home",
+    "url": "https://www.boonecountyky.org/",
+    "status": 200,
+    "cached": false,
+    "file": "dba6d303624af3dda9bb473c3cd7156bd7cdd48be2a592ad3d66be714efd9a2c.json"
+   },
+   {
+    "at": "2026-11-29T11:42:13+00:00",
+    "kind": "policy",
+    "url": "https://www.boonecountyky.org/government/transparency_accountablity/privacy_statement.php",
+    "status": 200,
+    "cached": false,
+    "file": "7c47d85fd43347081709ea99c8cca125488c9f7d39f9186b316c78b3e030473d.json"
+   },
+   {
+    "at": "2026-11-29T11:42:15+00:00",
+    "kind": "grant",
+    "url": "https://www.boonecountyky.org/services/community_services/mhid_aging_grants/index.php",
+    "status": 200,
+    "cached": false,
+    "file": "758d55ebb6aeaf5eed7fbc37f2841c7ede11545c62a91bcbec2ae6c312b553ff.json"
+   }
+  ]
+ },
+ {
+  "state": "KY",
+  "host": "boyleky.com",
+  "seed": "https://www.boyleky.com/",
+  "counties": [
+   "Boyle"
+  ],
+  "kinds": [
+   "county government"
+  ],
+  "verdict": "REFUSED",
+  "reason": "robots.txt could not be read",
+  "policy_urls": [],
+  "delay": 2.5,
+  "events": [
+   {
+    "at": "2026-11-29T11:42:16+00:00",
+    "kind": "robots",
+    "url": "https://www.boyleky.com/robots.txt",
+    "status": 0,
+    "cached": false,
+    "file": "9258fe4099c69e752eadcec423a69f0db94f2f4d43847aefddb0d57fa13ece23.json"
+   }
+  ]
+ }
+]

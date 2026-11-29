@@ -1,6 +1,7 @@
 """What the shipped crawlers may not read (grantmatch/cycles.py off_limits). No network: robots.txt is passed in."""
 import json
 from datetime import date
+from types import SimpleNamespace
 from urllib import robotparser
 from urllib.parse import urlparse
 
@@ -140,6 +141,33 @@ def test_robots_txt_is_asked_for_as_text_and_its_rules_are_read(monkeypatch):
     monkeypatch.setattr(cycles, "session", Session)
     assert "ClaudeBot" in cycles.off_limits("https://example.org/grants")
     assert sent["url"] == "https://example.org/robots.txt" and sent["Accept"].startswith("text/plain")
+
+
+def test_the_crawl_delay_is_waited_across_redirects(monkeypatch):
+    """robots.txt and a page, each sent from http to https and one to the www. twin: every follow-up waits."""
+    now, asked = [1000.0], []
+    hops = {"http://example.org/robots.txt": "https://example.org/robots.txt",
+            "http://example.org/grants": "https://www.example.org/grants"}
+
+    class Session:
+        def get(self, url, **kwargs):
+            assert kwargs["allow_redirects"] is False
+            asked.append((now[0], url))
+            reply = Reply(hops.get(url), status=307 if url in hops else 200)
+            reply.text, reply.content = "", b""
+            return reply
+
+    monkeypatch.setattr(cycles, "session", Session)
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: now[0],
+                                                        sleep=lambda s: now.__setitem__(0, now[0] + s)))
+    monkeypatch.setattr(cycles, "_robots", {})
+    monkeypatch.setattr(cycles, "_next_turn", {})
+    monkeypatch.setitem(cycles.CRAWL_DELAYS, "example.org", 10.0)
+    cycles.fetch_page("http://example.org/grants")
+    assert [u for _, u in asked] == ["http://example.org/robots.txt", "https://example.org/robots.txt",
+                                     "http://example.org/grants", "https://www.example.org/robots.txt",
+                                     "https://www.example.org/grants"]
+    assert all(b[0] - a[0] >= 10 for a, b in zip(asked, asked[1:]))
 
 
 def serving(monkeypatch, answer):
