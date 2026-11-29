@@ -442,7 +442,7 @@ Times are the log's, November 28. "removed" marks an entry taken out.
 
 **The scan of 17 hosts below is for entry hosts only.** Eight other hosts the batch asked, with no entry, are in [their own table](#batch-5-looked-at-not-entered).
 
-One slip: lancfound.org's /grants/, /grant/passion-grants/ and /eligibility-requirements/ were requested while the Terms of Use its privacy policy names had not been read. The entry is removed and the host held.
+Two slips. First: lancfound.org's /grants/, /grant/passion-grants/ and /eligibility-requirements/ were requested while the Terms of Use its privacy policy names had not been read. The entry is removed and the host held. Second: pahumanities.org's /initiatives/ was requested while the Terms of Use its privacy policy names had not been read. Nothing was entered from it and the host is held.
 
 The 17 hosts of the Delaware, Maryland, New Jersey, New York and Pennsylvania entries (November 28), scanned offline on November 29 by the same method, from that batch's request log, terms record and saved pages. The saved policy pages were read for bars and for other policies they name. No site was asked anything. The batch's requests are already in [policy-scan-log.jsonl](policy-scan-log.jsonl). Times are the log's, November 28.
 
