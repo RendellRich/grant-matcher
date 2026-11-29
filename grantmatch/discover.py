@@ -400,7 +400,7 @@ def key(url: str) -> tuple[str, str, str]:
     return site_of(url), p.path.rstrip("/"), p.query
 
 
-FRAME = re.compile(r"(?is)<(?:iframe|embed|object)\b[^>]*?\b(?:src|data)\s*=\s*[\"']([^\"']+)")
+FRAME = re.compile(r"(?is)<(?:iframe|embed|object)\b[^>]*?\b(?:src|data)\s*=\s*[\"']?([^\"'\s>]+)")
 
 
 def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:

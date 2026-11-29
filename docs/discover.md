@@ -6,7 +6,7 @@ Finds **candidate** county government and community foundation grant pages for c
 
 ```
 python -m grantmatch.discover --state MI --limit 5 --out build/discover/MI --persist-refusals
-python -m grantmatch.discover --state MI --limit 5 --out build/discover/MI --census gov_units_2026.zip
+python -m grantmatch.discover --state MI --limit 5 --out build/discover/MI --census gov_units_2026.zip --persist-refusals
 ```
 
 `--limit` (hosts to visit) is required. Without `--census` or `--download`, only community foundations are seeded, and the summary says so. `--download` fetches the Census zip into `--out`. `--persist-refusals` adds the hosts this folder turned down to `data/refused-hosts.json`.
@@ -45,10 +45,10 @@ Requests: at most 8 per host (robots.txt not counted), one at a time, at least 2
 
 - A program cannot judge terms as a person does. It only refuses. **Every allowed host is still hand-checked, policies included, before anything is entered.**
 - It reads the HTML as sent. A policy link added by script is invisible, so NO-POLICY can be wrong. A script-filled footer is only noticed when the HTML holds an empty `<footer>`, `role="contentinfo"` or `id="footer"` element. A footer notice that never says site, content, material or copyright can be missed on a home page.
-- Links worded "Rules of Use", "Website Agreement" or "T&Cs" are not recognised as policy links, nor is a policy shown only in a frame or embed. A generic page such as "Policies and Procedures" or "Board Policies" is not read.
+- A link worded only "Agreement", or "Read this" pointing to a terms address such as /tcs, is not read, nor is a "Board Policies" page.
 - The grants-link check is broad: it counts "apply", "guidelines", "nonprofit" and "opportunity", so an "Equal Opportunity Policy" link stops the host.
-- The bot check is a list of phrases. "One moment, please" and "Pardon Our Interruption" are not on it, so such a page is only caught when it is too short or fails another rule.
-- The wording rules are a list. A bar worded another way gets through ("All rights reserved", "solely for your own information", "may be used with prior written permission", "any unauthorised use is a violation"), and ordinary sentences are sometimes read as bars. In the first pilot, "does not sell, rent or lease its customer lists" was read as a bar.
+- The bot check is a list of phrases; a new challenge page is only caught when it is too short or fails another rule.
+- The wording rules are a list. A bar worded another way gets through; "All rights reserved" on its own is not treated as a bar, and ordinary sentences are sometimes read as bars. In the first pilot, "does not sell, rent or lease its customer lists" was read as a bar.
 - The deferral rule is blunt: "subject to the following terms" counts.
 - Grant pages are only found through the home page's links and one step further. No candidate does not mean no program.
 - A candidate is any page that mentions grants. County pages about grants the county itself receives will appear.
