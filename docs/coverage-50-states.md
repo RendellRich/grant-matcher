@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-30; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 627 have a grant program entered by hand: 20 with a county government program and 607 with only city, United Way, community foundation or other entries; 43 of the 627 have a call that has opened and has a closing date ahead. The other 2,302 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 348 of those 2,302 rest on a single funder of any kind, some of them scholarship or education-only foundations. 198 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 625 have a grant program entered by hand: 20 with a county government program and 605 with only city, United Way, community foundation or other entries; 43 of the 625 have a call that has opened and has a closing date ahead. The other 2,304 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 348 of those 2,304 rest on a single funder of any kind, some of them scholarship or education-only foundations. 198 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -45,7 +45,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43; programs by hand 4 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
 | North Carolina | present: 2 by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | present: 1 by hand | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41; other programs by hand 3 |
-| Ohio | present: 14 listed (Ohio, reading paused), 1 by hand | missing | present: foundations 63; programs by hand 6 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
+| Ohio | present: 14 listed (Ohio, reading paused), 1 by hand | missing | present: foundations 63; programs by hand 4 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
 | Oregon | present: 1 by hand | missing | present: foundations 20; programs by hand 1 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | present: 1 by hand | missing | present: foundations 39; programs by hand 3 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
@@ -101,7 +101,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | New York | 62 | 62 | 18 | 44 | 5 | 1 | 0 |
 | North Carolina | 100 | 99 | 41 | 58 | 8 | 0 | 1 |
 | North Dakota | 53 | 46 | 17 | 29 | 9 | 6 | 7 |
-| Ohio | 88 | 88 | 6 | 82 | 7 | 3 | 0 |
+| Ohio | 88 | 88 | 4 | 84 | 7 | 3 | 0 |
 | Oklahoma | 77 | 68 | 11 | 57 | 35 | 14 | 9 |
 | Oregon | 36 | 35 | 4 | 31 | 8 | 1 | 1 |
 | Pennsylvania | 67 | 66 | 9 | 57 | 6 | 1 | 1 |
@@ -117,7 +117,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,929 | 627 | 2,302 | 693 | 198 | 205 |
+| **All** | 3,134 | 2,929 | 625 | 2,304 | 693 | 198 | 205 |
 
 ## (c) Counties with no local source
 
@@ -490,6 +490,7 @@ The terms-only check of foundation websites holds 3,534 more hosts from automate
 - Ohio, statewide or regional: [Ohio History Connection](https://www.ohiohistory.org/preserving-ohio/ohio-history-fund-grant/apply-for-a-grant/). Its robots.txt keeps ClaudeBot out. Only Ren can lift the hold.
 - Ohio, statewide or regional: [Ohio Attorney General, Crime Victim Services Section](https://www.ohioattorneygeneral.gov/Individuals-and-Families/Victims/VOCA-SVAA-Grants-for-Advocates). Its only privacy statement is a PDF that wasn't read. Only Ren can lift the hold.
 - Ohio, statewide or regional: [Ohio Grants Partnership, current funding opportunities](https://grants.ohio.gov/funding-opportunities/find-current-opportunities). Its robots.txt could not be read (certificate error), so reading is paused. Only Ren can lift the pause.
+- Ohio, statewide or regional: [The Youngstown Foundation](https://www.youngstownfoundation.org/). Held: its privacy page says its content cannot be used without written permission. Only Ren can lift the hold.
 - Oklahoma, statewide or regional: [Oklahoma City Community Foundation (Carolyn Watson Rural Oklahoma Community Foundation)](https://occf.org/). Its robots.txt keeps ClaudeBot out.
 - Pennsylvania, statewide or regional: [Community Foundation for the Alleghenies](https://www.cfalleghenies.org/). Its privacy policy bars copying or reposting its material for commercial purposes.
 - Pennsylvania, statewide or regional: [Community Giving Foundation](https://csgiving.org/). Its terms bar using its content for commercial purposes without written permission.

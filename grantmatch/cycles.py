@@ -228,6 +228,8 @@ BLOCKED_HOSTS = {
     "oha.org": "held: its terms bar commercial use of its content; only Ren can lift the hold",
     "idahocf.org": "held: its privacy policy asks that a request be sent before publishing its information; only Ren can lift the hold",
     "rockymountainpower.net": "held: its terms bar using its content without written permission; only Ren can lift the hold",
+    # Local depth batch 1 audit, November 30, 2026 (docs/policy-scan.md).
+    "youngstownfoundation.org": "held: its privacy page says its content cannot be used without written permission; only Ren can lift the hold",
 }
 # Holds from the bulk terms check (docs/policy-scan.md), too many to list above. Each covers its subdomains.
 HELD_FILE = local.LOCAL / "held-hosts.json"

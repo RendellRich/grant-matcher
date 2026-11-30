@@ -60,7 +60,7 @@ def test_hosts_read_late_and_found_without_a_bar_are_released_and_the_rest_stay_
     for host in released:
         assert not cycles.blocked_by_terms(f"https://www.{host}/grants"), host
     stays = ["pbaf.org", "wfacf.org", "cfwtx.org", "cfsga.net", "lreci.coop", "collier.gov", "goldmanprize.org",
-             "goldsekerfoundation.org", "merchantsfoundation.org", "philafound.org", "robinhood.org", "phila.gov", "nc.gov"]
+             "goldsekerfoundation.org", "merchantsfoundation.org", "philafound.org", "robinhood.org", "phila.gov", "nc.gov", "youngstownfoundation.org", "halletttrusts.org"]
     for host in stays:
         assert cycles.blocked_by_terms(f"https://{host}/"), host
 
@@ -79,3 +79,17 @@ def test_noncommercial_only_must_be_true_when_set():
     assert not [p for p in local.check(entry, {}) if "noncommercial_only" in p]
     assert local.check({**entry, "noncommercial_only": False}, {}) == ["noncommercial_only must be true when set"]
     assert local.to_record({**entry, "noncommercial_only": True}, {}, state="GA")["noncommercial_only"] is True
+
+
+def test_sbfoundation_apex_and_www_share_one_30_second_clock(monkeypatch):
+    """Its robots.txt asks for a 30 second Crawl-delay (read 2026-11-30). The first batch's scan asked the apex and the
+    www name 0 seconds apart because the delay was not listed yet."""
+    from types import SimpleNamespace
+
+    slept = []
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: 1000.0, sleep=slept.append))
+    monkeypatch.setattr(cycles, "_last_turn", {})
+    cycles.wait_turn("https://sbfoundation.org/nonprofits/")
+    cycles.wait_turn("https://www.sbfoundation.org/nonprofits/grant-opportunities/")
+    cycles.wait_turn("https://sbfoundation.org/criticalneeds/")
+    assert slept == [30.0, 60.0]
