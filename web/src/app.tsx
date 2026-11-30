@@ -26,6 +26,7 @@ import {
 import { SignIn } from "./signin";
 import { EmailOff, WeeklyEmail } from "./weekly";
 import { ProspectSection } from "./prospectlist";
+import { FunderPlaces } from "./funderplaceview";
 import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
 import { EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, type MarkAction } from "./ui";
@@ -406,6 +407,15 @@ export function App() {
     return () => clearTimeout(id);
   }, [vfdnSrc, profile, st, away, cityList, fdnKinds, blank, showProspects]);
   const vName = STATE_NAMES[vst] ?? vst;
+  // Each funder's own county map (funderplaceview.tsx) reads the same county table and outline as the Foundations map.
+  const mineCounties = useMemo(() => away ? new Set<string>() : profileCounties(applied.cities, counties[vst]), [away, applied.cities, counties, vst]);
+  const placeKit = useMemo(() => ({ stateName: vName, counties: counties[vst], shape: countyShapes[vst], mine: mineCounties }),
+    [vName, counties, countyShapes, vst, mineCounties]);
+  const fdnByEin = useMemo(() => new Map((vfdnSrc?.state === "ready" ? vfdnSrc.data.records : []).map((r) => [`fdn:${r.ein}`, r])), [vfdnSrc]);
+  const placeFor = (e: Entry) => {
+    const rec = fdnByEin.get(e.key);
+    return full && rec ? <FunderPlaces rec={rec} name={e.title} uid={`m-${e.key.replace(/\W/g, "")}`} state={vst} {...placeKit} /> : null;
+  };
   const vLocalOnly = Boolean(meta?.programs?.[vst]?.local_only);
   const NOUN = nouns(vName, vLocalOnly && Boolean(meta?.programs?.[vst]?.local) && !meta?.programs?.[vst]?.mixed);
   // The county filter is worked out from the records, so entries carry nothing extra into the shortlist.
@@ -1385,7 +1395,7 @@ export function App() {
             </ul>
           </div>
         </details>
-        <ResultList name="fdn" noun="foundations" entries={shown} narrowed={isNarrowed(cur("fdn"))} {...markProps} widen={widen()}
+        <ResultList name="fdn" noun="foundations" entries={shown} narrowed={isNarrowed(cur("fdn"))} {...markProps} widen={widen()} place={placeFor}
           sorts={[["Best fit", null],
             [`Most grants in ${st}`, (a, b) => (b.sortInState ?? 0) - (a.sortInState ?? 0)],
             ["Largest typical grant", (a, b) => (b.sortMedian ?? -Infinity) - (a.sortMedian ?? -Infinity)]]}
@@ -1397,7 +1407,7 @@ export function App() {
             </div>
           ) : null} />
         {!blank ? <ProspectSection prospects={prospects} busy={prospectsBusy} on={showProspects} onToggle={setShowProspects} stateName={STATE_NAMES[st] ?? st}
-          state={vst} cities={away ? [] : cityList} /> : null}
+          state={vst} cities={away ? [] : cityList} kit={placeKit} /> : null}
       </>
     );
   }

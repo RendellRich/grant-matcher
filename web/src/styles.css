@@ -205,11 +205,11 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .seg label:has(input:checked) { background: var(--accent); color: var(--on-accent); font-weight: 650; }
 .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
 
-.cats summary, .filters summary, .more summary {
+.cats summary, .filters summary, .more summary, .fmap-d summary {
   display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; font-weight: 600; list-style: none;
 }
-.cats summary::-webkit-details-marker, .filters summary::-webkit-details-marker, .more summary::-webkit-details-marker { display: none; }
-.cats summary::before, .filters summary::before, .more summary::before {
+.cats summary::-webkit-details-marker, .filters summary::-webkit-details-marker, .more summary::-webkit-details-marker, .fmap-d summary::-webkit-details-marker { display: none; }
+.cats summary::before, .filters summary::before, .more summary::before, .fmap-d summary::before {
   content: ""; width: .5rem; height: .5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
   transform: rotate(-45deg); transition: transform .18s var(--ease); margin: 0 .25rem 0 .125rem; flex: none;
 }
@@ -330,6 +330,8 @@ input[type="range"] { width: 100%; max-width: 20rem; min-height: 44px; }
 .list-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: .75rem 0 .25rem; }
 .sort { display: flex; align-items: center; gap: .625rem; font-weight: 500; margin-left: auto; }
 .sort select { width: auto; min-width: 12rem; }
+.sort { min-height: 44px; }
+.sort-say { flex: 1 1 14rem; max-width: 37rem; margin: 0; font-size: .875rem; }
 .stage-row { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1rem; }
 .stage { display: flex; align-items: center; gap: .625rem; font-weight: 500; }
 .stage select { width: auto; min-width: 9rem; }
@@ -748,3 +750,15 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .approach-src { margin: .25rem 0 0; font-size: .875rem; }
 .approach-src a { display: inline-flex; align-items: center; min-height: 44px; }
 .prospect .rows { margin-top: .25rem; }
+
+/* One funder's own county map, inside its details (funderplaceview.tsx). The same map, key and list as the big one. */
+.fmap-d { margin-top: .125rem; font-size: .9375rem; }
+.fmap-d > summary { font-size: .9375rem; }
+.fmap-body { display: grid; gap: .625rem; padding: .25rem 0 .75rem 1.375rem; max-width: 37rem; }
+.fmap-say { margin: 0; }
+.cmap.mini { padding: 0; border-top: 0; }
+.cmap.mini .cmap-body { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.cmap.mini .cmap-frame { max-width: 20rem; }
+.cmap.mini .cmap-head h4 { font: 650 1rem/1.3 var(--sans); }
+.cmap.mini .cmap-key { flex-direction: row; }
+@media (max-width: 480px) { .fmap-body { padding-left: 0; } }

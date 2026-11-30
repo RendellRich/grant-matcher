@@ -85,6 +85,8 @@ export interface MarkAction {
 
 export function EntryView(p: {
   e: Entry; marked: boolean; onMark: (e: Entry) => void; id?: string; stage?: preact.ComponentChildren; action?: MarkAction;
+  /** Extra details for a card (a foundation's own county map), drawn inside its details. */
+  place?: (e: Entry) => preact.ComponentChildren;
 }) {
   const { e } = p;
   // Lines the "Can we apply?" checks and the fit lines already say stay off the card (the filters still read them).
@@ -150,7 +152,7 @@ export function EntryView(p: {
             <span class="sr-only">: {e.title}</span>
           </button>
         )}
-        <Details e={e} rest={rest} />
+        <Details e={e} rest={rest} place={p.place} />
       </div>
       </div>
       <Ledger score={e.score} tier={e.tier} />
@@ -214,7 +216,7 @@ function ReadyLine({ checks, id }: { checks: ReadyCheck[]; id: string }) {
   );
 }
 
-function Details({ e, rest }: { e: Entry; rest: string[] }) {
+function Details({ e, rest, place }: { e: Entry; rest: string[]; place?: (e: Entry) => preact.ComponentChildren }) {
   const label = e.source === "fdn" ? "How to apply and past grants" : e.source === "fed" ? "Summary" : "Details";
   return (
     <details class="more">
@@ -263,6 +265,7 @@ function Details({ e, rest }: { e: Entry; rest: string[] }) {
             </ul>
           </>
         ) : null}
+        {place?.(e)}
         {e.source === "fed" && e.url ? (
           <p><a href={e.url} target="_blank" rel="noopener">Read the full notice on Grants.gov<span class="sr-only"> (opens in a new tab)</span></a></p>
         ) : null}
@@ -310,6 +313,8 @@ export function ResultList(p: {
   preview?: boolean;
   /** With no strong matches: key word suggestions that would widen the list (app.tsx). */
   widen?: preact.ComponentChildren;
+  /** Each card's extra details (see EntryView). */
+  place?: (e: Entry) => preact.ComponentChildren;
 }) {
   const [sortIdx, setSortIdx] = useState(0);
   const good0 = p.entries.filter((e) => e.tier !== "Long shot");
@@ -373,7 +378,7 @@ export function ResultList(p: {
           </div>
           <ol class="entries" ref={listRef}>
             {good.slice(0, n).map((e, i) => (
-              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} id={`${p.name}-r${i + 1}`} /></li>
+              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} place={p.place} id={`${p.name}-r${i + 1}`} /></li>
             ))}
           </ol>
           {p.preview ? null : <div class="list-end">
@@ -404,7 +409,7 @@ export function ResultList(p: {
           </button>
           {showLongs ? (
             <ol class="entries">
-              {longs.map((e) => <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} /></li>)}
+              {longs.map((e) => <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} place={p.place} /></li>)}
             </ol>
           ) : null}
         </section>
