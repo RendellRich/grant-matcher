@@ -39,6 +39,43 @@
       "web": "https://ifound.org/about/",
       "source_note": "The counties are named on the About page. The partner funds on the grants page have their own areas and dates and are not entered.",
       "checked": "2026-11-29"
+    },
+    {
+      "slug": "mnhs-historical-cultural-heritage-small-grants",
+      "title": "Minnesota Historical & Cultural Heritage Grants (small grants)",
+      "agency": "Minnesota Historical Society",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Projects with a direct connection to Minnesota history or cultural heritage, including history programs run by local, county, regional or other historical or cultural organizations and work to preserve significant historic and cultural resources. Funded from the Clean Water, Land, and Legacy amendment.",
+      "who": "501(c)(3) nonprofits, units of state and local government, federally recognized tribes and educational institutions located in Minnesota. Individuals are not eligible. Grant funds may not replace traditional funding the applicant already receives.",
+      "requires_501c3": null,
+      "application": "Request an account in the MNHS Grants Portal, read the Grants Manual and apply in the portal. Large grants (over $20,000) need a mandatory pre-application.",
+      "award": "Small grants are requests of $20,000 or less; matching funds are encouraged but not required.",
+      "opens": null,
+      "closes": "2027-01-08",
+      "deadlines": "Small grant applications are due Friday, January 8, 2027 and Friday, April 9, 2027, then the second Friday of July and October; notice comes about eight weeks after each deadline.",
+      "subjects": "History; Cultural heritage; Historic preservation",
+      "url": "https://www.mnhs.org/preservation/legacy-grants/apply",
+      "web": "https://www.mnhs.org/preservation/legacy-grants",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "northland-foundation-quarterly-grants",
+      "title": "Quarterly grants",
+      "agency": "Northland Foundation",
+      "level": "Regional funder",
+      "counties": ["Aitkin", "Carlton", "Cook", "Itasca", "Koochiching", "Lake", "St. Louis"],
+      "objectives": "Competitive quarterly grants in the Northland region's seven counties and five tribal nations. General operating support and capacity building are allowed. Programs principally focused on the arts, capital campaigns and equipment-only requests are not funded.",
+      "who": "Nonprofit 501(c)(3) organizations, groups using a 501(c)(3) fiscal sponsor, school districts and other educational institutions, tribal nations and local governments that work in the region. General operating grants go only to 501(c)(3)s headquartered with staff in the region; governments and organizations outside the region may receive program-restricted grants.",
+      "requires_501c3": null,
+      "application": "Apply through the foundation's web-based grants portal.",
+      "award": "Awards of $10,000 or more.",
+      "opens": null,
+      "closes": "2027-01-05",
+      "deadlines": "Deadlines are January 5, April 1, July 1 and October 1; the next is January 5, 2027. Funded applicants are told about 90 days after the deadline.",
+      "subjects": "Community; Capacity building",
+      "url": "https://northlandfdn.org/grant-funding/quarterly-grants/",
+      "checked": "2026-11-30"
     }
   ]
 }

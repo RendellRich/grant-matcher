@@ -507,6 +507,7 @@ bch-foundation.com,TRANSPORT,
 bcm.org,PASS-NONE,
 bcsef.org,UNREAD,program could not read
 bcunitedway.org,PASS-NONE,
+bcyfund.org,UNREAD,program could not read
 bdmorganfdn.org,UNREAD,program could not read
 beachballfoundation.com,TRANSPORT,
 beachesrestaurantandbar.com,UNREAD,site said no
@@ -1010,6 +1011,7 @@ cccharities.org,PASS-NONE,
 cccti.edu,PASS-NONE,
 ccf-mn.org,PASS,
 ccfcoronado.com,UNREAD,program could not read
+ccfgives.org,UNREAD,site error
 ccfmemphis.com,PASS-NONE,
 ccgintl.com,TRANSPORT,
 ccmfoundation.org,UNREAD,program could not read
@@ -1059,12 +1061,14 @@ cfacadiana.org,UNREAD,program could not read
 cfardmore.org,UNREAD,program could not read
 cfbham.org,FAIL-BAR,terms bar
 cfbmc.org,PASS-NONE,
+cfboulder.org,UNREAD,site error
 cfbr.org,PASS-NONE,
 cfbrevard.org,PASS-NONE,
 cfbroward.org,UNREAD,program could not read
 cfburkecounty.org,PASS-NONE,
 cfbv.org,UNREAD,site said no
 cfcbr.org,PASS,
+cfcmo.org,UNREAD,site error
 cfcollier.org,UNREAD,program could not read
 cfcrawford.org,UNREAD,program could not read
 cfcsra.org,UNREAD,program could not read
@@ -1193,6 +1197,7 @@ charleshoytjonesfoundation.com,UNREAD,site error
 charleskochfoundation.org,UNREAD,program could not read
 charleslafitte.org,PASS,
 charlesmbairtrusts.org,TRANSPORT,
+charlestoncounty.gov,UNREAD,site error
 charlestonfoundation.org,PASS-NONE,
 charleswei-hsunfufoundation.net,TRANSPORT,
 charleyskids.org,UNREAD,site said no
@@ -2891,6 +2896,7 @@ hindfoundation.org,PASS-NONE,
 hinesfamilyfoundation.org,UNREAD,program could not read
 hintonareafoundation.org,UNREAD,program could not read
 hisgreaterworks.org,TRANSPORT,
+historycolorado.org,UNREAD,site error
 hiuw.org,TRANSPORT,
 hjcf.org,PASS,
 hjsfoundation.org,PASS-NONE,
@@ -2910,6 +2916,7 @@ hoagfoundation.org,UNREAD,program could not read
 hobesoundcommunitychest.org,PASS-NONE,
 hoblitzelle.org,PASS-NONE,
 hochfoundation.com,UNREAD,program could not read
+hocoarts.org,FAIL-BAR,terms bar
 hoehlfamilyfoundation.org,TRANSPORT,
 hofcm.org,PASS-NONE,
 hoffbergerfoundation.org,TRANSPORT,
@@ -3081,6 +3088,7 @@ imnotdoneyetfoundation.org,FAIL-BAR,terms bar
 impact100.org,PASS,
 impact100indy.org,PASS-NONE,
 impact100metrodenver.org,PASS-NONE,
+impact100mke.org,UNREAD,program could not read
 impact100nyc.org,PASS-NONE,
 impact100pbc.org,PASS,
 impact100pensacola.org,PASS,
@@ -3941,6 +3949,7 @@ louiscomforttiffanyfoundation.org,PASS-NONE,
 louisianahospitalityfoundation.org,PASS,
 louislborickfoundation.org,PASS-NONE,
 louisvillejazz.org,PASS,
+louisvilleky.gov,UNREAD,site said no
 loveamericafoundation.org,PASS-NONE,
 lovebigfoundation.org,TRANSPORT,
 lovelikesean.org,PASS-NONE,
@@ -4006,6 +4015,7 @@ maddiesfund.org,UNREAD,program could not read
 maddoxfund.org,PASS-NONE,
 madisonbrentonfoundation.org,PASS-NONE,
 madisonccf.org,PASS-NONE,
+madisoncommunityfoundation.org,UNREAD,site error
 madisongives.org,UNREAD,program could not read
 madsonfoundation.org,PASS-NONE,
 madworkshop.org,PASS-NONE,
@@ -4392,6 +4402,7 @@ montaukplayhouse.org,PASS-NONE,
 montclairfundforwomen.org,PASS-NONE,
 montecitofoundation.org,UNREAD,program could not read
 montefioreslc.org,UNREAD,site said no
+montgomerycountymd.gov,UNREAD,site said no
 monticellofound.org,UNREAD,program could not read
 montpelierfoundation.org,PASS-NONE,
 monumentalfoundation.org,UNREAD,program could not read
@@ -6049,6 +6060,7 @@ stlcountyparksfoundation.org,UNREAD,program could not read
 stlgives.org,UNREAD,program could not read
 stlukessl.wixsite.com,UNREAD,site error
 stlyouthhockey.org,PASS,
+stmaryscountymd.gov,FAIL-BAR,terms bar
 stncoafoundation.org,UNREAD,program could not read
 stockerfoundation.org,PASS-NONE,
 stoicofirstfed.org,PASS-NONE,
@@ -7325,7 +7337,7 @@ weisserfoundation.org,PASS-NONE,
 weissfamilyfoundation.com,PASS-NONE,
 welbornfdn.org,PASS-NONE,
 welch1.org,UNREAD,program could not read
-weldcommunityfoundation.org,PASS-NONE,
+weldcommunityfoundation.org,UNREAD,program could not read
 welderwildlife.org,PASS-NONE,
 welfarefoundationde.org,PASS-NONE,
 well-spring.org,UNREAD,program could not read
