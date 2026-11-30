@@ -256,6 +256,9 @@ function bands(max: number): string[] {
 export function CountyMap(p: {
   shape: CountyShape; counts: CountyCounts; mine: Set<string>; picked: string; stateName: string; word: string;
   onPick: (county: string) => void;
+  /** One funder's small map (funderplaces.tsx): its own ids and words, the same keys, list and text line, and a
+   *  pick only marks a county (no filter). `approx` are counties whose number rests on a city on a county line. */
+  mini?: { uid: string; title: string; approx: Set<string> };
 }) {
   const names = useMemo(() => Object.keys(p.shape.c).sort((a, b) => readable(a).localeCompare(readable(b))), [p.shape]);
   const max = Math.max(0, ...p.counts.values());
@@ -264,8 +267,10 @@ export function CountyMap(p: {
   const [cursor, setCursor] = useState("");
   const refs = useRef<Record<string, SVGPathElement | null>>({});
   const focusable = cursor || p.picked || [...names].sort((a, b) => (p.counts.get(b) ?? 0) - (p.counts.get(a) ?? 0))[0] || names[0];
+  const mini = p.mini;
   const label = (c: string) => {
     const n = p.counts.get(c) ?? 0;
+    if (mini) return `${readable(c)}: ${n ? `${n.toLocaleString("en-US")} of its listed ${n === 1 ? "grant" : "grants"}, approximate${mini.approx.has(c) ? " (a city on a county line)" : ""}` : "none of its listed grants"}`;
     return `${readable(c)}: ${n ? `${n.toLocaleString("en-US")} ${n === 1 ? "funder" : "funders"} gave here` : "none of these gave here on record"}`;
   };
   const shown = hot || p.picked;
@@ -292,44 +297,47 @@ export function CountyMap(p: {
   }
   const legend = bands(max);
   const listed = names.filter((c) => (p.counts.get(c) ?? 0) > 0).sort((a, b) => (p.counts.get(b)! - p.counts.get(a)!) || a.localeCompare(b));
-  const hId = "cmap-h";
+  const hId = mini ? `${mini.uid}-h` : "cmap-h";
+  const patId = mini ? `${mini.uid}-none` : "cmap-none";
+  const H = mini ? "h4" : "h3";
   return (
-    <section class="cmap" aria-labelledby={hId}>
+    <section class={`cmap${mini ? " mini" : ""}`} aria-labelledby={hId}>
       <div class="cmap-head">
-        <h3 id={hId}>Where these funders gave in {p.stateName}</h3>
+        <H id={hId}>{mini ? mini.title : `Where these funders gave in ${p.stateName}`}</H>
         <button type="button" class="link-btn" aria-pressed={asList} onClick={() => setAsList(!asList)}>{asList ? "Show the map" : "Show as a list"}</button>
       </div>
       {asList ? (
         listed.length ? (
-          <div class="table-wrap cmap-table" role="region" aria-label={`Funders by ${p.word}`} tabIndex={0}>
+          <div class="table-wrap cmap-table" role="region" aria-label={mini ? `Listed grants by ${p.word}` : `Funders by ${p.word}`} tabIndex={0}>
             <table class="coverage-table">
-              <thead><tr><th scope="col">{p.word.replace(/^./, (x) => x.toUpperCase())}</th><th scope="col" class="n">Funders that gave there</th><th scope="col"><span class="sr-only">Filter</span></th></tr></thead>
+              <thead><tr><th scope="col">{p.word.replace(/^./, (x) => x.toUpperCase())}</th><th scope="col" class="n">{mini ? "Listed grants (approximate)" : "Funders that gave there"}</th>{mini ? null : <th scope="col"><span class="sr-only">Filter</span></th>}</tr></thead>
               <tbody>
                 {listed.map((c) => (
                   <tr key={c}>
                     <th scope="row">{readable(c)}{p.mine.has(c) ? <span class="quiet"> (yours)</span> : null}</th>
                     <td class="n">{p.counts.get(c)!.toLocaleString("en-US")}</td>
-                    <td><button type="button" class="link-btn" aria-pressed={p.picked === c} onClick={() => p.onPick(c)}>
-                      {p.picked === c ? "Showing only these" : "Show only these"}<span class="sr-only"> for {readable(c)}</span></button></td>
+                    {mini ? null : <td><button type="button" class="link-btn" aria-pressed={p.picked === c} onClick={() => p.onPick(c)}>
+                      {p.picked === c ? "Showing only these" : "Show only these"}<span class="sr-only"> for {readable(c)}</span></button></td>}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        ) : <p class="quiet">None of these funders has a grant or an address on record in a {p.word} here.</p>
+        ) : <p class="quiet">{mini ? `None of its listed grants matched a ${p.word} here.` : `None of these funders has a grant or an address on record in a ${p.word} here.`}</p>
       ) : (
         <div class="cmap-body">
           <div class="cmap-frame">
-            <svg viewBox={`0 0 ${p.shape.w} ${p.shape.h}`} class="cmap-svg" role="group" aria-label={`Map of ${p.stateName} by ${p.word}. Use the arrow keys to move to the next ${p.word} in that direction, Enter to show only the funders that gave there. Show as a list gives the same numbers.`}
+            <svg viewBox={`0 0 ${p.shape.w} ${p.shape.h}`} class="cmap-svg" role="group" aria-label={`Map of ${p.stateName} by ${p.word}. Use the arrow keys to move to the next ${p.word} in that direction, ${mini ? "Enter to read its count" : "Enter to show only the funders that gave there"}. Show as a list gives the same numbers.`}
                  onMouseLeave={() => setHot("")}>
               <defs>
-                <pattern id="cmap-none" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <pattern id={patId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                   <rect width="6" height="6" class="cmap-hatch-bg" /><line x1="0" y1="0" x2="0" y2="6" class="cmap-hatch" />
                 </pattern>
               </defs>
               {names.map((c) => (
                 <path key={c} d={p.shape.c[c]} ref={(el) => { refs.current[c] = el; }}
                       class={`cty s${step(c)}${p.mine.has(c) ? " mine" : ""}${p.picked === c ? " picked" : ""}`}
+                      style={mini && !step(c) ? { fill: `url(#${patId})` } : undefined}
                       role="button" tabIndex={c === focusable ? 0 : -1} aria-label={label(c)} aria-pressed={p.picked === c}
                       onClick={() => { setCursor(c); p.onPick(c); }} onKeyDown={(ev) => key(ev as KeyboardEvent, c)}
                       onFocus={() => setHot(c)} onBlur={() => setHot("")} onMouseEnter={() => setHot(c)} />
@@ -341,9 +349,11 @@ export function CountyMap(p: {
             </svg>
           </div>
           <div class="cmap-side">
-          <p class="cmap-say" aria-hidden="true">{shown ? label(shown) + "." : `Darker means more of these funders gave there.${p.mine.size ? ` Your ${p.word === "county" ? "counties are" : "places are"} outlined.` : ""} Pick a ${p.word} to show only its funders.`}</p>
+          <p class="cmap-say" aria-hidden="true">{shown ? label(shown) + "." : mini
+            ? `Darker means more of its listed grants went there. Shading is approximate: each grant lists a city, matched to its ${p.word}.${p.mine.size ? ` Your ${p.word === "county" ? "counties are" : "places are"} outlined.` : ""}`
+            : `Darker means more of these funders gave there.${p.mine.size ? ` Your ${p.word === "county" ? "counties are" : "places are"} outlined.` : ""} Pick a ${p.word} to show only its funders.`}</p>
           <ul class="cmap-key" aria-label="Key">
-            <li><span class="sw s0" aria-hidden="true" />None on record</li>
+            <li><span class="sw s0" aria-hidden="true" />{mini ? "None listed" : "None on record"}</li>
             {legend.map((b, i) => <li key={b}><span class={`sw s${max <= STEPS ? Math.min(STEPS, i + 1) : i + 1}`} aria-hidden="true" />{b}</li>)}
             {p.mine.size ? <li><span class="sw mine" aria-hidden="true" />Yours</li> : null}
           </ul>
