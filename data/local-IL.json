@@ -267,6 +267,47 @@
       "subjects": "Homelessness; Shelter",
       "url": "https://www.cookcountyil.gov/service/community-development-block-grant-cdbg-and-emergency-solutions-grants-esg-applications-2026",
       "checked": "2026-11-25"
+    },
+    {
+      "slug": "hicf-she-gave-grants",
+      "title": "She Gave Women's Giving Circle grants",
+      "agency": "Heart of Illinois Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Macon"
+      ],
+      "objectives": "Programs, projects and initiatives that strengthen individuals and families, expand opportunities and contribute to the well-being of Macon County. A proposal can strengthen or expand an existing program or start a new one.",
+      "who": "Established nonprofit organizations, libraries and schools in Macon County, Illinois. Each may submit one application per cycle.",
+      "requires_501c3": null,
+      "application": "Apply in the HICF Grant Portal. An organization new to the portal contacts the foundation to set up its account. Some applicants present to the giving circle on February 9, 2027, and awards are made April 10, 2027.",
+      "award": "Not stated; awards are set after the giving circle hears the proposals.",
+      "opens": "2026-11-18",
+      "closes": "2026-12-18",
+      "deadlines": "Applications open November 18, 2026 and are due Friday, December 18, 2026 at 5:00 p.m. No late submissions are accepted.",
+      "url": "https://www.heartofillinois.org/2025-she-gave-grant-funding",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "cfci-emergency-grants",
+      "title": "CFCI Emergency Grants",
+      "agency": "Community Foundation of Central Illinois",
+      "level": "Community foundation",
+      "counties": [
+        "Peoria",
+        "Tazewell"
+      ],
+      "objectives": "Emergency grants for organizations facing an unexpected disruption to an essential service, such as a shelter unable to serve people because of an infestation.",
+      "who": "Organizations in the foundation's service area, a 50-mile radius of Peoria, Illinois, not including Knox and McLean counties. Its grant rules open grants to 501(c)(3) organizations, those under a 501(c)(3) fiscal agent, churches, schools and units of government.",
+      "requires_501c3": null,
+      "application": "Apply online from the foundation's grant opportunities page. One request may be made every 12 months.",
+      "award": "Up to $1,000. Responses typically come in 2 to 3 weeks.",
+      "opens": null,
+      "closes": null,
+      "rolling": true,
+      "area": "the Peoria, Illinois area (a 50-mile radius, not Knox or McLean counties)",
+      "source_note": "Only Peoria and Tazewell are named here as counties; the page names a radius around Peoria and does not list counties for this grant.",
+      "url": "https://communityfoundationci.org/for-grant-seekers/grant-opportunities/",
+      "checked": "2026-11-30"
     }
   ]
 }

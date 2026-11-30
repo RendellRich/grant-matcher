@@ -1,0 +1,29 @@
+{
+ "about": "Hosts released from data/held-hosts.json because their terms bar only commercial use (Ren's policy change of November 30, 2026: Grant Matcher is free, so a commercial-only bar does not hold a host). Each has the clause quoted, the page it is on and the day it was read. If Grant Matcher ever charges, put each host back in data/held-hosts.json and drop it here. Hosts released because a policy was read late and has no bar have no commercial clause to quote and are listed in docs/policy-scan.md.",
+ "hosts": {
+  "americancharitabletrust.org": {
+   "noncommercial_only": true,
+   "page": "https://www.americancharitabletrust.org/terms-and-conditions",
+   "clause": "The document may be used for informational, non-commercial purposes only.",
+   "read": "2026-11-30"
+  },
+  "jkaf.org": {
+   "noncommercial_only": true,
+   "page": "https://jkaf.org/privacy-policy",
+   "clause": "Text materials from this site may be used, provided that this copyright is referenced and that the use is for non-commercial purposes.",
+   "read": "2026-11-30"
+  },
+  "macfound.org": {
+   "noncommercial_only": true,
+   "page": "https://www.macfound.org/about/our-policies/privacy-policy",
+   "clause": "Any use of this Site for commercial purposes is strictly prohibited.",
+   "read": "2026-11-30"
+  },
+  "yellowstoneclubfoundation.org": {
+   "noncommercial_only": true,
+   "page": "https://www.yellowstoneclubfoundation.org/privacy-policy",
+   "clause": "Any use of this Site for commercial purposes is strictly prohibited.",
+   "read": "2026-11-30"
+  }
+ }
+}

@@ -143,6 +143,25 @@
    "url": "https://www.artsmidhudson.org/statewide-community-regrants",
    "source_note": "The guidelines weren't opened.",
    "checked": "2026-11-28"
+  },
+  {
+   "slug": "rome-cf-grants",
+   "title": "Rome Community Foundation grants",
+   "agency": "Rome Community Foundation",
+   "level": "Community foundation",
+   "counties": ["Oneida"],
+   "objectives": "Grants to organizations that benefit the Rome, New York area. As a general rule the foundation funds capital projects.",
+   "who": "Organizations in the Rome area. A first request includes a short history of the organization, its tax status and tax ID number, and a copy of its IRS tax-exempt letter.",
+   "requires_501c3": null,
+   "application": "Download the Grant Application Form (PDF) or send a letter to the foundation's Rome, New York address, with a separate description of the project and cost estimates.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-02-01",
+   "deadlines": "Requests are considered each quarter. The deadlines are on or about February 1, May 1, August 1 and November 1.",
+   "places": ["Rome"],
+   "area": "Rome, New York",
+   "url": "https://romecommunityfoundation.org/apply.php",
+   "checked": "2026-11-30"
   }
  ]
 }

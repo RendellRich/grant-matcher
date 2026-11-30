@@ -316,7 +316,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     assert not meta["programs"]["MA"]["local"] and meta["programs"]["MA"]["source"] == "state programs entered by hand"
     assert meta["programs"]["CT"]["source"] == "state programs entered by hand"
     tx = meta["programs"]["TX"]
-    assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-28T12:00+00:00"
+    assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-30T12:00+00:00"
     payload = json.loads(gzip.decompress((tmp_path / "programs-TX.json.gz").read_bytes()))
     assert payload["vec_ids"] == [r["id"] for r in payload["records"]]
     assert [r["id"] for r in payload["records"] if r["level"] == "State"] == ["local-tx-htx-exhibition-grants"]
@@ -332,10 +332,10 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
         socket.create_connection(("github.com", 443), timeout=5).close()
     except Exception:  # offline, or sockets blocked (a blocker may raise anything)
         pytest.skip("needs the network, and sockets are blocked or there is none")
-    for st, n in (("IL", 3), ("CA", 5), ("NY", 6)):
+    for st, n in (("IL", 5), ("CA", 7), ("NY", 7)):
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
-    assert not export_web.has_local(export_web.hand_kept("OH"))
+    assert export_web.has_local(export_web.hand_kept("OH"))  # since the local depth batch of November 30, 2026
     # King County's programs were removed (docs/policy-scan.md): Washington's local entries are Gorge's and batch 10's two
     assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) == 3
     assert export_web.hand_kept("PR") == [] and "PR" not in local.states()
@@ -484,7 +484,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     from grantmatch import cycles, freshness
 
     by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 3, "NY": 6, "PA": 4}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 3, "NY": 7, "PA": 6}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}
@@ -501,7 +501,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     delays = {urlparse(r["url"]).hostname: cycles.CRAWL_DELAYS.get(urlparse(r["url"]).hostname) for r in rows}
     assert {h: d for h, d in delays.items() if d} == {
         "sussexcountyde.gov": 10.0, "cendelfoundation.org": 3.0, "www.tfec.org": 3.0,
-        "cfnj.org": 10.0, "www.queensbp.nyc.gov": 10.0}
+        "cfnj.org": 10.0, "www.queensbp.nyc.gov": 10.0, "www.bpcf.org": 10.0}
 
 
 def test_every_request_to_arts_ms_gov_waits_its_crawl_delay(monkeypatch):
@@ -754,7 +754,7 @@ def test_batch_nine_states_have_a_statewide_program_and_new_gaps_have_a_source_o
     states = ("CT", "NC", "ND", "TN", "UT", "VT", "VA", "WI")
     by_state = {st: local.load(state=st) for st in states}
     assert {st: len(rows) for st, rows in by_state.items()} == {
-        "CT": 1, "NC": 2, "ND": 4, "TN": 5, "UT": 1, "VT": 3, "VA": 6, "WI": 1}
+        "CT": 1, "NC": 3, "ND": 4, "TN": 5, "UT": 1, "VT": 3, "VA": 6, "WI": 1}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -803,3 +803,39 @@ def test_false_501c3_only_where_the_page_says_no_status_is_needed():
              for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
              if e["requires_501c3"] is False and e["checked"] >= "2026-11-25"}
     assert false == stated
+
+
+def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next_opens():
+    """Batch 1 of the local depth work (November 30, 2026): community foundation calls in CA, TX, NY, PA, IL, OH, GA and
+    NC. Every entry has a working https address, a funder, who may apply, and a closing date, a rolling note or the
+    words that say no date is posted. A closing date before the day it was checked would be a call already shut."""
+    import re
+
+    from grantmatch import cycles
+
+    added = {"CA": 2, "TX": 2, "NY": 1, "PA": 2, "IL": 2, "OH": 4, "GA": 3, "NC": 1}
+    total = {"CA": 7, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 5, "GA": 10, "NC": 3}
+    assert sum(added.values()) == 17
+    for st, n in added.items():
+        entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
+        new = [e for e in entries if e["checked"] == "2026-11-30"]
+        assert len(new) == n and len(entries) == total[st], st
+        assert len(local.load(state=st)) == total[st]
+        for e in new:
+            assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
+            assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]
+            assert not e["closes"] or e["closes"] >= "2026-11-30", e["slug"]
+            assert not e.get("rolling") or not e["closes"], e["slug"]
+            assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", json.dumps(e)), e["slug"]  # no email address of anyone
+            assert not (cycles.blocked_by_terms(e["url"]) or cycles.blocked_by_terms(e.get("web") or e["url"])), e["slug"]
+            assert len(f"fl:local-{st.lower()}-{e['slug']}") <= 63
+    ids = set(local.site_targets())
+    assert {f"local-{st.lower()}-{e['slug']}" for st in added
+            for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
+            if e["checked"] == "2026-11-30"} <= ids
+    # a rolling call stays; a call whose window has passed has no later closing date
+    il = {r["id"]: r for r in local.load(state="IL")}
+    oh = {r["id"]: r for r in local.load(state="OH")}
+    assert il["local-il-cfci-emergency-grants"]["rolling"] is True
+    assert oh["local-oh-salem-cf-grants"]["closes"] == "2026-12-01"
+    assert not [r for r in oh if "youngstown" in r]  # its privacy page asks permission first: held, entries dropped
