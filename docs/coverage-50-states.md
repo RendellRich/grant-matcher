@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-30; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 661 have a grant program entered by hand: 22 with a county government program and 639 with only city, United Way, community foundation or other entries; 47 of the 661 have a call that has opened and has a closing date ahead. The other 2,268 counties with a source have only funders to ask (692 of them private foundations only): that is not an open call. 347 of those 2,268 rest on a single funder of any kind, some of them scholarship or education-only foundations. 197 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 653 have a grant program entered by hand: 21 with a county government program and 632 with only city, United Way, community foundation or other entries; 46 of the 653 have a call that has opened and has a closing date ahead. The other 2,276 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 347 of those 2,276 rest on a single funder of any kind, some of them scholarship or education-only foundations. 197 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -15,7 +15,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Arizona | present: 1 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 2 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91; programs by hand 2 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
-| Colorado | present: 1 by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243; other programs by hand 4 |
+| Colorado | present: 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243; other programs by hand 3 |
 | Connecticut | present: 1 by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
 | Delaware | present: 2 by hand | present: programs 2; counties 1 | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33; other programs by hand 1 |
 | District of Columbia | present: 8 listed (DC Clearinghouse) | missing | present: foundations 3 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 28 |
@@ -30,7 +30,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kentucky | present: 2 listed (Kentucky, 1 agency), 1 by hand | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 2 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
 | Maine | present: 2 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
-| Maryland | present: 4 listed (Maryland, short list) | present: programs 3; counties 3 | present: foundations 15; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210; other programs by hand 1 |
+| Maryland | present: 4 listed (Maryland, short list) | present: programs 2; counties 2 | present: foundations 15; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
 | Massachusetts | present: 11 by hand | missing | present: foundations 19; programs by hand 3 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623; other programs by hand 1 |
 | Michigan | present: 1 by hand | missing | present: foundations 58; programs by hand 8 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453; other programs by hand 2 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies), 1 by hand | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290; other programs by hand 3 |
@@ -59,7 +59,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Virginia | present: 1 by hand | present: programs 1; counties 1 | present: foundations 23; programs by hand 5 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 2 |
 | Washington | present: 1 by hand | missing | present: foundations 23; programs by hand 5 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244; other programs by hand 2 |
 | West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 1 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
-| Wisconsin | present: 1 by hand | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417; other programs by hand 1 |
+| Wisconsin | present: 1 by hand | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
 | Wyoming | present: 4 listed (Wyoming, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 1; public foundations and United Ways 4; private foundations 70 |
 
 ## (b) Counties with a local source
@@ -71,7 +71,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Arizona | 15 | 14 | 7 | 7 | 1 | 0 | 1 |
 | Arkansas | 75 | 66 | 12 | 54 | 28 | 5 | 9 |
 | California | 58 | 58 | 6 | 52 | 6 | 3 | 0 |
-| Colorado | 64 | 64 | 14 | 50 | 19 | 1 | 0 |
+| Colorado | 64 | 64 | 12 | 52 | 19 | 1 | 0 |
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
 | Delaware | 3 | 3 | 2 | 1 | 0 | 0 | 0 |
 | District of Columbia | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
@@ -86,7 +86,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Kentucky | 120 | 98 | 30 | 68 | 25 | 12 | 22 |
 | Louisiana | 64 | 61 | 20 | 41 | 15 | 10 | 3 |
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
-| Maryland | 23 | 23 | 9 | 14 | 1 | 0 | 0 |
+| Maryland | 23 | 23 | 7 | 16 | 2 | 0 | 0 |
 | Massachusetts | 14 | 14 | 4 | 10 | 0 | 0 | 0 |
 | Michigan | 83 | 82 | 18 | 64 | 5 | 2 | 1 |
 | Minnesota | 87 | 86 | 23 | 63 | 21 | 4 | 1 |
@@ -115,9 +115,9 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Virginia | 128 | 121 | 43 | 78 | 21 | 5 | 7 |
 | Washington | 39 | 39 | 19 | 20 | 0 | 0 | 0 |
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
-| Wisconsin | 72 | 72 | 4 | 68 | 19 | 6 | 0 |
+| Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,929 | 661 | 2,268 | 692 | 197 | 205 |
+| **All** | 3,134 | 2,929 | 653 | 2,276 | 693 | 197 | 205 |
 
 ## (c) Counties with no local source
 
@@ -364,7 +364,7 @@ Counted as present but partial, not a statewide list (42): Alabama (1 by hand), 
 
 Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a browser; nothing here comes from them.
 
-The terms-only check of foundation websites holds 3,538 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
+The terms-only check of foundation websites holds 3,550 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
 
 - Alabama, statewide or regional: [Alabama Department of Economic and Community Affairs](https://adeca.alabama.gov/). Its robots.txt disallows ClaudeBot.
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
@@ -379,6 +379,7 @@ The terms-only check of foundation websites holds 3,538 more hosts from automate
 - California, statewide or regional: [Los Angeles County Justice, Care and Opportunities Department](https://jcod.lacounty.gov/program/care-first-community-investment-cfci-year-5-care-grants/). Its terms take in County policies it doesn't link, which weren't read. Only Ren can lift the hold.
 - California, statewide or regional: [California Grants Portal](https://www.grants.ca.gov/). Held: its privacy and use policies are on library.ca.gov, whose robots.txt answered 403. Only Ren can lift the hold.
 - Colorado, statewide or regional: [Community Foundation Serving Southwest Colorado](https://www.swcommunityfoundation.org/). Its home page names a privacy policy but links none, so no policy could be read.
+- Colorado, Routt County: [Steamboat Springs Education Fund](https://steamboateducationfund.org/community-grant/). Check by hand: possible compromised site (its navigation carries a link to an unrelated pharmacy site). Not a terms hold; its Community Grant 2027, due January 27, 2027, is not entered.
 - Connecticut, statewide or regional: [Connecticut state agency grant pages (portal.ct.gov)](https://portal.ct.gov/). Grant pages were read before one of its linked privacy pages had been. Only Ren can lift the hold.
 - Connecticut, statewide or regional: [CT Humanities](https://cthumanities.org/). Held: a policy it gives only as a PDF was not read. Only Ren can lift the hold.
 - Connecticut, statewide or regional: [Connecticut Health Foundation](https://www.cthealth.org/). Held: its terms of use bar reproducing or copying its content. Only Ren can lift the hold.

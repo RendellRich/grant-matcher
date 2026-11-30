@@ -490,7 +490,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     from grantmatch import cycles, freshness
 
     by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 5, "NJ": 6, "NY": 7, "PA": 6}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 3, "NJ": 6, "NY": 7, "PA": 6}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}
@@ -687,7 +687,7 @@ def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("AK", "AZ", "CO", "HI", "ID")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 6, "CO": 8, "HI": 1, "ID": 2}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 6, "CO": 4, "HI": 1, "ID": 2}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -760,7 +760,7 @@ def test_batch_nine_states_have_a_statewide_program_and_new_gaps_have_a_source_o
     states = ("CT", "NC", "ND", "TN", "UT", "VT", "VA", "WI")
     by_state = {st: local.load(state=st) for st in states}
     assert {st: len(rows) for st, rows in by_state.items()} == {
-        "CT": 1, "NC": 3, "ND": 4, "TN": 6, "UT": 1, "VT": 3, "VA": 9, "WI": 2}
+        "CT": 1, "NC": 3, "ND": 4, "TN": 6, "UT": 1, "VT": 3, "VA": 9, "WI": 1}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -922,9 +922,9 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
 
     from grantmatch import cycles
 
-    added = {"MD": 2, "MN": 2, "WI": 1, "CO": 5, "SC": 1, "KY": 2, "OR": 2}
-    total = {"MD": 5, "MN": 4, "WI": 2, "CO": 8, "SC": 4, "KY": 7, "OR": 4}
-    assert sum(added.values()) == 15 and not local.file_for("MO").exists()
+    added = {"MN": 2, "CO": 1, "SC": 1, "KY": 2, "OR": 2}
+    total = {"MN": 4, "CO": 4, "SC": 4, "KY": 7, "OR": 4}
+    assert sum(added.values()) == 8 and not local.file_for("MO").exists()
     hosts = set()
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
@@ -951,15 +951,21 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
     assert set(by["added"]) == hosts
     for host in by["held, awaiting Ren"]:
         assert cycles.blocked_by_terms(f"https://www.{host}/"), host  # still held, and never read
-    assert by["skipped, held awaiting Ren"] == ["hocoarts.org"] and "hocoarts.org" in cycles.HELD_HOSTS
-    assert cycles.blocked_by_terms("https://www.hocoarts.org/")
-    for host in by["skipped"]:
-        assert host in {"cfcmo.org", "cfboulder.org", "coastalcommunityfoundationsc.org", "ccfgives.org", "charlestoncounty.gov",
-                        "historycolorado.org", "montgomerycountymd.gov", "louisvilleky.gov", "madisoncommunityfoundation.org"}, host
+    # every host skipped for a bar, a robots.txt or an error is held in code, so no scan or watcher can read it
+    assert set(by["skipped, held awaiting Ren"]) == {
+        "hocoarts.org", "stmaryscountymd.gov", "bcyfund.org", "cfcmo.org", "cfboulder.org", "ccfgives.org", "charlestoncounty.gov",
+        "historycolorado.org", "montgomerycountymd.gov", "louisvilleky.gov", "madisoncommunityfoundation.org",
+        "weldcommunityfoundation.org", "impact100mke.org"}
+    for host in by["skipped, held awaiting Ren"]:
+        assert cycles.blocked_by_terms(f"https://www.{host}/") and host in cycles.HELD_HOSTS, host
+    assert by["skipped"] == ["coastalcommunityfoundationsc.org"]  # a guessed name, not a real host
+    assert "steamboateducationfund.org" not in hosts  # check by hand: possible compromised site
+    by_hand = (local.LOCAL / "check-by-hand.json").read_text(encoding="utf-8")
+    assert "steamboateducationfund.org" in by_hand and not cycles.blocked_by_terms("https://steamboateducationfund.org/")
     assert not [h for h in by["skipped"] + by["skipped, held awaiting Ren"] + by["held, awaiting Ren"] + by["read, not added"]
                 if h in hosts and h != "oregon.gov"]
     # a program that lets a fiscal sponsor or a government apply is not "501(c)(3) only"
     co = {r["id"]: r for r in local.load(state="CO")}
-    assert co["local-co-weld-cf-littler-youth-fund-spring-2027"]["requires_501c3"] is None
+    assert co["local-co-caring-for-colorado-pueblo-children-youth-families"]["requires_501c3"] is None
     assert {r["id"]: r["requires_501c3"] for r in local.load(state="MN")}["local-mn-mnhs-historical-cultural-heritage-small-grants"] is None
     assert {r["id"]: r["requires_501c3"] for r in local.load(state="OR")}["local-or-ocf-douglas-community-fund"] is True

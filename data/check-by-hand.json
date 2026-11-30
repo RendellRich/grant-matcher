@@ -174,5 +174,7 @@
     {"state": "WA", "county": null, "name": "Community Foundation for Southwest Washington", "url": "https://www.cfsww.org/", "why": "Held: its privacy statement names terms of use that it does not link. Only Ren can lift the hold."}
 ,
     {"state": "OH", "county": null, "name": "The Youngstown Foundation", "url": "https://www.youngstownfoundation.org/", "why": "Held: its privacy page says its content cannot be used without written permission. Only Ren can lift the hold."}
+,
+    {"state": "CO", "county": "Routt", "name": "Steamboat Springs Education Fund", "url": "https://steamboateducationfund.org/community-grant/", "why": "Check by hand: possible compromised site (its navigation carries a link to an unrelated pharmacy site). Not a terms hold; its Community Grant 2027, due January 27, 2027, is not entered."}
   ]
 }
