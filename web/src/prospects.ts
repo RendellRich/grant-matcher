@@ -3,13 +3,14 @@
 // to reach it. Every rule reads fields the records and the profile already have (no outside lookups, no model), so the
 // same record and profile always give the same lines. Where the return is thin the line says "likely" or "check".
 // It never changes the match scores: it is a second list beside them.
-import { type FitLine } from "./fit";
-import { BUDGET_BANDS, currentBand, keywordHits, money, NO_UNSOLICITED, SCHOLARSHIP, SCHOLARSHIP_SHARE, STATE_NAMES, asks501c3, type FoundationRec, type Profile } from "./score";
+import { applyContacts, phoneDigits } from "./contact";
+export { businessEmail, withoutContacts } from "./contact";
+import { budgetOf, type FitLine } from "./fit";
+import { keywordHits, money, NO_UNSOLICITED, SCHOLARSHIP, SCHOLARSHIP_SHARE, STATE_NAMES, asks501c3, type FoundationRec, type Profile } from "./score";
 
 const stateName = (code: string | undefined) => (code ? (STATE_NAMES as Record<string, string>)[code] ?? code : "");
 const plural = (n: number, noun: string) => `${n.toLocaleString("en-US")} ${noun}${n === 1 ? "" : "s"}`;
 const sized = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
-const budgetOf = (band: string) => BUDGET_BANDS[currentBand(band)] ?? 250_000;
 
 /** A foundation with fewer grants than this is too thin to describe a typical grant or what it funds. */
 export const MIN_GRANTS = 3;
@@ -30,12 +31,28 @@ export function hasOpenCall(r: Pick<FoundationRec, "_cycle">): boolean {
   return s === "open" || s === "deadline" || s === "apply";
 }
 
-/** Mostly scholarships paid to students: not a funder for an organization (same test as the scorer's). */
-export function scholarshipFund(r: Pick<FoundationRec, "sample_grants" | "top_purposes">): boolean {
+const FOR_PEOPLE = /scholarship|student|tuition|financial aid|social security|date of birth|\bgpa\b|transcript/i;
+const INDIVIDUALS = /individuals?/i;
+const NEGATED_INDIVIDUALS = /\b(?:no|not|never|nor|neither|cannot|can ?not|other than|excluding)\b[^.;]{0,60}\bindividuals?\b/gi;
+const NAMED_FUND = /scholarship|student|tuition/i;
+
+/** Whether text from a return is about grants to people: scholarships, students, tuition, or individuals ("does not make
+ *  grants to individuals" is the opposite, and doesn't count). */
+export function forPeople(text: string | undefined): boolean {
+  const t = String(text ?? "");
+  return FOR_PEOPLE.test(t) || INDIVIDUALS.test(t.replace(NEGATED_INDIVIDUALS, ""));
+}
+
+/** A scholarship fund pays students, so a nonprofit can't apply: mostly scholarships in its listed grants (the scorer's test),
+ *  "scholarship" or "student" in its name, or its how-to-apply or restrictions text about scholarships, students or individuals. */
+export function scholarshipFund(r: Pick<FoundationRec, "sample_grants" | "top_purposes"> & Partial<Pick<FoundationRec, "name" | "_name" | "apply" | "_apply">>): boolean {
   const samples = (r.sample_grants ?? []).filter((g) => g && typeof g === "object");
   const hits = samples.filter((g) => SCHOLARSHIP.test(g.purpose ?? "")).length;
   const topOnes = (r.top_purposes ?? []).slice(0, 10).filter((p) => SCHOLARSHIP.test(p)).length;
-  return (samples.length > 0 && hits / samples.length >= SCHOLARSHIP_SHARE) || topOnes >= 3;
+  if ((samples.length > 0 && hits / samples.length >= SCHOLARSHIP_SHARE) || topOnes >= 3) return true;
+  if (NAMED_FUND.test(`${r.name ?? ""} ${r._name ?? ""}`)) return true;
+  const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
+  return forPeople(`${a.materials ?? ""} ${a.restrictions ?? ""} ${a.deadlines ?? ""}`);
 }
 
 // ---------- giving history ----------
@@ -118,62 +135,26 @@ export interface Approach {
   rows: ApproachRow[];
 }
 
-const FREE_MAIL = new Set([
-  "gmail.com", "googlemail.com", "yahoo.com", "ymail.com", "aol.com", "hotmail.com", "outlook.com", "msn.com", "live.com",
-  "icloud.com", "me.com", "mac.com", "comcast.net", "att.net", "sbcglobal.net", "verizon.net", "bellsouth.net", "cox.net",
-  "earthlink.net", "protonmail.com", "optonline.net", "charter.net", "mail.com", "gmx.com", "juno.com", "roadrunner.com", "frontier.com",
-]);
-// An office mailbox, not a person's: "info@", "grants@", "foundation@". Anything else (a first name, initials) is left out.
-const ROLE_BOX = /^(info|contact|grants?|grantmaking|grants-?(admin|manager|team)|giving|apply|applications?|admin|administrator|office|foundation|inquir(y|ies)|programs?|support|hello|mail|communications|funding|requests?|trustees?)$/i;
-// Words that mark a bank, firm or office rather than a household. "C/O Bank of America" is a business address.
-const BUSINESS = /\b(?:p\.?\s?o\.?\s*box|box\s+\d+|suite|ste\.?\s*\d|floor|unit\s+\w+|bank|trust (?:co|company|dept|department|services)|llp|llc|associates|advis\w*|wealth|capital|partners|cpa|law (?:office|firm))\b|\bn\.a\.|& co\b|#\s*\d/i;
-const EMAIL_IN_TEXT = /(?:mailto:)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
-const PHONE_IN_TEXT = /\(?\b\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}\b/g;
-
-/** Free text from a return with email addresses and phone numbers taken out (they can be a person's). */
-export function withoutContacts(text: string | undefined): string {
-  return String(text ?? "").replace(EMAIL_IN_TEXT, "").replace(PHONE_IN_TEXT, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;])/g, "$1").trim();
-}
-
-/** An email address that is a business mailbox: an office role at a domain that isn't a free mail service. */
-export function businessEmail(email: string | undefined): string {
-  const e = String(email ?? "").trim().toLowerCase();
-  const m = e.match(/^([^@\s]+)@([^@\s]+\.[a-z]{2,})$/);
-  if (!m || FREE_MAIL.has(m[2]) || !ROLE_BOX.test(m[1])) return "";
-  return e;
-}
-
-function phoneText(v: string | undefined): string {
-  let d = String(v ?? "").replace(/\D/g, "");
-  if (d.length === 11 && d.startsWith("1")) d = d.slice(1);
-  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : "";
-}
-
 const MAX_WHAT = 280;
 
-/** How to reach the foundation, from its return, with business contacts only. A private foundation's contact name,
- *  personal email, and a street address that looks like a home are never shown; the website, an office mailbox, a
- *  PO box or suite, and what its return says to send are. */
+/** How to reach the foundation, from its return, with business contacts only (src/contact.ts). A contact name, a personal
+ *  email, a home address, a phone that goes with neither an office email nor a business address, and free text that names
+ *  a person or gives a street are never shown. The website, an office mailbox, a PO box, suite or firm address, and what its
+ *  return says to send are. When free text was left out, it says to check the website or write a letter. */
 export function approach(r: FoundationRec, siteHref: string): Approach {
-  const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
-  const org = (r.kind ?? "Private foundation") !== "Private foundation";
-  const email = businessEmail(a.email);
-  const addr = String(a.address ?? "").trim();
-  const addrOk = Boolean(addr) && (org || BUSINESS.test(`${addr} ${a.contact ?? ""}`));
-  const phone = phoneText(a.phone);
-  const phoneOk = Boolean(phone) && (org || addrOk || Boolean(email) || Boolean(siteHref));
+  const c = applyContacts(r, { materials: MAX_WHAT, deadlines: 160 });
   const rows: ApproachRow[] = [];
   if (siteHref) rows.push({ label: "Website", href: siteHref, linkText: siteHref.split("://")[1].replace(/\/$/, "").toLowerCase() });
-  if (email) rows.push({ label: "Email", href: `mailto:${email}`, linkText: email });
-  if (phoneOk) rows.push({ label: "Phone", text: phone });
-  if (addrOk) rows.push({ label: "Mail", text: addr });
-  const what = withoutContacts(a.materials).slice(0, MAX_WHAT);
-  if (what) rows.push({ label: "What its return says to send", text: what });
-  const when = withoutContacts(a.deadlines).slice(0, 160);
-  if (when) rows.push({ label: "Deadlines it lists", text: when });
-  const closed = r.preselected_only || NO_UNSOLICITED.test(a.restrictions ?? "") || r._cycle?.s === "closed";
+  if (c.email) rows.push({ label: "Email", href: `mailto:${c.email}`, linkText: c.email });
+  const d = phoneDigits(c.phone);
+  if (d) rows.push({ label: "Phone", text: `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` });
+  if (c.mail) rows.push({ label: "Mail", text: c.mail });
+  if (c.materials) rows.push({ label: "What its return says to send", text: c.materials });
+  if (c.deadlines) rows.push({ label: "Deadlines it lists", text: c.deadlines });
+  const closed = r.preselected_only || NO_UNSOLICITED.test(c.restrictions) || r._cycle?.s === "closed";
   const how = closed
     ? "Ask someone who knows the foundation for an introduction first; a short letter of inquiry may still be read"
+    : c.dropped ? "Check its website or write a letter of inquiry"
     : siteHref ? "Visit its website for how to apply, then send a short letter of inquiry if it doesn't say"
     : "Write a letter of inquiry";
   return { how, rows };
@@ -211,20 +192,23 @@ export function countyGivingRule(r: Pick<FoundationRec, "city" | "state" | "samp
     }
   }
   const past = Object.keys(r.hist?.pl ?? {}).filter((p) => mine.has(p));
-  if (count) return why(`Funded ${plural(count, "group")} in ${[...named].sort().join(", ")}, where you work`);
+  if (count) return why(`${count} of its listed grants went to ${[...named].sort().join(", ")}, where you work`);
   if (past.length) return why("Has funded groups in your area in past years");
   if (r.state === state && mine.has(String(r.city ?? "").toLowerCase())) return why(`Based in ${r._city_title ?? r.city}, one of your cities`);
   return check("None of its listed grants went to your cities; ask where it funds");
 }
 
-/** Past grant purposes against the profile's key words. */
-export function focusRule(r: Pick<FoundationRec, "top_purposes" | "sample_grants" | "_mission">, keywords: string[]): { rule: ProspectRule; hits: string[] } {
+/** Past grant purposes and listed grants against the profile's key words. A word found only in the foundation's mission text
+ *  is said to be from its mission, never as "past grants". `hits` are the words its grants mention. */
+export function focusRule(r: Pick<FoundationRec, "top_purposes" | "sample_grants" | "_mission">, keywords: string[]): { rule: ProspectRule; hits: string[]; missionHits: string[] } {
   const words = keywords.map((k) => k.trim()).filter(Boolean);
-  if (!words.length) return { rule: check("Add key words about your work to check whether its past grants match"), hits: [] };
-  const text = [...(r.top_purposes ?? []), ...(r.sample_grants ?? []).map((g) => g?.purpose ?? ""), r._mission ?? ""].join(" ");
-  const hits = keywordHits(words, text);
-  if (hits.length) return { rule: why(`Past grants mention ${hits.slice(0, 4).join(", ")}`), hits };
-  return { rule: check("Its past grants don't mention your key words; check what it funds"), hits: [] };
+  if (!words.length) return { rule: check("Add key words about your work to check whether its past grants match"), hits: [], missionHits: [] };
+  const grants = [...(r.top_purposes ?? []), ...(r.sample_grants ?? []).map((g) => g?.purpose ?? "")].join(" ");
+  const hits = keywordHits(words, grants);
+  if (hits.length) return { rule: why(`Past grants mention ${hits.slice(0, 4).join(", ")}`), hits, missionHits: [] };
+  const missionHits = keywordHits(words, r._mission ?? "");
+  if (missionHits.length) return { rule: why(`Its stated mission mentions ${missionHits.slice(0, 4).join(", ")}; check what it has funded`), hits: [], missionHits };
+  return { rule: check("Its past grants don't mention your key words; check what it funds"), hits: [], missionHits: [] };
 }
 
 /** A typical grant against the budget. Nothing listed is unknown, never a fit. */
@@ -236,13 +220,20 @@ export function sizeRule(median: number | null | undefined, band: string): Prosp
   return why(`Typical grant (${money(median)}) is likely a size you can ask for`);
 }
 
-/** Whether the return says it takes requests. "Only to preselected organizations" and "no unsolicited requests" mean no. */
+// Text that says a foundation picks its grantees, or gives to people, so a request from a nonprofit isn't what it is asking for.
+const PICKS_ITSELF = /selected by|chosen by|selected from|invitation|invited|officers|nominat/i;
+
+/** Whether the return says it takes requests. "Only to preselected organizations" and "no unsolicited requests" mean no.
+ *  A contact name alone says nothing, and text about students, individuals or the foundation's own picks isn't an invitation. */
 export function requestsRule(r: Pick<FoundationRec, "preselected_only" | "apply" | "_apply" | "_cycle">): { rule: ProspectRule; closed: boolean } {
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
   if (r.preselected_only) return { rule: check("Its return says it gives only to preselected organizations; get an introduction before you send a request"), closed: true };
   if (NO_UNSOLICITED.test(a.restrictions ?? "")) return { rule: check("Its return says it doesn't take unsolicited requests; get an introduction first"), closed: true };
   if (r._cycle?.s === "closed") return { rule: check("Its website says it isn't taking requests right now"), closed: true };
-  if (a.materials || a.contact) return { rule: why("Its return says how to apply, so it likely reads requests"), closed: false };
+  const all = `${a.materials ?? ""} ${a.restrictions ?? ""} ${a.deadlines ?? ""}`;
+  if (String(a.materials ?? "").trim().length >= 6 && !forPeople(all) && !PICKS_ITSELF.test(all) && !NO_UNSOLICITED.test(all)) {
+    return { rule: why("Its return says how to apply, so it likely reads requests"), closed: false };
+  }
   return { rule: check("Its return doesn't say whether it takes requests; check its website"), closed: false };
 }
 
@@ -294,8 +285,8 @@ export function prospectFor(r: FoundationRec, p: Pick<Profile, "keywords" | "bud
   const county = countyGivingRule(r, state, cities);
   if (county && "why" in county) points += 20;
   rules.push(county);
-  const { rule: focus, hits } = focusRule(r, p.keywords);
-  points += Math.min(30, hits.length * 10);
+  const { rule: focus, hits, missionHits } = focusRule(r, p.keywords);
+  points += Math.min(30, hits.length * 10) + (hits.length ? 0 : Math.min(10, missionHits.length * 5));
   rules.push(focus);
   const size = sizeRule(r.grant_median, p.budgetBand);
   const median = r.grant_median ?? 0;
@@ -318,6 +309,8 @@ export function prospectFor(r: FoundationRec, p: Pick<Profile, "keywords" | "bud
     if (!x) continue;
     if ("why" in x) lines.why.push(x.why.text); else lines.check.push(x.check.text);
   }
+  // Closed to requests is the first thing to read, ahead of every other check.
+  if (closed && asks && "check" in asks) lines.check = [asks.check.text, ...lines.check.filter((t) => t !== asks.check.text)];
   const placeOk = share >= 0.5 || (county !== null && "why" in county);
   const facts = givingFacts(r);
   return {

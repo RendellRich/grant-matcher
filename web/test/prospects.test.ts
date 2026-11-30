@@ -37,7 +37,7 @@ describe("state giving", () => {
 
 describe("county giving", () => {
   it("matches: a listed grant in your cities, or its base", () => {
-    expect(text(countyGivingRule(rec(), "OH", ["columbus"]))).toEqual({ why: "Funded 1 group in COLUMBUS, where you work" });
+    expect(text(countyGivingRule(rec(), "OH", ["columbus"]))).toEqual({ why: "1 of its listed grants went to COLUMBUS, where you work" });
     expect(text(countyGivingRule(rec({ sample_grants: [] }), "OH", ["Columbus"]))).toEqual({ why: "Based in COLUMBUS, one of your cities" });
     expect(text(countyGivingRule(rec({ sample_grants: [], city: "X", hist: { y: [2024, 2025], n: [3, 4], pl: { columbus: 2024 } } }), "OH", ["columbus"])))
       .toEqual({ why: "Has funded groups in your area in past years" });
@@ -207,14 +207,14 @@ describe("how to approach", () => {
     expect(JSON.stringify(approach(rec({ apply }), ""))).not.toMatch(/jane|donor|elm st|5551234567/i);
   });
   it("shows a business mailbox, a PO box or suite, and a phone that goes with them", () => {
-    const a = approach(rec({ apply: { ...apply, email: "Grants@AcmeFoundation.org", address: "PO BOX 12 DAYTON OH 45402" } }), "");
+    const a = approach(rec({ apply: { ...apply, contact: "ACME FOUNDATION OFFICE", email: "Grants@AcmeFoundation.org", address: "PO BOX 12 DAYTON OH 45402" } }), "");
     expect(a.rows.map((r) => r.label)).toEqual(["Email", "Phone", "Mail", "What its return says to send", "Deadlines it lists"]);
     expect(a.rows[0]).toMatchObject({ href: "mailto:grants@acmefoundation.org" });
     expect(a.rows[1].text).toBe("(555) 123-4567");
     expect(approach(rec({ apply: { ...apply, contact: "BANK OF AMERICA NA", address: "100 MAIN ST DAYTON OH" } }), "").rows.map((r) => r.label)).toContain("Mail");
   });
   it("shows a community foundation's office address and phone", () => {
-    const a = approach(rec({ kind: "Community foundation", apply }), "");
+    const a = approach(rec({ kind: "Community foundation", apply: { ...apply, contact: "GRANTS OFFICE" } }), "");
     expect(a.rows.map((r) => r.label)).toEqual(["Phone", "Mail", "What its return says to send", "Deadlines it lists"]);
     expect(a.rows.some((r) => r.label === "Email")).toBe(false); // a personal mailbox is never shown, whoever it is for
   });

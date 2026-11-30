@@ -1,9 +1,10 @@
 // How many "Funders to approach" each state has, for a profile with no key words or cities (so only the rules that
 // don't depend on a profile apply: src/prospects.ts prospectFor). Reads the per-state files of the foundation refresh
-// (foundations-XX.json.gz and community-XX.json.gz, from the data-latest release), and writes nothing.
+// (foundations-XX.json.gz and community-XX.json.gz from the data-latest release, or tidied .json copies), and writes nothing.
+// It applies no website-call (_cycle) or company-place (_corp) exclusions, which the site adds when it loads a state.
 //
 //   node count-prospects.js <dir with the *.json.gz files> [--json]
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { prospectFor } from "../src/prospects";
@@ -13,15 +14,17 @@ const dir = process.argv[2];
 if (!dir) { console.error("usage: count-prospects <dir>"); process.exit(1); }
 const profile = { keywords: [], budgetBand: "$50k to $250k", has501c3: "Yes" as const, fiscalSponsor: false, today: new Date(), state: "" };
 
-const states = new Set(readdirSync(dir).map((f) => f.match(/^(?:foundations|community)-([A-Z]{2})\.json\.gz$/)?.[1]).filter(Boolean) as string[]);
+const states = new Set(readdirSync(dir).map((f) => f.match(/^(?:foundations|community)-([A-Z]{2})\.json(?:\.gz)?$/)?.[1]).filter(Boolean) as string[]);
 const rows: { state: string; records: number; prospects: number; open: number; closed: number; website: number; bytes: number }[] = [];
 for (const st of [...states].sort()) {
   const byEin = new Map<string, FoundationRec>();
   let bytes = 0;
   for (const prefix of ["foundations", "community"]) {
-    const file = join(dir, `${prefix}-${st}.json.gz`);
+    const gz = existsSync(join(dir, `${prefix}-${st}.json.gz`));
+    const file = join(dir, `${prefix}-${st}.json${gz ? ".gz" : ""}`);
     try { bytes += statSync(file).size; } catch { continue; }
-    for (const r of JSON.parse(gunzipSync(readFileSync(file)).toString("utf8")).foundations as FoundationRec[]) {
+    const raw = readFileSync(file);
+    for (const r of JSON.parse((gz ? gunzipSync(raw) : raw).toString("utf8")).foundations as FoundationRec[]) {
       r.kind = r.kind || (prefix === "foundations" ? "Private foundation" : r.kind);
       byEin.set(String(r.ein), r);
     }

@@ -1,4 +1,5 @@
 // Turns scored records from each source into one shape the result list draws.
+import { applyContacts } from "./contact";
 import {
   asks501c3, fmtDate, money, type CompanyGiving, type FederalExtra, type GivingHistory, type FederalRec, type FloridaRec, type FoundationOut, type Scored, type Stamps, type Tier, type WebsiteCycle,
 } from "./score";
@@ -253,15 +254,16 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
   const rows: DetailRow[] = [...company.rows];
   const add = (label: string, text?: string) => { if (text) rows.push({ label, text }); };
   add("Mission", r._mission);
-  add("Contact", a.contact);
-  const ph = phone(a.phone ?? "");
+  // Business contact only (src/contact.ts): no contact name (it is often a person's, or a bank with a person's name), an office email, a business address, and free
+  // text that names no person and gives no street. A person's name, email, home address and phone are never shown.
+  const c = applyContacts(r);
+  const ph = phone(c.phone);
   if (ph) rows.push(ph);
-  if (a.email) rows.push(a.email.includes("@") && !a.email.includes(" ")
-    ? { label: "Email", linkText: a.email, href: `mailto:${a.email}` } : { label: "Email", text: a.email });
-  add("Address", a.address);
-  add("What to send", a.materials);
-  add("Deadlines", a.deadlines);
-  add("Restrictions", a.restrictions);
+  if (c.email) rows.push({ label: "Email", linkText: c.email, href: `mailto:${c.email}` });
+  add("Address", c.mail);
+  add("What to send", c.materials);
+  add("Deadlines", c.deadlines);
+  add("Restrictions", c.restrictions);
   if (site) rows.push({ label: "Website", href: site, linkText: site.split("://")[1].replace(/\/$/, "").toLowerCase() });
   rows.push(...web.rows);
   if (past.row) rows.push(past.row);
