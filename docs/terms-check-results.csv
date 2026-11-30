@@ -1998,7 +1998,7 @@ equinix.com,UNREAD,site said no
 equitable.com,UNREAD,program could not read
 equitableonline.com,FAIL-BAR,terms bar
 erathfamilyfoundation.org,PASS-NONE,
-erbff.org,FAIL-BAR,terms bar
+erbff.org,PASS-NONCOMMERCIAL,
 erbrickcharitiesinc.org,PASS-NONE,
 erickson-foundation.org,PASS-NONE,
 ericsfoundation.org,TRANSPORT,
@@ -4143,7 +4143,7 @@ maxwell.org,FAIL-BAR,terms bar
 maxwellconservationtrust.com,TRANSPORT,
 mayberg.org,PASS-NONE,
 maydayfund.org,UNREAD,program could not read
-mayersonfoundation.org,FAIL-BAR,terms bar
+mayersonfoundation.org,PASS-NONCOMMERCIAL,
 maynardfdn.com,PASS-NONE,
 mayorsfundla.org,UNREAD,program could not read
 maysfamilyfoundation.com,FAIL-BAR,terms bar
@@ -4417,7 +4417,7 @@ morasanmiguel.coop,PASS-NONE,
 moreheadcain.org,UNREAD,program could not read
 morganbloedornfoundation.org,PASS-NONE,
 morganclinefoundation.org,TRANSPORT,
-morganfamilyfdn.org,FAIL-BAR,terms bar
+morganfamilyfdn.org,PASS-NONCOMMERCIAL,
 morganhillkiwanis.org,PASS-NONE,
 moriahfund.org,TRANSPORT,
 morley-murphycompany.com,UNREAD,site error
