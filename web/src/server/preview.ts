@@ -50,7 +50,7 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
       lists.fdn = good(scoreFoundations(recs, p, f.state, cities, simFor(src.fdn.vecs, vector), false))
         .map((s) => foundationEntry(s, f.state, hasKw, cities, p));
     } else if (k === "fl" && src.fl) {
-      lists.fl = good(scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)).map((s) => floridaEntry(s, hasKw, p));
+      lists.fl = good(scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)).map((s) => floridaEntry(s, hasKw, p, cities));
     }
   }
   const counts: Partial<Record<SourceKey, Counts>> = {};
