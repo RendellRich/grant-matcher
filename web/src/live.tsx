@@ -270,12 +270,24 @@ export function CountyMap(p: {
   };
   const shown = hot || p.picked;
   const step = (c: string) => stepFor(p.counts.get(c) ?? 0, max);
+  // Each county's middle, for arrow keys that move on the map: the nearest county in the arrow's direction.
+  const centres = useMemo(() => {
+    const out: Record<string, [number, number]> = {};
+    for (const [name, d] of Object.entries(p.shape.c)) {
+      const nums = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        x0 = Math.min(x0, nums[i]); x1 = Math.max(x1, nums[i]); y0 = Math.min(y0, nums[i + 1]); y1 = Math.max(y1, nums[i + 1]);
+      }
+      out[name] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    }
+    return out;
+  }, [p.shape]);
   function key(ev: KeyboardEvent, c: string) {
-    const i = names.indexOf(c);
-    const to = ev.key === "ArrowRight" || ev.key === "ArrowDown" ? names[(i + 1) % names.length]
-      : ev.key === "ArrowLeft" || ev.key === "ArrowUp" ? names[(i - 1 + names.length) % names.length]
-      : ev.key === "Home" ? names[0] : ev.key === "End" ? names[names.length - 1] : "";
-    if (to) { ev.preventDefault(); setCursor(to); refs.current[to]?.focus(); return; }
+    const dir = ({ ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] } as Record<string, [number, number]>)[ev.key];
+    const to = dir ? nearest(c, dir, centres) : ev.key === "Home" ? names[0] : ev.key === "End" ? names[names.length - 1] : "";
+    if (dir || to) ev.preventDefault(); // at the map's edge an arrow does nothing, rather than scroll the page
+    if (to) { setCursor(to); refs.current[to]?.focus(); return; }
     if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); p.onPick(c); }
   }
   const legend = bands(max);
@@ -308,7 +320,7 @@ export function CountyMap(p: {
       ) : (
         <div class="cmap-body">
           <div class="cmap-frame">
-            <svg viewBox={`0 0 ${p.shape.w} ${p.shape.h}`} class="cmap-svg" role="group" aria-label={`Map of ${p.stateName} by ${p.word}. Use the arrow keys to move between ${p.word === "parish" ? "parishes" : p.word === "county" ? "counties" : `${p.word}s`}, Enter to show only the funders that gave there.`}
+            <svg viewBox={`0 0 ${p.shape.w} ${p.shape.h}`} class="cmap-svg" role="group" aria-label={`Map of ${p.stateName} by ${p.word}. Use the arrow keys to move to the next ${p.word} in that direction, Enter to show only the funders that gave there. Show as a list gives the same numbers.`}
                  onMouseLeave={() => setHot("")}>
               <defs>
                 <pattern id="cmap-none" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -340,6 +352,22 @@ export function CountyMap(p: {
       )}
     </section>
   );
+}
+
+/** The nearest county whose middle lies in the arrow's direction (within 60 degrees of it), the closest first and
+ *  straighter ahead breaking near ties. Null at the edge of the map, so focus stays put. */
+export function nearest(from: string, [dx, dy]: [number, number], centres: Record<string, [number, number]>): string {
+  const [x, y] = centres[from] ?? [0, 0];
+  let best = "", score = Infinity;
+  for (const [name, [cx, cy]] of Object.entries(centres)) {
+    if (name === from) continue;
+    const ahead = (cx - x) * dx + (cy - y) * dy;
+    const side = Math.abs((cx - x) * dy - (cy - y) * dx);
+    if (ahead <= 0 || side > ahead * 1.75) continue;
+    const s = ahead + side * 2;
+    if (s < score) { score = s; best = name; }
+  }
+  return best;
 }
 
 /** The profile's counties: those named, or holding a named city. */

@@ -793,7 +793,7 @@ export function App() {
                   </ul>
                 </div>
               ) : null}
-              <p class="ask-note">Nothing you type is saved on our server. <button type="button" class="band-btn" onClick={() => setShowForm(true)}>Use the full profile form</button></p>
+              <p class="ask-note">Your profile goes to our search server to rank grants and isn't saved there. <button type="button" class="band-btn" onClick={() => setShowForm(true)}>Use the full profile form</button></p>
             </form>
           ) : (
             <>
@@ -980,11 +980,11 @@ export function App() {
           <strong>{p.toLocaleString("en-US")}</strong> possible {NOUN[k][1]}{on ? " with your filters" : ""}</h2>
         <p class="quiet">{caption}</p>
         <div class="key">
-          <span class="key-scale" aria-hidden="true">
+          <span class="key-scale" aria-hidden="true" title="The score rule: marks at 60 (strong) and 35 (possible)">
             <span class="ledger-rule"><span class="tick t35" /><span class="tick t60" /></span>
-            <span class="key-labels"><span class="l60">60</span><span class="l35">35</span></span>
+            <span class="key-labels"><span class="l60">60 strong</span><span class="l35">35 possible</span></span>
           </span>
-          <span>The figure in the margin is the score. Strong is 60 or more out of 100; possible is 35 to 59.</span>
+          <span><strong>How to read the score:</strong> the figure in each entry's margin is its score out of 100, with the rule beside it. Strong is 60 or more; possible is 35 to 59.</span>
         </div>
       </div>
     );
@@ -1168,7 +1168,7 @@ export function App() {
           ) : null}
           {chips.filter(([, , , show]) => show).map(([key, label, c]) => (
             <span class={fold(n[key])} key={key}>
-              <Chip id={id(`c-${key}`)} on={Boolean(n[key])} label={label} count={waiting ? null : c} onToggle={(v) => setN(k, { [key]: v })} />
+              <Chip id={id(`c-${key}`)} on={Boolean(n[key])} label={label} count={waiting || c === pool.length ? null : c} onToggle={(v) => setN(k, { [key]: v })} />
             </span>
           ))}
         </div>
