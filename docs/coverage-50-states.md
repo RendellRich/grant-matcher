@@ -12,7 +12,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 |---|---|---|---|---|
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
 | Alaska | present: 3 by hand | present: programs 1; counties 1 | present: foundations 2; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
-| Arizona | present: 2 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 2 |
+| Arizona | present: 1 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 2 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91; programs by hand 2 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | present: 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243; other programs by hand 2 |
@@ -40,7 +40,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Nebraska | present: 1 by hand | missing | present: foundations 25 | present: HUD-funded governments 4; public foundations and United Ways 23; private foundations 175 |
 | Nevada | present: 1 by hand | present: programs 1; counties 1 | present: foundations 4 | present: HUD-funded governments 7; public foundations and United Ways 9; private foundations 72 |
 | New Hampshire | present: 2 by hand | missing | present: foundations 3 | present: HUD-funded governments 5; public foundations and United Ways 6; private foundations 134 |
-| New Jersey | present: 31 listed (New Jersey), 1 by hand | present: programs 1; counties 1 | present: foundations 6; programs by hand 3 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339; other programs by hand 1 |
+| New Jersey | present: 31 listed (New Jersey), 1 by hand | present: programs 1; counties 1 | present: foundations 6; programs by hand 2 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339; other programs by hand 2 |
 | New Mexico | present: 1 by hand | missing | present: foundations 8; programs by hand 1 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43; programs by hand 4 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
 | North Carolina | present: 2 by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
@@ -343,7 +343,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 All 51 hold at least one statewide grant program.
 
-Counted as present but partial, not a statewide list (42): Alabama (1 by hand), Alaska (3 by hand), Arizona (2 by hand), Arkansas (1 agency), Colorado (1 by hand), Connecticut (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), New Hampshire (2 by hand), New Mexico (1 by hand), North Carolina (2 by hand), North Dakota (1 by hand), Oklahoma (1 by hand), Oregon (1 by hand), Pennsylvania (1 by hand), Rhode Island (3 by hand), South Carolina (1 by hand), South Dakota (1 by hand), Tennessee (1 by hand), Texas (1 by hand), Utah (1 by hand), Vermont (2 by hand), Virginia (1 by hand), Washington (1 by hand), Wisconsin (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (42): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Connecticut (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), New Hampshire (2 by hand), New Mexico (1 by hand), North Carolina (2 by hand), North Dakota (1 by hand), Oklahoma (1 by hand), Oregon (1 by hand), Pennsylvania (1 by hand), Rhode Island (3 by hand), South Carolina (1 by hand), South Dakota (1 by hand), Tennessee (1 by hand), Texas (1 by hand), Utah (1 by hand), Vermont (2 by hand), Virginia (1 by hand), Washington (1 by hand), Wisconsin (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -364,7 +364,7 @@ Counted as present but partial, not a statewide list (42): Alabama (1 by hand), 
 
 Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a browser; nothing here comes from them.
 
-The terms-only check of foundation websites holds 3,534 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
+The terms-only check of foundation websites holds 3,537 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
 
 - Alabama, statewide or regional: [Alabama Department of Economic and Community Affairs](https://adeca.alabama.gov/). Its robots.txt disallows ClaudeBot.
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.

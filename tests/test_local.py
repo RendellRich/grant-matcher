@@ -378,7 +378,7 @@ def test_the_match_and_tax_status_rules_found_in_the_guidelines():
     }
     required = sorted(i for i, r in records.items() if r.get("level") not in (None, "State") and r["requires_501c3"] is True)
     assert required == ["local-az-maricopa-cdbg-py27", "local-az-maricopa-esg-cdbg-ps-py27",
-                        "local-az-oneaz-community-impact-grant-2027", "local-az-thunderbirds-charities-spring-2027",
+                        "local-az-thunderbirds-charities-spring-2027",
                         "local-il-cook-cdbg-2026", "local-il-cook-esg-2026", "local-tx-san-antonio-arts-operational-fy27"]
     sb = records["local-ca-sbc-cdbg-py2027"]
     assert len(sb["places"]) == 14 and "surrounding communities" in sb["source_note"]
@@ -687,7 +687,7 @@ def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("AK", "AZ", "CO", "HI", "ID")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 7, "CO": 3, "HI": 1, "ID": 2}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 6, "CO": 3, "HI": 1, "ID": 2}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -857,9 +857,9 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
 
     from grantmatch import cycles
 
-    added = {"MI": 4, "NJ": 3, "VA": 3, "WA": 4, "AZ": 2, "MA": 4, "TN": 1, "IN": 2}
-    total = {"MI": 11, "NJ": 6, "VA": 9, "WA": 8, "AZ": 7, "MA": 15, "TN": 6, "IN": 3}
-    assert sum(added.values()) == 23
+    added = {"MI": 4, "NJ": 3, "VA": 3, "WA": 4, "AZ": 1, "MA": 4, "TN": 1, "IN": 2}
+    total = {"MI": 11, "NJ": 6, "VA": 9, "WA": 8, "AZ": 6, "MA": 15, "TN": 6, "IN": 3}
+    assert sum(added.values()) == 22
     hosts = set()
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
@@ -890,10 +890,25 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
     assert {h for h in by["added"]} == hosts
     for host in by["held, awaiting Ren"]:
         assert cycles.blocked_by_terms(f"https://www.{host}/"), host  # still held, and never read
-    assert not [h for h in by["skipped"] + by["held, awaiting Ren"] if h in hosts]
+    # a host skipped for its terms is held in code, so no scan or watcher can read it; the rest were skipped for robots
+    # or an unreadable robots.txt, or sit under a held host
+    for host in by["skipped, held awaiting Ren"]:
+        assert cycles.blocked_by_terms(f"https://www.{host}/") and host in cycles.HELD_HOSTS, host
+    assert {"oneazcu.com", "phoenix.gov", "unitedwaysem.org"} == set(by["skipped, held awaiting Ren"])
+    for host in by["skipped"]:
+        assert host in {"cfgc.org", "gilbertaz.gov", "tn.gov", "bainbridgecommunityfoundation.org", "cfgreaterftwayne.org",
+                        "submittable.com"}, host
+    assert cycles.blocked_by_terms("https://www.submittable.com/")
+    assert not [h for h in by["skipped"] + by["skipped, held awaiting Ren"] + by["held, awaiting Ren"] if h in hosts]
+    assert not [e for e in json.loads(local.file_for("AZ").read_text(encoding="utf-8"))["programs"]
+                if "oneazcu.com" in e["url"]]
     # a Massachusetts, Washington and Tennessee call that is rolling or open-ended still names its dates
     ma = {r["id"]: r for r in local.load(state="MA")}
     assert ma["local-ma-boston-age-strong-rolling-grants"]["closes"] == "2027-03-23"
+    assert "January 26, 2027" in ma["local-ma-boston-age-strong-rolling-grants"]["deadlines"]
+    # a program that lets a fiscal sponsor or a government apply is not "501(c)(3) only"
+    assert ma["local-ma-cambridgecf-community-fund"]["requires_501c3"] is None
+    assert {r["id"]: r["requires_501c3"] for r in local.load(state="MI")}["local-mi-bcuw-community-impact-fund-2027-28"] is None
     assert {r["id"] for r in local.load(state="NJ") if r["rolling"]} == {"local-nj-cfnj-quinns-corner-fund",
                                                                          "local-nj-cfnj-pi-chubb-field-trip-nj"}
 

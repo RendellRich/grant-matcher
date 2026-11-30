@@ -1,7 +1,8 @@
 host,path,decision,reason,quoted_clause
 loudoun.gov,/nonprofitgrants,added,"VA: Human Services Nonprofit Competitive Grant Program FY 2028, closes 2027-01-22; Crawl-delay 10 s kept",Privacy page read first: no bar on automated or other use; no bar found; robots.txt and every linked policy read first
+loudoun.gov,/m/NewsFlash/Home/Detail/10985,added,"VA: county news release used for the award tracks (standard $5,001 to $135,000, mini-grant $5,000 or less) and the January 22, 2027 deadline",Privacy page read first; robots.txt allows the page
 npcf.org,/grants,added,VA: Community Assistance Grant (closes 2027-02-12) and Stronger Communities Grants (rolling),terms-check-results PASS-NONE; robots.txt allows the page
-oneazcu.com,/community/apply/,added,"AZ: 2027 Community Impact Grant, 2027-02-01 to 2027-02-12","privacy policy read first (a credit union financial privacy notice, no bar on use of the site); robots.txt allows the page"
+oneazcu.com,/about/resources/disclosures/,"skipped, held awaiting Ren","AZ: 2027 Community Impact Grant dropped. The grant page footer names the Website Terms of Use, which were not read before the entry was made; they allow non-commercial viewing only and no other use. Now in data/held-hosts.json","We grant you a nonexclusive, revocable license to view and save or print information on the site for non-commercial purposes only. No other use, including creation of derivative works, is permitted."
 thunderbirdscharities.org,/apply-for-a-grant/,added,"AZ: spring 2027 cycle, closes 2027-03-01; Crawl-delay 10 s kept",terms-check-results PASS-NONE; robots.txt allows the page
 cambridgecf.org,/community-fund/,added,"MA: Community Fund, closes 2027-01-20 (www and apex share one clock)",terms-check-results PASS-NONE
 cfncm.org,/nonprofits/grant-opportunities/,added,"MA: Environmental Preservation and Animal Welfare (2027-02-22 to 2027-03-12), Organizational Development (2027-04-26 to 2027-05-04)",terms-check-results PASS-NONE
@@ -16,6 +17,9 @@ manisteefoundation.org,/grant-opportunities/,added,"MI: grant program; 2027 cycl
 cfwabash.org,/Grant-Opportunities,added,"IN: Good Deeds Grants, spring cycle January 2 to February 15 (year not on the page)",terms-check-results PASS-NONE
 pccf.gives,/nonprofits/,added,"IN: Porter County Community Fund, 2027-01-02 to 2027-02-15",terms-check-results PASS-NONE
 chattanoogawomensfund.org,/2026-grant,added,"TN: Women's Fund annual grant, 2027-04-30 to 2027-06-18; the page lists no eligibility rules (entry says so)",terms-check-results PASS-NONE
+thunderbirdscharities.org,/apply-for-a-grant/mission-and-eligibility/,added,"AZ: second page of the same entry (service area, three-year rule)",terms-check-results PASS-NONE
+cfncm.org,"/nonprofits/grant-program-schedule, /nonprofits/grant-faqs, /about/our-region",added,"MA: pages that give the 2026-27 dates, who may apply and the region",terms-check-results PASS-NONE
+whatcomcf.org,/apply-for-a-grant/grant-guidelines/,added,"WA: who may apply, for the three Whatcom entries",terms-check-results PASS-NONE
 troycf.org,/grants,"read, not added","MI: deadlines 2027-03-31 and 2027-10-15 found, but the page says nothing about who may apply (guidelines were a PDF, not opened)",no bar found; robots.txt and every linked policy read first
 gratiotfoundation.org,/grants/,"read, not added","MI: next competitive deadline 2027-02-01, but who may apply is not stated for the competitive grants (only the youth grants say nonprofit)",no bar found; robots.txt and every linked policy read first
 cicf.org,/grants/,"read, not added","IN: every listed grant is closed or by invitation, or its status label is unclear (Climate and Democracy Catalyst Fund)",terms-check-results PASS-NONE
@@ -29,14 +33,14 @@ cottonwoodaz.gov,/,"read, not added",AZ: FY27 Community Impact Grant closed 2026
 uwocoee.org,/,"read, not added",TN: home page has no readable links (script only); nothing to read,"no terms, privacy or use policy linked on the home page; robots.txt allows the page"
 healingtrust.org ccfmemphis.com sfftn.org unitedwayhamblen.org unitedwaygc.org tcfn.org,/,"read, not added",TN: discovery scan read the home page and one grants page; no open call or no date found,terms-check-results PASS-NONE
 "about 60 further PASS-NONE or PASS hosts in MI, IN, VA, WA, AZ, MA, NJ",/,"read, not added",discovery scan (cycles.check: home page plus one grants page) found no open call with a date,terms-check-results PASS-NONE or PASS
-phoenix.gov,/administration/departments/communications/copyright.html,"skipped, held awaiting Ren","AZ: its copyright page limits use to personal, non-commercial purposes, the same kind of wording as the personal or non-commercial holds; no grant page was read","you may only view or download materials from this Site for your own personal, non-commercial and not-for-profit purposes"
-unitedwaysem.org,/terms-of-use/,skipped,MI: terms ban automated access and copying; no grant page was read,"Use, or allow anyone else to use, any robot, spider, or other such programmatic or automatic device"
+phoenix.gov,/administration/departments/communications/copyright.html,"skipped, held awaiting Ren","AZ: its copyright page limits use to personal, non-commercial purposes, the same kind of wording as the personal or non-commercial holds; no grant page was read. Now in data/held-hosts.json. Log note: a council-meetings page was read at 03:24:31, before the copyright page at 03:24:34, because the policy-link pick took it for a policy","you may only view or download materials from this Site for your own personal, non-commercial and not-for-profit purposes"
+unitedwaysem.org,/terms-of-use/,"skipped, held awaiting Ren",MI: terms ban automated access and copying and limit use to personal use; no grant page was read. Now in data/held-hosts.json,"Use, or allow anyone else to use, any robot, spider, or other such programmatic or automatic device"
 cfgc.org,/legal/privacy-policy,skipped,"TN: the terms and privacy pages are disallowed by robots.txt, so no terms could be read; its call dates are 2026 anyway",robots.txt asks automated visitors to stay out
 gilbertaz.gov,/,skipped,AZ: robots.txt could not be read,robots.txt could not be read
 tn.gov,/,skipped,TN: robots.txt could not be read,robots.txt could not be read
 bainbridgecommunityfoundation.org,/,skipped,WA: robots.txt could not be read,robots.txt could not be read
 cfgreaterftwayne.org,/,skipped,IN: robots.txt could not be read,robots.txt could not be read
-submittable.com (Impact100 Nashville),/,skipped,TN: application site is the held submittable.com; not asked,held host
+submittable.com,/,skipped,"TN: Impact100 Nashville applies through submittable.com, a held host; not asked",held host
 cfsem.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its site wording limits linking to the site; only Ren can lift the hold
 berriencommunity.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: the program stopped at a sentence that a hand reading finds is not a bar; only Ren can lift the hold
 saginawfoundation.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its site wording asks that permission be sought before publishing or using its content; only Ren can lift the hold
