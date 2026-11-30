@@ -251,23 +251,29 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
   why.status.push(...past.lines);
   if (web.caution) why.cautions.push(web.caution);
   const site = siteHref(r._site ?? "");
-  const rows: DetailRow[] = [...company.rows];
-  const add = (label: string, text?: string) => { if (text) rows.push({ label, text }); };
-  add("Mission", r._mission);
-  // Business contact only (src/contact.ts): no contact name (it is often a person's, or a bank with a person's name), an office email, a business address, and free
-  // text that names no person and gives no street. A person's name, email, home address and phone are never shown.
-  const c = applyContacts(r);
-  const ph = phone(c.phone);
-  if (ph) rows.push(ph);
-  if (c.email) rows.push({ label: "Email", linkText: c.email, href: `mailto:${c.email}` });
-  add("Address", c.mail);
-  add("What to send", c.materials);
-  add("Deadlines", c.deadlines);
-  add("Restrictions", c.restrictions);
-  if (site) rows.push({ label: "Website", href: site, linkText: site.split("://")[1].replace(/\/$/, "").toLowerCase() });
-  rows.push(...web.rows);
-  if (past.row) rows.push(past.row);
-  if (safeUrl(r.url)) rows.push({ label: "Tax filings", href: r.url, linkText: "ProPublica Nonprofit Explorer" });
+  // The rows (and the contact scrub in them) are built when a card first reads them, not for every foundation that is ranked:
+  // ranking, counting and the preview path never read them.
+  const buildRows = (): DetailRow[] => {
+    const rows: DetailRow[] = [...company.rows];
+    const add = (label: string, text?: string) => { if (text) rows.push({ label, text }); };
+    add("Mission", r._mission);
+    // Business contact only (src/contact.ts): no contact name (it is often a person's, or a bank with a person's name), an office email, a business address, and free
+    // text that names no person and gives no street. A person's name, email, home address and phone are never shown.
+    const c = applyContacts(r);
+    const ph = phone(c.phone);
+    if (ph) rows.push(ph);
+    if (c.email) rows.push({ label: "Email", linkText: c.email, href: `mailto:${c.email}` });
+    add("Address", c.mail);
+    add("What to send", c.materials);
+    add("Deadlines", c.deadlines);
+    add("Restrictions", c.restrictions);
+    if (site) rows.push({ label: "Website", href: site, linkText: site.split("://")[1].replace(/\/$/, "").toLowerCase() });
+    rows.push(...web.rows);
+    if (past.row) rows.push(past.row);
+    if (safeUrl(r.url)) rows.push({ label: "Tax filings", href: r.url, linkText: "ProPublica Nonprofit Explorer" });
+    return rows;
+  };
+  let built: DetailRow[] | undefined;
   const grants = (r.sample_grants || []).filter((g) => g && typeof g === "object").slice(0, 8);
   const local = grants.filter((g) => g.state === state).length;
   return {
@@ -276,7 +282,8 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
     facts: [r._corp ? `Company foundation (${r._corp.company})` : r.kind ?? "Private foundation", `${r._city || r.city}, ${r.state}`,
       `${plural(r.grant_count ?? 0, "grant")}, ${money(r.grants_total)} total`, `tax year ${r.tax_year}`],
     side: company.side ?? `Typical ${money(r.grant_median)}`, sideQuiet: true,
-    score: s.score, tier: s.tier, ...why, rows,
+    score: s.score, tier: s.tier, ...why,
+    get rows() { return (built ??= buildRows()); },
     noApplyInfo: !(a.contact || a.materials || a.deadlines),
     grants: grants.map((g) => ({
       to: g._to || g.to, place: `${g._city || g.city}, ${g.state}`,

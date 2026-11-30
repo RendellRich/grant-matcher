@@ -58,6 +58,13 @@ const NOT_NAME = new Set(["us", "the", "our", "a", "an", "any", "this", "that", 
   "organizations", "please", "above", "below", "attached", "information", "info", "details", "email", "mail", "phone", "telephone", "address", "president", "director",
   "executive", "administrator", "committee", "officer", "officers", "secretary", "treasurer", "manager", "staff", "bank", "company", "trust", "department", "dept",
   "person", "name", "names", "above", "instructions", "schedule", "listed", "line", "lines", "box", "number", "telephone", "e-mail", "before", "after", "annually", "when", "who", "what", "how", "nothing", "anyone", "everyone", "him", "her", "questions", "dates", "date", "deadlines", "representative", "contribution", "contributions", "donor", "donors", "fund", "funds", "foundation's", "regarding", "about", "concerning", "prior", "if", "is", "are", "be", "should", "must", "may", "can", "will", "would", "upon", "regular", "paper", "written", "writing", "mail", "online", "internet", "program", "programs", "charities", "charity", "nonprofits", "non-profit", "nonprofit", "qualified", "eligible", "interested", "public", "local", "tax-exempt", "exempt", "individuals", "groups", "agencies", "churches", "schools", "panel", "member", "members", "applicant", "applicants", "guidelines", "instructions", "page", "pages", "section"]);
+// A contact's surname as a whole-word pattern, built once per name.
+const surnames = new Map<string, RegExp>();
+const surnameRe = (w: string) => {
+  let re = surnames.get(w);
+  if (!re) surnames.set(w, (re = new RegExp(`\\b${w.replace(/[^a-z]/g, "")}\\b`)));
+  return re;
+};
 const TITLE_WORD = /^(?:mr|mrs|ms|miss|dr)\.?$/i;
 
 /** True when free text from a return names a person or gives a street address: a street address, a state and ZIP, a capitalised
@@ -86,7 +93,7 @@ export function namesAPerson(text: string | undefined, contact?: string): boolea
     const parts = String(contact).split(",")[0].toLowerCase().split(/[^a-z'-]+/).filter((w) => w.length >= 3 && w !== "and" && w !== "the");
     if (parts.filter((w) => lower.includes(w)).length >= Math.min(2, parts.length) && parts.length >= 1) return true;
     const surname = parts[parts.length - 1];
-    if (surname && !NOT_NAME.has(surname) && new RegExp(`\\b${surname.replace(/[^a-z]/g, "")}\\b`).test(lower)) return true;
+    if (surname && !NOT_NAME.has(surname) && surnameRe(surname).test(lower)) return true;
   }
   return false;
 }
@@ -141,7 +148,7 @@ export interface ApplyContacts {
 
 /** What a card may show from a foundation's how-to-apply section. A community, public or federated foundation's office phone
  *  shows unless the contact is a person; a private foundation's phone shows only beside an office email or a business address. */
-export function applyContacts(r: Pick<FoundationRec, "kind" | "_apply" | "apply">, max?: { materials?: number; deadlines?: number }): ApplyContacts {
+function computeContacts(r: Pick<FoundationRec, "kind" | "_apply" | "apply">, max?: { materials?: number; deadlines?: number }): ApplyContacts {
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
   const org = (r.kind ?? "Private foundation") !== "Private foundation";
   const person = looksLikePerson(a.contact);
@@ -152,4 +159,19 @@ export function applyContacts(r: Pick<FoundationRec, "kind" | "_apply" | "apply"
   const out = { materials: text(a.materials, max?.materials), deadlines: text(a.deadlines, max?.deadlines), restrictions: text(a.restrictions) };
   const dropped = Boolean((a.materials && !out.materials) || (a.deadlines && !out.deadlines) || (a.restrictions && !out.restrictions));
   return { email, phone, mail, ...out, dropped };
+}
+
+// The scrub reads every pattern above, so it is done once per record: a record's how-to-apply object is the same object in every
+// ranking of it (the scorer copies the record, not its apply block), and a card only needs it when it is built or shown.
+const memo = new WeakMap<object, Map<string, ApplyContacts>>();
+
+export function applyContacts(r: Pick<FoundationRec, "kind" | "_apply" | "apply">, max?: { materials?: number; deadlines?: number }): ApplyContacts {
+  const key = r._apply ?? r.apply;
+  if (!key || typeof key !== "object") return computeContacts(r, max);
+  const id = `${r.kind ?? ""}|${max?.materials ?? ""}|${max?.deadlines ?? ""}`;
+  let by = memo.get(key);
+  if (!by) memo.set(key, (by = new Map()));
+  let got = by.get(id);
+  if (!got) by.set(id, (got = computeContacts(r, max)));
+  return got;
 }
