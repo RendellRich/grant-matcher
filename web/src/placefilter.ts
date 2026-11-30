@@ -64,12 +64,9 @@ export function foundationsByCounty(records: FoundationRec[], state: string, cou
   return { outside, unrecorded };
 }
 
-/** For the county map: how many of the listed foundations (`keys`, as "fdn:EIN") each county would keep with "Only
- *  with an address or listed grant there" on, by the same test foundationsByCounty uses, so a county's number is
- *  the count its filter shows. */
-export function countsByCounty(records: FoundationRec[], keys: Set<string>, state: string,
-                               counties: Record<string, string[]>): Map<string, number> {
-  const townTo = new Map<string, string[]>(); // a folded town to the counties it is in
+/** A folded town to the counties it is in (a few towns, like a city on a county line, are in more than one). */
+export function townIndex(counties: Record<string, string[]>): Map<string, string[]> {
+  const townTo = new Map<string, string[]>();
   for (const [county, towns] of Object.entries(counties)) {
     for (const t of towns) {
       const k = fold(t);
@@ -77,6 +74,15 @@ export function countsByCounty(records: FoundationRec[], keys: Set<string>, stat
       if (list) { if (!list.includes(county)) list.push(county); } else townTo.set(k, [county]);
     }
   }
+  return townTo;
+}
+
+/** For the county map: how many of the listed foundations (`keys`, as "fdn:EIN") each county would keep with "Only
+ *  with an address or listed grant there" on, by the same test foundationsByCounty uses, so a county's number is
+ *  the count its filter shows. */
+export function countsByCounty(records: FoundationRec[], keys: Set<string>, state: string,
+                               counties: Record<string, string[]>): Map<string, number> {
+  const townTo = townIndex(counties);
   const out = new Map<string, number>();
   const add = (county: string) => out.set(county, (out.get(county) ?? 0) + 1);
   for (const r of records) {

@@ -1,10 +1,13 @@
 // The "Funders to approach" section under the foundation matches: foundations with no open call that likely give to
 // groups like yours, each with its giving history, why it is a prospect, and how to approach it (src/prospects.ts).
-import { useState } from "preact/hooks";
+import { useMemo, useState } from "preact/hooks";
+import { countyWord } from "./placefilter";
 import { siteHref } from "./entries";
 import { money } from "./score";
 import { FitBlock } from "./ui";
-import { Spark } from "./live";
+import { Spark, type CountyShape } from "./live";
+import { FunderPlaces } from "./funderplaceview";
+import { sortGaveNear } from "./funderplaces";
 import type { Prospect } from "./prospects";
 
 const PAGE = 10;
@@ -27,7 +30,12 @@ function GivingFigures({ x, state, cities }: { x: Prospect; state: string; citie
   return <p class="figs">{parts.map((part, i) => <span key={i}>{i ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}{part}</span>)}</p>;
 }
 
-export function ProspectCard({ x, id, state = "", cities = [] }: { x: Prospect; id: string; state?: string; cities?: string[] }) {
+/** What a card needs to draw its funder's county map: the state's county table and outline, and the profile's counties. */
+export interface PlaceKit {
+  stateName: string; counties: Record<string, string[]> | null | undefined; shape: CountyShape | null | undefined; mine: Set<string>;
+}
+
+export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prospect; id: string; state?: string; cities?: string[]; kit?: PlaceKit }) {
   const r = x.rec;
   const site = siteHref(r._site ?? "");
   const link = site || safe(r.url);
@@ -48,6 +56,7 @@ export function ProspectCard({ x, id, state = "", cities = [] }: { x: Prospect; 
         <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{r._city || r.city}, {r.state}</span>
       </p>
       {state ? <GivingFigures x={x} state={state} cities={cities} /> : null}
+      {state && kit ? <FunderPlaces rec={r} name={name} uid={`${id}-map`} state={state} {...kit} /> : null}
       <section aria-labelledby={`${id}-h`}>
         <h4 class="fit-head" id={`${id}-h`}>Giving history</h4>
         <ul class="plain">{x.history.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -76,11 +85,14 @@ export function ProspectCard({ x, id, state = "", cities = [] }: { x: Prospect; 
  *  the toggle stay, so someone who doesn't want the list can put it away. */
 export function ProspectSection(p: {
   prospects: Prospect[]; busy?: boolean; on: boolean; onToggle: (on: boolean) => void; stateName: string;
-  state?: string; cities?: string[];
+  state?: string; cities?: string[]; kit?: PlaceKit;
 }) {
   const [shown, setShown] = useState(PAGE);
-  const n = Math.min(shown, p.prospects.length);
-  const more = Math.min(PAGE, p.prospects.length - n);
+  const [sort, setSort] = useState<"fit" | "near">("fit");
+  const list = useMemo(() => sort === "near" && p.state ? sortGaveNear(p.prospects, p.state, p.kit?.counties, p.kit?.mine ?? new Set()) : p.prospects,
+    [sort, p.prospects, p.state, p.kit?.counties, p.kit?.mine]);
+  const n = Math.min(shown, list.length);
+  const more = Math.min(PAGE, list.length - n);
   return (
     <section class="prospects" aria-labelledby="prospects-h">
       <h2 id="prospects-h">Funders to approach</h2>
@@ -97,9 +109,22 @@ export function ProspectSection(p: {
           <p class="empty">No foundations without an open call give where you work yet. Add key words or your county, or look through the matches above.</p>
         ) : (
           <>
+            {p.state ? (
+              <div class="list-tools">
+                <label class="sort">Sort funders by
+                  <select value={sort} onChange={(ev) => { setSort((ev.target as HTMLSelectElement).value as "fit" | "near"); setShown(PAGE); }}>
+                    <option value="fit">Best fit</option>
+                    <option value="near">Gave near you</option>
+                  </select>
+                </label>
+                <p class="quiet sort-say" role="status">{sort === "near"
+                  ? `Most listed grants to your ${p.kit ? countyWord(p.state) : "county"}, then to ${p.kit?.stateName ?? p.stateName}, then best fit. Counties are matched from each grant's city, so this is approximate.`
+                  : "Best fit first."}</p>
+              </div>
+            ) : null}
             <ol class="entries">
-              {p.prospects.slice(0, n).map((x, i) => (
-                <li key={x.rec.ein}><ProspectCard x={x} id={`prospect-${i + 1}`} state={p.state} cities={p.cities} /></li>
+              {list.slice(0, n).map((x, i) => (
+                <li key={x.rec.ein}><ProspectCard x={x} id={`prospect-${i + 1}`} state={p.state} cities={p.cities} kit={p.kit} /></li>
               ))}
             </ol>
             <div class="list-end">
