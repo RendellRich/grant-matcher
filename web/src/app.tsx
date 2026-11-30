@@ -708,7 +708,7 @@ export function App() {
     ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length, null] as [string, string, number | null, number | null]]),
   ];
   // While the lists load no tab has been picked yet (the one with the most strong matches will be), so the first one
-  // shows its loading rows.
+  // shows loading rows rather than a list that would be swapped out a moment later.
   const onTab = tab || tabs[0]?.[0] || "";
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -891,7 +891,7 @@ export function App() {
               </div>
               {tabs.map(([k]) => (
                 <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={onTab !== k} key={k} class="panel">
-                  {onTab === k ? panel(k) : null}
+                  {onTab !== k ? null : tab ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : "Opening your shortlist."} />}
                 </section>
               ))}
             </>
