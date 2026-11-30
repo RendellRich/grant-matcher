@@ -97,6 +97,9 @@ COMMERCIAL_USE = re.compile(r"\b(?:for |in |as )?(?:any |a )?(?:commercial|for-?
 # "Permission to reproduce the text for commercial use must be obtained": asking first for commercial use only is the
 # commercial bar, which a licence for noncommercial use may make.
 COMMERCIAL_PERMISSION = re.compile(
+    r"\b(?:do not|may not|must not|cannot)\b[^.;]{0,80}?\bfor commercial\w*(?: \w+)?(?: (?:purposes?|use|gain))? without [^.;]*"
+    r"(?:permission|consent)[^.;]*|"
+    r"\b(?:may not|cannot|must not) (?:copy|store|reproduce)[^.;]{0,60}\bother than (?:your )?(?:personal|non-?commercial)[^.;]*|"
     r"\b(?:does|do) not grant (?:you |anyone )?(?:any )?(?:permission|licen[sc]e|right)s? to[^.;]{0,80}?commercial\w*[^.;]*|"
     r"\b(?:prior |written |express )*(?:permission|consent|approval|a licen[sc]e)\b[^.;]{0,80}?\bcommercial\w*\b[^.;]{0,60}?"
     r"\b(?:must|is|are|will|should|has to) (?:be )?(?:obtained|required|needed|sought|requested)\b[^.;]*"
@@ -191,6 +194,7 @@ CONDUCT_LIST = re.compile(r"\b(?:violate|unlawful|malicious|viruses|malware|harm
 def judge(sentence: str) -> str:
     """"licence" (it grants personal or noncommercial use and bars nothing else), "neutral" (flagged by the terms
     check's loose rules but not about reusing the site's content) or "bar"."""
+    sentence = re.sub(r"\b(?:text|information|publications|data), databases, ", "", sentence, flags=re.I)  # a list of kinds of content
     if re.search(r"\bdo not track\b|\bclinical judgment\b|\bsubstitute for (?:a |your )?(?:physician|doctor|professional)\b", sentence, re.I):
         return "neutral"  # a browser setting and a medical disclaimer: not about reusing the content
     sentence = re.sub(r":(?:\s*\.+)+", ":", sentence)  # "You must not:. Republish ..." is a list: join it up
@@ -202,6 +206,8 @@ def judge(sentence: str) -> str:
                 or BARRED_USE.search(s)):
             return "neutral"
     s = sentence
+    if re.search(r"\bpublic(?:ly)? (?:display|perform)", s, re.I):  # a licence that bars public display is a bar
+        return "bar"
     if BEYOND_USE.search(s):  # "not for fundraising, political campaigns, lobbying": more than a licence for noncommercial use
         return "bar"
     if limit_only(s):

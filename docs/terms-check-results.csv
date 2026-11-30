@@ -3533,7 +3533,7 @@ keeterscholarship.com,TRANSPORT,
 kefalaska.org,PASS-NONE,
 kefalaspintofoundation.org,TRANSPORT,
 kehfoundation.org,UNREAD,program could not read
-keizerrotary.org,FAIL-BAR,terms bar
+keizerrotary.org,PASS-NONCOMMERCIAL,
 keker.com,UNREAD,program could not read
 kellerfamilyfoundation.org,PASS-NONE,
 kellerfoundation.org,PASS-NONE,
@@ -7137,7 +7137,7 @@ uwswok.org,PASS,
 uwswpa.org,UNREAD,program could not read
 uwtc.org,PASS-NONE,
 uwtexas.org,PASS-NONE,
-uwvbr.org,PASS-NONCOMMERCIAL,
+uwvbr.org,FAIL-BAR,terms bar
 uwvp.org,UNREAD,program could not read
 uwwce.org,PASS-NONE,
 uwwec.org,PASS-NONE,
