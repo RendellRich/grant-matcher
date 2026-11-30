@@ -200,12 +200,18 @@ describe.skipIf(!ALL || !existsSync(ALL))("on every state's exported foundations
     expect(bad).toEqual([]);
   });
   it("shows a private foundation's mail only for a PO box, suite, floor, bank or firm; never a condo unit", () => {
-    const biz = /box|suite|ste|floor|bank|trust|llp|llc|associates|advis|wealth|partners|cpa|law|attorney|n\.a\.|& co/i;
-    const bad = priv().flatMap(({ r, x }) => x.approach.rows.filter((w) => w.label === "Mail" && !biz.test(`${w.text} ${r._apply?.contact ?? ""}`)).map(() => r.name));
+    // Checked word by word, not with the code's own patterns: a shown private Mail row needs a box, drawer, suite or floor word, or a
+    // firm word in the contact or in the name that leads the address (the part before its first digit), never in the street or city.
+    const strong = new Set(["pobox", "podrawer", "law", "box", "drawer", "suite", "ste", "floor", "llp", "llc", "cpa", "attorney", "attorneys"]);
+    const firm = new Set(["bank", "trust", "associates", "advisors", "advisory", "wealth", "partners", "n.a."]);
+    const words = (s: string) => s.toLowerCase().split(/[^a-z.]+/).filter(Boolean);
+    const biz = (text: string, contact: string) => words(text).some((w) => strong.has(w))
+      || words(`${text.split(/\d/)[0]} ${looksLikePerson(contact) ? "" : contact}`).some((w) => firm.has(w) || strong.has(w) || w.startsWith("advis"));
+    const bad = priv().flatMap(({ r, x }) => x.approach.rows.filter((w) => w.label === "Mail" && !biz(w.text ?? "", r._apply?.contact ?? "")).map(() => r.name));
     expect(bad).toEqual([]);
     const units = everyone.filter((r) => (r.kind ?? "Private foundation") === "Private foundation" && /\bunit\b/i.test(r._apply?.address ?? "") && !/suite|box|floor/i.test(r._apply?.address ?? ""));
     expect(units.length).toBeGreaterThan(50);
-    for (const r of units) expect(applyContacts(r).mail === "" || biz.test(`${r._apply?.address} ${r._apply?.contact}`)).toBe(true);
+    for (const r of units) expect(applyContacts(r).mail === "" || biz(applyContacts(r).mail, r._apply?.contact ?? "")).toBe(true);
   });
   it("shows a private foundation's phone only beside an office email or a business address", () => {
     expect(priv().filter(({ x }) => x.approach.rows.some((w) => w.label === "Phone") && !x.approach.rows.some((w) => w.label === "Email" || w.label === "Mail")).length).toBe(0);
@@ -238,5 +244,74 @@ describe.skipIf(!ALL || !existsSync(ALL))("on every state's exported foundations
       if (c.email) expect(c.email).toMatch(/^(info|contact|grants?|giving|apply|applications?|admin|administrator|office|foundation|inquir|program|support|hello|mail|communications|funding|request|trustee)/i);
       expect(namesAPerson(c.materials, r._apply?.contact) || namesAPerson(c.deadlines, r._apply?.contact) || namesAPerson(c.restrictions, r._apply?.contact)).toBe(false);
     }
+  });
+  it("shows no person after c/o or attn in any Mail row, on either card", () => {
+    // What follows the cue, up to a digit or comma, must be an institution; checked by the words a bank or firm uses.
+    const inst = new Set(["bank", "trust", "n.a.", "company", "co", "inc", "corp", "llp", "llc", "advisors", "advisory", "wealth", "capital", "financial", "partners", "associates", "management", "group", "services", "dept", "department"]);
+    const rows = [
+      ...unique.flatMap(({ x }) => x.approach.rows.filter((w) => w.label === "Mail").map((w) => w.text ?? "")),
+      ...everyone.map((r) => applyContacts(r).mail),
+    ];
+    let withCue = 0;
+    for (const text of rows) {
+      for (const m of text.matchAll(/(?:c\/o|care of|attn\.?|attention)(?: of)?[\s:]+([^,\d]*)/gi)) {
+        withCue += 1;
+        expect(m[1].toLowerCase().split(/[^a-z.]+/).some((w) => inst.has(w) || w.startsWith("inc")), text).toBe(true);
+      }
+    }
+    expect(withCue).toBeGreaterThan(0); // banks' "c/o ... Trust Dept" lines do show
+  });
+  it("shows no home address that only looks like a firm because a street or city says Bank", () => {
+    const homes = everyone.filter((r) => (r.kind ?? "Private foundation") === "Private foundation"
+      && /\bbank\b/i.test(r._apply?.address ?? "") && !/\bbank\b/i.test(String(r._apply?.address ?? "").split(/\d/)[0]) && !/\b(?:box|drawer|suite|ste|floor)\b/i.test(r._apply?.address ?? ""));
+    expect(homes.length).toBeGreaterThan(5);
+    for (const r of homes) if (!/\b(?:bank|trust|associates|advisors|wealth|partners)\b/i.test(r._apply?.contact ?? "")) expect(applyContacts(r).mail).toBe("");
+  });
+  it("shows no 7-digit phone number in free text", () => {
+    const sevens = unique.flatMap(({ x }) => x.approach.rows.filter((w) => w.label.startsWith("What") || w.label.startsWith("Deadlines")).map((w) => w.text ?? "")).filter((t) => /\d{3}-\d{4}/.test(t));
+    expect(sevens).toEqual([]);
+  });
+});
+
+describe("a trustee's name is dropped from an address and the box is kept", () => {
+  const priv = (a: string, contact = "") => businessMail(a, contact, "Private foundation");
+  it("drops a c/o or attn person and keeps the box or suite", () => {
+    expect(priv("c/o John Smith PO Box 12, Dayton, OH 45402")).toBe("PO Box 12, Dayton, OH 45402");
+    expect(priv("Attn Jane Roe Suite 4, Dayton, OH")).toBe("Suite 4, Dayton, OH");
+    expect(priv("Attn Janice Acosta PO Box 7878")).toBe("PO Box 7878");
+    expect(priv("c/o Robert Macburney CPA PO Box 5")).toBe("PO Box 5");
+  });
+  it("withholds an address that is only a person's after the name is dropped", () => {
+    expect(priv("Attn Rosalynn Martin 500 Third St, Dayton, OH")).toBe("");
+    expect(priv("Attention Walter T Raineri")).toBe("");
+  });
+  it("keeps a bank or trust company c/o, and the rest of its address", () => {
+    expect(priv("Regions Bank Trust Dept PO Drawer 1234, Birmingham, AL")).toBe("Regions Bank Trust Dept PO Drawer 1234, Birmingham, AL");
+    expect(priv("c/o Regions Bank Trust Dept PO Box 9, Mobile, AL")).toBe("c/o Regions Bank Trust Dept PO Box 9, Mobile, AL");
+  });
+  it("withholds a home address in a town or street named Bank, but not a bank's own", () => {
+    for (const a of ["496 Navesink Road, Red Bank, NJ 07701", "34 Irving Place, Red Bank NJ", "6470 W Canal Bank Road, Dayton, OH", "3505 Ivy Bank Place, Dayton, OH", "100 Bank Street, Suffolk VA"]) {
+      expect(priv(a, "Charles Komar")).toBe("");
+    }
+    expect(priv("100 Main St, Dayton, OH", "Old National Bank")).not.toBe("");
+    expect(priv("Old National Bank, 100 Main St, Dayton, OH")).not.toBe("");
+  });
+});
+
+describe("free text and contacts: the second audit's residue", () => {
+  it("drops 'contract <name>', 'attention of <name>', 'trustee <name>', '<Name>, Trustee' and a 7-digit phone", () => {
+    for (const t of ["Contract troy harrision at 767-7000", "Mail to the attention of henry", "Send to trustee Roberts", "Letter to Jane Kelly, Trustee"]) {
+      expect(safeText(t)).toBe("");
+    }
+    expect(safeText("Call 767-7000 for a form")).toBe("Call for a form");
+  });
+  it("keeps plain text that mentions a trustee or a contract", () => {
+    expect(safeText("Submit a letter to the trustees.")).toBe("Submit a letter to the trustees.");
+    expect(safeText("Grants are made under a contract with the foundation.")).toBe("Grants are made under a contract with the foundation.");
+  });
+  it("reads 'Name - Title' and titled contacts as people, so their phone stays hidden", () => {
+    for (const c of ["Wendy Kortepeter - President", "Jane Kelly - Hfcf", "Mr Jamie Houston Luckyday Foundation", "Dr Michael J Murray Avd Foundation"]) expect(looksLikePerson(c)).toBe(true);
+    expect(looksLikePerson("Old Harbor Scholarship Fund - Anchorage")).toBe(false);
+    expect(applyContacts({ kind: "Private foundation", apply: ap({ contact: "Wendy Kortepeter - President", phone: "4806205514", address: "PO Box 5, Dayton, OH" }) }).phone).toBe("");
   });
 });

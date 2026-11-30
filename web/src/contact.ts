@@ -13,11 +13,16 @@ const FREE_MAIL = new Set([
 const ROLE_BOX = /^(info|contact|grants?|grantmaking|grants-?(admin|manager|team)|giving|apply|applications?|admin|administrator|office|foundation|inquir(y|ies)|programs?|support|hello|mail|communications|funding|requests?|trustees?)$/i;
 // Words that mark a bank, firm or office address rather than a household. A condo "Unit 59", "#12" or a street name that
 // happens to say "Capital" is not one. A PO box, a suite, a floor, or a bank or firm named in the contact or address is.
-const BUSINESS = /\b(?:p\.?\s?o\.?\s*box|post office box|box\s+\d+|suite\s+#?\w+|ste\.?\s*#?\d+\w*|\d+(?:st|nd|rd|th)\s+floor|floor\s+\d+|bank|trust (?:co|company|dept|department|services)|llp|llc|associates|advis\w*|wealth|partners|cpa|law (?:office|firm)|attorneys?)\b|\bn\.a\.|& co\b/i;
+// Strong words are an address of their own kind wherever they sit in it. Weak firm words ("bank", "trust", "partners",
+// "advisors", "wealth", "associates") are also street and city names (Red Bank, Bank Street), so they count only in the
+// contact field or in the name that starts the address, never in the street or city.
+const STRONG_BIZ = /\b(?:p\.?\s?o\.?\s*(?:box|drawer)|post office (?:box|drawer)|box\s+\d+|suite\s+#?\w+|ste\.?\s*#?\d+\w*|\d+(?:st|nd|rd|th)\s+floor|floor\s+\d+|llp|llc|cpa|law (?:office|firm)|attorneys?)\b|\bn\.a\.|& co\b/i;
+const WEAK_BIZ = /\b(?:bank|trust (?:co|company|dept|department|services)|associates|advis\w*|wealth|partners)\b/i;
+const BUSINESS = new RegExp(`${STRONG_BIZ.source}|${WEAK_BIZ.source}`, "i"); // for a contact field, where either kind counts
 // Words that make a contact an office, a firm or a foundation, not a person.
 const ORG_WORD = /\b(?:family|found\w*|fund|trust|bank|inc|llc|llp|corp|company|co|church|association|assn|society|committee|office|dept|department|council|management|services|board|community|united|way|institute|center|centre|national|group|partners|advis\w*|wealth|cpa|ministries|league|club|charit\w*|program|programs|grants|n\.?a)\b/i;
 const EMAIL_IN_TEXT = /(?:mailto:)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
-const PHONE_IN_TEXT = /\(?\b\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}\b/g;
+const PHONE_IN_TEXT = /\(?\b\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}\b|\b\d{3}[-. ]\d{4}\b/g;
 
 /** Free text with email addresses and phone numbers taken out (they can be a person's). */
 export function withoutContacts(text: string | undefined): string {
@@ -34,7 +39,9 @@ export function businessEmail(email: string | undefined): string {
 
 /** Whether a contact field reads as a person's name ("Jane Q Donor", "Emil and Toby Meshberg"), not an office or firm. */
 export function looksLikePerson(contact: string | undefined): boolean {
-  const c = String(contact ?? "").split(",")[0].replace(/\s+/g, " ").trim();
+  // "Wendy Kortepeter - President" and "Jane Kelly, Trustee" are the person before the dash or comma.
+  const c = String(contact ?? "").split(/\s+[-–—]\s+|,/)[0].replace(/\s+/g, " ").trim();
+  if (/^(?:mr|mrs|ms|miss|dr|rev|hon)\.?\s+[A-Za-z]/i.test(c)) return true;
   if (!c || /\d/.test(c) || ORG_WORD.test(c) || BUSINESS.test(c)) return false;
   const words = c.split(" ");
   return words.length >= 1 && words.length <= 5 && words.every((w) => /^[A-Za-z][A-Za-z.'-]*$/.test(w));
@@ -44,7 +51,7 @@ const STREET = /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Za-z0-9.'-]+\s+){0,3}(?:st|st
 const STATE_ZIP = /\b(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\s+\d{5}(?:-\d{4})?\b/i;
 // A name after a cue: "contact Deanne Welsh", "Attn: Mr. Battle", "request from Jane", "submitted to Smith".
 const CUE = /\b(?:contact|attn\.?|attention|request(?:s)? from|submitted to|addressed to|letter to|c\/o|care of|mr\.?|mrs\.?|ms\.?|miss|dr\.?|call|write to|send to|see)\s*:?\s+((?:[A-Za-z][A-Za-z.'-]*)(?:\s+[A-Za-z][A-Za-z.'-]*){0,2})/gi;
-const STRONG_CUE = /\b(?:obtained from|available from|forwarded to|directed to|mailed to|mail to|contact|call|write to|letter to|send to|ask for|attn\.?|attention|requests? from|submitted to|addressed to|c\/o|care of|mr\.?|mrs\.?|ms\.?|miss|dr\.?)\s*:?\s+([a-z][a-z.'-]*)/gi;
+const STRONG_CUE = /\b(?:attention of|contacting|contract|trustee|obtained from|available from|forwarded to|directed to|mailed to|mail to|contact|call|write to|letter to|send to|ask for|attn\.?|attention|requests? from|submitted to|addressed to|c\/o|care of|mr\.?|mrs\.?|ms\.?|miss|dr\.?)(?=\s*:?\s+([a-z][a-z.'-]*))/gi;
 const NOT_NAME = new Set(["us", "the", "our", "a", "an", "any", "this", "that", "them", "their", "trustees", "trustee", "board", "office", "foundation", "grant", "grants",
   "grantmaker", "website", "web", "site", "directly", "in", "at", "to", "by", "for", "with", "of", "on", "and", "or", "if", "as", "we", "you", "your", "it", "its",
   "all", "each", "one", "none", "no", "not", "form", "application", "applications", "proposal", "proposals", "letter", "letters", "request", "requests", "organization",
@@ -59,6 +66,7 @@ export function namesAPerson(text: string | undefined, contact?: string): boolea
   const t = String(text ?? "");
   if (!t) return false;
   if (STREET.test(t) || STATE_ZIP.test(t)) return true;
+  if (/\b\w+\s+at\s+\w+\s+dot\s+(?:org|com|net|edu|us)\b/i.test(t)) return true; // an email written out to dodge a scrub
   // Tidied returns are lowercase after the first letter, so after a strong cue any word that isn't a plain noun is a name.
   for (const m of t.matchAll(STRONG_CUE)) if (!NOT_NAME.has(m[1].toLowerCase().replace(/\.$/, ""))) return true;
   for (const m of t.matchAll(CUE)) {
@@ -69,10 +77,16 @@ export function namesAPerson(text: string | undefined, contact?: string): boolea
     if (/^[A-Z]/.test(first) && !NOT_NAME.has(first.toLowerCase()) && !TITLE_WORD.test(first)) return true;
     if (TITLE_WORD.test(first) && words[1] && /^[A-Z]/.test(words[1])) return true;
   }
+  // "Jane Kelly, Trustee": two words, then a comma and an office held.
+  for (const m of t.matchAll(/([A-Za-z.'-]+)\s+([A-Za-z.'-]+),\s*(?:co-?)?(?:trustee|president|director|treasurer|secretary|chair\w*)\b/gi)) {
+    if (!NOT_NAME.has(m[1].toLowerCase()) && !NOT_NAME.has(m[2].toLowerCase())) return true;
+  }
   if (looksLikePerson(contact)) {
     const lower = t.toLowerCase();
     const parts = String(contact).split(",")[0].toLowerCase().split(/[^a-z'-]+/).filter((w) => w.length >= 3 && w !== "and" && w !== "the");
     if (parts.filter((w) => lower.includes(w)).length >= Math.min(2, parts.length) && parts.length >= 1) return true;
+    const surname = parts[parts.length - 1];
+    if (surname && !NOT_NAME.has(surname) && new RegExp(`\\b${surname.replace(/[^a-z]/g, "")}\\b`).test(lower)) return true;
   }
   return false;
 }
@@ -88,10 +102,23 @@ export function safeText(text: string | undefined, contact?: string, max?: numbe
 /** A mailing address a card may show. A community, public or federated foundation's office address, always. A private
  *  foundation's only when it is a PO box, a suite, a floor, or a bank or firm named in the contact or the address. */
 export function businessMail(address: string | undefined, contact: string | undefined, kind: string | undefined): string {
-  const a = String(address ?? "").trim();
+  const a = withoutCareOf(String(address ?? ""));
   if (!a) return "";
   if ((kind ?? "Private foundation") !== "Private foundation") return a;
-  return BUSINESS.test(`${a} ${looksLikePerson(contact) ? "" : contact ?? ""}`) ? a : "";
+  // Strong words anywhere; weak firm words only in the contact, or in the name that starts the address (before its first digit).
+  const lead = a.split(/\d/)[0];
+  const who = looksLikePerson(contact) ? "" : contact ?? "";
+  return STRONG_BIZ.test(`${a} ${who}`) || WEAK_BIZ.test(`${lead} ${who}`) ? a : "";
+}
+
+// A "c/o" or "attn" line names whoever the mail is for. It is dropped, and the rest of the address kept, unless what it names
+// is an institution: a bank, trust company or firm ("c/o Regions Bank Trust Dept"). A person with a CPA or law title is not.
+const CARE_OF = /\b(?:c\/o|care of|attn\.?|attention(?: of)?)\s*:?\s+([^,\d]*?)(?=\s*(?:,|\d|p\.?\s?o\.?\s*(?:box|drawer)|post office|box\b|suite\b|ste\b|drawer\b|$))/gi;
+const INSTITUTION = /\b(?:bank|trust|n\.a\.|company|co|inc|corp|llp|llc|advisors?|advisory|wealth|capital|financial|partners|associates|management|group|services|dept|department|trustee services)\b/i;
+
+export function withoutCareOf(address: string): string {
+  const out = address.replace(CARE_OF, (all, who: string) => (INSTITUTION.test(who) ? all : ""));
+  return out.replace(/\s{2,}/g, " ").replace(/^[\s,;:-]+|[\s,;:-]+$/g, "").replace(/\s+,/g, ",").trim();
 }
 
 export function phoneDigits(v: string | undefined): string {
