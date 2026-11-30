@@ -3,6 +3,7 @@ import {
   asks501c3, fmtDate, money, type CompanyGiving, type FederalExtra, type GivingHistory, type FederalRec, type FloridaRec, type FoundationOut, type Scored, type Stamps, type Tier, type WebsiteCycle,
 } from "./score";
 import { STATE_NAMES, SUPPORT_TYPES, splitList, type ProfileForm } from "./profile";
+import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
 import { federalReadiness, floridaReadiness, foundationReadiness, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
 
@@ -59,6 +60,7 @@ export interface Entry {
   forecast?: boolean; // a federal forecast, not open yet
   ready?: ReadyCheck[]; // "Can we apply?": the facts that stop a small nonprofit, checked against the profile
   covered?: string[]; // cautions and status lines the checks already say, left off the card (still filtered on)
+  fit?: Fit; // "Why it fits" and "Check first": eligibility, place, area, deadline and award size against the profile (fit.ts)
 }
 
 const SUPPORT = SUPPORT_TYPES.map((t) => [t.id, new RegExp(t.pattern, "i")] as const);
@@ -146,11 +148,14 @@ export function federalEntry(s: Scored<FederalRec & FederalExtra>, hasKw: boolea
     support: supportIn(`${r.title} ${desc}`),
     forecast: r.status === "forecasted",
     ...lastChecked(r),
-    ...(p ? ready(federalReadiness(r, p, [...why.cautions, ...status])) : {}),
+    ...(p ? judged(federalReadiness(r, p, [...why.cautions, ...status]), federalFit(r, p), [...why.fits, ...why.also, ...why.cautions, ...why.status]) : {}),
   };
 }
 
-const ready = (x: { checks: ReadyCheck[]; covered: string[] }) => ({ ready: x.checks, covered: x.covered });
+/** The "Can we apply?" checks and the fit lines together, with every scorer line either one says left off the card. */
+function judged(x: { checks: ReadyCheck[]; covered: string[] }, fit: Fit, lines: string[]) {
+  return { ready: x.checks, fit, covered: [...new Set([...x.covered, ...coveredBy(fit, lines)])] };
+}
 
 const ymdDate = (d: string) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
 const shortDay = (d: string) => ymdDate(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -290,7 +295,8 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
     closedToUnsolicited: s.cautions.includes("Says it does not accept unsolicited requests"),
     local: s.reasons.some((x) => x.startsWith("Funded ") || x.startsWith("Based in ")),
     asks501c3: asks501c3(s.rec),
-    ...(p ? ready(foundationReadiness(r, p, asks501c3(s.rec), s.reasons.includes("Publishes how to apply"), why.cautions)) : {}),
+    ...(p ? judged(foundationReadiness(r, p, asks501c3(s.rec), s.reasons.includes("Publishes how to apply"), why.cautions),
+      foundationFit(r, p, s.reasons.some((x) => x.startsWith("Funded ") || x.startsWith("Based in ")), web.due), [...why.fits, ...why.also, ...why.cautions, ...why.status]) : {}),
   };
 }
 
@@ -321,7 +327,7 @@ export function programState(key: string): string {
   return (code && (STATE_NAMES as Record<string, string>)[code]) || "Florida";
 }
 
-export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile): Entry {
+export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile, cities: string[] = []): Entry {
   const r = s.rec;
   const why = sortReasons(s.reasons, s.cautions, "its title or objectives", hasKw);
   const local = Boolean(r.level);
@@ -360,7 +366,8 @@ export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile)
     score: s.score, tier: s.tier, ...why, rows,
     support: supportIn(`${r.title} ${r.objectives}`),
     ...lastChecked(r),
-    ...(p ? ready(floridaReadiness(r, p, [...why.cautions, ...why.status])) : {}),
+    ...(p ? judged(floridaReadiness(r, p, [...why.cautions, ...why.status]),
+      callFit(r, p, cities, (callState(`fl:${r.id}`)?.name ?? (/^local-[a-z]{2}-/.test(r.id) ? programState(`fl:${r.id}`) : "")), due), [...why.fits, ...why.also, ...why.cautions, ...why.status]) : {}),
   };
 }
 

@@ -42,7 +42,7 @@ export const rankFoundations = (records: FoundationRec[], p: Profile, state: str
     .map((s) => foundationEntry(s, state, p.keywords.length > 0, cities, p));
 
 export const rankFlorida = (records: FloridaRec[], p: Profile, sim: Sim, earmarks = false, cities: string[] = []): Entry[] =>
-  scoreFlorida(records, p, sim, earmarks, cities).map((s) => floridaEntry(s, p.keywords.length > 0, p));
+  scoreFlorida(records, p, sim, earmarks, cities).map((s) => floridaEntry(s, p.keywords.length > 0, p, cities));
 
 interface Loaded<T> { records: T[]; vecs: VectorSet }
 export interface RankSources {

@@ -2,6 +2,7 @@
 // Built only from what the card already shows, so it never says more than the data does.
 import { noticeLines } from "./disclaimers";
 import { callState, checkedLabel, DEAD_LINK, type Entry } from "./entries";
+import { fitView } from "./fit";
 import { readySummary } from "./ready";
 
 const SOURCE: Record<Entry["source"], string> = { fed: "Federal grant", fdn: "Foundation", fl: "State or local program" };
@@ -44,8 +45,14 @@ export function grantSummary(e: Entry, today: Date = new Date()): string {
   if (e.ready?.length) {
     out.push(...section(`Can we apply? ${readySummary(e.ready)}`, e.ready.map((c) => `- ${STATE_WORD[c.state]}: ${c.note}`)));
   }
-  out.push(...section("Why it fits", e.fits.map((x) => `- ${x}`)));
-  out.push(...section("Cautions", cautions.map((x) => `- ${x}`)));
+  const view = fitView(e);
+  if (view) {
+    out.push(...section("Why it fits", view.why.map((x) => `- ${x}`)));
+    out.push(...section("Check first", view.check.map((x) => `- ${x}`)));
+  } else {
+    out.push(...section("Why it fits", e.fits.map((x) => `- ${x}`)));
+    out.push(...section("Cautions", cautions.map((x) => `- ${x}`)));
+  }
   out.push(...section("Also", notes.map((x) => `- ${x}`)));
   const rows = (e.rows ?? []).map((r) => `${r.label}: ${r.href ? (r.linkText && !r.href.endsWith(r.linkText) ? `${r.linkText} (${r.href.replace(/^mailto:|^tel:/, "")})` : r.href.replace(/^mailto:|^tel:/, "")) : clip(r.text ?? "", 400)}`);
   out.push(...section(e.source === "fdn" ? "How to apply" : "Details", rows));
