@@ -303,6 +303,38 @@
    "url": "https://www.cfabilene.org/nonprofits/grant-opportunities/rural",
    "source_note": "The page gives these dates without a year.",
    "checked": "2026-11-28"
+  },
+  {
+   "slug": "cfbr-lowrey-community-service-grants",
+   "title": "Lowrey Community Service Grants",
+   "agency": "Community Foundation of Brazoria County",
+   "level": "Community foundation",
+   "counties": ["Brazoria"],
+   "objectives": "Health and human services programs and projects in Brazoria County.",
+   "who": "Organizations in Brazoria County with 501(c)(3) status, or sponsored by an organization that has it.",
+   "requires_501c3": null,
+   "application": "Request the application from the foundation by email (the address is on the page) once the cycle opens.",
+   "award": "Not stated on the page.",
+   "opens": "2027-02-01",
+   "closes": "2027-03-16",
+   "url": "https://cfbr.org/grants",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "cfbr-women-building-community-grants",
+   "title": "Women Building Community Grants",
+   "agency": "Community Foundation of Brazoria County",
+   "level": "Community foundation",
+   "counties": ["Brazoria"],
+   "objectives": "Women's and children's programs and projects in Brazoria County. The request for proposals has the timeline, eligibility and how to apply.",
+   "who": "Organizations in Brazoria County with 501(c)(3) status, or sponsored by an organization that has it.",
+   "requires_501c3": null,
+   "application": "Download the request for proposals from the page or request an application from the foundation by email (the address is on the page).",
+   "award": "Not stated on the page.",
+   "opens": "2027-06-01",
+   "closes": "2027-07-15",
+   "url": "https://cfbr.org/grants",
+   "checked": "2026-11-30"
   }
  ]
 }

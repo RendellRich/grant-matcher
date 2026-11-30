@@ -35,6 +35,23 @@
       "url": "https://www.nccommunityfoundation.org/nonprofits/community-grantmaking/the-womens-fund-of-north-carolina",
       "source_note": "The page says any county in the foundation's network and does not list the network's counties. The guidelines were not opened.",
       "checked": "2026-11-29"
+    },
+    {
+      "slug": "nch-small-project-grants",
+      "title": "Small Project Grants",
+      "agency": "North Carolina Humanities (a nonprofit, not a state agency)",
+      "level": "State",
+      "counties": ["Statewide"],
+      "objectives": "Humanities projects such as lecture and discussion series, exhibitions, presentations and workshops, from nonprofits across North Carolina.",
+      "who": "Nonprofits using the humanities for public projects in North Carolina.",
+      "requires_501c3": null,
+      "application": "Apply in the online application system; review the annual grant guidelines first. A paper application is available by phone.",
+      "award": "Not stated on the page; the grant guidelines (a PDF) were not opened.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "The 2026 Small Project Grants closed September 10, 2026. Some grant categories are paused after a cut to its federal award, and no 2027 cycle is posted yet.",
+      "url": "https://nchumanities.org/grants/",
+      "checked": "2026-11-30"
     }
   ]
 }

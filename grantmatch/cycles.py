@@ -54,7 +54,7 @@ BLOCKED_HOSTS = {
     "bonfirehub.com": "the Euna Supplier Network terms bar screen scraping without a license",
     "submittable.com": "its terms page sits behind a bot check, so permission can't be established; only Ren can lift the hold",
     "in.gov": "its terms bar putting its content into an information retrieval system",
-    "nc.gov": "its terms allow copying for non-commercial use only",
+    "nc.gov": "its terms allow copying for non-commercial use only and ask permission to use content beyond fair use (re-read 2026-11-30: not a commercial-only bar)",
     "wisconsin.gov": "its site policy limits the material to noncommercial use",
     "nebraska.gov": "its terms bar robots and scrapers without written permission",
     "dhhs.ne.gov": "the Nebraska.gov terms, taken to cover it, bar robots and scrapers without written permission",
@@ -62,8 +62,8 @@ BLOCKED_HOSTS = {
     "nmad.dca.nm.gov": "the Cultural Affairs terms, taken to cover it, bar reproducing site content without permission",
     "kansascommerce.gov": "its terms limit reuse",
     "ed.sc.gov": "its terms bar reproducing the site's material without permission",
-    "phila.gov": "its terms of use prohibit commercial use without written permission",
-    "cambridgema.gov": "its disclaimer prohibits commercial use without written consent",
+    "phila.gov": "its terms of use bar distribution or republication in any form without written permission, and commercial use (re-read 2026-11-30: not a commercial-only bar)",
+    "cambridgema.gov": "its disclaimer prohibits commercial use without written consent and says the site is for individual use (re-read 2026-11-30: kept held)",
     "detroitmi.gov": "its privacy and disclaimer page prohibits commercial use without written permission",
     "kingcounty.gov": "its terms of use bar publishing or commercially exploiting its content without permission",
     "thechildrenstrust.org": "its terms of use prohibit copying, reproducing or reselling its resources",
@@ -80,7 +80,7 @@ BLOCKED_HOSTS = {
     "demco.org": "its terms bar robots and data mining, commercial use and deep links",
     "cfozarks.org": "its terms bar linking to or using the site without written permission",
     "cfrichmond.org": "its terms bar robots and spiders, and commercial use",
-    "spec.coop": "its terms bar reusing its content for commercial purposes without written permission",
+    "spec.coop": "its terms bar reusing its content for public or commercial purposes without written permission (re-read 2026-11-30: not a commercial-only bar)",
     "lcra.org": "its terms bar robots and spiders, and commercial use",
     "hayswood.org": "held after a denied command; only Ren can lift the hold",
     "gvfoundation.org": "held after a denied command; only Ren can lift the hold",
@@ -137,13 +137,8 @@ BLOCKED_HOSTS = {
     "plantersemc.com": "held: its privacy statement and terms PDF was not read; only Ren can lift the hold",
     "ngcf.org": "held: its privacy policy link opens only by script and was not read; only Ren can lift the hold",
     "meadowsnewfoundation.org": "held: its privacy and terms buttons open only by script and were not read; only Ren can lift the hold",
-    "coastalelectric.coop": "held: its privacy policy was not read; only Ren can lift the hold",
     "cfsga.net": "held: its privacy policy was not read; only Ren can lift the hold",
-    "nchumanities.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
-    "cfdrr.org": "held: a linked privacy policy was not read, and a grant page was asked for with another; only Ren can lift the hold",
-    "coastalcommunityfoundation.org": "held: a grant page was asked for in the same step as its privacy policy; only Ren can lift the hold",
     "lreci.coop": "held: a grant page was asked for before its privacy policy; only Ren can lift the hold",
-    "riogrande.coop": "held: its privacy policy was not read; only Ren can lift the hold",
     "virginiahumanities.org": "held: the University of Virginia privacy policy it follows was not read; only Ren can lift the hold",
     # Second policy pass, November 29, 2026 (docs/policy-scan.md): a bar, a policy not read, or a refusal.
     "arts.wa.gov": "held: its agency policies say to ask its webmaster before using any content; only Ren can lift the hold",
@@ -446,7 +441,11 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "wisconsinhumanities.org": 20.0,
                 "www.wisconsinhumanities.org": 20.0, "sanjuancountyut.gov": 20.0, "www.sanjuancountyut.gov": 20.0,
                 # Kept host of batch 10 (robots.txt read 2026-11-29), www twin included.
-                "innovia.org": 10.0, "www.innovia.org": 10.0}
+                "innovia.org": 10.0, "www.innovia.org": 10.0,
+                # Kept hosts of local depth batch 1 (robots.txt read 2026-11-30), www twins included.
+                "sbfoundation.org": 30.0, "www.sbfoundation.org": 30.0, "bpcf.org": 10.0, "www.bpcf.org": 10.0,
+                "richlandcountyfoundation.org": 10.0, "www.richlandcountyfoundation.org": 10.0,
+                "nchumanities.org": 10.0, "www.nchumanities.org": 10.0}
 MIN_DELAY = 3.0  # seconds between requests to any one host, whatever its robots.txt says or leaves out
 # A host asking more is skipped, not read faster: one such site could hold a job until its timeout.
 MAX_DELAY = 120.0

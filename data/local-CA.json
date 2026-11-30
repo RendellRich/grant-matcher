@@ -123,6 +123,42 @@
    "subjects": "Tourism; Community; Human services",
    "url": "https://bdm.saccounty.gov/us/en/tot-grant-program/grant-description-and-guidelines.html",
    "checked": "2026-11-25"
+  },
+  {
+   "slug": "lafayette-cf-excellence-grants",
+   "title": "Excellence Grants",
+   "agency": "CF Lafayette (community foundation, Lafayette, California)",
+   "level": "Community foundation",
+   "counties": ["Contra Costa"],
+   "objectives": "Support for nonprofits that run programs and services in the local community, in human services, seniors, youth development and education, and arts and culture.",
+   "who": "Nonprofits that provide programs and services in the Lafayette community. The page does not define the area further or ask for a tax status.",
+   "requires_501c3": null,
+   "application": "Fill out the application on the foundation's Grant Application page once it opens on February 1, 2027.",
+   "award": "Not stated on the page.",
+   "opens": "2027-02-01",
+   "closes": null,
+   "deadlines": "The 2027 Excellence Grant application will be available on February 1, 2027. No closing date is posted yet.",
+   "places": ["Lafayette"],
+   "area": "Lafayette, California",
+   "url": "https://cflafayette.org/grant-application-closed/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "sbf-small-capacity-building",
+   "title": "Small Capacity Building Grant Program",
+   "agency": "Santa Barbara Foundation",
+   "level": "Community foundation",
+   "counties": ["Santa Barbara"],
+   "objectives": "Strengthens the organizational capacity and programmatic effectiveness of nonprofits serving communities within Santa Barbara County. An organization may apply once per calendar year.",
+   "who": "Nonprofit organizations serving Santa Barbara County.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's online grants portal after reading the program guidelines; contact the community engagement staff named on the page with questions.",
+   "award": "Up to $6,000.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "The 2026 deadlines (February 10, May 12, July 14 and September 8) have passed. The 2027 dates are not posted yet.",
+   "url": "https://sbfoundation.org/nonprofits/grant-opportunities/",
+   "checked": "2026-11-30"
   }
  ]
 }
