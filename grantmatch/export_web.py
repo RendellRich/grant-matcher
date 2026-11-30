@@ -486,6 +486,11 @@ def main() -> None:
     if counties_file.exists():
         for state, counties in json.loads(gzip.decompress(counties_file.read_bytes())).items():
             (out / f"counties-{state}.json").write_text(json.dumps(counties, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    # Each state's county outlines for the map on the Foundations tab (grantmatch/countymap.py).
+    maps_file = LOCAL / "county-maps.json.gz"
+    if maps_file.exists():
+        for state, shape in json.loads(gzip.decompress(maps_file.read_bytes())).items():
+            (out / f"countymap-{state}.json").write_text(json.dumps(shape, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     write_funders(out, meta)
     (out / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())

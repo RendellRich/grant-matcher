@@ -151,7 +151,7 @@ describe("the line above a state's open calls", () => {
       const note = app.slice(app.indexOf(`{state === "${code}" ? (`));
       expect(note.slice(0, 400), code).toContain(`<h3>For ${name} state grants</h3>`);
       expect(note.slice(0, 500), code).toContain("This isn't a statewide list. Only the ");
-      expect(app, code).toContain(footer);
+      expect(about, code).toContain(footer); // the sources table in "What the data covers"
       expect(about, code).toMatch(new RegExp(`${name} \\((?:arts council only|a short list)\\)`));
     }
   });
