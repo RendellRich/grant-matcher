@@ -65,50 +65,6 @@
    "url": "https://www.aacounty.org/county-executive/community-support-grants",
    "source_note": "The FY2028 guidelines weren't posted yet, so match and tax status rules may be missing.",
    "checked": "2026-11-28"
-  },
-  {
-   "slug": "bcyf-grassroots-community-accountable-funds",
-   "title": "Grassroots Fund and Community Accountable Fund (2027 cycle)",
-   "agency": "Baltimore Children & Youth Fund",
-   "level": "Regional funder",
-   "counties": [
-    "Baltimore"
-   ],
-   "area": "Baltimore City",
-   "places": [
-    "Baltimore"
-   ],
-   "objectives": "Multi-year investments in Baltimore-based, youth-centered organizations serving ages 24 and under: the Grassroots Fund for small grassroots groups and the Community Accountable Fund for youth-serving groups that show accountability to their community. The fund also pairs money with training and learning supports.",
-   "who": "Baltimore City-based organizations serving youth ages 0 to 24 that are a Maryland 501(c)(3) or have a confirmed fiscal sponsor, have existed at least a year with at least a year of youth programs, and have 51% or more of employees living in Baltimore City. Grassroots Fund: annual budget of $350,000 or less. Community Accountable Fund: $350,000 to $500,000. The page says more conditions apply; see the funding opportunity announcement.",
-   "requires_501c3": null,
-   "application": "Apply online when the application opens January 6, 2027; free application sessions are listed on the page. Review the funding opportunity announcement and grant manual first.",
-   "award": "Grassroots Fund: $50,000 a year for 5 years ($250,000). Community Accountable Fund: $75,000 a year for 3 years ($225,000). $3.675 million in all.",
-   "opens": "2027-01-06",
-   "closes": "2027-02-15",
-   "deadlines": "Applications open January 6, 2027 and are due February 15, 2027 at 11:59 p.m. EST. Questions are due February 10; awards are announced April 21, 2027; grants start September 1, 2027.",
-   "subjects": "Youth; Capacity building",
-   "url": "https://bcyfund.org/grants/grassroots-fund/",
-   "checked": "2026-11-30"
-  },
-  {
-   "slug": "st-marys-county-nonprofit-funding-fy28",
-   "title": "Nonprofit Distribution Proposals (NPP)",
-   "agency": "St. Mary's County Government, Finance Department",
-   "level": "County",
-   "counties": [
-    "St. Mary's"
-   ],
-   "objectives": "County funding for nonprofits, with proposals judged in categories by county departments: Aging & Human Services (behavioral health, community services, disability services, homeless prevention) and Economic Development (conservation of natural resources, economic development, workforce development), among others on the page.",
-   "who": "Nonprofit organizations in good standing with the State of Maryland that submit a complete NPP package (forms, executive summary, most recent IRS Form 990, audit if required), attend a Nonprofit Institute class and supply the certificate. One application per organization. The page does not name a tax status.",
-   "requires_501c3": null,
-   "application": "Submit the NPP package for your category through the county's online nonprofit funding system (login on the page); questions go to the nonprofit help address on the page.",
-   "award": "The page does not give an amount or name the fiscal year; grantee reports are due in 2028.",
-   "opens": null,
-   "closes": "2026-12-10",
-   "deadlines": "Completed NPP packages are due no later than December 10, 2026. Grantees report January 15, 2028 and July 15, 2028.",
-   "subjects": "Human services; Economic development",
-   "url": "https://www.stmaryscountymd.gov/finance/nonprofit/",
-   "checked": "2026-11-30"
   }
  ]
 }
