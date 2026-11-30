@@ -875,3 +875,20 @@ PR #60 counted about 7,775. The difference of 168 is 36 more held hosts, 15 more
 4. fairfieldcountyfoundation.org's social media policy page was not read before its grant page. It is a policy about the foundation's own social media accounts, which earlier batches treat as a governance paper, not terms for the website; its privacy policy was read first.
 5. Salem Community Foundation's entry closes 2026-12-01, the day after it was checked.
 6. The first holds run read the 25 hosts' home pages before the relaxation was tuned, so some verdicts came from the stricter rule and were read by hand. `data/refused-hosts.json` was not changed.
+
+## Local depth batch 2, November 30, 2026
+
+**Batch 2.** MI, NJ, VA, WA, AZ, MA, TN and IN, under the same rules as batch 1 (Ren's commercial-only policy of November 30, 2026). Leads came from web searches (result pages only); every page used was read through `grantmatch.cycles` (its user agent `grant-matcher/1.0 (+https://github.com/RendellRich/grant-matcher; weekly check of public grant pages)`, its robots.txt gate and its shared per-host clock). Hosts already in `data/held-hosts.json`, `cycles.BLOCKED_HOSTS` or `docs/terms-check-results.csv` with a hold were looked up in those lists and never asked anything: 27 of them, listed in [local-depth-b2-sources.csv](local-depth-b2-sources.csv) as "held, awaiting Ren". Nothing in this batch released a hold. No host needed `noncommercial_only`: none of the 17 hosts read has a commercial-only clause.
+
+**What was read.** 441 requests to 185 host names, appended to [policy-scan-log.jsonl](policy-scan-log.jsonl) (host, time, status, path, no query strings; times are the machine's local clock). A `status` of `refused` or `refused/err` is a request the gate stopped before sending; `read` and `unreadable` on a robots.txt row mean the rules were read or could not be.
+
+**Result.** 23 entries on 17 hosts (calls per state, before to after: MI 7 to 11, NJ 3 to 6, VA 6 to 9, WA 4 to 8, AZ 5 to 7, MA 11 to 15, TN 5 to 6, IN 1 to 3). 13 read-and-passed lines, 8 hosts skipped (1 of them, phoenix.gov, because its copyright page limits use to personal, non-commercial purposes: held, awaiting Ren), 27 held hosts not asked.
+
+**Slips.**
+
+1. The discovery scan (`cycles.check`, home page plus one grants page, for about 110 hosts that `terms-check-results.csv` marks PASS or PASS-NONE) reads each host's robots.txt without writing a log row. The robots.txt rows for those hosts were requested again afterwards so each has a row; the first read of each is not in the log.
+2. forestfoundation.org was read for its privacy statement before it turned out to be the American Forest Foundation, not the Tacoma funder meant; no grant page there was read.
+3. Google's privacy and terms pages were read once, because a site embedded them (smithfamilyfoundation.org's only policy links); no entry came from that site.
+4. cfncm.org's program pages still show last year's dates; the entries use the 2026-27 schedule page, and each says so in its `source_note`.
+5. The Women's Fund of Greater Chattanooga page lists no eligibility rules. The entry says so; **Recommended:** keep it, because the 2026 winner and finalists were nonprofits and the entry tells applicants to confirm.
+

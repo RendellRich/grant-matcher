@@ -167,6 +167,83 @@
    "url": "https://www.cfnem.org/grants/deadlines-at-a-glance.html",
    "source_note": "Only the deadlines page was read for this affiliate.",
    "checked": "2026-11-29"
+  },
+  {
+   "slug": "bcuw-community-impact-fund-2027-28",
+   "title": "Community Impact Fund 2027-2028",
+   "agency": "Barry County United Way",
+   "level": "United Way",
+   "counties": [
+    "Barry"
+   ],
+   "objectives": "Funding for programs that help youth reach their potential, support family well-being, help older adults stay independent and meet urgent needs in Barry County.",
+   "who": "501(c)(3) organizations in good standing (or a government entity) established more than two years, serving clients who live in Barry County. Capital and administrative costs are not funded.",
+   "requires_501c3": true,
+   "application": "Apply with the application linked on the United Way's announcement.",
+   "award": "Not stated on the page.",
+   "opens": "2026-09-29",
+   "closes": "2026-12-03",
+   "deadlines": "Applications opened September 29, 2026 and close December 3, 2026 at 5 p.m.",
+   "url": "https://www.bcunitedway.org/2027-2028-community-impact-fund-applications-are-now-available/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "bccf-mini-grants",
+   "title": "Mini Grants",
+   "agency": "Battle Creek Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Calhoun"
+   ],
+   "objectives": "Small, timely grants for programs that benefit the greater Battle Creek community.",
+   "who": "501(c)(3) public charities (churches included), community groups with a 501(c)(3) fiscal sponsor, and other tax-exempt organizations such as schools and municipalities. For-profits are not eligible.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's grant portal 30 to 60 days before the program begins.",
+   "award": "Up to $1,500.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Accepted on a rolling basis; no closing date.",
+   "rolling": true,
+   "url": "https://bccfoundation.org/grant-opportunities/about-our-grants/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "bccf-donor-advised-newsletter-winter",
+   "title": "Donor Advised Newsletter, winter round",
+   "agency": "Battle Creek Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Calhoun"
+   ],
+   "objectives": "Requests shared with the foundation's donor advisors, who may suggest grants from their donor advised funds to pressing needs in the Battle Creek area.",
+   "who": "Nonprofit organizations and fiscally sponsored community groups located in or serving the greater Battle Creek area.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's grant portal during the window.",
+   "award": "Not stated; donor advisors suggest the amounts.",
+   "opens": "2026-12-16",
+   "closes": "2027-01-12",
+   "deadlines": "The winter round opens December 16, 2026 and closes January 12, 2027 at noon.",
+   "url": "https://bccfoundation.org/grant-opportunities/about-our-grants/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "manistee-cf-grant-program",
+   "title": "Grant Program (spring and fall cycles)",
+   "agency": "Manistee County Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Manistee"
+   ],
+   "objectives": "Competitive grants from several funds, some flexible and some for particular purposes, for projects in Manistee County.",
+   "who": "501(c)(3) nonprofits, school districts and units of government including federally recognized tribes; religious institutions may be considered. Projects must be in Manistee County and benefit its residents.",
+   "requires_501c3": null,
+   "application": "Send the grant inquiry form first; eligible applicants get a link to the grant portal.",
+   "award": "Not stated; requests of $5,000 or less may use a shorter process.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Two cycles a year. The 2026 cycles closed March 1 and September 15, 2026; no 2027 dates are posted yet.",
+   "url": "https://manisteefoundation.org/grant-opportunities/",
+   "checked": "2026-11-30"
   }
  ]
 }
