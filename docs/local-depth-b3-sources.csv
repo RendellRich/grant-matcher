@@ -1,0 +1,67 @@
+host,path,decision,reason,quoted_clause
+bcyfund.org,/grants/grassroots-fund/,added,"MD: Grassroots Fund and Community Accountable Fund, closes 2027-02-15","Privacy policy read first (the only policy linked): no bar on automated reading, copying or reuse; robots.txt allows the page"
+stmaryscountymd.gov,/finance/nonprofit/,added,"MD: St. Mary's County nonprofit proposals FY2028, closes 2026-12-10","No terms, privacy or use policy linked from the home page; robots.txt allows the page"
+jgbf.org,/grants.html,added,"KY: Louisville Responsive Community Grants, letter of interest to 2027-01-15, full application 2027-03-01",terms-check-results PASS-NONE; robots.txt allows the page
+kybarfoundation.org,/grants,added,"KY: annual grants, 2027-01-04 to 2027-03-01","No terms, privacy or use policy linked from the home page; robots.txt allows the page"
+oregoncf.org,/grants-and-scholarships/grants/douglas-community-fund,added,"OR: Douglas Community Fund, 2026-12-01 to 2027-01-15","Privacy policy read first (the only policy linked): no bar on automated reading, copying or reuse; robots.txt allows the page"
+oregoncf.org,/grants-and-scholarships/grants/reed-and-carolee-walker-fund-grants,added,"OR: Walker Fund Strategic track, 2027-02-09 to 2027-03-09","Privacy policy read first (the only policy linked): no bar on automated reading, copying or reuse; robots.txt allows the page"
+weldcommunityfoundation.org,/nonprofits/,added,"CO: Littler Youth Fund spring (closes 2027-03-01), W.D. Farr Endowment (2027-01-15), Arts Alive! organizational (2027-06-01)",terms-check-results PASS-NONE; robots.txt allows the page
+caringforcolorado.org,/apply-for-a-grant/,added,"CO: Pueblo County children, youth and families, Part 1 due 2027-01-14 (Crawl-delay 3 s equals the 3 s floor)","No terms, privacy or use policy linked from the home page; robots.txt allows the page"
+steamboateducationfund.org,/community-grant/,added,"CO: Community Grant 2027, due 2027-01-27","No terms, privacy or use policy linked from the home page; robots.txt allows the page"
+coastalcommunityfoundation.org,/competitive-grants/the-four-county-fund/,added,"SC: Four County Fund, June 1 (year inferred as 2027)","Privacy policy read first (the only policy linked): no bar on automated reading, copying or reuse; robots.txt allows the page"
+mnhs.org,/preservation/legacy-grants/apply (and /deadlines),added,"MN: Historical & Cultural Heritage Grants, small grants close 2027-01-08","Privacy policy read first (the only policy linked): no bar on automated reading, copying or reuse; robots.txt allows the page"
+northlandfdn.org,/grant-funding/quarterly-grants/,added,"MN: quarterly grants, next deadline 2027-01-05",terms-check-results PASS-NONE; robots.txt allows the page
+impact100mke.org,/grants.php,added,"WI: Impact100 Greater Milwaukee, letters of inquiry due 2026-12-03 (slip: the grants page was read before the home page was scanned for policies; robots.txt came first; no policy is linked)","No terms, privacy or use policy linked from the home page; robots.txt allows the page"
+hocoarts.org,/privacy-policy/,"skipped, held awaiting Ren",MD: Howard County Arts Council. Its privacy page allows use of its documents for informational and noncommercial or personal use only and bars copying or posting them. No grant page there was read. Now in data/held-hosts.json,use of such documents from this site is for informational and noncommercial or personal use only and will not be copied or posted on any network computer or broadcast in any media
+cfcmo.org,/,skipped,MO: robots.txt could not be read,robots.txt could not be read
+cfboulder.org,/,skipped,CO: robots.txt could not be read,robots.txt could not be read
+coastalcommunityfoundationsc.org,/,skipped,SC: robots.txt could not be read (a guessed host name; the foundation's site is coastalcommunityfoundation.org),robots.txt could not be read
+ccfgives.org,/,skipped,SC: robots.txt could not be read,robots.txt could not be read
+charlestoncounty.gov,/,skipped,SC: robots.txt could not be read,robots.txt could not be read
+historycolorado.org,/,skipped,CO: robots.txt could not be read (it answered 202),robots.txt could not be read
+montgomerycountymd.gov,/,skipped,"MD: robots.txt keeps ClaudeBot out, which this project treats as off limits",robots.txt keeps ClaudeBot out
+louisvilleky.gov,/,skipped,KY: no page was returned,no page returned
+madisoncommunityfoundation.org,/,skipped,WI: no page was returned,no page returned
+howardcountymd.gov,/community-partnerships/community-service-partnership-grants-program,"read, not added","MD: FY27 applications closed January 20, 2026; no FY28 date on the page",No bar found; robots.txt and every linked policy read first
+harfordcountymd.gov,/2134/CDBGHOME-Funding,"read, not added",MD: no application dates on the page,No bar found; robots.txt and every linked policy read first
+cityoffrederickmd.gov,/1023/Community-Promotion-Grants,"read, not added","MD: FY2028 cycle opened November 2, 2026 but the page gives no deadline",No bar found; robots.txt and every linked policy read first
+hennepincounty.gov,/services/grants-funding-opportunities/youth-activity-grants,"read, not added",MN: next round expected spring 2027 and only local governments apply; the tree canopy page shows only a 2026 window,No bar found; robots.txt and every linked policy read first
+unitedwaydanecounty.org,/funding-opportunities/,"read, not added",WI: every listed application is closed,No bar found; robots.txt and every linked policy read first
+cityofmadison.com,/node/84996,"read, not added",WI: a council blog page whose deadlines are in 2025,No bar found; robots.txt and every linked policy read first
+wpp.med.wisc.edu,/grant-funding/community-grants/rfp-community-grant,"read, not added",WI: request for partnerships closed February 2026,No policy linked from the home page; robots.txt allows the page
+bouldercolorado.gov,/community-culture-resilience-and-safety-ccrs-tax-grant-program-2027-capacity-building,"read, not added","CO: closes 2026-11-30, the day it was read; the resilience fund page shows a 2026 round",No bar found; robots.txt and every linked policy read first
+cflouisville.org,/competitive-grant-opportunities/,"read, not added",KY: every fund listed is closed until its 2027 cycle is announced,No bar found; robots.txt and every linked policy read first
+kyhumanities.org,/programs/grants/applicant-resources/,"read, not added",KY: the 2026 cycle's deadlines have passed,No policy linked from the home page; robots.txt allows the page
+kswf.org,/grant-applications/,"read, not added","KY: spring window January 1 to April 1 is posted, but the pages say nothing about who may apply",terms-check-results PASS-NONE; robots.txt allows the page
+ded.mo.gov,/programs/community/military-community-reinvestment-grant,"read, not added","MO: FY2027 applications closed July 31, 2026",No policy linked from the home page; robots.txt allows the page
+mohumanities.org,/grants/,"read, not added",MO: dates found (major grants close 2027-02-01) but no page says who may apply,No bar found; robots.txt and every linked policy read first
+theresearchfoundationkc.org,/what-we-do/community-grants/,"read, not added","MO: the 2026 cycle closed July 31, 2026",No policy linked from the home page; robots.txt allows the page
+richlandcountysc.gov,/Property-Business/Homes-and-Communities/Grants/Community-Impact-Grants,"read, not added",SC: FY2028 workshops in November 2026 but no application dates,No bar found; robots.txt and every linked policy read first
+southcarolinaarts.com,/grant/aps/,"read, not added","SC: the Arts Commission paused applications for its rolling grants on November 3, 2026",No policy linked from the home page; robots.txt allows the page
+oregon.gov,/oprd/OH/Pages/grants.aspx,"read, not added",OR: Oregon Heritage grant deadlines are listed as to be announced (spring and fall 2027),No bar found; robots.txt and every linked policy read first
+culturaltrust.org,/privacy-policy/,"read, not added",OR: policy read only; no grant page was asked for,No bar found; robots.txt and every linked policy read first
+chaffeecommunity.org,/communitygrants,"read, not added","CO: the 2026 round is closed and the 2027 information is to be posted by December 14, 2026",terms-check-results PASS-NONE; robots.txt allows the page
+unitedwaysoco.org,/funding-opportunities,"read, not added",CO: the timeline gives February 3 and February 20 with no year,No policy linked from the home page; robots.txt allows the page
+dccfoundation.org,/dccf-community-grants.cfm,"read, not added","Not Colorado: Douglas County, Kansas",terms-check-results PASS-NONE; robots.txt allows the page
+mycommunityfoundation.org,/community-grants,"read, not added","Not Missouri: Quincy, Illinois",terms-check-results PASS-NONE; robots.txt allows the page
+boonecountyfoundation.org,/competitive-grant-information/,"read, not added",Its state could not be told from the pages (the home page names Madison and Danville); not added,No policy linked from the home page; robots.txt allows the page
+health-forward.org,/request-funding/,"read, not added","Not Missouri: the page's geographic focus is Utica and the Mohawk Valley, New York",No bar found; robots.txt and every linked policy read first
+dnr.maryland.gov,/,"read, not added",MD: home page only; no grant page was read,No policy linked from the home page; robots.txt allows the page
+osce.wi.gov,/Pages/WICAN/CCASFund.aspx,"read, not added",WI: no page was returned,No policy linked from the home page; robots.txt allows the page
+bcf.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: a policy it links is a file that was not read; only Ren can lift the hold
+spmcf.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: a policy page points to a file or another site that was not read; only Ren can lift the hold
+cfozarks.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,its terms bar linking to or using the site without written permission
+thcf.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its robots.txt keeps ClaudeBot out; only Ren can lift the hold
+artsboard.wisconsin.gov,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,its site policy limits the material to noncommercial use
+denverfoundation.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: the program stopped at a sentence that a hand reading finds is not a bar; only Ren can lift the hold
+nocofoundation.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: the program stopped at a sentence that a hand reading finds is not a bar; only Ren can lift the hold
+stlgives.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: a policy page holds a frame or embedded file that was not read; only Ren can lift the hold
+tfff.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its site wording allows personal or non-commercial use only; only Ren can lift the hold
+frederickcountygives.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its privacy policy is a PDF that was never requested; only Ren can lift the hold
+communitygiving.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: a policy page defers to another policy that was not read; only Ren can lift the hold
+ggbcf.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: the program stopped at a sentence that a hand reading finds is not a bar; only Ren can lift the hold
+lacrosseareafoundation.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its site wording allows personal or non-commercial use only; only Ren can lift the hold
+cffoxvalley.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: the program stopped at a sentence that a hand reading finds is not a bar; only Ren can lift the hold
+cfcsra.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: the program stopped at a sentence that a hand reading finds is not a bar; only Ren can lift the hold
+unitedwaymesacounty.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its home page names a privacy policy that it does not link; only Ren can lift the hold
+growyourgiving.org,/,"held, awaiting Ren",already in data/held-hosts.json or the blocklist; not asked anything,held: its site wording allows personal or non-commercial use only; only Ren can lift the hold

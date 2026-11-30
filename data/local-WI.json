@@ -19,6 +19,24 @@
       "url": "https://wisconsinhumanities.org/grants/spring-2027/",
       "source_note": "At most two grants to an organization in 24 months. The grant instructions (PDF) were not opened.",
       "checked": "2026-11-29"
+    },
+    {
+      "slug": "impact100-greater-milwaukee-2026-27",
+      "title": "Impact100 Greater Milwaukee $100,000 grant (2026-27 cycle)",
+      "agency": "Impact100 Greater Milwaukee",
+      "level": "Regional funder",
+      "counties": ["Milwaukee", "Ozaukee", "Washington", "Waukesha"],
+      "objectives": "A $100,000 grant for a capital project, new program, expansion or collaborative effort with a specific population, duration and measurable goals, in one of the page's focus areas (arts and culture, education, environment and revitalization, and others listed there).",
+      "who": "501(c)(3) organizations that have operated as such for at least 36 months, located in Milwaukee, Ozaukee, Washington or Waukesha County, with total annual revenue between $500,000 and $7 million for each of the last three filed years, three years of reviewed or audited financial statements and current Wisconsin licenses. One application a year; a past $100,000 grantee waits three years.",
+      "requires_501c3": true,
+      "application": "Submit the Letter of Inquiry online; invited applicants send a full proposal, then site visits and a presentation to members.",
+      "award": "$100,000. All of it must be spent within 24 months.",
+      "opens": null,
+      "closes": "2026-12-03",
+      "deadlines": "Letters of Inquiry are due December 3, 2026. Invitations go out February 12, 2027; full proposals are due at noon on March 3, 2027; finalists present June 2, 2027.",
+      "subjects": "Community",
+      "url": "https://www.impact100mke.org/grants.php",
+      "checked": "2026-11-30"
     }
   ]
 }
