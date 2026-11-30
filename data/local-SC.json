@@ -54,6 +54,25 @@
       "url": "https://www.broadriverelectric.com/community/brec-charities/",
       "web": "https://www.broadriverelectric.com/community/fundingguidelines/",
       "checked": "2026-11-28"
+    },
+    {
+      "slug": "coastal-cf-four-county-fund",
+      "title": "The Four County Fund",
+      "agency": "Coastal Community Foundation of South Carolina",
+      "level": "Community foundation",
+      "counties": ["Beaufort", "Colleton", "Hampton", "Jasper"],
+      "objectives": "Grants in the Southern Lowcountry (formerly the Beaufort Fund) in three categories that suit small, large and first-time applicants: Genesis, Operational and First-Time grants.",
+      "who": "Nonprofits serving Beaufort, Colleton, Hampton and Jasper counties, in the categories they qualify for. Genesis: annual budget of $300,000 or less, 501(c)(3) or fiscally sponsored. First-Time: nonprofits that have not applied or been funded in five years, 501(c)(3). Operational: only organizations that have applied to the Fund before.",
+      "requires_501c3": null,
+      "application": "Apply through the Southern Lowcountry Regional Cycle Application on the foundation's online portal.",
+      "award": "Genesis up to $10,000; First-Time up to $15,000; Operational up to $25,000.",
+      "opens": null,
+      "closes": "2027-06-01",
+      "deadlines": "11:59 p.m. on June 1, or the next business day if it falls on a weekend; final decisions are announced in late October. The page gives June 1 without a year.",
+      "subjects": "Community",
+      "url": "https://coastalcommunityfoundation.org/competitive-grants/the-four-county-fund/",
+      "checked": "2026-11-30",
+      "source_note": "The page gives the day, June 1, without a year; June 1, 2027 is assumed because the 2026 decisions are already announced."
     }
   ]
 }

@@ -123,6 +123,47 @@
       "deadlines": "The page says the deadline is to be announced.",
       "url": "https://tristatefoundation.org/elliott-county-endowment-fund-2/",
       "checked": "2026-11-28"
+    },
+    {
+      "slug": "jgbf-louisville-responsive-community-grants",
+      "title": "Louisville Responsive Community Grants",
+      "agency": "James Graham Brown Foundation",
+      "level": "Regional funder",
+      "counties": [
+        "Jefferson"
+      ],
+      "area": "the Louisville metro area",
+      "objectives": "Projects that contribute to Louisville's progress and quality of life, in education, community and economic development, civic and cultural assets, and health and well-being. Made at pivotal moments in an organization's life.",
+      "who": "Nonprofit organizations located primarily in the Louisville metro area. Not eligible: performing arts, religious purposes, individuals, political entities, fundraising events, organizations outside Louisville Metro (rare exceptions), individual K-12 schools, organizations less than three years old or with an operating budget under $300,000, and those with an active JGBF grant.",
+      "requires_501c3": null,
+      "application": "New applicants complete the Eligibility Questionnaire to submit a Letter of Interest; the CEO must approve it. Invited applicants then send a full application.",
+      "award": "$150,000 to $500,000.",
+      "opens": null,
+      "closes": "2027-01-15",
+      "deadlines": "New applicants submit a Letter of Interest by January 15, 2027 (rolling until then); invited applicants send the full application by March 1, 2027 (decision May 2027). The next round takes letters until April 15, 2027 for a June 1, 2027 full application.",
+      "subjects": "Education; Community development; Arts and culture; Health",
+      "url": "https://jgbf.org/grants.html",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "kentucky-bar-foundation-annual-grants-2027",
+      "title": "Annual grants for civil legal aid and law-related education (2027 cycle)",
+      "agency": "Kentucky Bar Foundation",
+      "level": "Regional funder",
+      "counties": [
+        "Statewide"
+      ],
+      "objectives": "Grants to nonprofits delivering civil legal aid and law-related education in Kentucky: child advocacy, civil legal services, criminal and juvenile justice, domestic violence, education, housing, immigration, supervised visitation and veterans.",
+      "who": "Kentucky-based 501(c)(3) nonprofits whose project has a law-related purpose and serves the Commonwealth. Not funded: capital campaigns, political activity, non-501(c)(3) groups, therapy.",
+      "requires_501c3": true,
+      "application": "Apply electronically on the foundation's grants page; the form becomes available there on January 4, 2027. Late applications are not considered.",
+      "award": "The page gives no per-grant amount; in 2026 the foundation gave $475,000 to 53 organizations.",
+      "opens": "2027-01-04",
+      "closes": "2027-03-01",
+      "deadlines": "The form opens Monday, January 4, 2027. Applications are due on or before Monday, March 1, 2027 at 11:59 p.m. ET.",
+      "subjects": "Legal aid; Justice; Education",
+      "url": "https://www.kybarfoundation.org/grants",
+      "checked": "2026-11-30"
     }
   ]
 }

@@ -71,6 +71,110 @@
    "url": "https://www.elpomar.org/programs/regional-partnerships/",
    "source_note": "The region's counties are as the page lists them.",
    "checked": "2026-11-29"
+  },
+  {
+   "slug": "weld-cf-littler-youth-fund-spring-2027",
+   "title": "Littler Youth Fund program and project grants (spring 2027)",
+   "agency": "Weld Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Weld"
+   ],
+   "objectives": "Youth programs and projects in Weld County, for youth from birth to 18. An organization may receive only one Littler Youth Fund grant a calendar year.",
+   "who": "Weld Community Foundation's general guidelines (page text): 501(c)(3) nonprofits, other tax-exempt entities such as municipalities, schools and faith-based organizations, and non-exempt groups with a 501(c)(3), public school or public agency fiscal sponsor, who predominantly serve Weld County residents. No funding for expenses already incurred, deficit funding, debt retirement, political campaigns, lobbying calls to action or religious activities.",
+   "requires_501c3": null,
+   "application": "Apply online; grants open online four months before their deadline.",
+   "award": "Up to $20,000 (subject to change).",
+   "opens": "2027-01-04",
+   "closes": "2027-03-01",
+   "deadlines": "Spring round: opens January 4, 2027, closes March 1, 2027 (decisions early April). Fall round: June 1 to September 1, 2027.",
+   "subjects": "Youth",
+   "url": "https://weldcommunityfoundation.org/nonprofits/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "weld-cf-wd-farr-endowment-2027",
+   "title": "W.D. Farr Endowment Fund grants for Greeley youth",
+   "agency": "Weld Community Foundation (Greeley Rotary W.D. Farr Endowment Fund)",
+   "level": "Community foundation",
+   "counties": [
+    "Weld"
+   ],
+   "area": "Greeley",
+   "places": [
+    "Greeley"
+   ],
+   "objectives": "Programs that enhance the quality of life for the youth of Greeley, youth projects and K-12 education projects. No capital drives, endowments, multi-year funding, sponsorships or scholarships.",
+   "who": "Organizations with committed, skilled leadership and qualified staff. Weld Community Foundation's general guidelines (page text): 501(c)(3) nonprofits, other tax-exempt entities such as municipalities, schools and faith-based organizations, and non-exempt groups with a 501(c)(3), public school or public agency fiscal sponsor, who predominantly serve Weld County residents. No funding for expenses already incurred, deficit funding, debt retirement, political campaigns, lobbying calls to action or religious activities. One proposal per organization; each Greeley-Evans School District 6 school counts as its own organization; an organization funded three years running sits out a year.",
+   "requires_501c3": null,
+   "application": "Apply online (the page's Apply Now button); funded programs may present to the Greeley Rotary Club.",
+   "award": "Up to $4,000. Funds must be spent by December 31, 2027.",
+   "opens": "2026-10-15",
+   "closes": "2027-01-15",
+   "deadlines": "Opens October 15, 2026 and closes January 15, 2027; decisions are generally made by mid-March 2027.",
+   "subjects": "Youth; Education",
+   "url": "https://weldcommunityfoundation.org/nonprofits/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "weld-cf-arts-alive-organizational-2027",
+   "title": "Arts Alive! Fund organizational grants",
+   "agency": "Weld Community Foundation (Arts Alive! Fund)",
+   "level": "Community foundation",
+   "counties": [
+    "Weld"
+   ],
+   "objectives": "Special-interest arts projects in the visual, performing and literary arts in Weld County, for non-operational purposes. No capital drives, endowments, multi-year funding or tickets for fundraisers.",
+   "who": "Nonprofit organizations. Weld Community Foundation's general guidelines (page text): 501(c)(3) nonprofits, other tax-exempt entities such as municipalities, schools and faith-based organizations, and non-exempt groups with a 501(c)(3), public school or public agency fiscal sponsor, who predominantly serve Weld County residents. No funding for expenses already incurred, deficit funding, debt retirement, political campaigns, lobbying calls to action or religious activities.",
+   "requires_501c3": null,
+   "application": "Apply online under the Arts Alive! Fund organizational grants listing.",
+   "award": "Up to $3,000 (subject to change).",
+   "opens": "2027-02-01",
+   "closes": "2027-06-01",
+   "deadlines": "Applications run February 1 to June 1, 2027.",
+   "subjects": "Arts and culture",
+   "url": "https://weldcommunityfoundation.org/nonprofits/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "caring-for-colorado-pueblo-children-youth-families",
+   "title": "Caring for Pueblo County Children, Youth, and Families funding",
+   "agency": "Caring for Colorado Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Pueblo"
+   ],
+   "objectives": "Funding for Pueblo County work that supports the health, well-being and opportunity of children, youth and their families, from an open funding opportunity listed on the foundation's apply page.",
+   "who": "Charitable nonprofits with IRS tax-exempt classification, or tax-supported institutions including state and local governments and schools. New or emerging organizations and for-profits may apply through a tax-exempt fiscal agent. Individuals are not eligible.",
+   "requires_501c3": null,
+   "application": "Register in the foundation's online grants portal by January 12, 2027, then submit Part 1; staff invite some applicants to a Part 2 application.",
+   "award": "The apply page gives no amount; see the grant guidelines it links.",
+   "opens": null,
+   "closes": "2027-01-14",
+   "deadlines": "Register in the portal by Tuesday, January 12, 2027. Part 1 is due Thursday, January 14, 2027 at 5:00 p.m. MST.",
+   "subjects": "Children; Youth; Families",
+   "url": "https://caringforcolorado.org/apply-for-a-grant/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "steamboat-education-fund-community-grant-2027",
+   "title": "Community Grant 2027",
+   "agency": "Steamboat Springs Education Fund",
+   "level": "Regional funder",
+   "counties": [
+    "Routt"
+   ],
+   "objectives": "Community organizations' educational programming for students in the preK-12 public schools of Routt County. Grants need collaboration with the districts and a close connection to school programming.",
+   "who": "Community organizations that provide educational programming for students in Routt County's preK-12 public schools. The page names no tax status.",
+   "requires_501c3": null,
+   "application": "Complete the community group grant form on the page (grant questions and a budget worksheet are downloadable).",
+   "award": "The page gives no amount.",
+   "opens": null,
+   "closes": "2027-01-27",
+   "deadlines": "Applications are due January 27, 2027; the Board awards grants May 12, 2027, for the following academic school year.",
+   "subjects": "Education; Youth",
+   "url": "https://steamboateducationfund.org/community-grant/",
+   "checked": "2026-11-30"
   }
  ]
 }
