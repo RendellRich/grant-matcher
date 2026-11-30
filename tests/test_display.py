@@ -159,6 +159,23 @@ def test_a_website_value_with_no_real_address_is_named_and_a_mistyped_one_is_kep
         assert problem(value) == "", value
 
 
+def test_the_records_own_email_with_the_at_sign_lost_is_not_a_website():
+    problem = display.record_website_problem
+    email = "jane.sample" + "@smallfund.example"  # made-up values
+    lost = email.replace("@", "")
+    for value in (lost, lost.upper(), "WWW." + lost, "http://" + lost + "/", "SEE " + lost, lost.replace(".sample", ". sample")):
+        assert problem({"website": value, "apply": {"email": email}}) == "email address", len(value)
+    assert problem({"website": lost, "apply": {"email": "other" + "@x.example; " + email}}) == "email address"
+    # a real website stays one: no "@" in the email field, nothing before it, another record's email, or no email
+    for website, apply in (("smallfund.example", {"email": "smallfund.example"}),
+                           ("smallfund.example", {"email": "@smallfund.example"}),
+                           ("smallfund.example", {"email": email}), ("www.smallfund.example", {"email": email}),
+                           (lost, {"email": "someone" + "@else.example"}), (lost, {}), (lost, None), (lost, "see letter")):
+        assert problem({"website": website, "apply": apply}) == "", (website == lost, apply)
+    record = export_web.tidy_foundation({"name": "SAMPLE FUND", "website": lost, "apply": {"email": email}})
+    assert record["website"] == "" == record["_site"] and record["apply"]["email"] == email
+
+
 def test_the_web_export_empties_such_a_value():
     for value, kept in (("sampleperson" + "gmail.com", ""), ("NO WEBSITE", ""), ("WWW.EXAMPLE.ORG", "WWW.EXAMPLE.ORG")):
         record = export_web.tidy_foundation({"name": "SAMPLE FUND", "website": value})

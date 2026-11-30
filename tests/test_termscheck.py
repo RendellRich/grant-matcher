@@ -85,6 +85,15 @@ def test_glued_web_addresses_are_not_listed_as_hosts(tmp_path):
     assert counts["not a host name"] == 3 and counts["no record"] == 4
 
 
+def test_a_host_that_is_the_records_email_with_the_at_sign_lost_is_not_listed(tmp_path):
+    email = "jane.sample" + "@smallfund.example"  # made-up
+    records = [{"ein": "1", "state": "GA", "website": email.replace("@", ""), "apply": {"email": email}},
+               {"ein": "2", "state": "GA", "website": "smallfund.example", "apply": {"email": email}}]
+    (tmp_path / "foundations-GA.json.gz").write_bytes(gzip.compress(json.dumps({"records": records}).encode()))
+    rows, counts = termscheck.build_list(tmp_path)
+    assert [host for host, _ in rows] == ["smallfund.example"] and counts["not a host name"] == 1
+
+
 def test_a_request_with_no_answer_is_asked_again_once_and_nothing_else_is(web, tmp_path):  # noqa: F811
     answer, failing, tries = web.get, {PRIVACY}, []
 
