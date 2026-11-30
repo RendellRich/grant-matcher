@@ -165,8 +165,8 @@ def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
     assert len(rows) == len({r["host"] for r in rows}) == 196
     released = {r["host"] for r in rows if r["outcome"] == "released"}
     assert released == {"erbff.org", "mayersonfoundation.org", "morganfamilyfdn.org", "cfmco.org", "clevelandfoundation.org",
-                        "peoplewhocare.org", "ceresgiving.org", "intlfoundation.org", "uwvbr.org", "wennergren.org",
-                        "pcefonline.com"}
+                        "peoplewhocare.org", "ceresgiving.org", "intlfoundation.org", "wennergren.org",
+                        "pcefonline.com", "keizerrotary.org"}
     kept = noncommercial.load()
     for r in rows:
         assert r["page"].startswith("https://"), r["host"]
@@ -182,9 +182,28 @@ def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
     assert {cycles.HELD_HOSTS[r["host"]]["kind"] for r in rows if r["outcome"] == "held"} == {"terms bar"}
     for host in released:
         assert "commercial" in kept[host]["clause"].lower() and kept[host]["page"].startswith("https://")
-    # fwjf.org's terms read two ways: it is held and named for Ren, not released
-    fwjf = next(r for r in rows if r["host"] == "fwjf.org")
-    assert fwjf["outcome"] == "held" and "needs Ren" in fwjf["reason"]
+    # fwjf.org's terms read two ways, and uwvbr.org and goldsekerfoundation.org share one licence shape: held, named for Ren
+    for host in ("fwjf.org", "uwvbr.org", "goldsekerfoundation.org", "ef.org"):
+        row = next(r for r in rows if r["host"] == host)
+        assert row["outcome"] == "held" and "needs Ren" in row["reason"], host
+
+
+def test_every_reason_in_the_scan_table_names_a_word_its_bar_sentence_says():
+    """A hold for copying, automated reading or asking permission must show that wording in the sentence beside it."""
+    words = {"held: bars copying": r"cop(?:y|ies|ying)|reproduc|republish|distribut|download|display|modif|mirror|transmi|derivative"
+                                   r"|publish|reus|sell|exploit|store|print|compil|database|permission|consent",
+             "held: bars automated": r"robot|bot|spider|scrap|crawl|automat|data[- ]?min|harvest|systematic|retriev|mirror|database|compil",
+             "held: asks permission": r"permission|consent|authori|approval|written",
+             "held: grants less than use": r"copy|view|read|temporar|transitory|single"}
+    with (DOCS / "noncommercial-release-scan.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    checked = 0
+    for r in rows:
+        for lead, pattern in words.items():
+            if r["reason"].startswith(lead):
+                assert re.search(pattern, r["bar_sentence"], re.I), (r["host"], r["reason"], r["bar_sentence"][:120])
+                checked += 1
+    assert checked > 100
 
 
 def test_the_released_hosts_keep_their_crawl_delay_for_both_names():
