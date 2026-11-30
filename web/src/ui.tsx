@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { checkedLabel, DEAD_LINK, type Entry } from "./entries";
+import { fitView } from "./fit";
 import { readySummary, type ReadyCheck } from "./ready";
 import { noticesFor } from "./disclaimers";
 import { download } from "./exports";
@@ -54,15 +55,19 @@ export function EntryView(p: {
   e: Entry; marked: boolean; onMark: (e: Entry) => void; id?: string; stage?: preact.ComponentChildren; action?: MarkAction;
 }) {
   const { e } = p;
-  // Lines the "Can we apply?" checks already say stay off the card (the filters still read them).
+  // Lines the "Can we apply?" checks and the fit lines already say stay off the card (the filters still read them).
   const covered = new Set(e.covered ?? []);
+  const view = fitView(e, e.dead ? [DEAD_LINK] : []);
+  const fits = e.fits.filter((x) => !covered.has(x));
   const cautions = e.cautions.filter((x) => !covered.has(x));
   const statusAll = e.status.filter((x) => !covered.has(x));
+  const alsoAll = e.also.filter((x) => !covered.has(x));
   // Fits and cautions always show. The other lines fill up to MAX_WHY rows, dated and history lines first; the rest wait in the details.
-  const room = Math.max(0, MAX_WHY - e.fits.length - cautions.length - (e.ready?.length ? 1 : 0) - (e.dead ? 1 : 0));
+  const used = view ? view.why.length + view.check.length : fits.length + cautions.length + (e.dead ? 1 : 0);
+  const room = Math.max(0, MAX_WHY - used - (e.ready?.length ? 1 : 0));
   const status = statusAll.slice(0, room);
-  const also = e.also.slice(0, room - status.length);
-  const rest = [...e.also.slice(also.length), ...statusAll.slice(status.length)];
+  const also = alsoAll.slice(0, room - status.length);
+  const rest = [...alsoAll.slice(also.length), ...statusAll.slice(status.length)];
   return (
     <article class="entry" aria-labelledby={`t-${e.key}`}>
       <div class="entry-top">
@@ -85,10 +90,11 @@ export function EntryView(p: {
         {e.facts.map((f) => <span class="fact" key={f}><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{f}</span>)}
         {e.checked ? <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{checkedLabel(e)} {e.checked}</span> : null}
       </p>
+      {view ? <FitBlock view={view} id={`f-${e.key}`} /> : null}
       <ul class="why">
-        {e.fits.map((x) => <li class="good" key={x}><IconCheck /><span><span class="sr-only">Fits: </span>{x}</span></li>)}
-        {e.dead ? <li class="warn"><IconAlert /><span><span class="sr-only">Caution: </span>{DEAD_LINK}</span></li> : null}
-        {cautions.map((x) => <li class="warn" key={x}><IconAlert /><span><span class="sr-only">Caution: </span>{x}</span></li>)}
+        {view ? null : fits.map((x) => <li class="good" key={x}><IconCheck /><span><span class="sr-only">Fits: </span>{x}</span></li>)}
+        {view ? null : e.dead ? <li class="warn"><IconAlert /><span><span class="sr-only">Caution: </span>{DEAD_LINK}</span></li> : null}
+        {view ? null : cautions.map((x) => <li class="warn" key={x}><IconAlert /><span><span class="sr-only">Caution: </span>{x}</span></li>)}
         {also.map((x) => <li class="also" key={x}><IconInfo /><span><span class="sr-only">Also: </span>{x}</span></li>)}
         {status.map((x) => <li class="also" key={x}><IconClock /><span><span class="sr-only">Status: </span>{x}</span></li>)}
       </ul>
@@ -115,6 +121,27 @@ export function EntryView(p: {
 }
 
 const MAX_WHY = 6;
+
+/** "Why it fits" and "Check first": two short lists under their own headings, side by side when there is room. */
+export function FitBlock({ view, id }: { view: { why: string[]; check: string[] }; id: string }) {
+  if (!view.why.length && !view.check.length) return null;
+  return (
+    <div class="fit">
+      {view.why.length ? (
+        <section aria-labelledby={`${id}-why`}>
+          <h4 class="fit-head" id={`${id}-why`}>Why it fits</h4>
+          <ul class="why">{view.why.map((x) => <li class="good" key={x}><IconCheck /><span>{x}</span></li>)}</ul>
+        </section>
+      ) : null}
+      {view.check.length ? (
+        <section aria-labelledby={`${id}-check`}>
+          <h4 class="fit-head" id={`${id}-check`}>Check first</h4>
+          <ul class="why">{view.check.map((x) => <li class="warn" key={x}><IconAlert /><span>{x}</span></li>)}</ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
 
 const SR: Record<ReadyCheck["state"], string> = { ok: "Fine: ", check: "Check: ", no: "Stops you: " };
 

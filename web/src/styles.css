@@ -337,6 +337,8 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .why .warn .icon { color: var(--caution); }
 .why .also { color: var(--muted); }
 /* "Can we apply?": one wrapping line of short checks, the same icons as the reasons, no fills */
+.fit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .625rem 1.25rem; }
+.fit-head { margin: 0 0 .1875rem; font-size: .875rem; font-weight: 650; line-height: 1.3; color: var(--ink); }
 .can-apply { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .875rem; font-size: .875rem; }
 .can-apply-head { font-weight: 650; color: var(--ink); }
 .can-apply ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem .875rem; }
