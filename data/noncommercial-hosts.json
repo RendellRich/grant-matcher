@@ -7,16 +7,82 @@
    "clause": "The document may be used for informational, non-commercial purposes only.",
    "read": "2026-11-30"
   },
+  "ceresgiving.org": {
+   "noncommercial_only": true,
+   "page": "https://www.ceresgiving.org/page/privacy-policy",
+   "clause": "Our text may be used or reproduced for non-commercial purposes, provided that the following copyright is included",
+   "read": "2026-11-30"
+  },
+  "cfmco.org": {
+   "noncommercial_only": true,
+   "page": "https://cfmco.org/privacy-policy/",
+   "clause": "These text materials may be used, downloaded, reproduced, or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction, or reprint is for noncommercial or personal use only.",
+   "read": "2026-11-30"
+  },
+  "clevelandfoundation.org": {
+   "noncommercial_only": true,
+   "page": "https://www.clevelandfoundation.org/privacy-policy",
+   "clause": "These text materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial or personal use only.",
+   "read": "2026-11-30"
+  },
+  "erbff.org": {
+   "noncommercial_only": true,
+   "page": "https://www.erbff.org/copyright-notice/",
+   "clause": "However, the Foundation does not grant permission to use its copyrighted materials for commercial purposes.",
+   "read": "2026-11-30"
+  },
+  "intlfoundation.org": {
+   "noncommercial_only": true,
+   "page": "https://www.intlfoundation.org/page/privacy-policy",
+   "clause": "Our text may be used or reproduced for non-commercial purposes, provided that the following copyright is included",
+   "read": "2026-11-30"
+  },
   "jkaf.org": {
    "noncommercial_only": true,
    "page": "https://jkaf.org/privacy-policy",
    "clause": "Text materials from this site may be used, provided that this copyright is referenced and that the use is for non-commercial purposes.",
    "read": "2026-11-30"
   },
+  "keizerrotary.org": {
+   "noncommercial_only": true,
+   "page": "https://keizerrotary.org/terms",
+   "clause": "Do not reuse club photographs or documents for commercial purposes without permission.",
+   "read": "2026-11-30"
+  },
   "macfound.org": {
    "noncommercial_only": true,
    "page": "https://www.macfound.org/about/our-policies/privacy-policy",
    "clause": "Any use of this Site for commercial purposes is strictly prohibited.",
+   "read": "2026-11-30"
+  },
+  "mayersonfoundation.org": {
+   "noncommercial_only": true,
+   "page": "https://www.mayersonfoundation.org/mayerson-foundation-privacy-policy/",
+   "clause": "These text materials may be used, downloaded, reproduced or reprinted, if a copyright notice appears on all copies and if such use, download, reproduction or reprint is for noncommercial or personal use only.",
+   "read": "2026-11-30"
+  },
+  "morganfamilyfdn.org": {
+   "noncommercial_only": true,
+   "page": "https://morganfamilyfdn.org/privacy-policy/",
+   "clause": "These materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial and personal use only.",
+   "read": "2026-11-30"
+  },
+  "pcefonline.com": {
+   "noncommercial_only": true,
+   "page": "https://www.pcefonline.com/terms-and-conditions/",
+   "clause": "You may use this website only for lawful, personal, educational, and non-commercial purposes.",
+   "read": "2026-11-30"
+  },
+  "peoplewhocare.org": {
+   "noncommercial_only": true,
+   "page": "https://www.peoplewhocare.org/privacy-policy",
+   "clause": "These text materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial or personal use only.",
+   "read": "2026-11-30"
+  },
+  "wennergren.org": {
+   "noncommercial_only": true,
+   "page": "https://wennergren.org/terms-of-use/",
+   "clause": "You may reproduce and distribute textual W-G content for non-commercial purposes provided that you credit Wenner-Gren as the source of the content and do not modify or alter the content in any manner.",
    "read": "2026-11-30"
   },
   "yellowstoneclubfoundation.org": {

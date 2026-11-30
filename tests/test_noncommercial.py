@@ -1,6 +1,7 @@
 """Ren's policy change of November 30, 2026: Grant Matcher is free, so terms that bar only commercial use no longer hold
 a host. Nothing else is relaxed. No network."""
 import csv
+import re
 import json
 from urllib.parse import urlparse
 
@@ -93,3 +94,161 @@ def test_sbfoundation_apex_and_www_share_one_30_second_clock(monkeypatch):
     cycles.wait_turn("https://www.sbfoundation.org/nonprofits/grant-opportunities/")
     cycles.wait_turn("https://sbfoundation.org/criticalneeds/")
     assert slept == [30.0, 60.0]
+
+
+# ---------------- the personal or noncommercial release (Ren's yes of November 30, 2026) ----------------
+
+@pytest.mark.parametrize("sentence", [
+    # the cfmco, morgan family and Cleveland template
+    "These materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all "
+    "copies and provided that such use, download, reproduction or reprint is for noncommercial and personal use only.",
+    "These text materials may be used, downloaded, reproduced or reprinted, if a copyright notice appears on all copies "
+    "and if such use, download, reproduction or reprint is for noncommercial or personal use only.",
+    # the ceres template: commercial use alone needs permission
+    "Our text may be used or reproduced for non-commercial purposes, provided that the following copyright is included: "
+    "Copyright The Ceres Foundation. Permission to reproduce the text for commercial use must be obtained from us in writing.",
+    "You may access, copy, download and print the material contained on the site for your personal and non-commercial use, "
+    "provided you do not modify or delete any copyright, trademark or other proprietary notices.",
+    "We encourage you to browse the Site and download material displayed on the Site for non-commercial, personal use.",
+    "We grant you permission to print individual pages from the Site for your own personal, noncommercial use.",
+])
+def test_a_licence_for_personal_or_noncommercial_use_passes_limit_only(sentence):
+    assert noncommercial.judge(sentence) == "licence"
+
+
+@pytest.mark.parametrize("sentence", [
+    # santafecf.org and the usual template: one copy, viewing only, and then a bar on copying and public display
+    "Permission is granted to temporarily download one copy of the materials (information or software) on the website for "
+    "personal, non-commercial transitory viewing only.",
+    "Under this license you may not: modify or copy the materials; use the materials for any commercial purpose, or for any "
+    "public display (commercial or non-commercial).",
+    # ewinghalsell.org
+    "You may perform basic printing functions to facilitate your personal use of this website, but you may not otherwise "
+    "download, copy, print or reproduce this website or any part of this website.",
+    "The right to download and store the materials is granted for the user's personal use only. Any other reproduction, "
+    "transmission, performance, display or editing of these materials without our express written permission is strictly prohibited.",
+    "You may not use any robot, spider or scraper, or compile the content into a database, for personal use.",
+    "You may use the content for non-commercial purposes only with our prior written permission.",
+    "It is provided to you solely for your own personal, noncommercial use and not for purposes of resale, distribution, "
+    "public display or performance.",
+    "The information provided, or any portion thereof, shall not be altered, published or sold for any purpose.",
+    "The materials cannot be used for for-profit ventures, fundraising, political campaigns or lobbying.",
+])
+def test_any_bar_on_copying_display_automation_or_permission_keeps_the_host_held(sentence):
+    assert noncommercial.judge(sentence) == "bar"
+
+
+@pytest.mark.parametrize("sentence", [
+    "The text materials contained in the website may not be modified in any way.",
+    "Prior permission to use, download, reproduce or reprint any photograph, illustration, artwork or other graphic "
+    "material must be obtained from the copyright owner, regardless of intended use.",
+    "You may establish a hypertext link to this site from your website, so long as the page containing the link properly "
+    "attributes the linked site and does not state or imply any sponsorship of your site.",
+    "If you do not agree to abide by these Terms of Use, do not use this website or download materials from this website.",
+    "The Foundation does not share, loan, rent or sell individual information of any kind that we receive from donors.",
+    "Personal Use.",
+])
+def test_a_sentence_the_loose_rules_flag_that_is_not_about_reusing_content_is_not_a_bar(sentence):
+    assert noncommercial.judge(sentence) == "neutral"
+
+
+def test_a_page_is_a_licence_only_when_every_flagged_sentence_passes_and_one_is_quoted():
+    licence = "These materials may be used or reproduced for noncommercial or personal use only."
+    assert noncommercial.licence_page([licence, "Personal Use."]) == ([licence], "")
+    bar = "You may not modify or copy the materials."
+    assert noncommercial.licence_page([licence, bar]) == ([licence], bar)
+
+
+def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
+    with (DOCS / "noncommercial-release-scan.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == len({r["host"] for r in rows}) == 196
+    released = {r["host"] for r in rows if r["outcome"] == "released"}
+    assert released == {"erbff.org", "mayersonfoundation.org", "morganfamilyfdn.org", "cfmco.org", "clevelandfoundation.org",
+                        "peoplewhocare.org", "ceresgiving.org", "intlfoundation.org", "wennergren.org",
+                        "pcefonline.com", "keizerrotary.org"}
+    kept = noncommercial.load()
+    for r in rows:
+        assert r["page"].startswith("https://"), r["host"]
+        if r["outcome"] == "released":
+            assert r["host"] in kept and r["host"] not in cycles.HELD_HOSTS, r["host"]
+            assert r["clause"] and not r["bar_sentence"] and kept[r["host"]]["page"] == r["page"], r["host"]
+            assert kept[r["host"]]["clause"][-60:].lower().encode("ascii", "ignore").decode() in r["clause"].lower(), r["host"]
+        else:
+            assert r["host"] in cycles.HELD_HOSTS and r["host"] not in kept and r["reason"].startswith("held: "), r["host"]
+            assert r["bar_sentence"], r["host"]  # every hold carries the sentence or the answer that decided it, whole
+        assert "@" not in json.dumps(r) and "?" not in r["bar_sentence"], r["host"]
+    # every host the table calls held is still a "terms bar" hold, so only Ren can lift it
+    assert {cycles.HELD_HOSTS[r["host"]]["kind"] for r in rows if r["outcome"] == "held"} == {"terms bar"}
+    for host in released:
+        assert "commercial" in kept[host]["clause"].lower() and kept[host]["page"].startswith("https://")
+    # fwjf.org's terms read two ways, and uwvbr.org and goldsekerfoundation.org share one licence shape: held, named for Ren
+    for host in ("fwjf.org", "uwvbr.org", "goldsekerfoundation.org", "ef.org"):
+        row = next(r for r in rows if r["host"] == host)
+        assert row["outcome"] == "held" and "needs Ren" in row["reason"], host
+
+
+def test_every_reason_in_the_scan_table_names_a_word_its_bar_sentence_says():
+    """A hold for copying, automated reading or asking permission must show that wording in the sentence beside it."""
+    words = {"held: bars copying": r"cop(?:y|ies|ying)|reproduc|republish|distribut|download|display|modif|mirror|transmi|derivative"
+                                   r"|publish|reus|sell|exploit|store|print|compil|database|permission|consent",
+             "held: bars automated": r"robot|bot|spider|scrap|crawl|automat|data[- ]?min|harvest|systematic|retriev|mirror|database|compil",
+             "held: asks permission": r"permission|consent|authori|approval|written",
+             "held: grants less than use": r"copy|view|read|temporar|transitory|single"}
+    with (DOCS / "noncommercial-release-scan.csv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    checked = 0
+    for r in rows:
+        for lead, pattern in words.items():
+            if r["reason"].startswith(lead):
+                assert re.search(pattern, r["bar_sentence"], re.I), (r["host"], r["reason"], r["bar_sentence"][:120])
+                checked += 1
+    assert checked > 100
+
+
+def test_the_released_hosts_keep_their_crawl_delay_for_both_names():
+    for host in ("mayersonfoundation.org", "pcefonline.com"):
+        assert cycles.CRAWL_DELAYS[host] == cycles.CRAWL_DELAYS["www." + host] == 10.0, host
+
+
+@pytest.mark.parametrize("sentence", [
+    "Copyrights for linked materials belong to their respective publishers/owners and may require permission to use in whole or in part.",
+    "You agree not to use the website to:. Violate any applicable law or regulation.. Attempt to access systems, data, or "
+    "accounts without authorization.. Upload or transmit viruses, malware, or harmful code.",
+    "FWJF does not publish donor names in newsletters or annual reports unless the donor provides explicit permission.",
+])
+def test_third_party_rights_conduct_rules_and_donor_data_are_not_bars_on_reusing_content(sentence):
+    assert noncommercial.judge(sentence) == "neutral"
+
+
+def test_a_list_after_a_colon_is_judged_as_one_sentence():
+    assert noncommercial.judge("You must not:. Republish material from the Foundation. . Reproduce, duplicate or copy material.") == "bar"
+    assert noncommercial.judge("MJF grants a limited right to use the Information provided that it is not modified in any way "
+                               "and is used for informational and non-commercial personal use.") == "licence"
+
+
+def test_the_new_entries_of_the_release_are_marked_noncommercial_and_stay_clear_of_held_hosts():
+    expected = {"CA": {"cfmco-impact-grants", "cfmco-small-grants"},
+                "OH": {"cflc-health-human-services-cycle", "cflc-education-youth-cycle", "cflc-arts-culture-strengthening-cycle",
+                       "cflc-mini-grants", "cleveland-foundation-standard-grant"},
+                "MI": {"erbff-arts-culture", "erbff-great-lakes"}}
+    for st, slugs in expected.items():
+        entries = {e["slug"]: e for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]}
+        for slug in slugs:
+            e = entries[slug]
+            host = (urlparse(e["url"]).hostname or "").removeprefix("www.")
+            assert e["noncommercial_only"] is True and host in noncommercial.load(), slug
+            assert not cycles.blocked_by_terms(e["url"]), slug
+            assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", json.dumps(e)), slug  # no email address of anyone
+            assert not e["closes"] or e["closes"] >= "2026-11-30", slug
+            assert e["closes"] or e.get("opens") or e.get("rolling"), slug
+            assert not local.check(e, local.county_places(st), st), slug
+
+
+def test_the_erb_foundation_entries_are_marked_noncommercial_and_name_what_is_not_known():
+    entries = {e["slug"]: e for e in json.loads((local.LOCAL / "local-MI.json").read_text(encoding="utf-8"))["programs"]}
+    for slug, counties in (("erbff-arts-culture", ["Macomb", "Oakland", "Wayne"]), ("erbff-great-lakes", ["Statewide"])):
+        e = entries[slug]
+        assert e["counties"] == counties and e["noncommercial_only"] is True and e["rolling"] is True and not e["closes"]
+        assert "guidelines" in e["source_note"] and e["url"].startswith("https://www.erbff.org/")
+        assert not local.check(e, local.county_places("MI"), "MI")
