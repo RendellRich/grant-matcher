@@ -453,7 +453,8 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 "www.thunderbirdscharities.org": 10.0,
                 # Released hosts of the noncommercial release (robots.txt read 2026-11-30), www twin included. Its
                 # Crawl-delay line stands before any User-agent line, where Python's parser misses it.
-                "mayersonfoundation.org": 10.0, "www.mayersonfoundation.org": 10.0}
+                "mayersonfoundation.org": 10.0, "www.mayersonfoundation.org": 10.0,
+                "pcefonline.com": 10.0, "www.pcefonline.com": 10.0}
 MIN_DELAY = 3.0  # seconds between requests to any one host, whatever its robots.txt says or leaves out
 # A host asking more is skipped, not read faster: one such site could hold a job until its timeout.
 MAX_DELAY = 120.0

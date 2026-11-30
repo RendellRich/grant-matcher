@@ -1050,7 +1050,7 @@ centralmontanafoundation.com,PASS-NONE,
 centralpacf.org,UNREAD,program could not read
 centralupcism.org,PASS-NONE,
 cerescf.org,PASS-NONE,
-ceresgiving.org,FAIL-BAR,terms bar
+ceresgiving.org,PASS-NONCOMMERCIAL,
 cerfplus.org,PASS-NONE,
 cesfoundation.com,TRANSPORT,
 cf-cc.org,PASS,
@@ -1108,7 +1108,7 @@ cfkrv.org,UNREAD,program could not read
 cflafayette.org,PASS-NONE,
 cfll.org,FAIL-BAR,terms bar
 cflouisville.com,TRANSPORT,
-cfmco.org,FAIL-BAR,terms bar
+cfmco.org,PASS-NONCOMMERCIAL,
 cfmconline.org,TRANSPORT,
 cfmdin.org,PASS,
 cfmfdn.org,PASS-NONE,
@@ -1317,7 +1317,7 @@ cleelummatminers.com,UNREAD,program could not read
 cleofoundation.org,PASS-NONE,
 clevelandbrowns.com,UNREAD,program could not read
 clevelandcliffs.com,UNREAD,program could not read
-clevelandfoundation.org,FAIL-BAR,terms bar
+clevelandfoundation.org,PASS-NONCOMMERCIAL,
 clevelandpanhellenic.org,PASS-NONE,
 cliffamilyfoundation.org,UNREAD,site error
 cliffordgaylordfoundation.org,PASS-NONE,
@@ -3132,7 +3132,7 @@ interledger.org,UNREAD,program could not read
 internationalburnfoundation.org,UNREAD,program could not read
 interofoundation.org,UNREAD,site said no
 intertech.com,UNREAD,program could not read
-intlfoundation.org,FAIL-BAR,terms bar
+intlfoundation.org,PASS-NONCOMMERCIAL,
 intrepid-philanthropy.org,PASS-NONE,
 intuitive-foundation.org,UNREAD,program could not read
 inukaifamilyfoundation.org,UNREAD,program could not read
@@ -5003,7 +5003,7 @@ pcaeducationfoundation.org,TRANSPORT,
 pcc.edu,UNREAD,program could not read
 pccf-montana.org,FAIL-BAR,terms bar
 pccf.gives,PASS-NONE,
-pcefonline.com,FAIL-BAR,terms bar
+pcefonline.com,PASS-NONCOMMERCIAL,
 pcfoundation.org,UNREAD,program could not read
 pcfullertonfoundation.org,UNREAD,program could not read
 pcfvirginia.org,PASS-NONE,
@@ -5042,7 +5042,7 @@ pentair.com,UNREAD,program could not read
 pentimentiproductions.org,PASS-NONE,
 peoiowa.org,PASS-NONE,
 peopleforbikes.org,UNREAD,program could not read
-peoplewhocare.org,FAIL-BAR,terms bar
+peoplewhocare.org,PASS-NONCOMMERCIAL,
 pepitafoundation.org,UNREAD,site error
 peridotfoundation.org,UNREAD,site said no
 perkinsfoundation.org,PASS-NONE,
@@ -7137,7 +7137,7 @@ uwswok.org,PASS,
 uwswpa.org,UNREAD,program could not read
 uwtc.org,PASS-NONE,
 uwtexas.org,PASS-NONE,
-uwvbr.org,FAIL-BAR,terms bar
+uwvbr.org,PASS-NONCOMMERCIAL,
 uwvp.org,UNREAD,program could not read
 uwwce.org,PASS-NONE,
 uwwec.org,PASS-NONE,
@@ -7346,7 +7346,7 @@ wellsfargo.com,UNREAD,program could not read
 wellstar.org,UNREAD,program could not read
 welovetouplift.org,PASS-NONE,
 wemc.com,PASS-NONE,
-wennergren.org,FAIL-BAR,terms bar
+wennergren.org,PASS-NONCOMMERCIAL,
 wentcherfoundation.org,FAIL-BAR,terms bar
 weokie.org,FAIL-BAR,terms bar
 wesfoundation.org,UNREAD,program could not read

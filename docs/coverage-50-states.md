@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-30; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 656 have a grant program entered by hand: 21 with a county government program and 635 with only city, United Way, community foundation or other entries; 46 of the 656 have a call that has opened and has a closing date ahead. The other 2,273 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 347 of those 2,273 rest on a single funder of any kind, some of them scholarship or education-only foundations. 197 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 661 have a grant program entered by hand: 21 with a county government program and 640 with only city, United Way, community foundation or other entries; 46 of the 661 have a call that has opened and has a closing date ahead. The other 2,268 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 347 of those 2,268 rest on a single funder of any kind, some of them scholarship or education-only foundations. 197 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -14,7 +14,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Alaska | present: 3 by hand | present: programs 1; counties 1 | present: foundations 2; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
 | Arizona | present: 1 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 2 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
-| California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91; programs by hand 2 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
+| California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91; programs by hand 4 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | present: 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243; other programs by hand 3 |
 | Connecticut | present: 1 by hand | missing | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 32; private foundations 194 |
 | Delaware | present: 2 by hand | present: programs 2; counties 1 | present: foundations 1 | present: HUD-funded governments 3; public foundations and United Ways 1; private foundations 33; other programs by hand 1 |
@@ -45,7 +45,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43; programs by hand 4 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
 | North Carolina | present: 2 by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
 | North Dakota | present: 1 by hand | missing | present: foundations 5 | present: HUD-funded governments 4; public foundations and United Ways 12; private foundations 41; other programs by hand 3 |
-| Ohio | present: 14 listed (Ohio, reading paused), 1 by hand | missing | present: foundations 63; programs by hand 4 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
+| Ohio | present: 14 listed (Ohio, reading paused), 1 by hand | missing | present: foundations 63; programs by hand 9 | present: HUD-funded governments 46; public foundations and United Ways 102; private foundations 758 |
 | Oklahoma | present: 1 by hand | missing | present: foundations 7 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 225; other programs by hand 2 |
 | Oregon | present: 1 by hand | missing | present: foundations 20; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 22; private foundations 164 |
 | Pennsylvania | present: 1 by hand | missing | present: foundations 39; programs by hand 3 | present: HUD-funded governments 50; public foundations and United Ways 77; private foundations 1,017; other programs by hand 2 |
@@ -70,7 +70,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Alaska | 30 | 25 | 2 | 23 | 12 | 1 | 5 |
 | Arizona | 15 | 14 | 7 | 7 | 1 | 0 | 1 |
 | Arkansas | 75 | 66 | 12 | 54 | 28 | 5 | 9 |
-| California | 58 | 58 | 6 | 52 | 6 | 3 | 0 |
+| California | 58 | 58 | 7 | 51 | 6 | 3 | 0 |
 | Colorado | 64 | 64 | 12 | 52 | 19 | 1 | 0 |
 | Connecticut | 8 | 8 | 0 | 8 | 0 | 0 | 0 |
 | Delaware | 3 | 3 | 2 | 1 | 0 | 0 | 0 |
@@ -101,7 +101,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | New York | 62 | 62 | 18 | 44 | 5 | 1 | 0 |
 | North Carolina | 100 | 99 | 41 | 58 | 8 | 0 | 1 |
 | North Dakota | 53 | 46 | 17 | 29 | 9 | 6 | 7 |
-| Ohio | 88 | 88 | 4 | 84 | 7 | 3 | 0 |
+| Ohio | 88 | 88 | 8 | 80 | 7 | 3 | 0 |
 | Oklahoma | 77 | 68 | 11 | 57 | 35 | 14 | 9 |
 | Oregon | 36 | 35 | 6 | 29 | 8 | 1 | 1 |
 | Pennsylvania | 67 | 66 | 9 | 57 | 6 | 1 | 1 |
@@ -117,7 +117,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,929 | 656 | 2,273 | 693 | 197 | 205 |
+| **All** | 3,134 | 2,929 | 661 | 2,268 | 693 | 197 | 205 |
 
 ## (c) Counties with no local source
 
@@ -364,7 +364,7 @@ Counted as present but partial, not a statewide list (42): Alabama (1 by hand), 
 
 Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a browser; nothing here comes from them.
 
-The terms-only check of foundation websites holds 3,547 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
+The terms-only check of foundation websites holds 3,539 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
 
 - Alabama, statewide or regional: [Alabama Department of Economic and Community Affairs](https://adeca.alabama.gov/). Its robots.txt disallows ClaudeBot.
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.

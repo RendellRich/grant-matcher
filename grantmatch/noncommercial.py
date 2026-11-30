@@ -59,7 +59,7 @@ GRANT = re.compile(
     r"granted)|is (?:free|welcome|permitted|allowed))\b|\b(?:permission|licen[sc]e|right)\b[^.]{0,30}\b(?:is|are) "
     r"(?:hereby )?granted\b|\b(?:may|can) (?:be )?(?:used|viewed|downloaded|printed|accessed|copied|reproduced|reprinted"
     r"|displayed|shared|saved|read|stored)\b|\bis (?:granted|licensed|provided|available|intended|offered|made available)"
-    r"\b|\bare (?:for|intended|provided|available|licensed)\b|\bgrants? (?:you|users?)\b|\bfree to\b"
+    r"\b|\bare (?:for|intended|provided|available|licensed)\b|\bgrants? (?:you|users?)\b|\bgrants? (?:a |an )?(?:limited )?(?:right|licen[sc]e|permission)\b|\bfree to\b"
     r"|\b(?:we|you are) (?:encourage|invite|welcome)\b"
     r"|\b(?:solely|only|exclusively)\b[^.]{0,40}\b(?:personal|non-?commercial|informational)\b"
     r"|\b(?:personal|non-?commercial|informational)\b[^.]{0,40}\b(?:only|purposes?)\b", re.I)
@@ -124,7 +124,7 @@ def limit_only(sentence: str) -> bool:
 # accepting the agreement: never a bar, unless the sentence also names automated reading or asks permission.
 VISITOR_OR_AGREEMENT = re.compile(
     r"\b(?:your|visitors?'?s?|users?'?s?|donors?'?s?|member'?s?) (?:\w+ ){0,2}(?:e-?mail|information|data|name|address|"
-    r"account|password|submission)|\bdo not track|\b(?:this|the) information is (?:only )?used\b|\bto use it in another manner"
+    r"account|password|submission)|\bdo not track|\bdoes not (?:publish|share|sell) (?:donor|member|your)|\b(?:this|the) information is (?:only )?used\b|\bto use it in another manner"
     r"|\b(?:do(?:es)? not|will not|never) (?:sell|rent|swap|share|trade|disclose)\b[^.]{0,80}\b(?:lists?|information|data|"
     r"e-?mail|donors?|names?)\b|\blinked (?:materials?|sites?|web ?sites?|pages?)\b|\bdoes not (?:filter|edit|publish|review)(?:,? (?:or )?(?:filter|edit|publish|review))* "
     r"(?:comments?|posts?|submissions?)|\be-?mail address|\bpersonal(?:ly[- ]identifiable)? (?:information|data)\b"
@@ -191,6 +191,9 @@ CONDUCT_LIST = re.compile(r"\b(?:violate|unlawful|malicious|viruses|malware|harm
 def judge(sentence: str) -> str:
     """"licence" (it grants personal or noncommercial use and bars nothing else), "neutral" (flagged by the terms
     check's loose rules but not about reusing the site's content) or "bar"."""
+    if re.search(r"\bdo not track\b|\bclinical judgment\b|\bsubstitute for (?:a |your )?(?:physician|doctor|professional)\b", sentence, re.I):
+        return "neutral"  # a browser setting and a medical disclaimer: not about reusing the content
+    sentence = re.sub(r":(?:\s*\.+)+", ":", sentence)  # "You must not:. Republish ..." is a list: join it up
     s = MODIFY.sub(" ", sentence)
     if s != sentence:  # a condition that the work stays whole is not a bar
         if limit_only(s):
@@ -207,7 +210,7 @@ def judge(sentence: str) -> str:
         return "licence"
     if COMMERCIAL_PERMISSION.search(s) and not has_bar(s):  # "does not grant permission to use it commercially"
         return "licence"
-    asks = ASKS_FIRST.search(re.sub(r"\byour (?:prior |express |written )?(?:consent|permission)\b", " ", s))
+    asks = ASKS_FIRST.search(re.sub(r"\byour (?:prior |express |written )?(?:consent|permission)\b|\bdonor provides (?:explicit )?permission\b", " ", s))
     if not AUTOMATION.search(s) and not asks:
         if (VISITOR_OR_AGREEMENT.search(s) and not CONTENT_BARS.search(s)) or AGREEMENT.search(s) or (CONDUCT_OR_DISCLAIMER.search(s) and not CONTENT_WORDS.search(s)):
             return "neutral"
@@ -231,7 +234,12 @@ def judge(sentence: str) -> str:
         if IMAGES.search(pictures) and not TEXT_OBJECTS.search(pictures):
             return "neutral"
         # Rules of conduct (no viruses, no unlawful use): not about reusing the content.
-        if CONDUCT_LIST.search(s) and not (CONTENT_BARS.search(s) or ASKS_FIRST.search(s)):
+        # "attempt to access systems or accounts without authorization" is about access, not about reusing content
+        access = re.sub(r"\b(?:access|accounts?|systems?|data)\b[^.]{0,60}\bwithout (?:authori[sz]ation|permission)", " ", s, flags=re.I)
+        if CONDUCT_LIST.search(s) and not (CONTENT_BARS.search(s) or ASKS_FIRST.search(access)):
+            return "neutral"
+        # A removal that cannot reach copies third parties made, and rights in linked materials that belong to others
+        if re.search(r"\bremoval may not\b|\blinked (?:materials?|sites?|pages?)\b[^.]{0,60}\b(?:belong|owned|copyright)", s, re.I) and not re.search(r"\b(?:our|we|us)\b", s, re.I):
             return "neutral"
         # Third parties' own text or images: the bar is theirs, on content that is not the site's own.
         if not re.search(r"\b(?:our|ours|we|us)\b", s, re.I) and re.search(

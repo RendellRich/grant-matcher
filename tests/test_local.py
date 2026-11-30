@@ -331,7 +331,7 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
         socket.create_connection(("github.com", 443), timeout=5).close()
     except Exception:  # offline, or sockets blocked (a blocker may raise anything)
         pytest.skip("needs the network, and sockets are blocked or there is none")
-    for st, n in (("IL", 5), ("CA", 7), ("NY", 7)):
+    for st, n in (("IL", 5), ("CA", 9), ("NY", 7)):  # CA 9: two Monterey County entries of the noncommercial release
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert export_web.has_local(export_web.hand_kept("OH"))  # since the local depth batch of November 30, 2026
@@ -821,11 +821,14 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
     from grantmatch import cycles
 
     added = {"CA": 2, "TX": 2, "NY": 1, "PA": 2, "IL": 2, "OH": 4, "GA": 3, "NC": 1}
-    total = {"CA": 7, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 5, "GA": 10, "NC": 3}
+    # CA +2 and OH +5 are entries of the noncommercial release (checked the same day, not part of batch 1)
+    total = {"CA": 9, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 10, "GA": 10, "NC": 3}
+    release = {"cfmco-impact-grants", "cfmco-small-grants", "cflc-health-human-services-cycle", "cflc-education-youth-cycle",
+               "cflc-arts-culture-strengthening-cycle", "cflc-mini-grants", "cleveland-foundation-standard-grant"}
     assert sum(added.values()) == 17
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
-        new = [e for e in entries if e["checked"] == "2026-11-30"]
+        new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
         assert len(new) == n and len(entries) == total[st], st
         assert len(local.load(state=st)) == total[st]
         for e in new:
