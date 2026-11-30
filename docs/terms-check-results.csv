@@ -230,7 +230,7 @@ ameliapeabody.org,UNREAD,program could not read
 ameniawassaic.org,PASS-NONE,
 americanafoundation.org,PASS-NONE,
 americanbachsociety.org,UNREAD,program could not read
-americancharitabletrust.org,FAIL-BAR,terms bar
+americancharitabletrust.org,PASS-NONCOMMERCIAL,
 americancp.org,PASS-NONE,
 americanfoundationofutah.org,TRANSPORT,
 americaninstituteofbisexuality.org,UNREAD,site said no
@@ -3363,7 +3363,7 @@ jimmoranfoundation.org,FAIL-BAR,terms bar
 jivdayafound.org,PASS-NONE,
 jjlmf.org,PASS-NONE,
 jjordanfoundation.org,UNREAD,program could not read
-jkaf.org,FAIL-BAR,terms bar
+jkaf.org,PASS-NONCOMMERCIAL,
 jkcf.org,UNREAD,program could not read
 jkscharitablefoundation.org,PASS-NONE,
 jlasfoundation.com,TRANSPORT,
@@ -3994,7 +3994,7 @@ lyonfoundation-bartlesville.org,UNREAD,program could not read
 m2hfoundation.org,TRANSPORT,
 m620fund.com,PASS-NONE,
 mabasenji.org,PASS-NONE,
-macfound.org,FAIL-BAR,terms bar
+macfound.org,PASS-NONCOMMERCIAL,
 machiassavings.bank,UNREAD,program could not read
 maclellan.net,UNREAD,program could not read
 macphilanthropies.org,UNREAD,program could not read
@@ -7558,7 +7558,7 @@ yasme.org,UNREAD,program could not read
 yavapaiuw.org,UNREAD,program could not read
 yawkeyfoundations.org,TRANSPORT,
 yccf.org,UNREAD,program could not read
-yellowstoneclubfoundation.org,FAIL-BAR,terms bar
+yellowstoneclubfoundation.org,PASS-NONCOMMERCIAL,
 yepkc.org,PASS-NONE,
 yesod.org,PASS-NONE,
 yhsodafoundation.org,PASS-NONE,

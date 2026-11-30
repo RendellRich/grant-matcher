@@ -1,5 +1,5 @@
 {
-  "about": "Ohio grant programs with their own application windows that aren't posted on the Ohio Grants Partnership list, entered by hand from each program's own page: the OneOhio Recovery Foundation's regional grants. grantmatch/local.py checks this file and turns each entry into an Ohio program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+  "about": "Ohio grant programs with their own application windows that aren't posted on the Ohio Grants Partnership list, entered by hand from each program's own page: the OneOhio Recovery Foundation's regional grants, and community foundation calls for the counties each names. grantmatch/local.py checks this file and turns each entry into an Ohio program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
   "programs": [
     {
       "slug": "oneohio-regional-grants",
@@ -20,6 +20,76 @@
       "url": "https://oneohiofoundation.com/grants",
       "web": "https://oneohiofoundation.com/grants",
       "checked": "2026-11-24"
+    },
+    {
+      "slug": "salem-cf-grants",
+      "title": "Salem Community Foundation grants",
+      "agency": "Salem Community Foundation",
+      "level": "Community foundation",
+      "counties": ["Columbiana"],
+      "objectives": "Grants for arts and humanities, health and human services, public and community services, and education that serve people in the Salem area.",
+      "who": "501(c)(3) organizations registered as charitable organizations with the Ohio Attorney General that serve people in the Salem area.",
+      "requires_501c3": true,
+      "application": "Call the foundation office before filling out the required grant application (a PDF on the page).",
+      "award": "No range is published. Grants listed for 2026 include $500 and up to $5,000.",
+      "opens": null,
+      "closes": "2026-12-01",
+      "deadlines": "Closes December 1, 2026 (the day after this check) for the January 2027 board meeting. The next due dates are March 1, June 1 and September 1, 2027.",
+      "places": ["Salem"],
+      "area": "Salem, Ohio",
+      "url": "https://salemcommunityfoundation.org/grants/",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "erie-ccf-community-grants",
+      "title": "Erie County Community Foundation community grants",
+      "agency": "Erie County Community Foundation",
+      "level": "Community foundation",
+      "counties": ["Erie"],
+      "objectives": "Projects that serve Erie County, Ohio residents, within the foundation's focus areas.",
+      "who": "Tax-exempt nonprofits under section 501(c)(3). Churches, schools, governments and others under a group exemption can apply with a copy of the group exemption letter.",
+      "requires_501c3": true,
+      "application": "Apply only through the foundation's online grant portal. Faxed, mailed and in-person applications are not considered.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": "2027-02-01",
+      "deadlines": "There are two community grant cycles each year, with February 1 and August 1 deadlines. Applications are due by 11:59 p.m. Eastern on the due date.",
+      "url": "https://eriefoundation.org/grant-guidelines/",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "richland-county-foundation-competitive-grants",
+      "title": "Competitive Grants",
+      "agency": "Richland County Foundation",
+      "level": "Community foundation",
+      "counties": ["Richland"],
+      "objectives": "Community initiatives that respond to current needs, funded from unrestricted and field of interest funds.",
+      "who": "501(c)(3) organizations providing charitable programs to Richland County residents.",
+      "requires_501c3": true,
+      "application": "Contact a community investment officer to schedule an initial meeting, then apply in the foundation's grant portal.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": "2027-01-03",
+      "deadlines": "The 2027 deadlines are January 3, April 11, August 8 and October 10.",
+      "url": "https://www.richlandcountyfoundation.org/nonprofit-organizations/grant-opportunities/",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "fairfield-county-foundation-grants",
+      "title": "Fairfield County Foundation grants",
+      "agency": "Fairfield County Foundation",
+      "level": "Community foundation",
+      "counties": ["Fairfield"],
+      "objectives": "Community grants for 501(c)(3) nonprofits in the Fairfield County area, in two cycles a year.",
+      "who": "501(c)(3) nonprofits in the Fairfield County area.",
+      "requires_501c3": true,
+      "application": "Talk with the foundation's program officer, send the preliminary application, then the grant application.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": "2027-02-01",
+      "deadlines": "2027 cycle 1: preliminary due January 11, application due February 1, decision March 18. Cycle 2: preliminary due July 12, application due August 2, decision September 16.",
+      "url": "https://www.fairfieldcountyfoundation.org/grants",
+      "checked": "2026-11-30"
     }
   ]
 }

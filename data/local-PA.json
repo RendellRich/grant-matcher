@@ -90,6 +90,42 @@
    "web": "https://www.tfec.org/nonprofits/grants-overview/",
    "source_note": "In York County only the Dillsburg area is served. The foundation's other funds aren't listed separately.",
    "checked": "2026-11-28"
+  },
+  {
+   "slug": "bethel-park-cf-grants",
+   "title": "Bethel Park Community Foundation grants",
+   "agency": "Bethel Park Community Foundation",
+   "level": "Community foundation",
+   "counties": ["Allegheny"],
+   "objectives": "Projects that benefit the Bethel Park community in the foundation's five principal areas, which include community facilities, education opportunities for all ages and recreation.",
+   "who": "Organizations. Individuals and small groups may apply for small grants of up to $500. The Bethel Park School District and the municipality can't use the small-grant application.",
+   "requires_501c3": null,
+   "application": "Submit the foundation's online grant application form.",
+   "award": "Small grants up to $500. The page gives no range for larger requests.",
+   "opens": null,
+   "closes": "2026-12-10",
+   "deadlines": "A request over $500 must be submitted by the second Thursday of the month (December 10, 2026 for December); the foundation reviews requests monthly, and a later one waits for the next month.",
+   "places": ["Bethel Park"],
+   "area": "Bethel Park, Pennsylvania",
+   "url": "https://www.bpcf.org/grants",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "wayne-county-cf-grants",
+   "title": "Wayne County Community Foundation grants",
+   "agency": "The Wayne County Community Foundation (Honesdale, Pennsylvania)",
+   "level": "Community foundation",
+   "counties": ["Wayne"],
+   "objectives": "Projects and programs that make Wayne County a better place to live.",
+   "who": "501(c)(3) nonprofit organizations only. Upload an IRS determination letter, a current Form 990 or incorporation papers to show the status.",
+   "requires_501c3": true,
+   "application": "Complete the online grant application form through the portal link on the page.",
+   "award": "Typically up to $5,000. For a larger request, contact the foundation first.",
+   "opens": null,
+   "closes": "2027-03-01",
+   "deadlines": "Grants are reviewed twice a year. The due dates are March 1 and September 1.",
+   "url": "https://www.waynefoundation.org/grantmaking/grant-application",
+   "checked": "2026-11-30"
   }
  ]
 }
