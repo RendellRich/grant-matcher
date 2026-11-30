@@ -1,4 +1,6 @@
+import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { seen, SideFigure, Spark, useFlip } from "./live";
 import { checkedLabel, DEAD_LINK, type Entry } from "./entries";
 import { fitView } from "./fit";
 import { readySummary, type ReadyCheck } from "./ready";
@@ -26,22 +28,52 @@ export const IconMark = (p: { on: boolean }) => (
 );
 export const IconDownload = () => <Svg d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />;
 export const IconExternal = () => <Svg size={14} d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />;
+export const IconUser = () => <Svg d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />;
+export const IconChevron = () => <Svg size={16} d="M9 6l6 6-6 6" />;
 
 const TIER_LABEL = { Strong: "Strong match", Possible: "Possible match", "Long shot": "Long shot" } as const;
 
-/** The signature: every entry on the same 0 to 100 scale, with the 35 and 60 marks. */
+/** The tier in words, and the score for a screen reader. The score itself is drawn in the ledger margin. */
 export function ScoreRule(p: { score: number; tier: Entry["tier"] }) {
   return (
     <span class={`score tier-${p.tier.split(" ")[0].toLowerCase()}`}>
       <span class="tier">{TIER_LABEL[p.tier]}</span>
-      <span class="sr-only">, </span>
-      <span class="rule" aria-hidden="true">
-        <span class="fill" style={{ width: `${p.score}%` }} />
-        <span class="mark m35" />
-        <span class="mark m60" />
-      </span>
-      <span class="num"><span class="sr-only">Score </span>{p.score}<span class="sr-only"> of 100</span></span>
+      <span class="sr-only">, score {p.score} of 100</span>
     </span>
+  );
+}
+
+/** The signature: the ledger margin. Every entry's score as a large figure beside the one fixed 0 to 100 rule, set
+ *  upright with marks at 35 and 60, so the margin alone reads like page numbers falling off down a printed directory.
+ *  The rule fills the first time the entry scrolls into view. The tier line carries the score for screen readers. */
+export function Ledger(p: { score: number; tier: Entry["tier"] }) {
+  return (
+    <div class={`ledger tier-${p.tier.split(" ")[0].toLowerCase()}`} aria-hidden="true" ref={seen}>
+      <span class="ledger-num">{p.score}</span>
+      <span class="ledger-rule">
+        <span class="fill" style={{ "--s": String(p.score / 100) }} />
+        <span class="tick t35" />
+        <span class="tick t60" />
+      </span>
+    </div>
+  );
+}
+
+/** The figures line: a foundation's grants per year as a small chart with its latest year in words, then short
+ *  number facts, set in the figure face and separated by middle dots. */
+function Figures({ e, typical }: { e: Entry; typical: boolean }) {
+  const last = e.spark ? e.spark.y.length - 1 : -1;
+  const parts: preact.ComponentChildren[] = [];
+  if (e.spark && last >= 0) {
+    parts.push(<span class="spark-wrap" key="spark"><Spark y={e.spark.y} n={e.spark.n} />
+      <span>{(e.spark.n[last] ?? 0).toLocaleString("en-US")} {e.spark.n[last] === 1 ? "grant" : "grants"} in {e.spark.y[last]}</span></span>);
+  }
+  if (typical && e.side) parts.push(<span key="typical">{e.side}</span>);
+  if (!parts.length) return null;
+  return (
+    <p class="figs">
+      {parts.map((x, i) => <Fragment key={i}>{i ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}{x}</Fragment>)}
+    </p>
   );
 }
 
@@ -68,10 +100,13 @@ export function EntryView(p: {
   const status = statusAll.slice(0, room);
   const also = alsoAll.slice(0, room - status.length);
   const rest = [...alsoAll.slice(also.length), ...statusAll.slice(status.length)];
+  // A deadline takes the right-hand place; a foundation's typical grant then moves to the figures line.
+  const dated = typeof e.sortClose === "number" && Number.isFinite(e.sortClose) && e.sortClose >= startOfToday();
   return (
-    <article class="entry" aria-labelledby={`t-${e.key}`}>
+    <article class="entry ledgered" aria-labelledby={`t-${e.key}`}>
+      <div class="entry-body">
       <div class="entry-top">
-        {/* The title comes first in reading order so heading navigation lands on it; CSS shows the score above it. */}
+        {/* The title comes first in reading order so heading navigation lands on it; CSS shows the tier line above it. */}
         <h3 class="entry-title" id={`t-${e.key}`}>
           {e.url ? (
             <a id={p.id} href={e.url} target="_blank" rel="noopener">{e.title}<span class="sr-only"> (opens in a new tab)</span></a>
@@ -82,7 +117,7 @@ export function EntryView(p: {
             <ScoreRule score={e.score} tier={e.tier} />
             {e.isNew ? <span class="tag-new">New<span class="sr-only"> since your last visit</span></span> : null}
           </span>
-          {e.side ? <span class={`side${e.sideQuiet ? " quiet" : ""}`}>{e.side}</span> : null}
+          <SideFigure e={e} />
         </div>
       </div>
       <p class="facts">
@@ -90,6 +125,7 @@ export function EntryView(p: {
         {e.facts.map((f) => <span class="fact" key={f}><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{f}</span>)}
         {e.checked ? <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{checkedLabel(e)} {e.checked}</span> : null}
       </p>
+      <Figures e={e} typical={dated && e.source === "fdn"} />
       {view ? <FitBlock view={view} id={`f-${e.key}`} /> : null}
       <ul class="why">
         {view ? null : fits.map((x) => <li class="good" key={x}><IconCheck /><span><span class="sr-only">Fits: </span>{x}</span></li>)}
@@ -116,30 +152,48 @@ export function EntryView(p: {
         )}
         <Details e={e} rest={rest} />
       </div>
+      </div>
+      <Ledger score={e.score} tier={e.tier} />
     </article>
   );
 }
 
+function startOfToday(): number {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
 const MAX_WHY = 6;
 
-/** "Why it fits" and "Check first": two short lists under their own headings, side by side when there is room. */
+/** "Why it fits" and "Check first": two short labelled groups, side by side where there is room. Each shows three
+ *  lines; "and 2 more" opens the rest in place. */
 export function FitBlock({ view, id }: { view: { why: string[]; check: string[] }; id: string }) {
   if (!view.why.length && !view.check.length) return null;
   return (
     <div class="fit">
-      {view.why.length ? (
-        <section aria-labelledby={`${id}-why`}>
-          <h4 class="fit-head" id={`${id}-why`}>Why it fits</h4>
-          <ul class="why">{view.why.map((x) => <li class="good" key={x}><IconCheck /><span>{x}</span></li>)}</ul>
-        </section>
-      ) : null}
-      {view.check.length ? (
-        <section aria-labelledby={`${id}-check`}>
-          <h4 class="fit-head" id={`${id}-check`}>Check first</h4>
-          <ul class="why">{view.check.map((x) => <li class="warn" key={x}><IconAlert /><span>{x}</span></li>)}</ul>
-        </section>
-      ) : null}
+      {view.why.length ? fitGroup(`${id}-why`, "Why it fits", view.why, true) : null}
+      {view.check.length ? fitGroup(`${id}-check`, "Check first", view.check, false) : null}
     </div>
+  );
+}
+
+const FIT_CAP = 3;
+
+function fitGroup(id: string, head: string, lines: string[], good: boolean) {
+  // A fourth line takes as much room as the button, so a group is only capped when it hides two or more.
+  const cap = lines.length > FIT_CAP + 1 ? FIT_CAP : lines.length;
+  const item = (x: string) => <li class={good ? "good" : "warn"} key={x}>{good ? <IconCheck /> : <IconAlert />}<span>{x}</span></li>;
+  return (
+    <section class={`fit-group ${good ? "is-why" : "is-check"}`} aria-labelledby={id}>
+      <h4 class="fit-head" id={id}>{head}</h4>
+      <ul class="why">{lines.slice(0, cap).map(item)}</ul>
+      {cap < lines.length ? (
+        <details class="fit-rest">
+          <summary>and {lines.length - cap} more<span class="sr-only"> under {head}</span></summary>
+          <ul class="why">{lines.slice(cap).map(item)}</ul>
+        </details>
+      ) : null}
+    </section>
   );
 }
 
@@ -254,6 +308,8 @@ export function ResultList(p: {
   sorts?: [string, ((a: Entry, b: Entry) => number) | null][]; exports?: preact.ComponentChildren; narrowed?: boolean;
   /** A preview's few results: the lock below says what else there is, so the list doesn't count itself. */
   preview?: boolean;
+  /** With no strong matches: key word suggestions that would widen the list (app.tsx). */
+  widen?: preact.ComponentChildren;
 }) {
   const [sortIdx, setSortIdx] = useState(0);
   const good0 = p.entries.filter((e) => e.tier !== "Long shot");
@@ -276,6 +332,10 @@ export function ResultList(p: {
   }, [jump, p.name]);
   const n = Math.min(shown, good.length);
   const more = Math.min(PAGE, good.length - n);
+  const listRef = useRef<HTMLOListElement>(null);
+  useFlip(listRef, good.slice(0, n).map((e) => e.key).join("|"));
+  // No strong matches: the closest possibles first, each with the one thing that held it back.
+  const closest = !nStrong && !p.narrowed && !p.preview ? good.slice(0, 3) : [];
 
   return (
     <div class="results">
@@ -286,6 +346,21 @@ export function ResultList(p: {
           : `No strong or possible ${p.noun} for this profile yet. Try more specific key words, or look through the long shots below.`}</p>
       ) : (
         <>
+          {closest.length ? (
+            <section class="closest" aria-labelledby={`${p.name}-closest`}>
+              <h3 id={`${p.name}-closest`}>No strong matches yet. {closest.length === 1 ? "This one came closest" : `These ${closest.length} came closest`}, and here's what held each back.</h3>
+              <ul>
+                {closest.map((e) => (
+                  <li key={e.key}>
+                    <a href={`#${p.name}-r${good.indexOf(e) + 1}`} onClick={(ev) => { ev.preventDefault(); document.getElementById(`${p.name}-r${good.indexOf(e) + 1}`)?.focus(); }}>{e.title}</a>
+                    <span class="fig">{e.score}</span>
+                    <span class="held"><IconAlert />{heldBack(e)}</span>
+                  </li>
+                ))}
+              </ul>
+              {p.widen}
+            </section>
+          ) : null}
           <div class="list-tools">
             <a class="skip" href={`#${p.name}-end`}>Skip past these {p.noun}</a>
             {p.sorts ? (
@@ -296,9 +371,9 @@ export function ResultList(p: {
               </label>
             ) : null}
           </div>
-          <ol class="entries">
+          <ol class="entries" ref={listRef}>
             {good.slice(0, n).map((e, i) => (
-              <li key={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} id={`${p.name}-r${i + 1}`} /></li>
+              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} id={`${p.name}-r${i + 1}`} /></li>
             ))}
           </ol>
           {p.preview ? null : <div class="list-end">
@@ -329,11 +404,16 @@ export function ResultList(p: {
           </button>
           {showLongs ? (
             <ol class="entries">
-              {longs.map((e) => <li key={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} /></li>)}
+              {longs.map((e) => <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} /></li>)}
             </ol>
           ) : null}
         </section>
       ) : null}
     </div>
   );
+}
+
+/** The one line that most held a possible match back from strong: its first "Check first" line, else its first caution. */
+export function heldBack(e: Entry): string {
+  return e.fit?.check[0]?.text ?? e.cautions[0] ?? "Its words match your mission only in part";
 }

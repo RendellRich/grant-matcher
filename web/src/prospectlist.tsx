@@ -4,13 +4,30 @@ import { useState } from "preact/hooks";
 import { siteHref } from "./entries";
 import { money } from "./score";
 import { FitBlock } from "./ui";
+import { Spark } from "./live";
 import type { Prospect } from "./prospects";
 
 const PAGE = 10;
 
 const safe = (u: unknown) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
 
-export function ProspectCard({ x, id }: { x: Prospect; id: string }) {
+/** The giving figures on a prospect: grants per year as a small chart, its grants in the state, and since when it has
+ *  given in the profile's places. Words carry each number; the chart is for the eye. */
+function GivingFigures({ x, state, cities }: { x: Prospect; state: string; cities: string[] }) {
+  const h = x.rec.hist;
+  const last = h && Array.isArray(h.y) ? h.y.length - 1 : -1;
+  const inState = x.rec.recipient_states?.[state] ?? 0;
+  const pl = h?.pl ?? {};
+  const years = cities.map((c) => pl[c.trim().toLowerCase()]).filter((y): y is number => typeof y === "number");
+  const parts: preact.ComponentChildren[] = [];
+  if (h && last > 0) parts.push(<span class="spark-wrap"><Spark y={h.y} n={h.n} /><span>{(h.n[last] ?? 0).toLocaleString("en-US")} {h.n[last] === 1 ? "grant" : "grants"} in {h.y[last]}</span></span>);
+  if (inState) parts.push(<span>{inState.toLocaleString("en-US")} {inState === 1 ? "grant" : "grants"} in {state}</span>);
+  if (years.length) parts.push(<span>Gave in your places since {Math.min(...years)}</span>);
+  if (!parts.length) return null;
+  return <p class="figs">{parts.map((part, i) => <span key={i}>{i ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}{part}</span>)}</p>;
+}
+
+export function ProspectCard({ x, id, state = "", cities = [] }: { x: Prospect; id: string; state?: string; cities?: string[] }) {
   const r = x.rec;
   const site = siteHref(r._site ?? "");
   const link = site || safe(r.url);
@@ -30,6 +47,7 @@ export function ProspectCard({ x, id }: { x: Prospect; id: string }) {
         <span class="catalog">{r.kind ?? "Private foundation"}</span>
         <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{r._city || r.city}, {r.state}</span>
       </p>
+      {state ? <GivingFigures x={x} state={state} cities={cities} /> : null}
       <section aria-labelledby={`${id}-h`}>
         <h4 class="fit-head" id={`${id}-h`}>Giving history</h4>
         <ul class="plain">{x.history.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -58,6 +76,7 @@ export function ProspectCard({ x, id }: { x: Prospect; id: string }) {
  *  the toggle stay, so someone who doesn't want the list can put it away. */
 export function ProspectSection(p: {
   prospects: Prospect[]; busy?: boolean; on: boolean; onToggle: (on: boolean) => void; stateName: string;
+  state?: string; cities?: string[];
 }) {
   const [shown, setShown] = useState(PAGE);
   const n = Math.min(shown, p.prospects.length);
@@ -80,7 +99,7 @@ export function ProspectSection(p: {
           <>
             <ol class="entries">
               {p.prospects.slice(0, n).map((x, i) => (
-                <li key={x.rec.ein}><ProspectCard x={x} id={`prospect-${i + 1}`} /></li>
+                <li key={x.rec.ein}><ProspectCard x={x} id={`prospect-${i + 1}`} state={p.state} cities={p.cities} /></li>
               ))}
             </ol>
             <div class="list-end">

@@ -196,3 +196,5 @@ export const shownSources = <K extends string>(keys: K[], hasPrograms: boolean):
 export const loadCounties = (state: string) => json<Record<string, string[]>>(`counties-${state}.json`);
 /** A state's local funders (grantmatch/funders.py). Funders, not grants: never scored or listed with results. */
 export const loadFunders = (state: string) => json<Funder[]>(`funders-${state}.json`);
+/** A state's county outlines for the map on the Foundations tab (grantmatch/countymap.py). */
+export const loadCountyMap = (state: string) => json<{ w: number; h: number; c: Record<string, string> }>(`countymap-${state}.json`);

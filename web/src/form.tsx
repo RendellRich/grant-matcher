@@ -107,8 +107,7 @@ export function ProfileFormView(p: FormProps) {
       <h2 id={id("h")} class="form-title">Your organization</h2>
       {ex && draft.mission === ex.mission ? (
         <div class="sample-note" role="note">
-          <p><strong>This is a sample, not your saved profile.</strong> It describes a made-up organization so you can see how
-            matching works. Replace it with your own work, or clear it and start blank.</p>
+          <p><strong>Sample profile.</strong> It describes a made-up organization. Swap in your own work to see your matches.</p>
           <button type="button" class="link-btn" onClick={() => p.onExample("blank")}>Clear the sample</button>
         </div>
       ) : null}
