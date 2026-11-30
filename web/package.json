@@ -17,8 +17,9 @@
     "build:reminders": "vite build --ssr ../supabase/functions/deadline-reminders/index.ts --outDir ../supabase/functions/deadline-reminders/dist --emptyOutDir --logLevel warn"
   },
   "dependencies": {
-    "@fontsource-variable/public-sans": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
     "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "^2.119.2",
     "preact": "^11.2.0"
