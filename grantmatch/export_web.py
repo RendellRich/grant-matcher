@@ -27,7 +27,7 @@ from . import local as local_programs
 from .states import STATE_PROGRAMS, STATES, catalogs
 from .skipped import load_decisions
 from .display import (assistance_label, bracket_caps, format_address, present, shouting, tidy_name, tidy_text,
-                      website_problem)
+                      record_website_problem)
 
 RELEASE = "https://github.com/RendellRich/grant-matcher/releases/download/data-latest/"
 AGENT = "grant-matcher (github.com/RendellRich/grant-matcher)"
@@ -193,7 +193,7 @@ def tidy_foundation(rec: dict) -> dict:
             g["_to"], g["_city"] = tidy_name(g.get("to")), tidy_name(g.get("city"), "city")
             g["_city_title"] = str(g.get("city", "")).title()
             g["_purpose"] = tidy_text(g.get("purpose"))
-    if website_problem(rec.get("website")):  # not published at all: it may be a person's email address
+    if record_website_problem(rec):  # not published at all: it may be a person's email address
         rec["website"] = ""
     site = present(rec.get("website"))
     rec["_site"] = (site.lower() if shouting(site) else site) if site and " " not in site.strip() and "." in site else ""
