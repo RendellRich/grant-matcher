@@ -813,9 +813,9 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
 
     from grantmatch import cycles
 
-    added = {"CA": 2, "TX": 2, "NY": 1, "PA": 2, "IL": 2, "OH": 6, "GA": 3, "NC": 1}
-    total = {"CA": 7, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 7, "GA": 10, "NC": 3}
-    assert sum(added.values()) == 19
+    added = {"CA": 2, "TX": 2, "NY": 1, "PA": 2, "IL": 2, "OH": 4, "GA": 3, "NC": 1}
+    total = {"CA": 7, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 5, "GA": 10, "NC": 3}
+    assert sum(added.values()) == 17
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30"]
@@ -834,6 +834,8 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
             for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
             if e["checked"] == "2026-11-30"} <= ids
     # a rolling call stays; a call whose window has passed has no later closing date
+    il = {r["id"]: r for r in local.load(state="IL")}
     oh = {r["id"]: r for r in local.load(state="OH")}
-    assert oh["local-oh-youngstown-foundation-emergency-grants"]["rolling"] is True
+    assert il["local-il-cfci-emergency-grants"]["rolling"] is True
     assert oh["local-oh-salem-cf-grants"]["closes"] == "2026-12-01"
+    assert not [r for r in oh if "youngstown" in r]  # its privacy page asks permission first: held, entries dropped
