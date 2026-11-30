@@ -1,0 +1,95 @@
+// The "Funders to approach" section under the foundation matches: foundations with no open call that likely give to
+// groups like yours, each with its giving history, why it is a prospect, and how to approach it (src/prospects.ts).
+import { useState } from "preact/hooks";
+import { siteHref } from "./entries";
+import { money } from "./score";
+import { FitBlock } from "./ui";
+import type { Prospect } from "./prospects";
+
+const PAGE = 10;
+
+const safe = (u: unknown) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
+
+export function ProspectCard({ x, id }: { x: Prospect; id: string }) {
+  const r = x.rec;
+  const site = siteHref(r._site ?? "");
+  const link = site || safe(r.url);
+  const name = r._name || r.name;
+  return (
+    <article class="entry prospect" aria-labelledby={`${id}-t`}>
+      <div class="entry-top">
+        <h3 class="entry-title" id={`${id}-t`}>
+          {link ? <a href={link} target="_blank" rel="noopener">{name}<span class="sr-only"> (opens in a new tab)</span></a> : name}
+        </h3>
+        <div class="entry-head">
+          <span class={`prospect-label${x.label === "Likely prospect" ? " likely" : ""}`}>{x.label}</span>
+          {x.facts.typical ? <span class="side quiet">Typical {money(x.facts.typical)}</span> : null}
+        </div>
+      </div>
+      <p class="facts">
+        <span class="catalog">{r.kind ?? "Private foundation"}</span>
+        <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{r._city || r.city}, {r.state}</span>
+      </p>
+      <section aria-labelledby={`${id}-h`}>
+        <h4 class="fit-head" id={`${id}-h`}>Giving history</h4>
+        <ul class="plain">{x.history.map((l) => <li key={l}>{l}</li>)}</ul>
+      </section>
+      <FitBlock view={{ why: x.why, check: x.check }} id={id} />
+      <section aria-labelledby={`${id}-a`}>
+        <h4 class="fit-head" id={`${id}-a`}>How to approach</h4>
+        <p class="approach-how">{x.approach.how}</p>
+        {x.approach.rows.length ? (
+          <dl class="rows">
+            {x.approach.rows.map((row) => (
+              <>
+                <dt>{row.label}</dt>
+                <dd>{row.href ? <a href={row.href} {...(row.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>{row.linkText}</a> : row.text}</dd>
+              </>
+            ))}
+          </dl>
+        ) : null}
+        {safe(r.url) ? <p class="quiet approach-src"><a href={r.url} target="_blank" rel="noopener">Its tax filings on ProPublica<span class="sr-only"> (opens in a new tab)</span></a></p> : null}
+      </section>
+    </article>
+  );
+}
+
+/** The section: a heading, a plain toggle, and the ranked cards ten at a time. When the toggle is off only the heading and
+ *  the toggle stay, so someone who doesn't want the list can put it away. */
+export function ProspectSection(p: {
+  prospects: Prospect[]; busy?: boolean; on: boolean; onToggle: (on: boolean) => void; stateName: string;
+}) {
+  const [shown, setShown] = useState(PAGE);
+  const n = Math.min(shown, p.prospects.length);
+  const more = Math.min(PAGE, p.prospects.length - n);
+  return (
+    <section class="prospects" aria-labelledby="prospects-h">
+      <h2 id="prospects-h">Funders to approach</h2>
+      <p class="quiet">
+        Foundations with no open call that likely give to groups like yours, from their latest IRS returns. Most never post a call, so
+        these are for a letter of inquiry or an introduction, not an application deadline. {p.busy || !p.on ? "" : `${p.prospects.length.toLocaleString("en-US")} found for ${p.stateName}.`}
+      </p>
+      <label class="check">
+        <input type="checkbox" checked={p.on} onChange={(e) => p.onToggle((e.target as HTMLInputElement).checked)} />
+        <span>Show funders to approach</span>
+      </label>
+      {p.on && p.busy ? <p class="quiet" role="status">Finding funders to approach.</p> : p.on ? (
+        p.prospects.length === 0 ? (
+          <p class="empty">No foundations without an open call give where you work yet. Add key words or your county, or look through the matches above.</p>
+        ) : (
+          <>
+            <ol class="entries">
+              {p.prospects.slice(0, n).map((x, i) => (
+                <li key={x.rec.ein}><ProspectCard x={x} id={`prospect-${i + 1}`} /></li>
+              ))}
+            </ol>
+            <div class="list-end">
+              <p class="count">{n < p.prospects.length ? `Showing the top ${n} of ${p.prospects.length.toLocaleString("en-US")} funders to approach.` : `Showing all ${p.prospects.length.toLocaleString("en-US")} funders to approach.`}</p>
+              {n < p.prospects.length ? <button type="button" class="btn" onClick={() => setShown(n + more)}>Show {more} more</button> : null}
+            </div>
+          </>
+        )
+      ) : null}
+    </section>
+  );
+}

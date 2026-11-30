@@ -10,7 +10,7 @@ import {
 } from "./data";
 import { embedMission } from "./embed";
 import {
-  isNarrowed, narrow, NO_NARROW, profileNarrow, SIZE_BANDS, type Entry, type Narrow, type SourceKey,
+  isNarrowed, narrow, NO_NARROW, profileNarrow, siteHref, SIZE_BANDS, type Entry, type Narrow, type SourceKey,
 } from "./entries";
 import { download, entriesCsv, toCsv, toIcs } from "./exports";
 import { summariesFile } from "./summary";
@@ -25,6 +25,8 @@ import {
 } from "./score";
 import { SignIn } from "./signin";
 import { EmailOff, WeeklyEmail } from "./weekly";
+import { ProspectSection } from "./prospectlist";
+import { rankProspects } from "./prospects";
 import { countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
 import { EntryView, IconAlert, IconDownload, IconMark, RequiredNotice, ResultList, type MarkAction } from "./ui";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
@@ -364,6 +366,24 @@ export function App() {
   const shownFl = away ? awayFl.entries : flEntries;
   const hiddenByProfile: Record<SourceKey, number> = { fed: fedP.hidden, fdn: away ? awayFdn.hidden : fdnP.hidden, fl: away ? awayFl.hidden : flP.hidden };
   const hiddenDone: Record<SourceKey, number> = { fed: fedOut.hidden, fdn: away ? awayFdn.done : fdnOut.hidden, fl: away ? awayFl.done : flOut.hidden };
+  // Funders to approach (src/prospects.ts): foundations with no open call that likely give to groups like yours.
+  const [showProspects, setShowProspects] = useState(true);
+  // Ranking a big state takes about a second on a phone, so it runs when the browser is idle, only while the section is on,
+  // and the match list never waits for it. A newer profile or city cancels the one in flight.
+  const [prospects, setProspects] = useState<ReturnType<typeof rankProspects>>([]);
+  const [prospectsBusy, setProspectsBusy] = useState(false);
+  useEffect(() => {
+    if (!showProspects || vfdnSrc?.state !== "ready" || blank) { setProspects([]); setProspectsBusy(false); return; }
+    setProspectsBusy(true);
+    const run = () => { setProspects(rankProspects(vfdnSrc.data.records, profile, st, away ? awayCities : cityList, (r) => siteHref(r._site ?? ""), fdnKinds)); setProspectsBusy(false); };
+    const idle = (window as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) {
+      const id = idle(run, { timeout: 1500 });
+      return () => (window as unknown as { cancelIdleCallback: (n: number) => void }).cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 50);
+    return () => clearTimeout(id);
+  }, [vfdnSrc, profile, st, away, cityList, fdnKinds, blank, showProspects]);
   const vName = STATE_NAMES[vst] ?? vst;
   const vLocalOnly = Boolean(meta?.programs?.[vst]?.local_only);
   const NOUN = nouns(vName, vLocalOnly && Boolean(meta?.programs?.[vst]?.local) && !meta?.programs?.[vst]?.mixed);
@@ -1154,6 +1174,7 @@ export function App() {
               </button>
             </div>
           ) : null} />
+        {!blank ? <ProspectSection prospects={prospects} busy={prospectsBusy} on={showProspects} onToggle={setShowProspects} stateName={STATE_NAMES[st] ?? st} /> : null}
       </>
     );
   }

@@ -4,3 +4,4 @@ dist/
 public/data/
 public/models/
 test-data/
+.count-prospects/
