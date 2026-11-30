@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { SyncNote, useAccountSync } from "./accountsync";
 import { PlanNote } from "./plannote";
 import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
 import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import {
-  loadCounties, loadExamples, loadLinked, loadMeta, callsTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
+  loadCounties, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
 } from "./data";
 import { embedMission } from "./embed";
@@ -17,7 +17,7 @@ import { summariesFile } from "./summary";
 import { exampleForm, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
-import { BLANK, expandCities, parseProfile, sameForm, STATE_NAMES, type ProfileForm } from "./profile";
+import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundations, toProfile } from "./rank";
 import {
   closeDate, fmtDate, scoreFederal,
@@ -27,8 +27,10 @@ import { SignIn } from "./signin";
 import { EmailOff, WeeklyEmail } from "./weekly";
 import { ProspectSection } from "./prospectlist";
 import { rankProspects } from "./prospects";
-import { countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
-import { EntryView, IconAlert, IconDownload, IconMark, RequiredNotice, ResultList, type MarkAction } from "./ui";
+import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
+import { EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, type MarkAction } from "./ui";
+import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
+import { readable } from "./funders";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {
@@ -166,6 +168,9 @@ export function App() {
   const searched = useRef(false); // the person pressed Update matches this visit
   const fromAccount = useRef(false); // the account's saved profile is on screen; the example must not replace it
   const [busy, setBusy] = useState("");
+  const [dl, setDl] = useState<{ loaded: number; total: number } | null>(null); // the model download, the first time
+  const [showForm, setShowForm] = useState(false); // a blank profile asks in the band, unless the full form was asked for
+  const promptRef = useRef<HTMLTextAreaElement>(null);
   const [status, setStatus] = useState("");
   const [modelFailed, setModelFailed] = useState(false);
 
@@ -306,6 +311,22 @@ export function App() {
   }, [gate, vst]);
 
   const [counties, setCounties] = useState<Record<string, Record<string, string[]> | null>>({});
+  const [countyShapes, setCountyShapes] = useState<Record<string, CountyShape | null>>({});
+  useEffect(() => {
+    if (!full || vst in countyShapes) return;
+    setCountyShapes((m) => ({ ...m, [vst]: null }));
+    loadCountyMap(vst).then((c) => setCountyShapes((m) => ({ ...m, [vst]: c }))).catch(() => undefined);
+  }, [full, vst]);
+  const countyCountCache = useRef<{ sig: string; out: Map<string, number> } | null>(null);
+  /** Counts per county for the map, worked out once per list. */
+  function countyCounts(state: string, keys: Set<string>): Map<string, number> {
+    const sig = `${state}|${[...keys].join(",")}`;
+    if (countyCountCache.current?.sig === sig) return countyCountCache.current.out;
+    const src = fdn[state];
+    const out = src?.state === "ready" && counties[state] ? countsByCounty(src.data.records, keys, state, counties[state]!) : new Map<string, number>();
+    countyCountCache.current = { sig, out };
+    return out;
+  }
   function needCounties(s: string) {
     if (s in counties) return;
     setCounties((m) => ({ ...m, [s]: null }));
@@ -444,7 +465,10 @@ export function App() {
         setBusy("Reading your mission");
         try {
           v = await embedMission(queryText(f), ({ loaded, total }) => {
-            if (total) setBusy(`Downloading the matching model, ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB. This happens once.`);
+            if (total) {
+              setDl({ loaded, total });
+              setBusy(`Getting the matching model ready: ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB. This happens only the first time.`);
+            }
           });
           setModelFailed(false);
         } catch {
@@ -454,6 +478,7 @@ export function App() {
       }
     }
     setBusy("");
+    setDl(null);
     setVector(v);
     setApplied(f);
     searched.current = true;
@@ -567,6 +592,15 @@ export function App() {
     setApplied(f);
     setVector(ex ? ex.vector : null);
     setStatus("");
+    // Cleared: the band now asks for the mission, so the cursor goes there.
+    if (!ex) window.requestAnimationFrame(() => promptRef.current?.focus());
+  }
+
+  /** The first-run prompt in the band: the mission and the state, then the same update as the form's button. */
+  function findGrants(ev: Event) {
+    ev.preventDefault();
+    if (!draft.mission.trim()) { promptRef.current?.focus(); setStatus("Describe your work first, in a sentence or two."); return; }
+    void update(draft);
   }
 
   // The profile saved to a Pro account, put on screen once per visit unless the person already searched.
@@ -641,6 +675,21 @@ export function App() {
     parent: embedded ? { onSave: saveToParent, saving, result: saveResult } : undefined,
   };
 
+  // ---------- the band ----------
+  // Only once the examples have loaded: until then a first visit is about to show the sample, not a blank profile.
+  const firstRun = blank && !showForm && !embedded && examples !== null && !fromParent.current;
+  const fdnRecs = fdnSrc?.state === "ready" ? fdnSrc.data.records.length : 0;
+  const rankingLine = `Reading ${fdnRecs ? `${fdnRecs.toLocaleString("en-US")} ` : ""}${stName} foundations' tax returns against your mission.`;
+  const answerFor = isExample ? `for the ${examples![exampleKey].label.toLowerCase()} sample in ${stName}` : `for your profile in ${stName}`;
+  function openTab(k: string) {
+    setTab(k);
+    window.requestAnimationFrame(() => {
+      const el = tabRefs.current[k];
+      el?.focus({ preventScroll: true });
+      el?.closest(".tabs")?.scrollIntoView({ block: "start", behavior: document.documentElement.classList.contains("motion") ? "smooth" : "auto" });
+    });
+  }
+
   // ---------- render ----------
   // A picked state with programs gets their tab even when the profile's own state has none. Once open, the tab stays
   // while states are picked on it: taking it away would drop the focused State select.
@@ -652,11 +701,37 @@ export function App() {
     ? (awayList(k) ?? []).filter((e) => e.tier === tier).length : tier === "Strong" ? strong[k] : possible[k]);
   const counted = (k: SourceKey) => (away && k !== "fed" ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
   useEffect(() => { if (tab && tab !== "shortlist" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
-  const tabs: [string, string, number | null][] = [
-    ...tabKeys.map((k): [string, string, number | null] => [k, NOUN[k][0], counted(k) ? viewCount(k, "Strong") + viewCount(k, "Possible") : null]),
-    ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length] as [string, string, number | null]]),
+  // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
+  const tabs: [string, string, number | null, number | null][] = [
+    ...tabKeys.map((k): [string, string, number | null, number | null] => [k, NOUN[k][0],
+      counted(k) ? viewCount(k, "Strong") + viewCount(k, "Possible") : null, counted(k) ? viewCount(k, "Strong") : null]),
+    ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length, null] as [string, string, number | null, number | null]]),
   ];
+  // While the lists load no tab has been picked yet (the one with the most strong matches will be), so the first one
+  // shows its loading rows.
+  const onTab = tab || tabs[0]?.[0] || "";
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const tabsRef = useRef<HTMLDivElement>(null);
+  // The selected tab's cloth fill slides to the new tab (transform only; at once with reduced motion).
+  useLayoutEffect(() => {
+    const box = tabsRef.current, el = tabRefs.current[onTab];
+    const ink = box?.querySelector(".tab-ink") as HTMLElement | null;
+    if (!box || !ink) return;
+    box.classList.add("inked"); // the ink now draws the selected tab, so it can slide
+    const place = () => {
+      const t = tabRefs.current[onTab];
+      if (!t) { ink.style.opacity = "0"; return; }
+      ink.style.opacity = "1";
+      ink.style.width = `${t.offsetWidth}px`;
+      ink.style.height = `${t.offsetHeight}px`;
+      ink.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`;
+    };
+    place();
+    if (!el) return;
+    const ro = new ResizeObserver(place);
+    ro.observe(box);
+    return () => ro.disconnect();
+  });
   function onTabKey(ev: KeyboardEvent, i: number) {
     const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
     const to = ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : dir ? (i + dir + tabs.length) % tabs.length : -1;
@@ -669,14 +744,14 @@ export function App() {
   return (
     <>
       <a class="skip-link" href="#results">Skip to results</a>
-      <header class="band">
+      <header class={`band${firstRun ? " first-run" : ""}`}>
         <div class="band-inner">
           <div class="masthead">
             <p class="name">Grant Matcher</p>
             <div class="mast-links">
               {embedded ? null : (
                 <a class="short-count" href="#results" onClick={() => setTab("shortlist")}>
-                  <IconMark on={shortlist.items.length > 0} />Shortlist <span class="num">{shortlist.items.length}</span>
+                  <IconMark on={shortlist.items.length > 0} /><span class="short-word">Shortlist</span> <span class="num">{shortlist.items.length}</span>
                 </a>
               )}
               {email ? (
@@ -688,38 +763,84 @@ export function App() {
                   <button type="button" class="band-btn" onClick={() => void signOut()}>Sign out</button>
                 </span>
               ) : (
-                <button type="button" class="band-btn" onClick={() => setSignInOpen(true)}>Sign in</button>
+                <button type="button" class="band-btn sign-in" onClick={() => setSignInOpen(true)}><IconUser />Sign in</button>
               )}
             </div>
           </div>
-          <h1 class="answer" aria-live="polite">
-            {blank ? "Describe your work to see which grants fit."
-              : gate.state === "error" ? gate.message
-              : !ready ? "Ranking grants for this profile."
-              : total ? <><strong>{n(total, "strong match", "strong matches")}</strong> for this profile: {listing}.</>
-              : <><strong>No strong matches yet.</strong> {shownOrder.map((k) => n(possible[k], `possible ${HOME_NOUN[k][2]}`, `possible ${HOME_NOUN[k][1]}`)).join(", ")}. More specific key words usually help.</>}
-          </h1>
-          <p class="lede">Federal grants, private and community foundations{st === "FL" ? " and Florida state and county programs" : handState ? ` and ${stName} ${meta?.programs?.[st]?.mixed ? "" : "state "}programs entered by hand` : localOnly ? ` and some county and city programs in ${stName}` : hasProgs ? ` and ${grantsPhrase(st, stName)}` : ""}, ranked against your mission with the reasons spelled out.</p>
+          {firstRun ? (
+            <form class="ask" onSubmit={findGrants} aria-labelledby="ask-h">
+              <h1 id="ask-h" class="answer">Which grants fit your work?</h1>
+              <label for="ask-mission" class="ask-label">What does your organization do, and where?</label>
+              <textarea id="ask-mission" ref={promptRef} rows={3} value={draft.mission}
+                        placeholder="For example: we run a free after-school reading program for elementary students in Tampa."
+                        onInput={(e) => setDraft((d) => ({ ...d, mission: (e.target as HTMLTextAreaElement).value }))} />
+              <div class="ask-row">
+                <label class="ask-state">State
+                  <select value={draft.state} onChange={(e) => setDraft((d) => ({ ...d, state: (e.target as HTMLSelectElement).value }))}>
+                    {STATES.map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
+                  </select>
+                </label>
+                <button type="submit" class="btn ask-go" disabled={Boolean(busy)}>{busy ? "Finding grants" : "Find grants"}</button>
+              </div>
+              {dl ? <ModelProgress dl={dl} /> : busy ? <p class="ask-note" role="status">{busy}.</p> : statusText ? <p class="ask-note" role="status">{statusText}</p> : null}
+              {examples && Object.keys(examples).length ? (
+                <div class="ask-examples">
+                  <span id="ask-ex">Or try an example:</span>
+                  <ul aria-labelledby="ask-ex">
+                    {Object.entries(examples).map(([k, v]) => (
+                      <li key={k}><button type="button" class="chip on-cloth" onClick={() => chooseExample(k)}>{v.label}</button></li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <p class="ask-note">Nothing you type is saved on our server. <button type="button" class="band-btn" onClick={() => setShowForm(true)}>Use the full profile form</button></p>
+            </form>
+          ) : (
+            <>
+              <div class="answer-block">
+                <h1 class="answer" aria-live="polite">
+                  {blank ? "Describe your work to see which grants fit."
+                    : gate.state === "error" ? gate.message
+                    : !ready ? <span class="answer-wait">{rankingLine}</span>
+                    : total ? <><AnswerCount n={total} /> <span class="answer-word">{total === 1 ? "strong match" : "strong matches"}</span></>
+                    : <span class="answer-word">No strong matches yet</span>}
+                </h1>
+                {!blank && ready && gate.state !== "error" ? <p class="answer-for">{answerFor}</p> : null}
+              </div>
+              {dl ? <ModelProgress dl={dl} /> : null}
+              {!blank && ready && gate.state !== "error" && shownOrder.length ? (
+                <ul class="src-chips" aria-label="Matches by source">
+                  {shownOrder.map((k) => (
+                    <li key={k}>
+                      <button type="button" class="src-chip" aria-controls={`panel-${k}`} onClick={() => openTab(k)}>
+                        <span class="src-name"><span class="tab-long">{HOME_NOUN[k][0]}</span><span class="tab-short" aria-hidden="true">{shortName(k, stName)}</span></span>
+                        <span class="src-n"><span class="fig">{strong[k].toLocaleString("en-US")}</span> strong</span>
+                        <span class="src-p"><span class="sep" aria-hidden="true">·</span><span class="sr-only">,</span> <span class="fig">{possible[k].toLocaleString("en-US")}</span> possible</span>
+                        <IconChevron />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p class="lede">Federal grants, private and community foundations{st === "FL" ? " and Florida state and county programs" : handState ? ` and ${stName} ${meta?.programs?.[st]?.mixed ? "" : "state "}programs entered by hand` : localOnly ? ` and some county and city programs in ${stName}` : hasProgs ? ` and ${grantsPhrase(st, stName)}` : ""}, ranked against your mission with the reasons spelled out.</p>
+            </>
+          )}
           <p class="notice">{NOTICE}</p>
         </div>
       </header>
 
-      <div class="layout">
-        <aside class="side" aria-label="Your organization">
-          <div class="phone-bar">
-            <button type="button" class="btn phone-toggle" aria-expanded={phoneOpen} aria-controls="profile-panel"
-                    onClick={() => setPhoneOpen(!phoneOpen)}>
-              Edit your organization
-            </button>
-          </div>
-          <div id="profile-panel" ref={panelRef} class={`profile-panel${phoneOpen || blank ? " open" : ""}`}>
-            {consultant ? (
-              <ClientBar clients={sync.ws!.clients.length ? sync.ws!.clients : [{ id: "", label: "My organization" }]} current={sync.ws!.id}
-                         onSwitch={sync.switchTo} onAdd={sync.add} onRename={sync.rename} onDelete={sync.remove} />
-            ) : null}
-            <ProfileFormView idp="p" {...formProps} />
-          </div>
-        </aside>
+      <div class={`layout${firstRun ? " first-run" : ""}`}>
+        {firstRun ? null : (
+          <aside class="side" aria-label="Your organization">
+            <div id="profile-panel" ref={panelRef} class={`profile-panel${phoneOpen || blank ? " open" : ""}`}>
+              {consultant ? (
+                <ClientBar clients={sync.ws!.clients.length ? sync.ws!.clients : [{ id: "", label: "My organization" }]} current={sync.ws!.id}
+                           onSwitch={sync.switchTo} onAdd={sync.add} onRename={sync.rename} onDelete={sync.remove} />
+              ) : null}
+              <ProfileFormView idp="p" {...formProps} />
+            </div>
+          </aside>
+        )}
 
         <main id="results" tabIndex={-1} class="main">
           {embedded ? (
@@ -751,42 +872,83 @@ export function App() {
             <p class="note warn-note" role="alert">The matching model could not load, so these results rank by your key words only. Check your connection and press Update matches to try again.</p>
           ) : null}
 
-          {blank ? <BlankSteps /> : (
+          {blank ? <BlankSteps firstRun={firstRun} /> : (
             <>
               {noCatalog ? <p class="note" id="no-catalog">{noCatalog}</p> : null}
-              <div class="tabs" role="tablist" aria-label="Results by source">
-                {tabs.map(([k, label, c], i) => (
-                  <button type="button" role="tab" key={k} id={`tab-${k}`} aria-label={c !== null ? `${label}, ${c}` : label} aria-selected={tab === k} aria-controls={`panel-${k}`}
-                          tabIndex={tab === k ? 0 : -1} ref={(el) => { tabRefs.current[k] = el; }}
+              <div class="tabs" role="tablist" aria-label="Results by source" ref={tabsRef}>
+                <span class="tab-ink" aria-hidden="true" />
+                {tabs.map(([k, label, c, sc], i) => (
+                  <button type="button" role="tab" key={k} id={`tab-${k}`}
+                          aria-label={c === null ? label : k === "shortlist" ? `${label}, ${c}` : `${label}, ${sc} strong, ${c - (sc ?? 0)} possible`}
+                          aria-selected={onTab === k} aria-controls={`panel-${k}`}
+                          tabIndex={onTab === k ? 0 : -1} ref={(el) => { tabRefs.current[k] = el; }}
                           onClick={() => setTab(k)} onKeyDown={(ev) => onTabKey(ev as KeyboardEvent, i)}>
-                    <span><span class="tab-long">{label}</span><span class="tab-short" aria-hidden="true">{shortName(k, vName)}</span></span>{c !== null ? <span class="tab-count">{c.toLocaleString("en-US")}</span> : null}
+                    <span class="tab-label"><span class="tab-long">{label}</span><span class="tab-short" aria-hidden="true">{shortName(k, vName)}</span></span>
+                    {c === null ? null : k === "shortlist" ? <span class="tab-count">{c.toLocaleString("en-US")}</span>
+                      : <span class="tab-count"><span class="tab-strong">{(sc ?? 0).toLocaleString("en-US")}</span><span class="tab-poss">+{(c - (sc ?? 0)).toLocaleString("en-US")}</span></span>}
                   </button>
                 ))}
               </div>
               {tabs.map(([k]) => (
-                <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={tab !== k} key={k} class="panel">
-                  {tab === k ? panel(k) : null}
+                <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={onTab !== k} key={k} class="panel">
+                  {onTab === k ? panel(k) : null}
                 </section>
               ))}
             </>
           )}
           {/* Funders to ask, below the results and outside every tab: they are not grants and are never ranked. */}
-          {!blank && meta?.funders?.states.includes(st) ? (
+          {!blank && ready && meta?.funders?.states.includes(st) ? (
             <Funders key={st} state={st} stateName={stName} cities={applied.cities} counties={counties[st] ?? null} info={meta.funders} />
           ) : null}
-          {blank ? null : (
+          {blank || !ready ? null : (
             <details class="ready">
               <summary><h2>Getting ready to apply</h2></summary>
               <Checklist state={st} local={Boolean(meta?.programs?.[st]?.local)} />
             </details>
           )}
-          <Footer coverage={!!meta?.coverage} funders={!!meta?.funders} />
+          <Footer meta={meta} state={st} />
         </main>
       </div>
+      {!firstRun && !embedded ? (
+        <div class="phone-dock">
+          <button type="button" class="btn" aria-expanded={phoneOpen} aria-controls="profile-panel" onClick={editProfile}>
+            {phoneOpen ? "Close profile" : "Edit profile"}
+          </button>
+          {!blank && !pv && tab && tab !== "shortlist" ? (
+            <button type="button" class="btn" onClick={openFilters}>
+              Filters{filtersOn(tab as SourceKey) ? ` (${filtersOn(tab as SourceKey)} on)` : ""}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <SignIn open={signInOpen} onClose={() => setSignInOpen(false)} embedded={embedded} />
     </>
   );
 
+
+  function editProfile() {
+    const open = !phoneOpen;
+    setPhoneOpen(open);
+    if (open) window.requestAnimationFrame(() => {
+      const panel = document.getElementById("profile-panel");
+      panel?.scrollIntoView({ block: "start" });
+      (panel?.querySelector("select, textarea, input") as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  }
+  function openFilters() {
+    setFiltersOpen(true);
+    window.requestAnimationFrame(() => {
+      const bar = document.querySelector(`#panel-${tab} .narrow`) as HTMLElement | null;
+      bar?.scrollIntoView({ block: "start" });
+      (bar?.querySelector("input[type=search]") as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  }
+  /** How many filters are on for a tab, for the Filters buttons. */
+  function filtersOn(k: SourceKey): number {
+    const n = nar[k];
+    if (!n) return 0;
+    return Object.entries(n).filter(([key, v]) => key !== "q" && Boolean(v)).length + (away && k !== "fed" ? 1 : 0) + (county && k !== "fed" ? 1 : 0) + (q.trim() ? 1 : 0);
+  }
 
   function panel(k: string) {
     if (k === "shortlist") return <ShortlistPanel list={shortlist} listed={listed} synced={synced} />;
@@ -819,10 +981,10 @@ export function App() {
         <p class="quiet">{caption}</p>
         <div class="key">
           <span class="key-scale" aria-hidden="true">
-            <span class="rule"><span class="mark m35" /><span class="mark m60" /></span>
-            <span class="key-labels"><span style={{ left: "0%" }}>0</span><span style={{ left: "35%" }}>35</span><span style={{ left: "60%" }}>60</span><span style={{ left: "100%" }}>100</span></span>
+            <span class="ledger-rule"><span class="tick t35" /><span class="tick t60" /></span>
+            <span class="key-labels"><span class="l60">60</span><span class="l35">35</span></span>
           </span>
-          <span>Strong is 60 or more out of 100; possible is 35 to 59.</span>
+          <span>The figure in the margin is the score. Strong is 60 or more out of 100; possible is 35 to 59.</span>
         </div>
       </div>
     );
@@ -846,6 +1008,7 @@ export function App() {
   function held(k: SourceKey, body: preact.ComponentChildren) {
     return (
       <>
+        {null}
         {null}
         {full ? narrowBar(k, [], [], NOUN[k][1], true) : null}
         {body}
@@ -887,7 +1050,8 @@ export function App() {
     setNar({ ...nar, [k]: { ...nar[k], ...patch } });
   }
 
-  /** The visible filters for one source: search, then the source's own choices, then what they hide. */
+  /** The filters for one source: search, then a row of chips that apply at once, each with its count, then what
+   *  they hide and "Showing N of M". Choices with several values (place, size, dates, agency) open a small panel. */
   function narrowBar(k: SourceKey, all: Entry[], shown: Entry[], noun: string, waiting = false) {
     const n = nar[k];
     const agencies = k === "fdn" ? [] : [...new Set(all.map((e) => e.agency).filter(Boolean) as string[])].sort();
@@ -895,15 +1059,32 @@ export function App() {
     const id = (s: string) => `${k}-${s}`;
     // Every count here is of strong and possible matches, the same pool the tab and the line under the filters count.
     const pool = all.filter((e) => e.tier !== "Long shot");
-    const count = (f: (e: Entry) => unknown) => pool.filter(f).length.toLocaleString("en-US");
+    const count = (f: (e: Entry) => unknown) => pool.filter(f).length;
     const newCount = pool.filter((e) => e.isNew).length;
     const since = etoSeen ? etoSeen.since : fresh[k]?.since;
-    const onCount = Object.entries(n).filter(([key, v]) => key !== "q" && Boolean(v)).length + (away ? 1 : 0) + (county ? 1 : 0);
+    const onCount = filtersOn(k);
     const countyList = countyChoices(counties[vst]);
-    const withRecord = fdnByCounty ? ` (${count((e) => !fdnByCounty.outside.has(e.key) && !fdnByCounty.unrecorded.has(e.key))})` : "";
-    const check = (key: "apply" | "open" | "local" | "no501" | "cycle" | "corp" | "steady" | "firstTime" | "newHere" | "onRecord", label: string) => (
-      <label class="check"><input type="checkbox" checked={Boolean(n[key])} onChange={(e) => setN(k, { [key]: (e.target as HTMLInputElement).checked })} /><span>{label}</span></label>
-    );
+    const withRecord = fdnByCounty ? count((e) => !fdnByCounty.outside.has(e.key) && !fdnByCounty.unrecorded.has(e.key)) : null;
+    type Flag = "apply" | "open" | "local" | "no501" | "cycle" | "corp" | "steady" | "firstTime" | "newHere" | "onRecord" | "fresh";
+    const sizeLabel = n.size ? SIZE_BANDS[n.size]?.[0] : "";
+    const reachLabel = n.reach === "state" ? `Mostly in ${STATE_NAMES[st] ?? st}` : n.reach === "national" ? "Nationally" : "";
+    const placeLabel = [away ? vName : "", county ? readable(county) : ""].filter(Boolean).join(", ");
+    // On a phone the chips fold behind the Filters button, but the ones that are on stay in view.
+    const fold = (isOn: unknown) => (filtersOpen || isOn ? "chip-slot" : "chip-slot fold");
+    // [filter, label, count, shown here]
+    const chips: [Flag, string, number, boolean][] = k === "fdn" ? [
+      ["cycle", "Open, per its website", count((e) => e.cycle === "open" || e.cycle === "deadline"), pool.some((e) => e.cycle === "open" || e.cycle === "deadline")],
+      ["onRecord", `Gave in ${county ? readable(county) : ""}`, withRecord ?? 0, Boolean(county)],
+      ["local", "In your cities", count((e) => e.local), !away && pool.some((e) => e.local)],
+      ["steady", "Gave every year", count((e) => e.steady), pool.some((e) => e.steady)],
+      ["firstTime", "New grantees welcome", count((e) => e.firstTime), pool.some((e) => e.firstTime)],
+      ["newHere", "Just started in your cities", count((e) => e.newHere), pool.some((e) => e.newHere)],
+      ["apply", "Says how to apply", count((e) => e.publishesApply), true],
+      ["open", "Takes requests", count((e) => !e.closedToUnsolicited), true],
+      ["no501", "No 501(c)(3) proof", count((e) => !e.asks501c3), applied.has_501c3 !== "Yes"],
+      ["corp", "Company foundations", count((e) => e.corp), pool.some((e) => e.corp)],
+    ] : [];
+    if (newCount && since) chips.push(["fresh", `New since ${etoSeen ? "ETO last looked" : "your last visit"} on ${fmtVisit(since)}`, newCount, true]);
     return (
       <div class={`narrow${filtersOpen ? " open" : ""}`}>
         <div class="narrow-row">
@@ -915,87 +1096,82 @@ export function App() {
           <button type="button" class="btn narrow-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
             {filtersOpen ? "Hide filters" : "Filters"}{onCount ? ` (${onCount} on)` : ""}
           </button>
-          <div class="field place">
-            <label for={id("state")}>State</label>
-            <select id={id("state")} value={away ? vst : ""} onChange={(e) => pickState((e.target as HTMLSelectElement).value)}>
-              <option value="">{stName} (your profile)</option>
-              {stateChoices(meta, st).map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
-            </select>
-          </div>
-          <div class="field">
-            <label for={id("county")}>{countyWord(vst).replace(/^./, (c) => c.toUpperCase())}</label>
-            <select id={id("county")} value={county} disabled={!countyList.length} onChange={(e) => setPlace({ ...place, county: (e.target as HTMLSelectElement).value })}>
-              <option value="">Any {countyWord(vst)}</option>
-              {countyList.map(([v, label]) => <option value={v} key={v}>{label}</option>)}
-            </select>
-          </div>
+        </div>
+        <div class="chips" role="group" aria-label={`Show only ${noun} that`}>
+          <span class={fold(away || county)}>
+            <PopChip id={id("p-place")} label="Place" value={placeLabel} on={Boolean(away || county)}>
+              <div class="field">
+                <label for={id("state")}>State</label>
+                <select id={id("state")} value={away ? vst : ""} onChange={(e) => pickState((e.target as HTMLSelectElement).value)}>
+                  <option value="">{stName} (your profile)</option>
+                  {stateChoices(meta, st).map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
+                </select>
+              </div>
+              <div class="field">
+                <label for={id("county")}>{countyWord(vst).replace(/^./, (c) => c.toUpperCase())}</label>
+                <select id={id("county")} value={county} disabled={!countyList.length} onChange={(e) => setPlace({ ...place, county: (e.target as HTMLSelectElement).value })}>
+                  <option value="">Any {countyWord(vst)}</option>
+                  {countyList.map(([v, label]) => <option value={v} key={v}>{label}</option>)}
+                </select>
+              </div>
+            </PopChip>
+          </span>
           {k !== "fl" ? (
-            <div class="field">
-              <label for={id("size")}>{k === "fed" ? "Award size" : "Typical grant"}</label>
-              <select id={id("size")} value={n.size} onChange={(e) => setN(k, { size: (e.target as HTMLSelectElement).value })}>
-                <option value="">Any size</option>
-                {Object.entries(SIZE_BANDS).map(([v, [label]]) => <option value={v} key={v}>{label}</option>)}
-              </select>
-            </div>
+            <span class={fold(n.size)}>
+              <PopChip id={id("p-size")} label={k === "fed" ? "Award size" : "Typical grant"} value={sizeLabel} on={Boolean(n.size)}>
+                <div class="field">
+                  <label for={id("size")}>{k === "fed" ? "Award size" : "Typical grant"}</label>
+                  <select id={id("size")} value={n.size} onChange={(e) => setN(k, { size: (e.target as HTMLSelectElement).value })}>
+                    <option value="">Any size</option>
+                    {Object.entries(SIZE_BANDS).map(([v, [label]]) => <option value={v} key={v}>{label}</option>)}
+                  </select>
+                </div>
+              </PopChip>
+            </span>
           ) : null}
           {k === "fed" ? (
-            <div class="field">
-              <label for={id("before")}>Closes by</label>
-              <input id={id("before")} type="date" value={n.before} onInput={(e) => setN(k, { before: (e.target as HTMLInputElement).value })} />
-            </div>
+            <span class={fold(n.before)}>
+              <PopChip id={id("p-before")} label="Closes by" value={n.before ? fmtYmd(n.before) : ""} on={Boolean(n.before)}>
+                <div class="field">
+                  <label for={id("before")}>Closes by</label>
+                  <input id={id("before")} type="date" value={n.before} onInput={(e) => setN(k, { before: (e.target as HTMLInputElement).value })} />
+                </div>
+              </PopChip>
+            </span>
           ) : null}
           {k === "fdn" ? (
-            <div class="field">
-              <label for={id("reach")}>Where it gives</label>
-              <select id={id("reach")} value={n.reach} onChange={(e) => setN(k, { reach: (e.target as HTMLSelectElement).value as Narrow["reach"] })}>
-                <option value="">Anywhere</option>
-                <option value="state">Mostly in {STATE_NAMES[st] ?? st}</option>
-                <option value="national">Nationally (5 or more states)</option>
-              </select>
-            </div>
+            <span class={fold(n.reach)}>
+              <PopChip id={id("p-reach")} label="Where it gives" value={reachLabel} on={Boolean(n.reach)}>
+                <div class="field">
+                  <label for={id("reach")}>Where it gives</label>
+                  <select id={id("reach")} value={n.reach} onChange={(e) => setN(k, { reach: (e.target as HTMLSelectElement).value as Narrow["reach"] })}>
+                    <option value="">Anywhere</option>
+                    <option value="state">Mostly in {STATE_NAMES[st] ?? st}</option>
+                    <option value="national">Nationally (5 or more states)</option>
+                  </select>
+                </div>
+              </PopChip>
+            </span>
           ) : null}
           {agencies.length > 1 ? (
-            <div class="field">
-              <label for={id("agency")}>Agency</label>
-              <select id={id("agency")} value={n.agency} onChange={(e) => setN(k, { agency: (e.target as HTMLSelectElement).value })}>
-                <option value="">Any agency</option>
-                {agencies.map((a) => <option value={a} key={a}>{a}</option>)}
-              </select>
-            </div>
+            <span class={fold(n.agency)}>
+              <PopChip id={id("p-agency")} label="Agency" value={n.agency} on={Boolean(n.agency)}>
+                <div class="field">
+                  <label for={id("agency")}>Agency</label>
+                  <select id={id("agency")} value={n.agency} onChange={(e) => setN(k, { agency: (e.target as HTMLSelectElement).value })}>
+                    <option value="">Any agency</option>
+                    {agencies.map((a) => <option value={a} key={a}>{a}</option>)}
+                  </select>
+                </div>
+              </PopChip>
+            </span>
           ) : null}
+          {chips.filter(([, , , show]) => show).map(([key, label, c]) => (
+            <span class={fold(n[key])} key={key}>
+              <Chip id={id(`c-${key}`)} on={Boolean(n[key])} label={label} count={waiting ? null : c} onToggle={(v) => setN(k, { [key]: v })} />
+            </span>
+          ))}
         </div>
-        {k === "fdn" ? (
-          <div class="narrow-groups" role="group" aria-label="Show only foundations that">
-            <fieldset class="narrow-group">
-              <legend>Open to requests</legend>
-              {check("apply", "Publish how to apply")}
-              {check("open", "Haven't said no to unsolicited requests")}
-              {pool.some((e) => e.cycle === "open" || e.cycle === "deadline")
-                ? check("cycle", `Say online that applications are open or a deadline is ahead (${count((e) => e.cycle === "open" || e.cycle === "deadline")})`) : null}
-              {applied.has_501c3 !== "Yes" ? check("no501", "Don't ask for 501(c)(3) proof") : null}
-            </fieldset>
-            {pool.some((e) => e.steady || e.firstTime || e.newHere) ? (
-              <fieldset class="narrow-group">
-                <legend>Giving history</legend>
-                {pool.some((e) => e.steady) ? check("steady", `Gave every year for four years (${count((e) => e.steady)})`) : null}
-                {pool.some((e) => e.firstTime) ? check("firstTime", `Often fund groups new to them (${count((e) => e.firstTime)})`) : null}
-                {pool.some((e) => e.newHere) ? check("newHere", `Started giving in your cities in their latest year (${count((e) => e.newHere)})`) : null}
-              </fieldset>
-            ) : null}
-            <fieldset class="narrow-group">
-              <legend>Place and type</legend>
-              {away ? null : check("local", "Based in or funding your cities")}
-              {county ? check("onRecord", `Only with an address or listed grant in ${countyPhrase(vst, county)}${withRecord}`) : null}
-              {pool.some((e) => e.corp) ? check("corp", `Company foundations (${count((e) => e.corp)})`) : null}
-            </fieldset>
-          </div>
-        ) : null}
-        {newCount && since ? (
-          <div class="narrow-checks">
-            <label class="check"><input type="checkbox" checked={n.fresh} onChange={(e) => setN(k, { fresh: (e.target as HTMLInputElement).checked })} />
-              <span>Only new since {etoSeen ? "ETO last looked" : "your last visit"} on {fmtVisit(since)} ({newCount.toLocaleString("en-US")})</span></label>
-          </div>
-        ) : null}
         {placeNote(k)}
         {hiddenByProfile[k] ? (
           <p class="quiet">Your profile's filters hide {hiddenByProfile[k].toLocaleString("en-US")} {hiddenByProfile[k] === 1 ? NOUN[k][2] : NOUN[k][1]}.
@@ -1005,10 +1181,10 @@ export function App() {
           <p class="quiet">{hiddenDone[k] === 1 ? `1 ${NOUN[k][2]} you submitted is` : `${hiddenDone[k].toLocaleString("en-US")} ${NOUN[k][1]} you submitted are`} hidden here.{" "}
             <button type="button" class="link-btn" onClick={() => setTab("shortlist")}>Open your shortlist</button></p>
         ) : null}
-        <p class="narrowed" role="status">
-          {on ? <>Showing {shown.filter((e) => e.tier !== "Long shot").length.toLocaleString("en-US")} of {pool.length.toLocaleString("en-US")} strong and possible {noun}.{" "}
-            <button type="button" class="link-btn" onClick={() => { setQ(""); setPlace(NO_PLACE); setNar({ ...nar, [k]: NO_NARROW }); }}>Clear filters</button></> : null}
-        </p>
+        {waiting ? null : (
+          <Showing shown={shown.filter((e) => e.tier !== "Long shot").length} of={pool.length} noun={noun} narrowed={on}
+                   onClear={() => { setQ(""); setPlace(NO_PLACE); setNar({ ...nar, [k]: NO_NARROW }); }} />
+        )}
       </div>
     );
   }
@@ -1036,14 +1212,17 @@ export function App() {
 
   function lockCard(k: SourceKey, more: number, someShown: boolean) {
     const what = someShown ? n(more, `more ${NOUN[k][2]}`, `more ${NOUN[k][1]}`) : n(more, NOUN[k][2], NOUN[k][1]);
+    const shownN = pv!.lists[k]?.length ?? 0;
+    const seeing = someShown
+      ? `You're seeing ${shownN.toLocaleString("en-US")} of ${(shownN + more).toLocaleString("en-US")} ${NOUN[k][1]} that fit.`
+      : `${what} ${more === 1 ? "fits" : "fit"} this profile.`;
     return (
       <section class="lock" aria-labelledby={`lock-${k}`}>
-        <div class="lock-rows" aria-hidden="true"><span /><span /><span /></div>
         <div class="lock-body">
           {pv!.reason === "visitor" ? (
             <>
-              <h3 id={`lock-${k}`}>{what} {more === 1 ? "matches" : "match"} this profile</h3>
-              <p>Make a free account to see the top 10 in each list. It's free, with no password: we email you a sign-in code.</p>
+              <h3 id={`lock-${k}`}>{seeing}</h3>
+              <p>A free account shows the top 10 in each list. No password: we email you a code.</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" onClick={() => setSignInOpen(true)}>Make a free account</button>
                 <button type="button" class="link-btn" onClick={() => setSignInOpen(true)}>I have an account</button>
@@ -1051,7 +1230,7 @@ export function App() {
             </>
           ) : (
             <>
-              <h3 id={`lock-${k}`}>{what} {more === 1 ? "matches" : "match"} this profile</h3>
+              <h3 id={`lock-${k}`}>{seeing}</h3>
               <p>Free accounts see the top 10 in each list. Pro shows every match, with the filters, the downloads and the deadline calendar, and emails you new strong matches each week.</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" disabled={billBusy} onClick={() => void upgrade("pro")}>{billBusy ? "Opening checkout" : "Get Pro, $39 a month"}</button>
@@ -1066,12 +1245,12 @@ export function App() {
   }
 
   function loading(what: string) {
-    return <p class="loading" role="status">Loading {what}.</p>;
+    return <Skeleton label={what} />;
   }
 
   function federalPanel() {
     if (fed.state === "error") return <p class="error">The federal grant list could not be loaded right now. Try again in a few minutes.</p>;
-    if (!fedEntries || fed.state !== "ready") return loading("federal grants");
+    if (!fedEntries || fed.state !== "ready") return loading("Opening the federal grant list.");
     const updated = fed.data.fetchedAt ? fmtStamp(fed.data.fetchedAt) : "";
     const shown = narrowed("fed", fedEntries);
     const shownKeys = new Set(shown.map((e) => e.key));
@@ -1105,7 +1284,7 @@ export function App() {
             </ul>
           </div>
         </details>
-        <ResultList name="fed" noun="grants" entries={shown} narrowed={isNarrowed(cur("fed"))} {...markProps}
+        <ResultList name="fed" noun="grants" entries={shown} narrowed={isNarrowed(cur("fed"))} {...markProps} widen={widen()}
           sorts={[["Best fit", null],
             ["Closing soonest", (a, b) => (a.sortClose ?? Infinity) - (b.sortClose ?? Infinity)],
             ["Largest award", (a, b) => (b.sortAward ?? -Infinity) - (a.sortAward ?? -Infinity)]]}
@@ -1125,10 +1304,52 @@ export function App() {
     );
   }
 
+  /** The county map for the foundations on screen: where they gave, by the same test as the "Gave in" chip. */
+  function countyMap() {
+    const shape = countyShapes[vst];
+    const towns = counties[vst];
+    if (!full || !shape || !towns || vfdnSrc?.state !== "ready" || !shownFdn) return null;
+    const keys = new Set(shownFdn.filter((e) => e.tier !== "Long shot").map((e) => e.key));
+    if (!keys.size) return null;
+    return (
+      <CountyMap shape={shape} counts={countyCounts(vst, keys)} mine={away ? new Set<string>() : profileCounties(applied.cities, towns)}
+                 picked={county && nar.fdn.onRecord ? county : ""} stateName={vName} word={countyWord(vst)}
+                 onPick={(c) => {
+                   const same = county === c && nar.fdn.onRecord;
+                   setPlace({ ...place, county: same ? "" : c });
+                   setNar((m) => ({ ...m, fdn: { ...m.fdn, onRecord: !same } }));
+                 }} />
+    );
+  }
+
+  /** With no strong matches: words that would widen the list, from the focus areas of the profile's type of
+   *  organization that aren't chosen yet. A click adds one to the profile as a draft; Update matches applies it. */
+  function widen() {
+    const type = ORG_TYPES.find((t) => t.id === draft.org_type);
+    const ideas = (type?.focus ?? []).filter((f) => !draft.focus_areas.includes(f))
+      .map((f) => FOCUS_AREAS.find((t) => t.id === f)).filter(Boolean).slice(0, 3) as { id: string; label: string }[];
+    return (
+      <div class="widen">
+        <p>More specific key words usually help: name the program, who it serves and the place.{ideas.length ? " Or add one of these to your profile, then press Update matches:" : ""}</p>
+        {ideas.length ? (
+          <ul>
+            {ideas.map((t) => (
+              <li key={t.id}><button type="button" class="chip" onClick={() => {
+                setDraft((d) => ({ ...d, focus_areas: d.focus_areas.includes(t.id) ? d.focus_areas : [...d.focus_areas, t.id] }));
+                setStatus(`Added ${t.label.toLowerCase()} to your focus areas. Press Update matches to see the new list.`);
+                setPhoneOpen(true);
+              }}>Add {t.label.toLowerCase()}</button></li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    );
+  }
+
   function foundationPanel() {
     if (!meta?.states.includes(vst)) return awayNote("fdn", `Foundation data for ${vName} isn't available yet.${away ? "" : " Florida is covered today."}`);
     if (vfdnSrc?.state === "error") return awayNote("fdn", "The foundation list could not be loaded right now. Try again in a few minutes.");
-    if (!shownFdn || vfdnSrc?.state !== "ready") return held("fdn", loading("foundations"));
+    if (!shownFdn || vfdnSrc?.state !== "ready") return held("fdn", loading(`Opening the ${vName} foundation file.`));
     const recs = vfdnSrc.data.records;
     const kindCount = (k: string) => recs.filter((r) => (r.kind || "Private foundation") === k).length;
     const shown = narrowed("fdn", shownFdn);
@@ -1136,6 +1357,7 @@ export function App() {
     return (
       <>
         {tally("fdn", `Scored from ${recs.length.toLocaleString("en-US")} grantmakers based in ${vst} or giving there, using their latest IRS returns. Most funders back groups they already know, so start with an introduction.`, shown)}
+        {countyMap()}
         {narrowBar("fdn", shownFdn, shown, "foundations")}
         <details class="filters">
           <summary>More filters and how the score works</summary>
@@ -1163,7 +1385,7 @@ export function App() {
             </ul>
           </div>
         </details>
-        <ResultList name="fdn" noun="foundations" entries={shown} narrowed={isNarrowed(cur("fdn"))} {...markProps}
+        <ResultList name="fdn" noun="foundations" entries={shown} narrowed={isNarrowed(cur("fdn"))} {...markProps} widen={widen()}
           sorts={[["Best fit", null],
             [`Most grants in ${st}`, (a, b) => (b.sortInState ?? 0) - (a.sortInState ?? 0)],
             ["Largest typical grant", (a, b) => (b.sortMedian ?? -Infinity) - (a.sortMedian ?? -Infinity)]]}
@@ -1174,7 +1396,8 @@ export function App() {
               </button>
             </div>
           ) : null} />
-        {!blank ? <ProspectSection prospects={prospects} busy={prospectsBusy} on={showProspects} onToggle={setShowProspects} stateName={STATE_NAMES[st] ?? st} /> : null}
+        {!blank ? <ProspectSection prospects={prospects} busy={prospectsBusy} on={showProspects} onToggle={setShowProspects} stateName={STATE_NAMES[st] ?? st}
+          state={vst} cities={away ? [] : cityList} /> : null}
       </>
     );
   }
@@ -1183,7 +1406,7 @@ export function App() {
    *  with no catalog shows only its hand-kept county and city programs. */
   function callsPanel() {
     if (vfl.state === "error") return awayNote("fl", `${vName} program data could not be loaded right now. Try again in a few minutes.`);
-    if (!shownFl || vfl.state !== "ready") return held("fl", loading(`${vName} programs`));
+    if (!shownFl || vfl.state !== "ready") return held("fl", loading(`Opening the ${vName} program list.`));
     const all = vfl.data.records;
     const info = meta?.programs?.[vst];
     const updated = vfl.data.fetchedAt ? fmtStamp(vfl.data.fetchedAt) : "";
@@ -1192,6 +1415,7 @@ export function App() {
     return (
       <>
         {tally("fl", vLocalOnly ? localTally(vName, all.length, Boolean(info?.local)) : callsTally(vst, vName, all, info, updated), shown)}
+        {null}
         {narrowBar("fl", shownFl, shown, "programs")}
         <details class="filters">
           <summary>How the score works</summary>
@@ -1208,7 +1432,7 @@ export function App() {
             </ul>
           </div>
         </details>
-        <ResultList name="fl" noun="programs" entries={shown} narrowed={isNarrowed(cur("fl"))} {...markProps}
+        <ResultList name="fl" noun="programs" entries={shown} narrowed={isNarrowed(cur("fl"))} {...markProps} widen={widen()}
           sorts={[["Best fit", null],
             ["Closing soonest", (a, b) => (a.sortClose ?? Infinity) - (b.sortClose ?? Infinity)]]}
           exports={picks.length ? (
@@ -1225,7 +1449,7 @@ export function App() {
   function floridaPanel() {
     if (vst !== "FL") return callsPanel();
     if (vfl.state === "error") return awayNote("fl", "Florida program data could not be loaded right now. Try again in a few minutes.");
-    if (!shownFl || vfl.state !== "ready") return held("fl", loading("Florida programs"));
+    if (!shownFl || vfl.state !== "ready") return held("fl", loading("Opening the Florida program list."));
     const all = vfl.data.records;
     const stateAll = all.filter((r) => !r.level);
     const open = stateAll.filter((r) => r.nonprofit_eligible && !r.earmark).length;
@@ -1235,6 +1459,7 @@ export function App() {
     return (
       <>
         {tally("fl", `${open.toLocaleString("en-US")} of ${stateAll.length.toLocaleString("en-US")} Florida state programs (fiscal year ${vfl.data.fiscalYear}) are open to nonprofits${county ? `, plus ${county} program${county === 1 ? "" : "s"} with their own application windows (state agency calls, county and city grants, and community foundation cycles)` : ""}. Catalog programs are not open calls: check each agency's site for the next window.${meta?.florida_paused ? pausedNote("Florida", meta.florida_paused, vfl.data.fetchedAt ? fmtStamp(vfl.data.fetchedAt) : "", "program") : ""}`, shown)}
+        {null}
         {narrowBar("fl", shownFl, shown, "programs")}
         <details class="filters">
           <summary>More filters and how the score works</summary>
@@ -1252,7 +1477,7 @@ export function App() {
             </ul>
           </div>
         </details>
-        <ResultList name="fl" noun="programs" entries={shown} narrowed={isNarrowed(cur("fl"))} {...markProps}
+        <ResultList name="fl" noun="programs" entries={shown} narrowed={isNarrowed(cur("fl"))} {...markProps} widen={widen()}
           exports={picks.length ? (
             <div class="exports">
               <button type="button" class="btn" onClick={() => download("florida-matches.csv", entriesCsv(picks), "text/csv")}>
@@ -1397,18 +1622,36 @@ function StagePicker({ e, listed, today, onChange, onDue }: {
   );
 }
 
-function BlankSteps() {
+function BlankSteps({ firstRun }: { firstRun: boolean }) {
   return (
-    <div class="note blank">
-      <p><strong>Tell us about your work to see matches.</strong></p>
+    <section class="how-it-works" aria-labelledby="how-h">
+      <h2 id="how-h">How matching works</h2>
       <ol>
-        <li>Describe your mission and programs under Your organization.</li>
-        <li>Add a few key words a matching grant would use.</li>
-        <li>Set your state and, if you like, your cities or counties.</li>
+        <li><span><strong>Describe your work</strong> {firstRun ? "above" : "under Your organization"}: who you serve, where, and what you do for them.</span></li>
+        <li><span><strong>We read the funders' own records</strong>: federal notices, state catalogs and foundations' tax returns, and rank each against your mission on one 0 to 100 scale.</span></li>
+        <li><span><strong>Every match says why</strong>, and what to check first, so you can decide which are worth your time.</span></li>
       </ol>
-      <p>Then press Update matches. The first search downloads the matching model (about 67 MB) once; after that it reads your mission right here in your browser. Your profile is then sent to Grant Matcher's search server to rank the grants, and isn't saved there.</p>
+      <p class="quiet">The first search downloads the matching model (about 67 MB) once; after that it reads your mission right here in your browser. Your profile is then sent to Grant Matcher's search server to rank the grants, and isn't saved there.</p>
+    </section>
+  );
+}
+
+/** The model download, the first time: a real progress bar in the band, drawn like the score rule. */
+function ModelProgress({ dl }: { dl: { loaded: number; total: number } }) {
+  const mb = (b: number) => Math.round(b / 1e6);
+  return (
+    <div class="model" role="status">
+      <p id="model-l">Getting the matching model ready: <span class="fig">{mb(dl.loaded)}</span> of <span class="fig">{mb(dl.total)}</span> MB. This happens only the first time.</p>
+      <progress max={dl.total} value={dl.loaded} aria-labelledby="model-l" />
     </div>
   );
+}
+
+/** The answer's number, in the serif, counting to a new total. */
+function AnswerCount({ n }: { n: number }) {
+  const shown = useCountUp(n, 320);
+  // The live region hears the final number once; the counting digits are for the eye.
+  return <span class="answer-n"><span aria-hidden="true">{shown.toLocaleString("en-US")}</span><span class="sr-only">{n.toLocaleString("en-US")}</span></span>;
 }
 
 function Checklist({ state, local }: { state: string; local: boolean }) {
@@ -1594,13 +1837,11 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
   );
 }
 
-function Footer({ coverage, funders }: { coverage: boolean; funders: boolean }) {
+function Footer({ meta, state }: { meta: Meta | null; state: string }) {
   return (
     <footer class="footer">
-      {coverage ? <CoverageNote /> : null}
+      <CoverageNote meta={meta} state={state} />
       <p>{NOTICE}</p>
-      <p>Federal data from the Grants.gov API, refreshed twice a day. Foundation data from IRS Form 990-PF and Form 990 Schedule I e-file returns. Florida data from the Department of Financial Services Catalog of State Financial Assistance, and state agency calls, county and city programs and community foundation grant cycles entered by hand from each program's own page, with the date each was checked. A weekly job rereads the pages it may read and flags changes for a person; the rest are left to be checked by hand. California data from the California Grants Portal, published by the California State Library. Illinois data from the Catalog of State Financial Assistance's list of open funding notices, kept by the Governor's Office of Management and Budget. Iowa data from the posted funding opportunities on IowaGrants.gov. Ohio data from the Ohio Grants Partnership's list of current funding opportunities. West Virginia data from the state's list of available grants on grants.wv.gov. New Jersey data from the Department of the Treasury's list of state grant opportunities. New York data from the Statewide Financial System's public search for grant opportunities. District of Columbia data from the District Grants Clearinghouse on DC.gov, licensed <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0<span class="sr-only"> (opens in a new tab)</span></a> and reformatted. Minnesota data from the Department of Health's and the Office of Justice Programs' grant pages only. Arkansas data from the Arkansas Arts Council's art grants page only. Maryland data from the State Grants table on the Department of Commerce's nonprofit page only, a short list. Wyoming data from the Wyoming Arts Council's grant pages only. Montana data from the Montana Arts Council's grant pages only. Missouri data from the Department of Natural Resources' grant notices, the Arts Council's grant pages and ServMO's grant page only, reformatted. Kentucky data from the Kentucky Arts Council's grant pages only. County, city, community foundation and other programs outside Florida, and some statewide ones, are entered by hand from each program's own page; these lists are partial.</p>
-      {funders ? <p>Local funders to ask come from HUD's formula allocations and the Census Bureau's Government Units listing, both U.S. government data. They are governments that get HUD money, not open grant calls.</p> : null}
       <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you have Pro and save your profile and shortlist to your account.</p>
       <p>Source code: <a href="https://github.com/RendellRich/grant-matcher">github.com/RendellRich/grant-matcher</a></p>
     </footer>

@@ -62,6 +62,7 @@ export interface Entry {
   ready?: ReadyCheck[]; // "Can we apply?": the facts that stop a small nonprofit, checked against the profile
   covered?: string[]; // cautions and status lines the checks already say, left off the card (still filtered on)
   fit?: Fit; // "Why it fits" and "Check first": eligibility, place, area, deadline and award size against the profile (fit.ts)
+  spark?: { y: number[]; n: number[] }; // a foundation's grants per year (hist), drawn as a small bar chart beside the words
 }
 
 const SUPPORT = SUPPORT_TYPES.map((t) => [t.id, new RegExp(t.pattern, "i")] as const);
@@ -190,7 +191,7 @@ export function historyFacts(h: GivingHistory | undefined, cities: string[] = []
   const latest = h.y[h.y.length - 1];
   const parts: string[] = []; // joined into one line, so history takes one row on a card
   const steady = h.steady === true;
-  if (steady) parts.push(`gave every year from ${latest - 3} to ${latest}`);
+  if (steady) parts.push(`gave every year, ${latest - 3} to ${latest}`);
   const firstTime = typeof h.new === "number" && h.new >= 1 / 3;
   if (firstTime) parts.push(`${Math.round(h.new! * 100)}% of its ${latest} grantees were new to it`);
   let newHere = false;
@@ -291,6 +292,7 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
     })),
     grantsWhere: grants.length ? (local === grants.length ? `all in ${state}` : `${local} of ${grants.length} in ${state}`) : "",
     sortInState: r.in_state, sortMedian: r.grant_median ?? null,
+    ...(r.hist && Array.isArray(r.hist.y) && r.hist.y.length > 1 && Array.isArray(r.hist.n) ? { spark: { y: r.hist.y, n: r.hist.n } } : {}),
     sortClose: web.due, // a deadline from its website, which the shortlist counts down to
     cycle: web.line || web.caution ? r._cycle!.s : undefined,
     support: supportIn([...r.top_purposes, ...(r.sample_grants || []).map((g) => g?.purpose ?? ""), r._mission ?? ""].join(" ")),
