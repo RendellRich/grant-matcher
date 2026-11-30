@@ -43,6 +43,46 @@
    "url": "https://gorgecf.org/grants/community-grants/",
    "source_note": "The page still says it is accepting proposals, but its deadline has passed. The service counties are named on the home page. The guidelines were not opened.",
    "checked": "2026-11-29"
+  },
+  {
+   "slug": "ocf-douglas-community-fund",
+   "title": "Douglas Community Fund grants",
+   "agency": "Oregon Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Douglas"
+   ],
+   "objectives": "Competitive grants for the health and medical needs of Douglas County residents first, and other projects if funds are available. The fund grew out of the Douglas Community Hospital's foundation.",
+   "who": "501(c)(3) tax-exempt organizations that use the funding to serve residents of Douglas County. Evaluation reports for all earlier grants must be in before a new application is considered.",
+   "requires_501c3": true,
+   "application": "Apply through the MyOCF grant portal when the window opens.",
+   "award": "Typically $2,000 to $10,000.",
+   "opens": "2026-12-01",
+   "closes": "2027-01-15",
+   "deadlines": "Applications are accepted December 1, 2026 to January 15, 2027 at 3 p.m.",
+   "subjects": "Health; Community",
+   "url": "https://oregoncf.org/grants-and-scholarships/grants/douglas-community-fund",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "ocf-walker-fund-jackson-county",
+   "title": "Reed and Carolee Walker Fund, Strategic grant track",
+   "agency": "Oregon Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Jackson"
+   ],
+   "objectives": "Organizations serving people, particularly children, living on low incomes in Jackson County, to address inequities and improve access to resources.",
+   "who": "Organizations serving people, particularly children, living on low incomes in Jackson County; the page names no tax status. The Sustaining track is by invitation only and closed for 2027.",
+   "requires_501c3": null,
+   "application": "Apply online through OCF's grant system; the page says the 2027 request for proposals is available in December 2026 and a registration event will be announced.",
+   "award": "About $1 million for roughly 50 awards averaging $20,000; range $10,000 to $50,000; one-year grants, May 2027 to May 2028.",
+   "opens": "2027-02-09",
+   "closes": "2027-03-09",
+   "deadlines": "The application opens February 9, 2027 and closes March 9, 2027 at 5 p.m. Awards are made in mid-May.",
+   "subjects": "Low-income families; Children",
+   "url": "https://oregoncf.org/grants-and-scholarships/grants/reed-and-carolee-walker-fund-grants",
+   "checked": "2026-11-30"
   }
  ]
 }
