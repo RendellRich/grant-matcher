@@ -1,20 +1,22 @@
 ---
 name: Grant Matcher
-description: The funding directory on the reference shelf, ranked against your own mission.
+description: The funding directory on the reference shelf, ranked against your own mission, with the score in a ledger margin.
 colors:
   ground: "#ffffff"
-  paper: "#f3f6fa"
-  cloth: "#0f2747"
+  paper: "#f2f5f8"
+  cloth: "#14213d"
   on-cloth: "#ffffff"
-  on-cloth-muted: "#c7d4e6"
+  on-cloth-muted: "#c5cfdf"
+  band-accent: "#6fd3c8"
   ink: "#0f1b2d"
   muted: "#4a5568"
   rule: "#dbe2ea"
   edge: "#7a8699"
-  accent: "#1d4ed8"
+  accent: "#0b6e69"
   on-accent: "#ffffff"
-  strong-bg: "#dbeafe"
-  strong-fg: "#1e3a8a"
+  strong-bg: "#d6efec"
+  strong-fg: "#0d4f4b"
+  tint: "#e7f3f2"
   long-bg: "#eef1f5"
   long-fg: "#374151"
   caution: "#8a5a00"
@@ -24,37 +26,51 @@ colors:
   cloth-dark: "#132c50"
   on-cloth-dark: "#f1f5fb"
   on-cloth-muted-dark: "#b9c7da"
+  band-accent-dark: "#5cc8bd"
   ink-dark: "#e6ebf2"
   muted-dark: "#a3b0c2"
   rule-dark: "#243049"
   edge-dark: "#6b7a92"
-  accent-dark: "#8ab4ff"
+  accent-dark: "#5cc8bd"
   on-accent-dark: "#0b1220"
-  strong-bg-dark: "#1e3a8a"
-  strong-fg-dark: "#dbeafe"
+  strong-bg-dark: "#0d4f4b"
+  strong-fg-dark: "#d6efec"
+  tint-dark: "#0f2a30"
   long-bg-dark: "#1c2537"
   long-fg-dark: "#cbd5e1"
   caution-dark: "#e3b65c"
   error-dark: "#ff8f86"
 typography:
   headline:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem)"
     fontWeight: 400
     lineHeight: 1.2
     letterSpacing: "-0.012em"
   title:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 400
     lineHeight: 1.25
     letterSpacing: "-0.01em"
   wordmark:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "1.3125rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "-0.01em"
+  answer-count:
+    fontFamily: "Source Serif 4 Variable, Source Serif 4, Georgia, serif"
+    fontSize: "clamp(2.75rem, 1.9rem + 3.2vw, 4.25rem)"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  figure:
+    fontFamily: "IBM Plex Mono, ui-monospace, Consolas, monospace"
+    fontSize: "0.8125rem to 2rem"
+    fontWeight: 500
+    lineHeight: 1
+    fontFeature: "tnum"
   entry-name:
     fontFamily: "Source Serif 4 Variable, Source Serif 4, Georgia, serif"
     fontSize: "1.25rem"
@@ -62,28 +78,28 @@ typography:
     lineHeight: 1.3
     letterSpacing: "-0.003em"
   group-title:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 650
     lineHeight: 1.3
   body:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: "lnum"
   label:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 600
     lineHeight: 1.2
   meta:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
   caption:
-    fontFamily: "Public Sans Variable, Public Sans, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next Variable, Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 700
     lineHeight: 1.3
@@ -158,11 +174,20 @@ components:
     typography: "{typography.caption}"
     rounded: "{rounded.pill}"
     padding: "2px 9px"
-  score-rule:
+  ledger-rule:
     backgroundColor: "{colors.rule}"
     rounded: "{rounded.pill}"
-    width: "120px"
-    height: "6px"
+    width: "4px"
+    height: "3.75rem"
+  filter-chip:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "44px"
+  filter-chip-on:
+    backgroundColor: "{colors.tint}"
+    textColor: "{colors.ink}"
   note:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
@@ -176,7 +201,7 @@ components:
 
 **Creative North Star: "The reference shelf directory"**
 
-Grant Matcher looks like the printed funding directory a librarian keeps behind the desk, rebuilt to read your mission back to you. A navy band holds the name, the one-line answer and the Grants.gov notice. Below it, results are dense listings set on hairline rules on plain ground, not floating cards: a ranked score on one fixed scale, the funder's name in a text serif, a catalog number in tabular figures, then run-in facts and the reasons that a grant fits or could sink you.
+Grant Matcher looks like the printed funding directory a librarian keeps behind the desk, rebuilt to read your mission back to you. A navy band holds the name, the answer (a large count in the serif, then one chip per source) and the Grants.gov notice. Below it, results are dense listings set on hairline rules on plain ground, not floating cards: each score sits in a ledger margin as a large figure beside one fixed 0 to 100 rule, like page numbers down a printed directory, then the funder's name in a text serif, a catalog number in figures, run-in facts and the reasons that a grant fits or could sink you. The page answers the hand: filter chips apply at once with their counts, a county map shows where the funders gave, and every change moves the count.
 
 The system is calm, sturdy and plain. Type does the ranking quietly because a fixed visual scale carries the rank. There is one accent color, and status colors appear only when they mean something. It refuses the category default of a grey filter sidebar beside interchangeable soft cards, and it must never read as a slick startup: no gradients, no hype, no decoration for its own sake.
 
@@ -184,18 +209,21 @@ The public static site in `web/` is the source of this system. The Streamlit wor
 
 **Key Characteristics:**
 - Navy band and selected index tab; plain white ground in light, deep blue-black in dark, never cream.
-- Public Sans for every working word; Source Serif 4 for funder and entry names only.
+- One accent, register teal; amber and red only for meaning.
+- Atkinson Hyperlegible Next for every working word; Source Serif 4 for funder and entry names and the answer count; IBM Plex Mono 500 for figures only.
+- The ledger margin: every score as a large figure beside the upright 0 to 100 rule.
 - Ruled directory listings, not cards.
 - One score rule, one fixed 0 to 100 scale, the same on every entry.
 - Light and dark follow the system setting; AA in both.
 
 ## Colors
 
-A narrow blue world: one navy for the shell, one civic blue accent for action and rank, cool blue-grey neutrals, and two status colors held back for meaning.
+A narrow world: one navy for the shell, one register teal accent for action and rank, cool blue-grey neutrals, and two status colors held back for meaning. No competitor in the category uses teal (Candid is yellow, Instrumentl orange and lime, GrantWatch blue and yellow, Grantable cream and purple), so a cropped screenshot is still ours.
 
 ### Primary
 - **Binding navy** (cloth): the header band and the selected index tab, plus the 2px rule under the tab row and above "Getting ready to apply". It is the binding of the book, never a button fill.
-- **Civic blue** (accent): the primary button, links, focus rings, the score rule fill, the selected segment, checkbox and range controls, fit icons and the "On shortlist" state. In dark mode it lifts to a pale sky blue (accent-dark) and its text partner turns dark (on-accent-dark).
+- **Register teal** (accent, #0b6e69): the primary button, links, focus rings, the ledger rule fill, map shading, giving charts, the selected segment, a pressed chip's tick and outline, checkbox and range controls, fit icons and the "On shortlist" state. 6.09:1 on white. In dark mode it lifts to #5cc8bd (9.32:1 on the dark ground, 8.66:1 on dark paper) and its text partner turns dark (on-accent-dark).
+- **Band teal** (band-accent, #6fd3c8 light, #5cc8bd dark): the same hue in its light tone, used only on the cloth band (the strong counts in the answer chips, the first-run button, the model progress bar). 9.00:1 on cloth.
 
 ### Neutral
 - **Plain ground** (ground): page background. White in light, deep blue-black in dark.
@@ -204,14 +232,15 @@ A narrow blue world: one navy for the shell, one civic blue accent for action an
 - **Muted ink** (muted): hints, run-in facts, award sizes, the printed key, the long shot rule fill.
 - **Hairline** (rule): entry rules, column divider, the empty track of the score rule.
 - **Control edge** (edge): borders on inputs, buttons, the segmented control, and the select chevron.
-- **Tier tints** (strong-bg / strong-fg, long-bg / long-fg): the Strong and Long shot chips. strong-bg also serves as the tab hover.
+- **Tier tints** (strong-bg / strong-fg, long-bg / long-fg): the Strong and Long shot chips (7.79:1). strong-bg also serves as the tab hover.
+- **Pressed tint** (tint): the fill of a pressed filter chip, under its accent outline.
 
 ### Status
 - **Caution amber** (caution): caution icons, the confirm guard outline, the warning note outline. Nothing else.
 - **Error red** (error): error text. Nothing else.
 
 ### Named Rules
-**The One Blue Voice Rule.** There is one accent. Navy is structure, civic blue is action and rank; no third hue joins them.
+**The One Teal Voice Rule.** There is one accent. Navy is structure, register teal is action and rank; no third hue joins them. Band teal is the same hue's light tone and lives only on the band.
 
 **The Meaning-Only Status Rule.** Amber appears only for cautions and red only for errors. Never use either to decorate, highlight or brand.
 
@@ -219,13 +248,18 @@ A narrow blue world: one navy for the shell, one civic blue accent for action an
 
 ## Typography
 
-**Body Font:** Public Sans Variable (with system-ui, Segoe UI, sans-serif)
+**Body Font:** Atkinson Hyperlegible Next Variable (with system-ui, Segoe UI, sans-serif)
 **Name Font:** Source Serif 4 Variable (with Georgia, serif)
+**Figure Font:** IBM Plex Mono, weight 500 only
 
-**Character:** A sturdy civic sans does all the work; the text serif appears only where a directory would set a proper name, so funder names read like entries in a printed catalog.
+All three are SIL OFL, self-hosted from Fontsource (`web/src/fonts.css`), Latin and Latin Extended only (Plex Mono Latin only).
+
+**Character:** Atkinson Hyperlegible Next, drawn by the Braille Institute for low-vision readers, does all the work; it is plain without reading as a government form. The text serif appears where a directory would set a proper name, and for the answer's count. The mono carries every figure a person scans: scores, counts, money, days left, catalog numbers. Three families, each with one strict job.
 
 ### Hierarchy
-- **Headline** (400, clamp 1.5rem to 2.125rem, 1.2): the one-line answer in the band. The counts inside it are set in 700. Max 36ch.
+- **Answer count** (Source Serif 4, 600, clamp 2.75rem to 4.25rem, 1): the number of strong matches in the band, followed by "strong matches" in the serif at 500 and headline size.
+- **Headline** (400, clamp 1.5rem to 2.125rem, 1.15): the band's other answers ("Reading Florida foundations' tax returns against your mission.", "No strong matches yet"). Max 36ch.
+- **Figure** (IBM Plex Mono 500, tabular): the ledger figure at 2rem (1.5rem on phones), deadlines and typical grants at 0.875rem, counts in chips and tabs, catalog numbers, the figures line at 0.8125rem.
 - **Title** (400, 1.5rem, 1.25): the tally above each list ("18 strong, 30 possible") with counts in 700; also checklist headings. Section heads like "Long shots" use 400 at 1.375rem.
 - **Wordmark** (700, 1.3125rem, 1.2): the product name in the band.
 - **Entry name** (Source Serif 4, 600, 1.25rem, 1.3; 1.125rem at 560px and below): funder, program and grant names only.
@@ -233,12 +267,13 @@ A narrow blue world: one navy for the shell, one civic blue accent for action an
 - **Body** (400, 1rem, 1.5): running text; long text held to 62 to 70ch.
 - **Label** (600, 0.9375rem): field labels, buttons, tabs, deadlines.
 - **Meta** (400, 0.875rem): hints, run-in facts, form status.
-- **Caption** (700, 0.8125rem): tier chips and tab counts; the printed key uses 400 at the same size.
+- **Caption** (700, 0.8125rem): tier chips; the printed key uses 400 at the same size.
+- **Group label** (700, 0.875rem, all small caps, 0.06em, muted): "Why it fits" and "Check first".
 
 ### Named Rules
-**The Names Only Serif Rule.** Source Serif 4 is for funder and entry names only. Headings, numbers, labels and buttons stay in Public Sans.
+**The Names and Answer Serif Rule.** Source Serif 4 is for funder and entry names, section names like "Funders to approach", and the answer's count. Headings, labels and buttons stay in Atkinson Hyperlegible Next.
 
-**The Column Figures Rule.** Every number that is scanned down a column (scores, catalog numbers, deadlines, counts) uses tabular figures; running text uses lining figures.
+**The Figures Face Rule.** IBM Plex Mono is for figures only: scores, counts, money, days left, catalog numbers and EINs. Never for sentences, labels or headings. Running text keeps its numbers in the body face.
 
 ## Layout
 
@@ -246,29 +281,31 @@ A two-column work area at desktop, max 77.5rem wide with 1.5rem side padding: th
 
 The profile reads top to bottom in the order a person thinks about their work: About your work (mission, focus area checkboxes, more key words, federal funding areas), Who you serve, Where you work (state, cities or counties, how services are delivered), Your organization (501(c)(3) status, fiscal sponsor when not Yes, budget, year founded, matching funds, registrations), What you're asking for, and Funders and timing. The three optional groups (Who you serve, What you're asking for, Funders and timing) fold away behind a disclosure in the group-heading style, with "N chosen" beside the name so a closed group still shows it is doing something. Checkbox groups are a fieldset with a visible legend and one 44px row per choice.
 
-Inside the results column, the order is fixed: example or warning note, the index tab row with a count on each tab, the tally with its printed key, filters, then the ruled entries.
+Inside the results column, the order is fixed: example or warning note, the index tab row with the strong count as each tab's number, the tally with its printed key, on the Foundations tab the county map, then search and the filter chips with "Showing N of M", then the ruled entries.
 
-Inside each entry the columns are fixed: the tier chip and score rule at left with the deadline right-aligned on the same line; the entry name; the catalog number and run-in facts; the reasons list; then the shortlist mark at the right and the details disclosure at the left. On the Shortlist tab, entries are grouped under Applying, Saved and Submitted headings, and each one has a Stage select with the date it moved, above the details row; changing it keeps focus on that select in its new group and announces the move. Below it, a Your deadline date field with the days left (caution color within a week). A Coming up list (next 30 days) sits above the groups, Applying and Saved sort by deadline, and a changed or withdrawn federal deadline shows as a caution line under the date. When something is due within a week, a note at the top of the results links to the shortlist.
+Inside each entry the columns are fixed: the ledger margin (4.5rem) holds the score figure and the upright rule; beside it, the tier chip at left with the deadline countdown right-aligned on the same line; the entry name; the catalog number and run-in facts; the reasons list; then the shortlist mark at the right and the details disclosure at the left. On the Shortlist tab, entries are grouped under Applying, Saved and Submitted headings, and each one has a Stage select with the date it moved, above the details row; changing it keeps focus on that select in its new group and announces the move. Below it, a Your deadline date field with the days left (caution color within a week). A Coming up list (next 30 days) sits above the groups, Applying and Saved sort by deadline, and a changed or withdrawn federal deadline shows as a caution line under the date. When something is due within a week, a note at the top of the results links to the shortlist.
 
 A profile in a state with no state catalog gets no state tab, unless the state has hand-kept county and city programs: then the tab is "{State} local programs", its tally says they are county and city programs entered by hand with partial coverage, and the note says the same. Either way a plain note above the tabs says what is missing and what still covers the state, and gives only a reason the research established: the pages checked didn't give a list that can be read in, a machine-readable list isn't read in, no current list was found, or the key sites can't be used because their rules or terms don't allow it or they turn automated readers away. The note never says a state has no grants. The line above a state's open calls names the source, says when coverage is partial, and never says a list names nonprofits when it doesn't say who may apply. Calls with no stated eligibility are counted apart from the ones that list nonprofits ("3 of 7 ... list nonprofits as eligible; 1 more doesn't say who may apply"). A call with no stated eligibility says "Who may apply isn't listed; read the notice" as a plain note, never "Open to nonprofits".
 
 Spacing runs on a quarter-rem rhythm (4, 6, 8, 12, 16, 20, 24, 32, 48px). Entries are dense: 20px above, 12px below, 8px between parts.
 
 **Responsive behavior.**
-- At 860px and below the layout becomes one column with 1rem padding, the band lede hides, and the profile collapses behind a single full-width "Edit your organization" bar above the tabs.
-- At 560px and below the tabs become a 2x2 grid with short labels (Florida, Foundations, Federal, Shortlist; DC for the District of Columbia), the score rule shortens to 5.5rem, details rows stack, and the shortlist mark moves below the details.
+- At 860px and below the layout becomes one column with 1rem padding, the band lede hides, and the profile folds away. One sticky bar at the foot of the screen (safe-area aware) holds two 44px buttons, "Edit profile" and "Filters (N on)"; it is the only sticky layer.
+- At 560px and below the tabs become a 2x2 grid with short labels (Florida, Foundations, Federal, Shortlist; DC for the District of Columbia), the answer chips show the strong count only (the possible count stays for screen readers), the ledger margin narrows to 3rem with the figure above a short level rule, the filter chips fold behind the Filters button except the ones that are on, details rows stack, and the shortlist mark moves below the details.
+- At 400px and below the masthead keeps the wordmark, the shortlist mark and count, and Sign in on one row; the word "Shortlist" is for screen readers only.
+- A blank profile (no mission, key words or focus areas) turns the band into the first-run prompt and the page into one column until the first search or "Use the full profile form".
 - Every layout works at 320px wide with no horizontal scroll.
 
 ## Elevation & Depth
 
-Flat. There are no drop shadows. Depth comes from tonal blocks (the cloth band, the paper fills) and from hairline rules. The only box-shadows are 1px inset outlines that act as borders: the Possible chip and the warning note.
+Flat. Depth comes from tonal blocks (the cloth band, the paper fills) and from hairline rules. Box-shadows are 1px inset outlines that act as borders (the Possible chip, the warning note, a pressed filter chip), plus one soft offset shadow on floating layers only: a filter chip's panel and the ETO toast.
 
 ### Named Rules
 **The Rules Not Cards Rule.** Entries sit on hairline rules on plain ground. They never get a card fill, a border box, or a shadow.
 
 ## Shapes
 
-Gently squared corners (6px) on every control, note, tab top and the segmented control. Pills (999px) only for the tier chips, tab counts, the shortlist count and the score rule track. Focus outlines take a 2px corner. Disclosure chevrons are drawn from two 2px borders rotated, not glyphs.
+Gently squared corners (6px) on every control, filter chip, answer chip, note, tab top and the segmented control. Pills (999px) only for the tier chips, tab counts, the shortlist count and the score rule track. Focus outlines take a 2px corner. Disclosure chevrons are drawn from two 2px borders rotated, not glyphs.
 
 ## Components
 
@@ -281,7 +318,7 @@ Plain and firm.
 
 ### Chips
 - **Tier chips:** Strong is a strong-tint fill; Possible is an accent 1px inset outline on ground; Long shot is a grey tint. 0.8125rem, 700, pill.
-- **Tab count:** ground pill inside the tab; translucent white on the selected cloth tab.
+- **Tab count:** the strong count in figures as the tab's main number, then "+N" possible in muted figures (on-cloth-muted on the selected tab). Screen readers hear "Foundations, 6 strong, 158 possible".
 
 ### Inputs / Fields
 - **Style:** ground fill, 1px control-edge border, 6px corners, 44px minimum height, 1rem text.
@@ -291,14 +328,23 @@ Plain and firm.
 - **Confirm guard:** a 1px caution outline box with two buttons, used before replacing typed text.
 
 ### Navigation
-- **Index tabs:** paper tabs with 6px top corners sitting on a 2px cloth rule; hover takes the strong tint; selected fills cloth with on-cloth text. Arrow keys, Home and End move between them.
+- **Index tabs:** paper tabs with 6px top corners sitting on a 2px cloth rule; hover takes the strong tint; selected fills cloth with on-cloth text, and the cloth fill slides to a newly selected tab. Arrow keys, Home and End move between them.
 - **Band:** cloth fill, wordmark left, shortlist count right, focus ring switches to on-cloth inside the band.
 
-### Score rule (signature)
-Every entry carries the same rule: a 7.5rem by 6px pill track on the hairline color, filled in accent to the score's percent (muted for long shots), with thin ink marks at 35 and 60 that stand slightly proud of the track. The score number follows in 700 tabular figures. The scale never rescales per list. Under each tally a printed key repeats the empty rule with its marks labelled 0, 35, 60 and 100 and the sentence "Strong is 60 or more out of 100; possible is 35 to 59."
+### Answer band
+The count of strong matches in the serif at answer-count size, then "strong matches" in the serif, then a muted line saying for whom ("for the youth reading program sample in Florida", "for your profile in Ohio"). Under it, one chip per source, in tab order: a 44px button with the source's name, its strong count in band teal figures, a middle dot and its possible count, and a chevron; it opens that tab and moves focus to it. The count line is the only live region; its digits count up for the eye while a screen reader hears the final number once. While ranking it reads "Reading 5,197 Florida foundations' tax returns against your mission." The first model download shows a determinate progress bar drawn like the score rule: "Getting the matching model ready: 41 of 67 MB. This happens only the first time."
+
+### First-run prompt
+With a blank profile the band asks "Which grants fit your work?": one large textarea labelled "What does your organization do, and where?", a State select, a "Find grants" button in band teal, "Or try an example:" with a chip per example that applies it at once, and "Nothing you type is saved on our server." with a "Use the full profile form" button. Below the band, "How matching works" in three numbered ruled rows.
+
+### Ledger margin (signature)
+Every entry has a fixed 4.5rem left margin holding its score as a 2rem IBM Plex Mono figure (muted for long shots) beside the 0 to 100 rule set upright: a 4px by 3.75rem pill track on the hairline color, filled from the bottom in accent to the score's percent (muted for long shots), with thin ink marks at 35 and 60 that stand proud of the track. Down the list the margin reads like page numbers in a printed directory, and the ranking can be scanned there alone. The margin is hidden from screen readers; the tier line carries "score 76 of 100". The scale never rescales per list. At 560px and below the margin is 3rem with the figure above a 2.75rem level rule. Under each tally a printed key repeats the empty rule with its 60 and 35 marks named and the sentence "The figure in the margin is the score. Strong is 60 or more out of 100; possible is 35 to 59."
 
 ### Entry facts
-The deadline sits right-aligned on the score line in ink, 600, tabular figures. Award sizes ("Typical $N") take the same place in muted 400. The catalog number leads the run-in facts in ink 600; the rest of the facts are muted, separated by a middle dot. The last fact is "Last checked" and the date the source was read; on a foundation it reads "IRS data last checked", so it isn't taken for a look at its website. When the weekly check found the link dead, "Link didn't open when last checked" is the first caution line, with the amber triangle.
+The deadline sits right-aligned on the tier line as a countdown in figures: "Closes Jan 3 · 34 days" ("Est. Jan 3 · 34 days" for a forecast). Within 14 days it reads "12 days left" in ink 650 with the amber clock icon. Never red. With no date, the entry's own words take the place ("Typical $152k", "Ongoing", "No close date") in muted figures; when a foundation has a website deadline, its typical grant moves to the figures line. Under the facts, the figures line: a foundation's grants per year as a 64 by 20 bar chart (up to six years, thin accent bars, hidden from screen readers) beside its latest year in words ("204 grants in 2024"). The catalog number leads the run-in facts in ink 600; the rest of the facts are muted, separated by a middle dot. The last fact is "Last checked" and the date the source was read; on a foundation it reads "IRS data last checked", so it isn't taken for a look at its website. When the weekly check found the link dead, "Link didn't open when last checked" is the first caution line, with the amber triangle.
+
+### Why it fits and Check first
+Two labelled groups side by side where there is room (each at least 15rem) and stacked on phones: a muted small-caps label, then one line per reason, accent checks for "Why it fits" and amber triangles for "Check first". Each group shows three lines; with five or more, "and N more" opens the rest in place.
 
 ### Reasons list
 Each reason is one line with an 18px stroke icon: an accent check for fits, an amber triangle for cautions, a muted info or clock icon for other notes. Screen readers hear "Fits", "Caution", "Also" or "Status" before each.
@@ -312,8 +358,40 @@ A folded section below the tab panels and above "Getting ready to apply", built 
 ### Notes
 Paper fill, 6px corners, 12px by 16px padding, max 66ch. A warning note adds a 1px caution inset outline.
 
-### Filter bar
-Sits under each tally, above "More filters and how the score works", on a top rule. One row of standard 44px fields that wraps: "Search these results" (grows; its words carry across tabs and must all appear somewhere in an entry, details included), then the source's own choices (award size, closes by and agency for federal grants; typical grant and three checkboxes for foundations; agency for Florida programs). Filters narrow what is shown and never change a score. When any is on, a muted status line reads "Showing N of M" with an accent "Clear filters" text button. When the profile's 501(c)(3) status isn't Yes, foundations get a fourth checkbox, "Don't ask for 501(c)(3) proof". After a return visit with new records, every source gets "Only new since your last visit on {date} (N)".
+### Filter bar and chips
+Sits under each tally (and the county map), above "More filters and how the score works", on a top rule. "Search these results" first (its words carry across tabs and must all appear somewhere in an entry, details included). Then one wrapping row of filter chips that apply at once, each a 44px `<button aria-pressed>` with its count in muted figures: for foundations "Open, per its website", "Gave in {county}" (once a county is picked), "In your cities", "Gave every year", "New grantees welcome", "Just started in your cities", "Says how to apply", "Takes requests", "No 501(c)(3) proof" (when the profile's 501(c)(3) status isn't Yes) and "Company foundations", each shown only when some match has it; after a return visit, "New since your last visit on {date}" on every source. Choices with several values are chips that open a small panel with a select or date: Place (state and county), Award size or Typical grant, Closes by, Where it gives, Agency; the chip shows the value once set. A pressed chip has an accent outline, an accent tick, the pressed tint and 650 weight, never colour alone. Escape or a click outside closes a panel. Filters narrow what is shown and never change a score. Under the chips a muted line reads "Showing all 164 strong and possible foundations", or with filters on "Showing 14 of 164 ..." with an accent "Clear filters" text button; the number counts to its new value in 200ms and a screen reader hears the finished sentence once.
+
+### County map
+On the Foundations tab, between the tally and the filters: "Where these funders gave in {State}", the state's counties drawn from a static outline (`countymap-ST.json`, built in Python from the Census cartographic boundary file), shaded in four steps of the accent by how many of the listed strong and possible foundations have an address, a listed grant or a funded place there (the same test as the "Gave in" chip, so a county's number is that chip's count). None on record is a hairline hatch, so shading never relies on colour alone. The profile's own counties get a 2px ink outline; a picked county a 3.5px one. A county is a button: picking it picks that county and turns on "Gave in {county}"; picking it again clears both. The map is one tab stop; arrow keys, Home and End move between counties with a visible ink ring; Enter or Space picks. A text line under the map names the county under the pointer or focus ("Hillsborough: 9 funders gave here."), never a hover-only tooltip. "Show as a list" swaps the map for a table of counties with counts and a "Show only these" button each. At 860px and below the map stacks above its key.
+
+### Funders to approach
+Below the foundation matches, under a 2px cloth rule, "Funders to approach" in the serif. Ruled rows, never cards: the name in the serif, the prospect label and typical grant on the tier line, then a figures line (grants per year as the small chart with the latest year in words, "{N} grants in {ST}", "Gave in your places since {year}"), then Giving history, Why it fits and Check first, and How to approach. It keeps the note that these are for a letter of inquiry or an introduction, not an application deadline.
+
+### Loading
+While a list loads, its tab shows the words of what is happening ("Opening the Florida foundation file.") over three ruled skeleton rows in the entry's shape (the ledger margin, a title line and reason lines) in the hairline color, pulsing slowly in opacity over 1.6s; still under reduced motion. "Local funders to ask" and "Getting ready to apply" wait until the lists are ready, so the first screen doesn't jump.
+
+### No strong matches
+A tab with possible matches but no strong ones opens with "No strong matches yet. These 3 came closest, and here's what held each back.": the three closest by name and score, each with its first "Check first" line (or caution) after the amber triangle. Then a line on what to try, with up to three chips that add a focus area of the profile's type of organization to the draft profile ("Add tutoring and academic support"); Update matches applies them.
+
+### Lock
+What a preview holds back is a ruled row under a 2px cloth rule, never a box or placeholder bars: "You're seeing 3 of 184 foundations that fit." then "A free account shows the top 10 in each list. No password: we email you a code." and the two actions.
+
+### Sources table
+"What the data covers" in the footer opens with a table: Source, What it is, Refreshes, Last refreshed (Grants.gov API, IRS e-file returns, state catalogs and lists, pages read by hand, HUD and the Census Bureau), then a State select that shows where that state's own list comes from, then the state-by-state foundation counts. The Grants.gov notice stays verbatim in the band and the footer.
+
+## Motion
+
+Motion is optional and quiet: one family of short ease-out moves (cubic-bezier(.2, .7, .2, 1)), transform and opacity only, nothing that bounces, loops for attention or follows the scroll. The page is complete and still without it; a `motion` class on the root is added only when the visitor hasn't asked for reduced motion, and every rule below hangs off it.
+
+- **Ledger fill:** an entry's rule fills from 0 to its score in 320ms the first time the entry scrolls into view.
+- **Counts:** the answer's count (320ms) and "Showing N of M" (200ms) count to their new value.
+- **List moves:** when a sort or filter changes the list, entries slide to their new places in 180ms (FLIP, transform only) and new ones fade in.
+- **Tabs:** the selected tab's cloth fill slides to the new tab in 240ms.
+- **Details:** disclosures open with a height transition (220ms) where the browser can size to auto, and at once elsewhere.
+- **Loading rows:** a 1.6s opacity pulse.
+- **Buttons and chips:** a 150ms colour change on hover and a 1px press.
+
+**The Rest Rule.** With `prefers-reduced-motion: reduce` everything is drawn in its final state at once: no fill, no counting, no sliding, no pulse. No parallax, scroll-jacking, confetti or decorative loops in any mode.
 
 ### New tag
 A small word, "New", in the accent with a 1px accent border and the standard radius, beside the score rule. Screen readers hear "New since your last visit". Never colour alone.
@@ -323,10 +401,11 @@ A small word, "New", in the accent with a 1px accent border and the standard rad
 ### Do:
 - **Do** keep every target at least 44px tall, including entry name links and summary rows.
 - **Do** show the 2px accent focus ring with a 2px offset on every focusable element (on-cloth inside the band).
-- **Do** hold AA contrast in light and dark; the built system measures its lowest text contrast at 6.7:1 in light and 7.27:1 in dark.
-- **Do** put the score rule on every entry, on the one fixed 0 to 100 scale with marks at 35 and 60, and print its key under each tally.
-- **Do** right-align deadlines in ink 600 tabular figures and keep award sizes muted.
-- **Do** set funder and entry names in Source Serif 4 and everything else in Public Sans.
+- **Do** hold AA contrast in light and dark; the built system measures its lowest text contrast at 5.57:1 in light (accent links on paper) and 6.95:1 in dark (band teal on cloth).
+- **Do** put the ledger margin on every ranked entry, on the one fixed 0 to 100 scale with marks at 35 and 60, and print its key under each tally.
+- **Do** right-align deadlines as a countdown in figures, amber clock within 14 days, and keep award sizes muted.
+- **Do** set funder and entry names and the answer count in Source Serif 4, figures in IBM Plex Mono 500, and everything else in Atkinson Hyperlegible Next.
+- **Do** give every filter chip its count and apply it at once; give the county map its list version.
 - **Do** keep the profile column sticky and self-scrolling with Update matches pinned at its foot.
 - **Do** switch the tabs to a 2x2 grid with short labels at 560px and below, and test every surface at 320px.
 - **Do** write in plain words and sentence case, with verb buttons and no em dashes.
@@ -334,7 +413,9 @@ A small word, "New", in the accent with a 1px accent border and the standard rad
 ### Don't:
 - **Don't** add a second accent hue, or use amber or red for anything but cautions and errors.
 - **Don't** put entries in cards, fills, borders or shadows; they live on rules.
-- **Don't** use the serif for headings, numbers, labels or buttons.
-- **Don't** rescale the score rule per list or drop the 35 and 60 marks.
+- **Don't** use the serif for labels or buttons, or the mono for anything but figures.
+- **Don't** rescale the ledger rule per list or drop the 35 and 60 marks.
+- **Don't** add motion that isn't in the Motion section, or any that runs under reduced motion.
+- **Don't** put a side stripe on a note, or placeholder bars anywhere.
 - **Don't** use cream or warm paper grounds, gradients, or decorative imagery.
 - **Don't** use navy as a button fill; it is the band and the selected tab only.

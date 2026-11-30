@@ -1,6 +1,6 @@
 /* Grant Matcher: the funding directory on the reference shelf. Binding navy owns the band and the selected index
    tab; entries are ruled listings on plain ground with the score in a ledger margin. One accent (register teal);
-   amber only for cautions, red only for errors. Atkinson Hyperlegible Next for words, Source Serif 4 for names and
+   amber only for cautions, red only for errors. Atkinson Hyperlegible Next for words (measures are set in rem: its wide zero makes ch run long), Source Serif 4 for names and
    the answer count, IBM Plex Mono for figures. Light and dark follow the system setting. */
 
 :root {
@@ -135,8 +135,8 @@ p { margin: 0; text-wrap: pretty; }
 .src-chip .src-n .fig { color: var(--band-accent); font-size: 1.0625rem; }
 .src-chip .src-p { font-weight: 400; color: var(--on-cloth-muted); }
 .src-chip .sep { margin-right: .375rem; }
-.lede { color: var(--on-cloth-muted); max-width: 62ch; font-size: 1.0625rem; }
-.notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 70ch; }
+.lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; }
+.notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 33rem; }
 
 /* The model download, the first time: drawn like the score rule. */
 .model { display: grid; gap: .375rem; max-width: 40rem; color: var(--on-cloth-muted); font-size: .9375rem; }
@@ -264,7 +264,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .quiet-btn { color: var(--muted); }
 
 /* ---------- notes and index tabs ---------- */
-.note { padding: .75rem 1rem; border-radius: var(--r); background: var(--paper); max-width: 66ch; margin-bottom: 1.25rem; }
+.note { padding: .75rem 1rem; border-radius: var(--r); background: var(--paper); max-width: 40rem; margin-bottom: 1.25rem; }
 .warn-note { box-shadow: inset 0 0 0 1px var(--caution); }
 /* Inside ETO: the answer to "Send to funding pipeline", pinned where it is seen wherever the button was. */
 .toast-wrap { display: contents; }
@@ -282,7 +282,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .sample-note p { margin: 0; }
 
 /* How matching works, under a blank profile */
-.how-it-works { display: grid; gap: .75rem; max-width: 62ch; padding-bottom: 1rem; }
+.how-it-works { display: grid; gap: .75rem; max-width: 36rem; padding-bottom: 1rem; }
 .how-it-works h2 { font: 400 1.5rem/1.25 var(--sans); }
 .how-it-works ol { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: .75rem; }
 .how-it-works li { counter-increment: how; display: grid; grid-template-columns: 2.25rem 1fr; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--rule); }
@@ -312,7 +312,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .tally { display: grid; gap: .375rem; margin-bottom: 1rem; }
 .tally h2 { font: 400 1.5rem/1.25 var(--sans); letter-spacing: -0.01em; }
 .tally h2 strong { font-weight: 700; }
-.tally .quiet { font-size: .9375rem; max-width: 60ch; }
+.tally .quiet { font-size: .9375rem; max-width: 35rem; }
 .loading { color: var(--muted); padding: 2rem 0; }
 /* the scale's printed key, once per list: the ledger rule upright with its marks named */
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1rem; font-size: .8125rem; color: var(--muted); margin-top: .25rem; }
@@ -323,7 +323,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .key-labels .l100 { bottom: 100%; } .key-labels .l60 { bottom: 60%; } .key-labels .l35 { bottom: 35%; } .key-labels .l0 { bottom: 0; }
 
 .filters { border-top: 1px solid var(--rule); margin-bottom: .25rem; }
-.filters-body { display: grid; gap: .5rem; padding: .25rem 0 1rem 1.375rem; max-width: 65ch; }
+.filters-body { display: grid; gap: .5rem; padding: .25rem 0 1rem 1.375rem; max-width: 38rem; }
 .how { margin: .5rem 0 0; padding-left: 1.125rem; color: var(--muted); font-size: .9375rem; display: grid; gap: .25rem; }
 input[type="range"] { width: 100%; max-width: 20rem; min-height: 44px; }
 
@@ -516,7 +516,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .mark-btn.on { color: var(--accent); }
 .more > summary { padding-right: 10.5rem; font-size: .9375rem; }
 .more-body { display: grid; gap: .75rem; padding: .25rem 0 .75rem 1.375rem; font-size: .9375rem; }
-.summary { max-width: 66ch; }
+.summary { max-width: 37rem; }
 .rows { display: grid; grid-template-columns: minmax(7rem, max-content) 1fr; gap: .375rem 1rem; margin: 0; align-items: baseline; }
 .rows dd a, .more-body > p > a { display: inline-flex; align-items: center; min-height: 44px; }  /* phone, email and website links are easy to tap */
 .rows dt { color: var(--muted); font-weight: 500; }
@@ -532,7 +532,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .count:focus { outline: none; }
 .exports { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0 1rem; }
 .confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-weight: 600; }
-.empty { padding: 1rem 0; max-width: 65ch; }
+.empty { padding: 1rem 0; max-width: 37rem; }
 .longs { display: grid; gap: .625rem; justify-items: start; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--rule); }
 .longs .entries { width: 100%; }
 .section-head { font: 400 1.375rem/1.25 var(--sans); }
@@ -549,12 +549,14 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .widen { display: grid; gap: .5rem; color: var(--muted); }
 .widen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.checklist { display: grid; gap: .75rem; max-width: 68ch; }
+.checklist { display: grid; gap: .75rem; max-width: 38rem; }
 .checklist h2 { font: 400 1.5rem/1.25 var(--sans); }
 .checklist h3 { font: 650 1.0625rem/1.3 var(--sans); margin-top: .75rem; }
 .checklist ol, .checklist ul { margin: 0; padding-left: 1.25rem; display: grid; gap: .375rem; }
 
-.footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); display: grid; gap: .5rem; font-size: .8125rem; color: var(--muted); max-width: 70ch; }
+.footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); display: grid; gap: .5rem; font-size: .8125rem; color: var(--muted); max-width: 50rem; }
+/* small text keeps a short measure: about 75 characters */
+.footer > p, .coverage-body > p, .state-source p { max-width: 31rem; }
 .footer a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; }
 .coverage { border-top: 0; max-width: none; }
 .coverage > summary { color: var(--ink); font-size: .9375rem; }
@@ -586,7 +588,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 /* Local funders to ask: ruled entries like the results, with no score, since these are not grants. */
 .funders-body { display: grid; gap: .75rem; padding: 0 0 1rem 1.5rem; }
 .funders-body .note { margin-bottom: 0; }
-.funders-body > p { max-width: 66ch; }
+.funders-body > p { max-width: 37rem; }
 .funder { display: grid; gap: .25rem; padding: .875rem 0 .5rem; }
 .funder h3 { font: 600 1.125rem/1.3 var(--serif); overflow-wrap: anywhere; }
 .funder-site { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
@@ -629,6 +631,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   }
   .phone-dock .btn { width: 100%; }
   body:has(.phone-dock) { padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+  html:has(.phone-dock) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); } /* focus never lands under the bar */
   .toast { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 560px) {
@@ -666,8 +669,11 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 }
 @media (max-width: 400px) {
   .short-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .name { font-size: 1.1875rem; }
-  .band-btn.sign-in { padding: 0 .625rem; }
+  .name { font-size: 1.125rem; }
+  .masthead { gap: .5rem; }
+  .mast-links { gap: .25rem; flex-wrap: nowrap; }
+  .short-count { padding: 0 .375rem; }
+  .band-btn.sign-in { padding: 0 .5rem; gap: .25rem; }
 }
 
 .tab-short { display: none; }
@@ -691,7 +697,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 
 /* ---------- the lock: what a preview holds back, as a ruled row ---------- */
 .lock { margin: 1.5rem 0; padding: 1.25rem 0; border-top: 2px solid var(--cloth); border-bottom: 1px solid var(--rule); }
-.lock-body { display: grid; gap: .5rem; max-width: 60ch; }
+.lock-body { display: grid; gap: .5rem; max-width: 36rem; }
 .lock-body h3 { font: 650 1.125rem/1.3 var(--sans); margin: 0; }
 .lock-body p { margin: 0; color: var(--muted); }
 .lock-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
@@ -732,7 +738,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 /* ---------- funders to approach: foundations with no open call (src/prospects.ts) ---------- */
 .prospects { display: grid; gap: .5rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--cloth); }
 .prospects > h2 { font: 600 1.5rem/1.25 var(--serif); }
-.prospects > .quiet { max-width: 62ch; }
+.prospects > .quiet { max-width: 37rem; }
 .prospect-label { padding: .125rem .5625rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; white-space: nowrap;
   color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .prospect-label.likely { background: var(--strong-bg); color: var(--strong-fg); box-shadow: none; }
