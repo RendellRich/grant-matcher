@@ -318,7 +318,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem 1rem; font-size: .8125rem; color: var(--muted); margin-top: .25rem; }
 .key-scale { display: inline-flex; align-items: stretch; gap: .5rem; height: 3.75rem; padding: .125rem 0; }
 .key-scale .ledger-rule { height: 100%; margin: 0; }
-.key-labels { position: relative; width: 1.75rem; font: 500 .75rem/1 var(--mono); }
+.key-labels { position: relative; width: 6.5rem; font: 500 .75rem/1 var(--mono); white-space: nowrap; }
 .key-labels span { position: absolute; left: 0; transform: translateY(50%); }
 .key-labels .l100 { bottom: 100%; } .key-labels .l60 { bottom: 60%; } .key-labels .l35 { bottom: 35%; } .key-labels .l0 { bottom: 0; }
 

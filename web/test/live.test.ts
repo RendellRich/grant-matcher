@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { countsByCounty, foundationsByCounty } from "../src/placefilter";
-import { daysLeft, profileCounties } from "../src/live";
+import { daysLeft, nearest, profileCounties } from "../src/live";
 import type { FoundationRec } from "../src/score";
 
 const counties = { Manatee: ["Bradenton", "Palmetto", "Longboat Key"], Sarasota: ["Sarasota", "Venice", "Longboat Key"], Pinellas: ["St. Petersburg", "Clearwater"] };
@@ -67,5 +67,21 @@ describe("the deadline countdown", () => {
     expect(daysLeft(new Date(2027, 0, 3).getTime(), today)).toBe(34);
     expect(daysLeft(new Date(2026, 10, 30).getTime(), today)).toBe(0);
     expect(daysLeft(new Date(2026, 10, 29).getTime(), today)).toBe(-1);
+  });
+});
+
+describe("arrow keys on the map", () => {
+  // a 3 by 2 grid of counties, plus one far off to the east and a little south
+  const c: Record<string, [number, number]> = { NW: [0, 0], N: [10, 0], NE: [20, 0], SW: [0, 10], S: [10, 10], SE: [20, 10], Far: [60, 14] };
+  it("moves to the nearest county in the arrow's direction", () => {
+    expect(nearest("N", [1, 0], c)).toBe("NE");
+    expect(nearest("N", [-1, 0], c)).toBe("NW");
+    expect(nearest("N", [0, 1], c)).toBe("S");
+    expect(nearest("S", [0, -1], c)).toBe("N");
+    expect(nearest("SE", [1, 0], c)).toBe("Far");
+  });
+  it("stays put at the edge of the map", () => {
+    expect(nearest("NW", [0, -1], c)).toBe("");
+    expect(nearest("Far", [1, 0], c)).toBe("");
   });
 });
