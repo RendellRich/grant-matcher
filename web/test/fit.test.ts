@@ -51,12 +51,25 @@ describe("award size", () => {
     expect(ruleText(awardRule(null, 5_000_000, "$50k to $250k"))).toEqual({ check: "Awards go up to $5M; ask for an amount that fits your budget" });
     expect(ruleText(awardRule(null, 5_000_000, "Over $1M"))).toHaveProperty("why");
   });
+  it("is not 'in range' when the floor is within budget but the ceiling is huge, or the floor is over the band top", () => {
+    expect(ruleText(awardRule(5_000, 5_000_000, "$10k to $50k"))).toEqual({ check: "Awards of $5k to $5M; check they fit your budget" });
+    expect(ruleText(awardRule(100_000, 5_000_000, "$10k to $50k"))).toEqual({ check: "Awards of $100k to $5M; check they fit your budget" });
+    expect(ruleText(awardRule(25_000, 20_000_000, "Under $10k"))).toEqual({ check: "Awards of $25k to $20M; check they fit your budget" });
+    expect(ruleText(awardRule(30_000, 40_000, "Under $10k"))).toEqual({ check: "Awards of $30k to $40k; check they fit your budget" });
+    // a floor between 1x and 3x the budget
+    expect(ruleText(awardRule(400_000, 500_000, "$50k to $250k"))).toEqual({ check: "Awards of $400k to $500k; check they fit your budget" });
+    // the edges: floor at the band top and ceiling at three times it are still in range
+    expect(ruleText(awardRule(50_000, 150_000, "$10k to $50k"))).toHaveProperty("why");
+    expect(ruleText(awardRule(50_000, 150_001, "$10k to $50k"))).toHaveProperty("check");
+  });
   it("unknown: no size listed", () => {
     expect(ruleText(awardRule(null, null, "$50k to $250k"))).toEqual({ check: "Award size isn't listed" });
     expect(ruleText(awardRule(0, 0, "$50k to $250k"))).toEqual({ check: "Award size isn't listed" });
   });
   it("reads a foundation's typical grant the same way", () => {
     expect(ruleText(typicalGrantRule(20_000, "$50k to $250k"))).toEqual({ why: "Typical grant ($20k) is a size you can ask for" });
+    expect(ruleText(typicalGrantRule(250_000, "$50k to $250k"))).toEqual({ check: "Typical grant ($250k) is close to your whole budget; check it fits" });
+    expect(ruleText(typicalGrantRule(125_000, "$50k to $250k"))).toHaveProperty("why");
     expect(ruleText(typicalGrantRule(400_000, "$50k to $250k"))).toEqual({ check: "Typical grant ($400k) is large for your budget" });
     expect(ruleText(typicalGrantRule(null, "$50k to $250k"))).toEqual({ check: "Typical grant size isn't listed" });
   });
@@ -92,6 +105,11 @@ describe("federal applicant type", () => {
     expect(t(["20", "22"])).toEqual({ check: "Nonprofits aren't listed as eligible, read the posting" });
     expect(t(["13"])).toEqual({ check: "Lists only nonprofits without 501(c)(3) status, read the posting" });
   });
+  it("reads each government code as government, and a public-colleges-only notice as that", () => {
+    for (const c of ["00", "01", "02", "04", "05", "08"]) expect(t([c])).toEqual({ check: "Government agencies only" });
+    expect(t(["06"])).toEqual({ check: "Public colleges and universities only" });
+    expect(t(["06", "05"])).toEqual({ check: "Government agencies only" });
+  });
   it("leaves a 501(c)(3)-only grant to the Can we apply? line when you lack the status", () => {
     expect(t(["12"], "No")).toBeNull();
     expect(t(["12"], "Pending")).toBeNull();
@@ -123,6 +141,12 @@ describe("call applicant type", () => {
   });
   it("no match: nonprofits are not eligible", () => {
     expect(ruleText(callApplicantRule(rec("Counties", false)))).toEqual({ check: "Nonprofits aren't listed as eligible, read the posting" });
+  });
+  it("does not say 'lists' when the text never names nonprofits", () => {
+    for (const t of ["Local agencies", "Neighborhood associations"]) {
+      expect(ruleText(callApplicantRule(rec(t)))).toEqual({ check: "Marked open to nonprofits, read the posting to confirm" });
+    }
+    expect(ruleText(callApplicantRule(rec("Organizations with 501(c)(3) status")))).toEqual({ why: "Lists nonprofits as eligible" });
   });
   it("unknown: the call doesn't say", () => {
     expect(ruleText(callApplicantRule(rec("Not stated")))).toEqual({ check: "Eligibility not listed, read the posting" });
@@ -161,9 +185,9 @@ describe("foundation place", () => {
   const f = (grant_count: number | null, in_state: number, states: string[] = []) =>
     ({ grant_count, in_state, recipient_states: Object.fromEntries(states.map((s) => [s, 1])) });
   it("matches: near your places, or most grants in your state, or it gives widely and has funded here", () => {
-    expect(ruleText(foundationPlaceRule(f(20, 0), "OH", true))).toEqual({ why: "Based in or has funded groups in one of your places" });
+    expect(foundationPlaceRule(f(20, 0), "OH", true)).toBeNull(); // the scorer's own "Funded 3 groups in Tampa" line stays on the card
     expect(ruleText(foundationPlaceRule(f(20, 15), "OH", false))).toEqual({ why: "Most of its grants went to Ohio groups" });
-    expect(ruleText(foundationPlaceRule(f(20, 3, ["OH", "NY", "TX", "CA", "FL"]), "OH", false))).toEqual({ why: "Gives in 5 states, including yours" });
+    expect(ruleText(foundationPlaceRule(f(20, 5, ["OH", "NY", "TX", "CA", "FL"]), "OH", false))).toEqual({ why: "Gives in 5 states, including yours" });
   });
   it("no match: no grants in your state", () => {
     expect(ruleText(foundationPlaceRule(f(20, 0, ["NY"]), "OH", false))).toEqual({ check: "No grants to Ohio groups on its latest return" });
@@ -174,6 +198,10 @@ describe("foundation place", () => {
     expect(ruleText(foundationPlaceRule(f(null, 0), "OH", false))).toEqual({ check: "Where it gives isn't listed" });
     expect(foundationPlaceRule(f(20, 0), undefined, false)).toBeNull();
     expect(foundationPlaceRule(f(20, 5), "OH", false)).toBeNull();
+  });
+  it("does not say it gives in your state when 1 of 40 grants went there", () => {
+    expect(foundationPlaceRule(f(40, 1, ["OH", "NY", "TX", "CA", "FL"]), "OH", false)).toBeNull();
+    expect(ruleText(foundationPlaceRule(f(40, 8, ["OH", "NY", "TX", "CA", "FL"]), "OH", false))).toHaveProperty("why");
   });
 });
 

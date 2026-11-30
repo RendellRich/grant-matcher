@@ -71,13 +71,17 @@ export function awardRule(floorIn: number | null | undefined, ceilingIn: number 
   if (floor && floor > 3 * budget) return check(`Smallest award (${money(floor)}) is large for your budget`, ["Smallest award ("]);
   if (!floor && ceiling && ceiling > 10 * budget) return check(`Awards go up to ${money(ceiling)}; ask for an amount that fits your budget`, ["Awards go up to "]);
   const range = floor && ceiling && ceiling !== floor ? `Awards of ${money(floor)} to ${money(ceiling)}` : `Awards of about ${money(floor ?? ceiling)}`;
-  return why(`${range} are in range for your budget`);
+  // "In range" only when the smallest award is within the budget band and the largest is at most about three times it.
+  if ((floor ?? 0) <= budget && (ceiling ?? floor ?? 0) <= 3 * budget) return why(`${range} are in range for your budget`);
+  return check(`${range}; check they fit your budget`);
 }
 
 /** A foundation's typical grant against the budget (the scorer's limit: over the budget is large). Nothing listed is unknown. */
 export function typicalGrantRule(median: number | null | undefined, band: string): Rule {
   if (!sized(median)) return check("Typical grant size isn't listed");
   if (median > budgetOf(band)) return check(`Typical grant (${money(median)}) is large for your budget`, ["Typical grant ("]);
+  // Close to the whole budget is not "a size you can ask for": that needs at most half of it.
+  if (median > budgetOf(band) / 2) return check(`Typical grant (${money(median)}) is close to your whole budget; check it fits`);
   return why(`Typical grant (${money(median)}) is a size you can ask for`);
 }
 
@@ -114,6 +118,7 @@ export function federalApplicantRule(applicantTypes: string[] | undefined, has50
     if (t("12") && !t("13") && !t("25") && !t("99")) return null;
   }
   const all = [...types];
+  if (all.every((c) => c === "06")) return check("Public colleges and universities only", ELIGIBILITY_OTHER);
   if (all.every((c) => GOVERNMENT.has(c))) return check("Government agencies only", ELIGIBILITY_OTHER);
   if (all.every((c) => TRIBAL.has(c))) return check("Tribal groups only", ELIGIBILITY_OTHER);
   if (all.every((c) => GOVERNMENT.has(c) || TRIBAL.has(c))) return check("Governments and tribal groups only", ELIGIBILITY_OTHER);
@@ -154,7 +159,9 @@ export function callApplicantRule(r: Pick<FloridaRec, "applicant_types" | "nonpr
   if (r.nonprofit_eligible === false) return check("Nonprofits aren't listed as eligible, read the posting");
   const text = (r.applicant_types ?? "").trim();
   if (!text || UNSTATED.test(text)) return check("Eligibility not listed, read the posting", ["Who may apply isn't listed"]);
-  return why("Lists nonprofits as eligible", ["Open to nonprofits"]);
+  // The list's flag says nonprofits may apply; say "lists" only when the text itself names them.
+  if (/non-?profit|not-for-profit|501\s*\(?c\)?|charit/i.test(text)) return why("Lists nonprofits as eligible", ["Open to nonprofits"]);
+  return check("Marked open to nonprofits, read the posting to confirm", ["Open to nonprofits"]);
 }
 
 /** A county or city program's places against the person's cities and counties (a county word is already expanded to
@@ -194,7 +201,7 @@ const NATIONAL_STATES = 5; // score.ts: gives in this many states or more
  *  that it is based in, or has funded groups in, one of the person's cities. */
 export function foundationPlaceRule(r: Pick<FoundationOut, "grant_count" | "in_state" | "recipient_states">, state: string | undefined, near: boolean): Rule {
   const home = stateName(state);
-  if (near) return why("Based in or has funded groups in one of your places", ["Funded ", "Based in "]);
+  if (near) return null; // the scorer's own line ("Funded 3 groups in Tampa", "Based in Orlando...") already says it, with names
   if (!home) return null;
   const count = r.grant_count ?? 0;
   const spread = Object.values(r.recipient_states ?? {}).filter(Boolean).length;
@@ -204,7 +211,7 @@ export function foundationPlaceRule(r: Pick<FoundationOut, "grant_count" | "in_s
     return check(spread >= NATIONAL_STATES ? `No grants to ${home} groups on its latest return, but it gives in ${spread} states`
       : `No grants to ${home} groups on its latest return`, ["No grants to "]);
   }
-  return spread >= NATIONAL_STATES ? why(`Gives in ${spread} states, including yours`) : null;
+  return spread >= NATIONAL_STATES && r.in_state / count >= 0.2 ? why(`Gives in ${spread} states, including yours`) : null;
 }
 
 export function foundationFit(r: FoundationOut, p: FitProfile, near: boolean, due: number | null): Fit {
