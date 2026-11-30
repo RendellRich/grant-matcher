@@ -57,7 +57,7 @@ export function ProspectCard({ x, id }: { x: Prospect; id: string }) {
 /** The section: a heading, a plain toggle, and the ranked cards ten at a time. When the toggle is off only the heading and
  *  the toggle stay, so someone who doesn't want the list can put it away. */
 export function ProspectSection(p: {
-  prospects: Prospect[]; on: boolean; onToggle: (on: boolean) => void; stateName: string;
+  prospects: Prospect[]; busy?: boolean; on: boolean; onToggle: (on: boolean) => void; stateName: string;
 }) {
   const [shown, setShown] = useState(PAGE);
   const n = Math.min(shown, p.prospects.length);
@@ -67,14 +67,13 @@ export function ProspectSection(p: {
       <h2 id="prospects-h">Funders to approach</h2>
       <p class="quiet">
         Foundations with no open call that likely give to groups like yours, from their latest IRS returns. Most never post a call, so
-        these are for a letter of inquiry or an introduction, not an application deadline. {p.prospects.length.toLocaleString("en-US")} found
-        for {p.stateName}.
+        these are for a letter of inquiry or an introduction, not an application deadline. {p.busy || !p.on ? "" : `${p.prospects.length.toLocaleString("en-US")} found for ${p.stateName}.`}
       </p>
       <label class="check">
         <input type="checkbox" checked={p.on} onChange={(e) => p.onToggle((e.target as HTMLInputElement).checked)} />
         <span>Show funders to approach</span>
       </label>
-      {p.on ? (
+      {p.on && p.busy ? <p class="quiet" role="status">Finding funders to approach.</p> : p.on ? (
         p.prospects.length === 0 ? (
           <p class="empty">No foundations without an open call give where you work yet. Add key words or your county, or look through the matches above.</p>
         ) : (
