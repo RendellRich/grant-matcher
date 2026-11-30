@@ -118,7 +118,9 @@ export function ProspectSection(p: {
                   </select>
                 </label>
                 <p class="quiet sort-say" role="status">{sort === "near"
-                  ? `Most listed grants to your ${p.kit ? countyWord(p.state) : "county"}, then to ${p.kit?.stateName ?? p.stateName}, then best fit. Counties are matched from each grant's city, so this is approximate.`
+                  ? (p.kit?.mine.size
+                    ? `Most listed grants to your ${countyWord(p.state)}, then to ${p.kit.stateName}, then best fit. Counties are matched from each grant's city, so this is approximate.`
+                    : `Add your ${countyWord(p.state)} or cities to rank by ${countyWord(p.state)}. For now: most listed grants to ${p.kit?.stateName ?? p.stateName}, then best fit.`)
                   : "Best fit first."}</p>
               </div>
             ) : null}

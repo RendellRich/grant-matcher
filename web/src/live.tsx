@@ -234,6 +234,8 @@ export interface CountyShape { w: number; h: number; c: Record<string, string> }
 /** How many of the listed funders have something on record in each county, as foundationsByCounty counts it. */
 export type CountyCounts = Map<string, number>;
 
+/** Said wherever a funder's county numbers rest on a city name that is in more than one county. */
+export const SPLIT_NOTE = "A city name found in more than one county counts in each, so these numbers can add up to more than its listed grants.";
 const STEPS = 4;
 function stepFor(n: number, max: number): number {
   if (!n) return 0;
@@ -270,7 +272,7 @@ export function CountyMap(p: {
   const mini = p.mini;
   const label = (c: string) => {
     const n = p.counts.get(c) ?? 0;
-    if (mini) return `${readable(c)}: ${n ? `${n.toLocaleString("en-US")} of its listed ${n === 1 ? "grant" : "grants"}, approximate${mini.approx.has(c) ? " (a city on a county line)" : ""}` : "none of its listed grants"}`;
+    if (mini) return `${readable(c)}: ${n ? `${n.toLocaleString("en-US")} of its listed ${n === 1 ? "grant" : "grants"}, approximate${mini.approx.has(c) ? " (a city name found in more than one county)" : ""}` : "none of its listed grants"}`;
     return `${readable(c)}: ${n ? `${n.toLocaleString("en-US")} ${n === 1 ? "funder" : "funders"} gave here` : "none of these gave here on record"}`;
   };
   const shown = hot || p.picked;
@@ -300,6 +302,7 @@ export function CountyMap(p: {
   const hId = mini ? `${mini.uid}-h` : "cmap-h";
   const patId = mini ? `${mini.uid}-none` : "cmap-none";
   const H = mini ? "h4" : "h3";
+  const splitNote = mini && mini.approx.size ? SPLIT_NOTE : "";
   return (
     <section class={`cmap${mini ? " mini" : ""}`} aria-labelledby={hId}>
       <div class="cmap-head">
@@ -315,13 +318,14 @@ export function CountyMap(p: {
                 {listed.map((c) => (
                   <tr key={c}>
                     <th scope="row">{readable(c)}{p.mine.has(c) ? <span class="quiet"> (yours)</span> : null}</th>
-                    <td class="n">{p.counts.get(c)!.toLocaleString("en-US")}</td>
+                    <td class="n">{p.counts.get(c)!.toLocaleString("en-US")}{mini?.approx.has(c) ? <span class="quiet"><span aria-hidden="true">*</span><span class="sr-only"> (a city name found in more than one county counts in each)</span></span> : null}</td>
                     {mini ? null : <td><button type="button" class="link-btn" aria-pressed={p.picked === c} onClick={() => p.onPick(c)}>
                       {p.picked === c ? "Showing only these" : "Show only these"}<span class="sr-only"> for {readable(c)}</span></button></td>}
                   </tr>
                 ))}
               </tbody>
             </table>
+            {splitNote ? <p class="quiet cmap-split"><span aria-hidden="true">* </span>{splitNote}</p> : null}
           </div>
         ) : <p class="quiet">{mini ? `None of its listed grants matched a ${p.word} here.` : `None of these funders has a grant or an address on record in a ${p.word} here.`}</p>
       ) : (
@@ -338,7 +342,7 @@ export function CountyMap(p: {
                 <path key={c} d={p.shape.c[c]} ref={(el) => { refs.current[c] = el; }}
                       class={`cty s${step(c)}${p.mine.has(c) ? " mine" : ""}${p.picked === c ? " picked" : ""}`}
                       style={mini && !step(c) ? { fill: `url(#${patId})` } : undefined}
-                      role="button" tabIndex={c === focusable ? 0 : -1} aria-label={label(c)} aria-pressed={p.picked === c}
+                      role="button" {...{ tabindex: c === focusable ? 0 : -1 }} aria-label={label(c)} aria-pressed={p.picked === c}
                       onClick={() => { setCursor(c); p.onPick(c); }} onKeyDown={(ev) => key(ev as KeyboardEvent, c)}
                       onFocus={() => setHot(c)} onBlur={() => setHot("")} onMouseEnter={() => setHot(c)} />
               ))}
@@ -349,8 +353,8 @@ export function CountyMap(p: {
             </svg>
           </div>
           <div class="cmap-side">
-          <p class="cmap-say" aria-hidden="true">{shown ? label(shown) + "." : mini
-            ? `Darker means more of its listed grants went there. Shading is approximate: each grant lists a city, matched to its ${p.word}.${p.mine.size ? ` Your ${p.word === "county" ? "counties are" : "places are"} outlined.` : ""}`
+          <p class="cmap-say" aria-hidden="true">{shown ? label(shown) + "." + (splitNote ? ` ${splitNote}` : "") : mini
+            ? `Darker means more of its listed grants went there. Shading is approximate: each grant lists a city, matched to its ${p.word}.${splitNote ? ` ${splitNote}` : ""}${p.mine.size ? ` Your ${p.word === "county" ? "counties are" : "places are"} outlined.` : ""}`
             : `Darker means more of these funders gave there.${p.mine.size ? ` Your ${p.word === "county" ? "counties are" : "places are"} outlined.` : ""} Pick a ${p.word} to show only its funders.`}</p>
           <ul class="cmap-key" aria-label="Key">
             <li><span class="sw s0" aria-hidden="true" />{mini ? "None listed" : "None on record"}</li>

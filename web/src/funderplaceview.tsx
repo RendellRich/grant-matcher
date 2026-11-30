@@ -2,7 +2,7 @@
 // CountyMap as the Foundations tab (one tab stop, spatial arrows, a text line, a list version). The map is built
 // only once the details are open, so a long list of funders costs nothing until someone asks.
 import { useState } from "preact/hooks";
-import { CountyMap, type CountyShape } from "./live";
+import { CountyMap, SPLIT_NOTE, type CountyShape } from "./live";
 import { givingPlaces } from "./funderplaces";
 import { countyPhrase, countyWord, townIndex } from "./placefilter";
 import { readable } from "./funders";
@@ -44,7 +44,7 @@ export function FunderPlaces(p: {
                 <span key={c}>{i ? ", " : ""}{countyPhrase(p.state, c)} ({n(v.n)})</span>
               ))}{ranked.length > TOP ? `, and ${n(ranked.length - TOP)} more` : ""}.{" "}
               <span class="quiet">Approximate: a grant lists a city, and each city is matched to its {word}.
-              {g.unplaced ? ` ${n(g.unplaced)} ${g.unplaced === 1 ? "grant" : "grants"} had no matching ${word}.` : ""}</span>
+              {[...g.counties.values()].some((v) => v.split) ? ` ${SPLIT_NOTE}` : ""}{g.unplaced ? ` ${n(g.unplaced)} ${g.unplaced === 1 ? "grant" : "grants"} had no matching ${word}.` : ""}</span>
             </p>
             <CountyMap shape={p.shape} counts={new Map([...g.counties].map(([c, v]) => [c, v.n]))} mine={p.mine} picked={picked}
                        stateName={p.stateName} word={word} onPick={(c) => setPicked(picked === c ? "" : c)}
