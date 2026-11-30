@@ -145,6 +145,27 @@
    "web": "https://www.healthfirstforall.org/grant-funding",
    "source_note": "The focus changes from year to year. The page says the foundation won't fund programs it has funded before.",
    "checked": "2026-11-29"
+  },
+  {
+   "slug": "thunderbirds-charities-spring-2027",
+   "title": "Spring 2027 funding cycle",
+   "agency": "Thunderbirds Charities",
+   "level": "Regional funder",
+   "counties": [
+    "Maricopa",
+    "Pinal"
+   ],
+   "objectives": "Grants to nonprofits for at-risk youth and families, community outreach, education, services for people with physical and mental challenges, and efforts against domestic violence, homelessness and poverty.",
+   "who": "Registered 501(c)(3) nonprofits based in Arizona that serve Maricopa or Pinal County and have held 501(c)(3) status at least three years. A charity may apply once in the foundation's June to May fiscal year.",
+   "requires_501c3": true,
+   "application": "Submit the proposal and required documents on the foundation's website.",
+   "award": "Varies each year with proceeds of the WM Phoenix Open.",
+   "opens": "2027-02-01",
+   "closes": "2027-03-01",
+   "deadlines": "The spring cycle opens February 1, 2027 and is due March 1, 2027 at 5 p.m. MST; decisions in early June.",
+   "source_note": "The service area and the three-year rule are on the foundation's Mission and Eligibility page (thunderbirdscharities.org/apply-for-a-grant/mission-and-eligibility/).",
+   "url": "https://thunderbirdscharities.org/apply-for-a-grant/",
+   "checked": "2026-11-30"
   }
  ]
 }
