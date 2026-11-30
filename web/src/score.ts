@@ -84,10 +84,10 @@ const TARGETED: [RegExp, string, number][] = [
 const RESEARCH_TITLE = /\b(research|investigators?|scientists?|fellowships?|clinical trials?)\b/i;
 export const SEMANTIC_SPREAD = 0.14;
 
-const NO_UNSOLICITED = new RegExp(
+export const NO_UNSOLICITED = new RegExp(
   "(no|not accept\\w*|does not (accept|consider)|do not (accept|consider)) unsolicited|unsolicited (requests|applications|proposals) (are )?not"
   + "|by invitation only|invitation only|only to pre-?selected|preselected", "i");
-const SCHOLARSHIP = /\bscholarships?\b|\btuition\b|\bstudent aid\b/i;
+export const SCHOLARSHIP = /\bscholarships?\b|\btuition\b|\bstudent aid\b/i;
 const SCHOLARSHIP_G = /\bscholarships?\b|\btuition\b|\bstudent aid\b/gi;
 // A foundation's own words, in its how-to-apply section, asking for 501(c)(3) status or the IRS letter that proves it.
 const ASKS_501C3 = /501\s*\(?\s*c\s*\)?\s*\(?\s*3|tax[- ]exempt|determination letter|public charit|509\s*\(?\s*a/i;
@@ -103,7 +103,7 @@ export function asks501c3(r: { apply?: unknown }): boolean {
   return ASKS_501C3.test(Object.values(apply).filter((v): v is string => typeof v === "string").join(" "));
 }
 
-const SCHOLARSHIP_SHARE = 0.6; // share of a foundation's listed grants that are scholarships before it counts as a scholarship fund
+export const SCHOLARSHIP_SHARE = 0.6; // share of a foundation's listed grants that are scholarships before it counts as a scholarship fund
 const SCHOLARSHIP_PENALTY = 40; // enough to take a scholarship fund out of the strong tier
 const COMPETITIVE = /\b(competitive|request for (applications|proposals)|rfa|rfp|solicitation|notice of funding|scored|review panel)\b/i;
 const STUDENT_GRANT = /\bstudent (assistance|aid) grant|tuition/i;
@@ -441,6 +441,7 @@ export interface FoundationRec extends Stamps {
   ein: string; name: string; city: string; state: string; tax_year: string; kind?: string;
   website?: string | null; preselected_only: boolean; apply?: Record<string, string> | null;
   grant_count: number | null; grant_median: number | null; grants_total: number | null;
+  grant_min?: number | null; grant_max?: number | null;
   recipient_states: Record<string, number>; top_purposes: string[]; top_recipients?: string[];
   sample_grants: SampleGrant[]; url: string;
   _name?: string; _city?: string; _city_title?: string; _mission?: string; _site?: string;
