@@ -58,7 +58,7 @@ export function deadlineRule(due: Date | number | null | undefined, today: Date)
 
 // ---------- award size against the budget ----------
 
-const budgetOf = (band: string) => BUDGET_BANDS[currentBand(band)] ?? 250_000;
+export const budgetOf = (band: string) => BUDGET_BANDS[currentBand(band)] ?? 250_000;
 const sized = (n: number | null | undefined): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
 
 /** An award range against the profile's budget band, with the same limits the scorer uses (a smallest award over three
