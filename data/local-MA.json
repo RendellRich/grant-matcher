@@ -238,6 +238,93 @@
       "subjects": "Transportation; Rural; Equipment; Older adults",
       "url": "https://www.mass.gov/how-to/apply-for-a-helping-hand-mini-grant",
       "checked": "2026-11-28"
+    },
+    {
+      "slug": "cambridgecf-community-fund",
+      "title": "Community Fund",
+      "agency": "Cambridge Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Middlesex"
+      ],
+      "objectives": "Grants to Cambridge-serving nonprofits for programs or general operating support in arts and culture, child and youth development, community building, economic security, education, environment, food, health and housing.",
+      "who": "Organizations with active 501(c)(3) status or a fiscal sponsor that serve people who live in or rely on Cambridge. One application a year.",
+      "requires_501c3": true,
+      "application": "Apply in the foundation's grant applicant portal; information sessions and office hours are optional.",
+      "award": "Up to $25,000, for programs or general operating use.",
+      "opens": null,
+      "closes": "2027-01-20",
+      "deadlines": "The application is open until January 20, 2027 at 11:59 p.m.",
+      "area": "Cambridge",
+      "source_note": "A third-party listing says January 6, 2027; the foundation's own page says January 20, 2027, which is used.",
+      "url": "https://cambridgecf.org/community-fund/",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "cfncm-environmental-animal-welfare",
+      "title": "Environmental Preservation and Animal Welfare grants",
+      "agency": "Community Foundation of North Central Massachusetts",
+      "level": "Community foundation",
+      "counties": [
+        "Franklin",
+        "Middlesex",
+        "Worcester"
+      ],
+      "objectives": "Preserving, restoring and opening access to the natural environment, habitat, land and water preservation, local climate action, and animal rescue and welfare.",
+      "who": "Tax-exempt nonprofits (or nonprofits using a fiscal agent) and municipalities, for work in the foundation's 33-town region around Fitchburg, Leominster, Gardner, Athol, Ayer and Groton. One application per organization.",
+      "requires_501c3": null,
+      "application": "Apply in the foundation's grant portal when the round opens.",
+      "award": "No set amounts; grants have tended to fall between $2,000 and $10,000.",
+      "opens": "2027-02-22",
+      "closes": "2027-03-12",
+      "deadlines": "The 2026-27 schedule lists the round as opening February 22, 2027 and closing March 12, 2027; awards April 16, 2027.",
+      "area": "the 33 towns of North Central Massachusetts",
+      "source_note": "The program page still shows last year's dates (February 23 to March 13); the Grant Program Schedule page for 2026-27 is used.",
+      "url": "https://cfncm.org/nonprofits/grant-opportunities/environmental-preservation-animal-welfare",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "cfncm-organizational-development",
+      "title": "Organizational Development grants",
+      "agency": "Community Foundation of North Central Massachusetts",
+      "level": "Community foundation",
+      "counties": [
+        "Franklin",
+        "Middlesex",
+        "Worcester"
+      ],
+      "objectives": "Investments that build a nonprofit's efficiency, effectiveness or sustainability, including targeted capital needs such as furniture, equipment and technology.",
+      "who": "Nonprofits (or nonprofits using a fiscal agent) and municipalities serving the foundation's 33-town North Central Massachusetts region. Capital campaigns and loans are not funded.",
+      "requires_501c3": null,
+      "application": "Apply in the foundation's grant portal when the round opens.",
+      "award": "Not stated on the schedule page.",
+      "opens": "2027-04-26",
+      "closes": "2027-05-04",
+      "deadlines": "The 2026-27 schedule lists the round as opening April 26, 2027 and closing May 4, 2027; awards June 18, 2027.",
+      "area": "the 33 towns of North Central Massachusetts",
+      "source_note": "The program page still shows last year's dates (February 9 to 27); the Grant Program Schedule page for 2026-27 is used.",
+      "url": "https://cfncm.org/nonprofits/grant-opportunities/organizational-development",
+      "checked": "2026-11-30"
+    },
+    {
+      "slug": "boston-age-strong-rolling-grants",
+      "title": "Age Strong Rolling Grants",
+      "agency": "City of Boston Age Strong Commission",
+      "level": "City",
+      "counties": [
+        "Suffolk"
+      ],
+      "objectives": "Small grants for one-time or day-to-day programs and events that serve Boston's older adults, such as celebrations, small-group transportation, admissions and programming supplies.",
+      "who": "Tax-exempt nonprofits serving Boston residents, or a senior group or civic association applying with a nonprofit fiscal sponsor. Private businesses are not eligible.",
+      "requires_501c3": null,
+      "application": "Apply on the city's grant page; applications are reviewed in rounds about every two months.",
+      "award": "Up to $1,500 per organization; $100,000 in all.",
+      "opens": null,
+      "closes": "2027-03-23",
+      "deadlines": "Applications are accepted until funds run out or March 23, 2027. The next round deadline is November 23, 2026 at 9 p.m.",
+      "area": "Boston",
+      "url": "https://boston.gov/departments/age-strong-commission/age-strongs-2027-rolling-grant-opportunity",
+      "checked": "2026-11-30"
     }
   ]
 }

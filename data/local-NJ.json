@@ -74,6 +74,67 @@
    "url": "https://cfnj.org/find-grants/",
    "source_note": "The same page lists other county funds, mostly without dates; they aren't listed separately.",
    "checked": "2026-11-28"
+  },
+  {
+   "slug": "cfnj-quinns-corner-fund",
+   "title": "Quinn's Corner Fund",
+   "agency": "Community Foundation of New Jersey",
+   "level": "Community foundation",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Emergency and planning grants for organizations that help domestic violence survivors flee with their pets: pet deposits, temporary boarding, supplies, or planning to house pets on site at a shelter.",
+   "who": "New Jersey organizations that support domestic violence survivors with pets. The grant portal needs an access code that the foundation gives on request.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's grant portal with the access code.",
+   "award": "One-time $5,000 grants.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Reviewed and approved on a rolling basis; no closing date.",
+   "source_note": "The listing says to email the foundation for the access code; the code is not copied here.",
+   "rolling": true,
+   "url": "https://cfnj.org/find-grants/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "cfnj-pi-chubb-field-trip-nj",
+   "title": "Pi Chubb Field Trip NJ Grant",
+   "agency": "Community Foundation of New Jersey",
+   "level": "Community foundation",
+   "counties": [
+    "Essex"
+   ],
+   "objectives": "Trips to arts and cultural organizations, historical landmarks, nature preserves, science institutions and college tours for Newark students.",
+   "who": "Schools or nonprofits serving Newark.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's grant portal.",
+   "award": "Up to $1,500 per school or organization, for field trip expenses only.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Reviewed and approved on a rolling basis; no closing date.",
+   "area": "Newark",
+   "rolling": true,
+   "url": "https://cfnj.org/find-grants/",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "montclair-fund-for-women-grants",
+   "title": "Montclair Fund for Women grants",
+   "agency": "Montclair Fund for Women",
+   "level": "Regional funder",
+   "counties": [
+    "Essex"
+   ],
+   "objectives": "Education and social justice programs with direct services to women and girls, with emphasis on women and girls of color.",
+   "who": "Organizations with a current 501(c)(3), in Montclair and North Essex first, then the northern part of the region. First-time applicants are asked to call the director before applying.",
+   "requires_501c3": true,
+   "application": "Submit the digital application form on the fund's grants page.",
+   "award": "Roughly $2,500 to $15,000.",
+   "opens": null,
+   "closes": "2027-03-04",
+   "deadlines": "The 2027-2028 application deadline is March 4, 2027.",
+   "url": "https://montclairfundforwomen.org/grants",
+   "checked": "2026-11-30"
   }
  ]
 }

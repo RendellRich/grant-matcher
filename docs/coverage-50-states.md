@@ -2,7 +2,7 @@
 
 Made by `python -m grantmatch.county_sources` on 2026-11-30; do not edit by hand. Foundation files dated 2026-11-19. County by county ids are in `data/county-sources.json.gz`.
 
-**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 625 have a grant program entered by hand: 20 with a county government program and 605 with only city, United Way, community foundation or other entries; 43 of the 625 have a call that has opened and has a closing date ahead. The other 2,304 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 348 of those 2,304 rest on a single funder of any kind, some of them scholarship or education-only foundations. 198 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
+**2,929 of 3,134 county entries have at least one local source; 205 have none.** 9 county equivalents of the 3,143 in the 2020 Census are not among the 3,134 (sections (c) and (e)). Only 642 have a grant program entered by hand: 21 with a county government program and 621 with only city, United Way, community foundation or other entries; 46 of the 642 have a call that has opened and has a closing date ahead. The other 2,287 counties with a source have only funders to ask (693 of them private foundations only): that is not an open call. 347 of those 2,287 rest on a single funder of any kind, some of them scholarship or education-only foundations. 197 are "thin": one kept grant from one funder based elsewhere, with no HUD-funded government. Thin counties are still counted.
 
 ## (a) States and kinds of source
 
@@ -12,7 +12,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 |---|---|---|---|---|
 | Alabama | present: 1 by hand | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 16; public foundations and United Ways 38; private foundations 223 |
 | Alaska | present: 3 by hand | present: programs 1; counties 1 | present: foundations 2; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 7; private foundations 36 |
-| Arizona | present: 1 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 1 |
+| Arizona | present: 2 by hand | present: programs 3; counties 1 | present: foundations 14 | present: HUD-funded governments 23; public foundations and United Ways 23; private foundations 155; other programs by hand 2 |
 | Arkansas | present: 3 listed (Arkansas, 1 agency) | missing | present: foundations 3; programs by hand 3 | present: HUD-funded governments 14; public foundations and United Ways 17; private foundations 121 |
 | California | present: 157 listed (Grants Portal) | present: programs 5; counties 4 | present: foundations 91; programs by hand 2 | present: HUD-funded governments 186; public foundations and United Ways 175; private foundations 1,139 |
 | Colorado | present: 1 by hand | missing | present: foundations 23 | present: HUD-funded governments 23; public foundations and United Ways 43; private foundations 243; other programs by hand 2 |
@@ -24,15 +24,15 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Hawaii | present: 1 by hand | missing | present: foundations 3 | present: HUD-funded governments 4; public foundations and United Ways 11; private foundations 127 |
 | Idaho | present: 1 by hand | missing | present: foundations 1 | present: HUD-funded governments 9; public foundations and United Ways 12; private foundations 81; other programs by hand 1 |
 | Illinois | present: 83 listed (Illinois NOFO, reading paused), 9 by hand | present: programs 3; counties 1 | present: foundations 28; programs by hand 2 | present: HUD-funded governments 50; public foundations and United Ways 97; private foundations 656 |
-| Indiana | present: 1 by hand | missing | present: foundations 73 | present: HUD-funded governments 26; public foundations and United Ways 65; private foundations 323 |
+| Indiana | present: 1 by hand | missing | present: foundations 73; programs by hand 2 | present: HUD-funded governments 26; public foundations and United Ways 65; private foundations 323 |
 | Iowa | present: 19 listed (IowaGrants), 3 by hand | missing | present: foundations 34; programs by hand 2 | present: HUD-funded governments 12; public foundations and United Ways 34; private foundations 318 |
 | Kansas | present: 1 by hand | missing | present: foundations 32; programs by hand 2 | present: HUD-funded governments 9; public foundations and United Ways 39; private foundations 302; other programs by hand 1 |
 | Kentucky | present: 2 listed (Kentucky, 1 agency) | missing | present: foundations 10; programs by hand 4 | present: HUD-funded governments 10; public foundations and United Ways 26; private foundations 153; other programs by hand 1 |
 | Louisiana | present: 1 by hand | missing | present: foundations 7; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 30; private foundations 134; other programs by hand 1 |
 | Maine | present: 2 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 10; private foundations 120 |
 | Maryland | present: 4 listed (Maryland, short list) | present: programs 2; counties 2 | present: foundations 15; programs by hand 1 | present: HUD-funded governments 15; public foundations and United Ways 29; private foundations 210 |
-| Massachusetts | present: 11 by hand | missing | present: foundations 19 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623 |
-| Michigan | present: 1 by hand | missing | present: foundations 58; programs by hand 5 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453; other programs by hand 1 |
+| Massachusetts | present: 11 by hand | missing | present: foundations 19; programs by hand 3 | present: HUD-funded governments 39; public foundations and United Ways 55; private foundations 623; other programs by hand 1 |
+| Michigan | present: 1 by hand | missing | present: foundations 58; programs by hand 8 | present: HUD-funded governments 47; public foundations and United Ways 52; private foundations 453; other programs by hand 2 |
 | Minnesota | present: 13 listed (Minnesota, 2 agencies) | missing | present: foundations 22 | present: HUD-funded governments 17; public foundations and United Ways 65; private foundations 290; other programs by hand 2 |
 | Mississippi | present: 3 by hand | missing | present: foundations 7; programs by hand 5 | present: HUD-funded governments 6; public foundations and United Ways 12; private foundations 69 |
 | Missouri | present: 8 listed (Missouri, 3 agencies) | missing | present: foundations 16 | present: HUD-funded governments 16; public foundations and United Ways 45; private foundations 307 |
@@ -40,7 +40,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Nebraska | present: 1 by hand | missing | present: foundations 25 | present: HUD-funded governments 4; public foundations and United Ways 23; private foundations 175 |
 | Nevada | present: 1 by hand | present: programs 1; counties 1 | present: foundations 4 | present: HUD-funded governments 7; public foundations and United Ways 9; private foundations 72 |
 | New Hampshire | present: 2 by hand | missing | present: foundations 3 | present: HUD-funded governments 5; public foundations and United Ways 6; private foundations 134 |
-| New Jersey | present: 31 listed (New Jersey) | present: programs 1; counties 1 | present: foundations 6; programs by hand 1 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339; other programs by hand 1 |
+| New Jersey | present: 31 listed (New Jersey), 1 by hand | present: programs 1; counties 1 | present: foundations 6; programs by hand 3 | present: HUD-funded governments 60; public foundations and United Ways 56; private foundations 339; other programs by hand 1 |
 | New Mexico | present: 1 by hand | missing | present: foundations 8; programs by hand 1 | present: HUD-funded governments 5; public foundations and United Ways 11; private foundations 72 |
 | New York | present: 36 listed (NY SFS) | missing | present: foundations 43; programs by hand 4 | present: HUD-funded governments 52; public foundations and United Ways 165; private foundations 1,202; other programs by hand 3 |
 | North Carolina | present: 2 by hand | missing | present: foundations 29; programs by hand 1 | present: HUD-funded governments 34; public foundations and United Ways 61; private foundations 342 |
@@ -52,12 +52,12 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Rhode Island | present: 3 by hand | missing | present: foundations 2 | present: HUD-funded governments 6; public foundations and United Ways 3; private foundations 65 |
 | South Carolina | present: 1 by hand | missing | present: foundations 14; programs by hand 1 | present: HUD-funded governments 22; public foundations and United Ways 16; private foundations 123; other programs by hand 1 |
 | South Dakota | present: 1 by hand | missing | present: foundations 6; programs by hand 7 | present: HUD-funded governments 2; public foundations and United Ways 9; private foundations 46 |
-| Tennessee | present: 1 by hand | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 1 |
+| Tennessee | present: 1 by hand | missing | present: foundations 7; programs by hand 3 | present: HUD-funded governments 19; public foundations and United Ways 36; private foundations 229; other programs by hand 2 |
 | Texas | present: 1 by hand | present: programs 2; counties 1 | present: foundations 42; programs by hand 3 | present: HUD-funded governments 80; public foundations and United Ways 165; private foundations 1,272; other programs by hand 7 |
 | Utah | present: 1 by hand | missing | present: foundations 5 | present: HUD-funded governments 19; public foundations and United Ways 14; private foundations 155 |
 | Vermont | present: 2 by hand | missing | present: foundations 3; programs by hand 1 | present: HUD-funded governments 1; public foundations and United Ways 6; private foundations 62 |
-| Virginia | present: 1 by hand | missing | present: foundations 23; programs by hand 3 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 2 |
-| Washington | present: 1 by hand | missing | present: foundations 23; programs by hand 2 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244; other programs by hand 1 |
+| Virginia | present: 1 by hand | present: programs 1; counties 1 | present: foundations 23; programs by hand 5 | present: HUD-funded governments 31; public foundations and United Ways 35; private foundations 323; other programs by hand 2 |
+| Washington | present: 1 by hand | missing | present: foundations 23; programs by hand 5 | present: HUD-funded governments 38; public foundations and United Ways 41; private foundations 244; other programs by hand 2 |
 | West Virginia | present: 7 listed (grants.wv.gov) | missing | present: foundations 10; programs by hand 1 | present: HUD-funded governments 9; public foundations and United Ways 14; private foundations 138 |
 | Wisconsin | present: 1 by hand | missing | present: foundations 33 | present: HUD-funded governments 22; public foundations and United Ways 56; private foundations 417 |
 | Wyoming | present: 4 listed (Wyoming, 1 agency) | missing | present: foundations 5 | present: HUD-funded governments 1; public foundations and United Ways 4; private foundations 70 |
@@ -68,7 +68,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 |---|---|---|---|---|---|---|---|
 | Alabama | 67 | 64 | 30 | 34 | 7 | 1 | 3 |
 | Alaska | 30 | 25 | 2 | 23 | 12 | 1 | 5 |
-| Arizona | 15 | 14 | 6 | 8 | 1 | 0 | 1 |
+| Arizona | 15 | 14 | 7 | 7 | 1 | 0 | 1 |
 | Arkansas | 75 | 66 | 12 | 54 | 28 | 5 | 9 |
 | California | 58 | 58 | 6 | 52 | 6 | 3 | 0 |
 | Colorado | 64 | 64 | 11 | 53 | 19 | 1 | 0 |
@@ -80,15 +80,15 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Hawaii | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | Idaho | 44 | 40 | 3 | 37 | 11 | 5 | 4 |
 | Illinois | 102 | 93 | 4 | 89 | 31 | 6 | 9 |
-| Indiana | 92 | 92 | 0 | 92 | 2 | 0 | 0 |
+| Indiana | 92 | 92 | 2 | 90 | 2 | 0 | 0 |
 | Iowa | 99 | 99 | 2 | 97 | 30 | 3 | 0 |
 | Kansas | 105 | 104 | 29 | 75 | 21 | 5 | 1 |
 | Kentucky | 120 | 98 | 29 | 69 | 25 | 12 | 22 |
 | Louisiana | 64 | 61 | 20 | 41 | 15 | 10 | 3 |
 | Maine | 16 | 16 | 0 | 16 | 3 | 0 | 0 |
 | Maryland | 23 | 23 | 7 | 16 | 2 | 0 | 0 |
-| Massachusetts | 14 | 14 | 0 | 14 | 0 | 0 | 0 |
-| Michigan | 83 | 82 | 15 | 67 | 5 | 2 | 1 |
+| Massachusetts | 14 | 14 | 4 | 10 | 0 | 0 | 0 |
+| Michigan | 83 | 82 | 18 | 64 | 5 | 2 | 1 |
 | Minnesota | 87 | 86 | 16 | 70 | 21 | 4 | 1 |
 | Mississippi | 82 | 76 | 43 | 33 | 8 | 6 | 6 |
 | Missouri | 114 | 95 | 0 | 95 | 51 | 16 | 19 |
@@ -96,7 +96,7 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Nebraska | 93 | 81 | 0 | 81 | 27 | 9 | 12 |
 | Nevada | 17 | 14 | 1 | 13 | 6 | 4 | 3 |
 | New Hampshire | 10 | 10 | 0 | 10 | 1 | 0 | 0 |
-| New Jersey | 21 | 21 | 14 | 7 | 1 | 0 | 0 |
+| New Jersey | 21 | 21 | 15 | 6 | 1 | 0 | 0 |
 | New Mexico | 33 | 33 | 7 | 26 | 6 | 0 | 0 |
 | New York | 62 | 62 | 18 | 44 | 5 | 1 | 0 |
 | North Carolina | 100 | 99 | 41 | 58 | 8 | 0 | 1 |
@@ -108,16 +108,16 @@ present means at least one is held, not that the kind is complete. A statewide g
 | Rhode Island | 4 | 4 | 0 | 4 | 0 | 0 | 0 |
 | South Carolina | 46 | 44 | 7 | 37 | 8 | 3 | 2 |
 | South Dakota | 66 | 49 | 13 | 36 | 16 | 10 | 17 |
-| Tennessee | 95 | 85 | 31 | 54 | 32 | 7 | 10 |
+| Tennessee | 95 | 85 | 32 | 53 | 32 | 7 | 10 |
 | Texas | 254 | 230 | 49 | 181 | 83 | 20 | 24 |
 | Utah | 29 | 26 | 0 | 26 | 18 | 4 | 3 |
 | Vermont | 14 | 14 | 3 | 11 | 2 | 0 | 0 |
 | Virginia | 128 | 121 | 43 | 78 | 21 | 5 | 7 |
-| Washington | 39 | 39 | 14 | 25 | 0 | 1 | 0 |
+| Washington | 39 | 39 | 19 | 20 | 0 | 0 | 0 |
 | West Virginia | 55 | 53 | 6 | 47 | 13 | 4 | 2 |
 | Wisconsin | 72 | 72 | 0 | 72 | 19 | 6 | 0 |
 | Wyoming | 23 | 23 | 0 | 23 | 4 | 2 | 0 |
-| **All** | 3,134 | 2,929 | 625 | 2,304 | 693 | 198 | 205 |
+| **All** | 3,134 | 2,929 | 642 | 2,287 | 693 | 197 | 205 |
 
 ## (c) Counties with no local source
 
@@ -343,7 +343,7 @@ Each of these shares one entry with a city or county of the same name, so the tw
 
 All 51 hold at least one statewide grant program.
 
-Counted as present but partial, not a statewide list (42): Alabama (1 by hand), Alaska (3 by hand), Arizona (1 by hand), Arkansas (1 agency), Colorado (1 by hand), Connecticut (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), New Hampshire (2 by hand), New Mexico (1 by hand), North Carolina (2 by hand), North Dakota (1 by hand), Oklahoma (1 by hand), Oregon (1 by hand), Pennsylvania (1 by hand), Rhode Island (3 by hand), South Carolina (1 by hand), South Dakota (1 by hand), Tennessee (1 by hand), Texas (1 by hand), Utah (1 by hand), Vermont (2 by hand), Virginia (1 by hand), Washington (1 by hand), Wisconsin (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
+Counted as present but partial, not a statewide list (42): Alabama (1 by hand), Alaska (3 by hand), Arizona (2 by hand), Arkansas (1 agency), Colorado (1 by hand), Connecticut (1 by hand), Delaware (2 by hand), Georgia (1 by hand), Hawaii (1 by hand), Idaho (1 by hand), Indiana (1 by hand), Kansas (1 by hand), Kentucky (1 agency), Louisiana (1 by hand), Maine (2 by hand), Maryland (short list), Massachusetts (11 by hand), Michigan (1 by hand), Minnesota (2 agencies), Mississippi (3 by hand), Missouri (3 agencies), Montana (1 agency), Nebraska (1 by hand), Nevada (1 by hand), New Hampshire (2 by hand), New Mexico (1 by hand), North Carolina (2 by hand), North Dakota (1 by hand), Oklahoma (1 by hand), Oregon (1 by hand), Pennsylvania (1 by hand), Rhode Island (3 by hand), South Carolina (1 by hand), South Dakota (1 by hand), Tennessee (1 by hand), Texas (1 by hand), Utah (1 by hand), Vermont (2 by hand), Virginia (1 by hand), Washington (1 by hand), Wisconsin (1 by hand), Wyoming (1 agency). Other lists may be incomplete too; see [state-coverage.md](state-coverage.md).
 
 ## (e) Method and limits
 
@@ -352,7 +352,7 @@ Counted as present but partial, not a statewide list (42): Alabama (1 by hand), 
 - HUD-funded local government: from data/funders.json.gz. It is a funder to ask, not an open call, and a city counts only for the one county the Census file puts it in.
 - Foundation or United Way: based in the county's state, not marked preselected only, and shown to give more than half of all grants on its latest return in that state. One not shown to is left out, including a return with no recipient addresses: a grant with no state recorded is not counted as in the state. A funder that passes counts for a county when it is based there or one of its kept grants (the largest, up to 40) went to a place there. Smaller grants are not seen. A funder that serves a region across state lines can be left out of both states.
 - A grant in the past does not mean the funder takes applications or serves the whole county.
-- Choice: thin counties (198). **Recommended:** keep them counted but show them as a separate "thin" tier everywhere (this report, "thin": true in data/county-sources.json.gz, any future screen), because they are real in-state grants but not evidence that the funder takes applications. The other choice is to drop them from the with-a-source total.
+- Choice: thin counties (197). **Recommended:** keep them counted but show them as a separate "thin" tier everywhere (this report, "thin": true in data/county-sources.json.gz, any future screen), because they are real in-state grants but not evidence that the funder takes applications. The other choice is to drop them from the with-a-source total.
 - Choice: the more-than-half-in-state rule. **Recommended:** keep it, because it stops national funders counting as local, although it also drops some regional funders that give across a state line.
 - Choice: a city program counts for its county. **Recommended:** keep it, because the entry names the city it serves.
 - A place counts only when its name is in exactly one county of the state, by the Census places file. Cities that cross county lines (New York City, Houston, Chicago and Atlanta among them) therefore place no foundation, and mailing names that are not Census places, or are abbreviated differently, are missed (a leading Mt or Ft, and a few consolidated city and county names, are read).

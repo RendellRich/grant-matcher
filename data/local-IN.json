@@ -21,6 +21,45 @@
    "web": "https://www.ballfdn.org/faq",
    "source_note": "Not a statewide funder in practice: eligibility is statewide, the money mostly is not. The application guides (PDFs) weren't opened.",
    "checked": "2026-11-29"
+  },
+  {
+   "slug": "cfwabash-good-deeds-grants",
+   "title": "Good Deeds Grants",
+   "agency": "Community Foundation of Wabash County",
+   "level": "Community foundation",
+   "counties": [
+    "Wabash"
+   ],
+   "objectives": "Small to mid-sized grants for charitable work that meets basic needs of Wabash County residents and for arts and enrichment experiences.",
+   "who": "Nonprofits with a presence in Wabash County, or any organization doing charitable work that serves county residents (501(c)(3) status is not required). National organizations are not eligible except local chapters.",
+   "requires_501c3": false,
+   "application": "Apply in the foundation's grant portal during a cycle.",
+   "award": "$5,000 or less.",
+   "opens": "2027-01-02",
+   "closes": "2027-02-15",
+   "deadlines": "The spring cycle runs January 2 through February 15; the fall cycle August 1 through September 15. Awards are announced a month after the deadline.",
+   "source_note": "The page gives the months and days of each cycle without a year; the next spring cycle is entered as January 2 to February 15, 2027.",
+   "url": "https://cfwabash.org/Grant-Opportunities",
+   "checked": "2026-11-30"
+  },
+  {
+   "slug": "pccf-porter-county-community-fund",
+   "title": "Porter County Community Fund",
+   "agency": "Porter County Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Porter"
+   ],
+   "objectives": "Open grants from an unrestricted fund for humanitarian, cultural, educational and environmental purposes: capacity building, community projects and planning, and urgent needs in Porter County.",
+   "who": "Nonprofit organizations serving Porter County.",
+   "requires_501c3": null,
+   "application": "Apply in the foundation's grant portal when the window opens; guidelines are linked on the page.",
+   "award": "Not stated on the page.",
+   "opens": "2027-01-02",
+   "closes": "2027-02-15",
+   "deadlines": "The grant opportunity will be available January 2 to February 15, 2027.",
+   "url": "https://pccf.gives/nonprofits/",
+   "checked": "2026-11-30"
   }
  ]
 }
