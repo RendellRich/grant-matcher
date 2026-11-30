@@ -3,7 +3,7 @@ import { SyncNote, useAccountSync } from "./accountsync";
 import { PlanNote } from "./plannote";
 import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
-import { billing, clearUpgrade, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import {
   loadCounties, loadExamples, loadLinked, loadMeta, callsTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
@@ -114,6 +114,7 @@ export function App() {
   const [checking, setChecking] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [etoNote, setEtoNote] = useState(""); // why ETO's automatic sign-in didn't happen
   // False until the saved sign-in has been read, so a signed-in visitor isn't asked to sign in while it loads.
   const [sessionKnown, setSessionKnown] = useState(false);
   const versions = useRef<Record<string, string>>({});
@@ -463,6 +464,14 @@ export function App() {
       } else {
         setSentNote({ ok: false, text: m.message || `${title} wasn't saved. Try again, or add it in Funding.` });
       }
+    } else if (m.type === "eto:assertion") {
+      // ETO's signed handoff signs this page in. Never outside ETO's page; if it fails, the normal sign-in is still there.
+      if (!embedded) return;
+      void etoSignIn(m.assertion).then((ok) => {
+        if (ok) { setEtoNote(""); setRecheck((n) => n + 1); } // ask the gate again, even when the email didn't change
+        // a resent assertion is refused once used, so only speak up when this page really has no sign-in
+        else void currentSession().then((s) => { if (!s) setEtoNote("Couldn't sign in with your ETO account. You can still sign in below."); });
+      });
     } else if (m.type === "eto:seen") {
       setEtoSeen({ keys: new Set(m.keys), since: m.since });
     } else if (m.type === "eto:profile-saved") {
@@ -699,6 +708,7 @@ export function App() {
             </div>
           ) : null}
           {embedded && sentNote && !sentNote.ok ? <p class="toast warn" role="alert">{sentNote.text}</p> : null}
+          {embedded && etoNote ? <p class="note warn-note" role="status">{etoNote}</p> : null}
           {billNote ? <p class={`note${billNote.ok ? "" : " warn-note"}`} role={billNote.ok ? "status" : "alert"}>{billNote.text}</p> : null}
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
@@ -753,7 +763,7 @@ export function App() {
           <Footer coverage={!!meta?.coverage} funders={!!meta?.funders} />
         </main>
       </div>
-      <SignIn open={signInOpen} onClose={() => setSignInOpen(false)} />
+      <SignIn open={signInOpen} onClose={() => setSignInOpen(false)} embedded={embedded} />
     </>
   );
 

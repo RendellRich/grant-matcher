@@ -2,6 +2,7 @@
 # search, weekly-email and deadline-reminders run from one bundled file each, built in web/ by
 # `npm run build:fn`, `build:digest` and `build:reminders`; the bundles are not committed.
 # billing and stripe-webhook deploy from their index.ts with _shared/billing-core.ts.
+# eto-signin deploys from its index.ts with _shared/eto-assertion.ts, by hand (see the README), not by the workflow.
 # None of them checks a Supabase login token: search and billing read the caller's own session, the two
 # email jobs are called by pg_cron with the service role, and Stripe signs each webhook call.
 project_id = "lthfecwgvpekrjjqszof"
@@ -24,4 +25,9 @@ verify_jwt = false
 
 [functions.stripe-webhook]
 entrypoint = "./functions/stripe-webhook/index.ts"
+verify_jwt = false
+
+# eto-signin checks ETO's signed assertion itself (_shared/eto-assertion.ts), so it needs no Supabase login token.
+[functions.eto-signin]
+entrypoint = "./functions/eto-signin/index.ts"
 verify_jwt = false

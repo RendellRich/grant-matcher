@@ -90,7 +90,13 @@ export type Incoming =
   | { type: "eto:in-pipeline"; items: PipelineItem[] }
   | { type: "eto:sent"; key: string; ok: boolean; status: "saved" | "exists" | "error"; stage: string; message: string }
   | { type: "eto:profile-saved"; ok: boolean; message: string }
-  | { type: "eto:seen"; keys: string[]; since: string | null };
+  | { type: "eto:seen"; keys: string[]; since: string | null }
+  /** ETO's signed handoff for signing in (access.ts etoSignIn). Kept as the string it came as; the function checks it. */
+  | { type: "eto:assertion"; assertion: string };
+
+/** A compact JWS: three base64url parts. At most 4096 characters, the longest the function reads. */
+const JWS = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+export const MAX_ASSERTION = 4096;
 
 /** A match key as ETO stores it: "fed:355824", "fdn:591234567", "fl:10.123". */
 export const MATCH_KEY = /^(fed|fdn|fl):[A-Za-z0-9._-]{1,200}$/;
@@ -123,6 +129,8 @@ export function readMessage(data: unknown): Incoming | null {
       const since = typeof d.since === "string" && !Number.isNaN(Date.parse(d.since)) ? d.since.slice(0, 40) : null;
       return { type: "eto:seen", keys, since };
     }
+    case "eto:assertion":
+      return typeof d.assertion === "string" && d.assertion.length <= MAX_ASSERTION && JWS.test(d.assertion) ? { type: "eto:assertion", assertion: d.assertion } : null;
     default:
       return null;
   }
