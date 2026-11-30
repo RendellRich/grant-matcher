@@ -1,6 +1,7 @@
 """Ren's policy change of November 30, 2026: Grant Matcher is free, so terms that bar only commercial use no longer hold
 a host. Nothing else is relaxed. No network."""
 import csv
+import re
 import json
 from urllib.parse import urlparse
 
@@ -159,26 +160,70 @@ def test_a_page_is_a_licence_only_when_every_flagged_sentence_passes_and_one_is_
 
 
 def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
-    from grantmatch import termscheck
-
     with (DOCS / "noncommercial-release-scan.csv").open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == len({r["host"] for r in rows}) == 196
     released = {r["host"] for r in rows if r["outcome"] == "released"}
-    assert released == {"erbff.org", "mayersonfoundation.org", "morganfamilyfdn.org"}
+    assert released == {"erbff.org", "mayersonfoundation.org", "morganfamilyfdn.org", "cfmco.org", "clevelandfoundation.org",
+                        "peoplewhocare.org", "ceresgiving.org", "intlfoundation.org", "uwvbr.org", "wennergren.org",
+                        "pcefonline.com"}
     kept = noncommercial.load()
     for r in rows:
+        assert r["page"].startswith("https://"), r["host"]
         if r["outcome"] == "released":
             assert r["host"] in kept and r["host"] not in cycles.HELD_HOSTS, r["host"]
+            assert r["clause"] and not r["bar_sentence"] and kept[r["host"]]["page"] == r["page"], r["host"]
+            assert kept[r["host"]]["clause"][-60:].lower().encode("ascii", "ignore").decode() in r["clause"].lower(), r["host"]
         else:
             assert r["host"] in cycles.HELD_HOSTS and r["host"] not in kept and r["reason"].startswith("held: "), r["host"]
-        assert len(r["evidence"].split()) <= 16 and "@" not in r["evidence"] and "?" not in r["evidence"], r["host"]
+            assert r["bar_sentence"], r["host"]  # every hold carries the sentence or the answer that decided it, whole
+        assert "@" not in json.dumps(r) and "?" not in r["bar_sentence"], r["host"]
     # every host the table calls held is still a "terms bar" hold, so only Ren can lift it
     assert {cycles.HELD_HOSTS[r["host"]]["kind"] for r in rows if r["outcome"] == "held"} == {"terms bar"}
-    assert termscheck.DOCS == DOCS
-    # the pages the 3 released hosts were read on are the ones their clauses came from
     for host in released:
-        assert kept[host]["page"].startswith("https://") and "commercial" in kept[host]["clause"].lower()
+        assert "commercial" in kept[host]["clause"].lower() and kept[host]["page"].startswith("https://")
+    # fwjf.org's terms read two ways: it is held and named for Ren, not released
+    fwjf = next(r for r in rows if r["host"] == "fwjf.org")
+    assert fwjf["outcome"] == "held" and "needs Ren" in fwjf["reason"]
+
+
+def test_the_released_hosts_keep_their_crawl_delay_for_both_names():
+    for host in ("mayersonfoundation.org", "pcefonline.com"):
+        assert cycles.CRAWL_DELAYS[host] == cycles.CRAWL_DELAYS["www." + host] == 10.0, host
+
+
+@pytest.mark.parametrize("sentence", [
+    "Copyrights for linked materials belong to their respective publishers/owners and may require permission to use in whole or in part.",
+    "You agree not to use the website to:. Violate any applicable law or regulation.. Attempt to access systems, data, or "
+    "accounts without authorization.. Upload or transmit viruses, malware, or harmful code.",
+    "FWJF does not publish donor names in newsletters or annual reports unless the donor provides explicit permission.",
+])
+def test_third_party_rights_conduct_rules_and_donor_data_are_not_bars_on_reusing_content(sentence):
+    assert noncommercial.judge(sentence) == "neutral"
+
+
+def test_a_list_after_a_colon_is_judged_as_one_sentence():
+    assert noncommercial.judge("You must not:. Republish material from the Foundation. . Reproduce, duplicate or copy material.") == "bar"
+    assert noncommercial.judge("MJF grants a limited right to use the Information provided that it is not modified in any way "
+                               "and is used for informational and non-commercial personal use.") == "licence"
+
+
+def test_the_new_entries_of_the_release_are_marked_noncommercial_and_stay_clear_of_held_hosts():
+    expected = {"CA": {"cfmco-impact-grants", "cfmco-small-grants"},
+                "OH": {"cflc-health-human-services-cycle", "cflc-education-youth-cycle", "cflc-arts-culture-strengthening-cycle",
+                       "cflc-mini-grants", "cleveland-foundation-standard-grant"},
+                "MI": {"erbff-arts-culture", "erbff-great-lakes"}}
+    for st, slugs in expected.items():
+        entries = {e["slug"]: e for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]}
+        for slug in slugs:
+            e = entries[slug]
+            host = (urlparse(e["url"]).hostname or "").removeprefix("www.")
+            assert e["noncommercial_only"] is True and host in noncommercial.load(), slug
+            assert not cycles.blocked_by_terms(e["url"]), slug
+            assert not re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", json.dumps(e)), slug  # no email address of anyone
+            assert not e["closes"] or e["closes"] >= "2026-11-30", slug
+            assert e["closes"] or e.get("opens") or e.get("rolling"), slug
+            assert not local.check(e, local.county_places(st), st), slug
 
 
 def test_the_erb_foundation_entries_are_marked_noncommercial_and_name_what_is_not_known():
