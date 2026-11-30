@@ -147,25 +147,6 @@
    "checked": "2026-11-29"
   },
   {
-   "slug": "oneaz-community-impact-grant-2027",
-   "title": "2027 Community Impact Grant",
-   "agency": "OneAZ Community Foundation",
-   "level": "Community foundation",
-   "counties": [
-    "Statewide"
-   ],
-   "objectives": "A competitive grant for Arizona nonprofits whose work matches the foundation's focus areas.",
-   "who": "501(c)(3) nonprofits headquartered in Arizona, in operation at least two years, with a Form 990, audited or reviewed financials and an annual budget of $250,000 to $5 million. An organization funded in the previous year is not eligible.",
-   "requires_501c3": true,
-   "application": "Apply online during the window; a grants webinar is on January 22, 2027 at 9 a.m.",
-   "award": "A $5,000 award.",
-   "opens": "2027-02-01",
-   "closes": "2027-02-12",
-   "deadlines": "Applications open February 1, 2027 at 8 a.m. and close February 12 at 4 p.m.; recipients are announced in April 2027.",
-   "url": "https://www.oneazcu.com/community/apply/",
-   "checked": "2026-11-30"
-  },
-  {
    "slug": "thunderbirds-charities-spring-2027",
    "title": "Spring 2027 funding cycle",
    "agency": "Thunderbirds Charities",
@@ -182,6 +163,7 @@
    "opens": "2027-02-01",
    "closes": "2027-03-01",
    "deadlines": "The spring cycle opens February 1, 2027 and is due March 1, 2027 at 5 p.m. MST; decisions in early June.",
+   "source_note": "The service area and the three-year rule are on the foundation's Mission and Eligibility page (thunderbirdscharities.org/apply-for-a-grant/mission-and-eligibility/).",
    "url": "https://thunderbirdscharities.org/apply-for-a-grant/",
    "checked": "2026-11-30"
   }
