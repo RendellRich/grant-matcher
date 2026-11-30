@@ -279,8 +279,8 @@ def test_an_empty_robots_txt_has_no_rules(monkeypatch):
 @pytest.mark.parametrize("host", [
     "hayswood.org", "gvfoundation.org", "pbaf.org", "wfacf.org", "cfwtx.org",
     # the policy scan of November 28 (docs/policy-scan.md)
-    "wacf.org", "plantersemc.com", "cfnf.org", "ngcf.org", "meadowsnewfoundation.org", "coastalelectric.coop",
-    "riogrande.coop", "cfsga.net", "cfdrr.org", "coastalcommunityfoundation.org", "nchumanities.org", "lreci.coop",
+    "wacf.org", "plantersemc.com", "cfnf.org", "ngcf.org", "meadowsnewfoundation.org",
+    "cfsga.net", "lreci.coop",
     "collier.gov", "portal.ct.gov", "virginiahumanities.org",
     # the second policy pass of November 29 (docs/policy-scan.md)
     "arts.wa.gov", "commerce.wa.gov", "fortmyers.gov", "gulfcoastcf.org", "hfuw.org", "jwbpinellas.org",

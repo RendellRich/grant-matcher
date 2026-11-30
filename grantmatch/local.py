@@ -123,6 +123,8 @@ def check(entry: dict, counties: dict[str, list[str]], state: str = "FL") -> lis
         v = entry.get(k)
         if v and not str(v).startswith("https://"):
             problems.append(f"{k} must start with https://")
+    if "noncommercial_only" in entry and entry["noncommercial_only"] is not True:
+        problems.append("noncommercial_only must be true when set")
     if "source_note" in entry and not (isinstance(entry["source_note"], str) and entry["source_note"].strip()):
         problems.append("source_note must be a sentence")
     return problems + check_places(entry, counties, state)
@@ -184,7 +186,7 @@ def to_record(entry: dict, counties: dict[str, list[str]], fiscal_year: str = ""
         "rolling": bool(entry.get("rolling", False)),
         "checked": entry["checked"],
     }
-    for key in ("match", "source_note", "by_invitation"):  # only when set, so other records stay as they were
+    for key in ("match", "source_note", "by_invitation", "noncommercial_only"):  # only when set, so other records stay as they were
         if entry.get(key):
             record[key] = entry[key]
     return record
