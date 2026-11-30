@@ -331,7 +331,7 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
         socket.create_connection(("github.com", 443), timeout=5).close()
     except Exception:  # offline, or sockets blocked (a blocker may raise anything)
         pytest.skip("needs the network, and sockets are blocked or there is none")
-    for st, n in (("IL", 5), ("CA", 7), ("NY", 7)):
+    for st, n in (("IL", 5), ("CA", 9), ("NY", 7)):  # CA 9: two Monterey County entries of the noncommercial release
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert export_web.has_local(export_web.hand_kept("OH"))  # since the local depth batch of November 30, 2026
@@ -710,7 +710,7 @@ def test_batch_seven_states_have_a_statewide_program_and_every_county_a_source_o
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("IN", "ME", "MI", "NE", "NV")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 3, "ME": 2, "MI": 11, "NE": 1, "NV": 2}
+    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 3, "ME": 2, "MI": 13, "NE": 1, "NV": 2}
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -821,11 +821,14 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
     from grantmatch import cycles
 
     added = {"CA": 2, "TX": 2, "NY": 1, "PA": 2, "IL": 2, "OH": 4, "GA": 3, "NC": 1}
-    total = {"CA": 7, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 5, "GA": 10, "NC": 3}
+    # CA +2 and OH +5 are entries of the noncommercial release (checked the same day, not part of batch 1)
+    total = {"CA": 9, "TX": 13, "NY": 7, "PA": 6, "IL": 14, "OH": 10, "GA": 10, "NC": 3}
+    release = {"cfmco-impact-grants", "cfmco-small-grants", "cflc-health-human-services-cycle", "cflc-education-youth-cycle",
+               "cflc-arts-culture-strengthening-cycle", "cflc-mini-grants", "cleveland-foundation-standard-grant"}
     assert sum(added.values()) == 17
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
-        new = [e for e in entries if e["checked"] == "2026-11-30"]
+        new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
         assert len(new) == n and len(entries) == total[st], st
         assert len(local.load(state=st)) == total[st]
         for e in new:
@@ -858,12 +861,14 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
     from grantmatch import cycles
 
     added = {"MI": 4, "NJ": 3, "VA": 3, "WA": 4, "AZ": 1, "MA": 4, "TN": 1, "IN": 2}
-    total = {"MI": 11, "NJ": 6, "VA": 9, "WA": 8, "AZ": 6, "MA": 15, "TN": 6, "IN": 3}
+    # MI: 11 and the two Erb Family Foundation entries of the noncommercial release (checked the same day, not batch 2)
+    total = {"MI": 13, "NJ": 6, "VA": 9, "WA": 8, "AZ": 6, "MA": 15, "TN": 6, "IN": 3}
+    release = {"erbff-arts-culture", "erbff-great-lakes"}
     assert sum(added.values()) == 22
     hosts = set()
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
-        new = [e for e in entries if e["checked"] == "2026-11-30"]
+        new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
         assert len(new) == n and len(entries) == total[st], st
         assert len(local.load(state=st)) == total[st]
         for e in new:
@@ -878,7 +883,7 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
     ids = set(local.site_targets())
     assert {f"local-{st.lower()}-{e['slug']}" for st in added
             for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
-            if e["checked"] == "2026-11-30"} <= ids
+            if e["checked"] == "2026-11-30" and e["slug"] not in release} <= ids
     # the two hosts that ask for 10 seconds between requests keep their Crawl-delay, www twin included
     for host in ("loudoun.gov", "thunderbirdscharities.org"):
         assert cycles.CRAWL_DELAYS[host] == cycles.CRAWL_DELAYS["www." + host] == 10.0
