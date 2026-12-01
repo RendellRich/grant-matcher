@@ -65,20 +65,31 @@ async function main() {
     for (const p of ok) console.log(`${p.id}  ${show(p.program_name)}  |  ${show(p.org_name)}  |  ${p.rolling ? "rolling" : show(p.deadline)}`);
   } else if (cmd === "approve" || cmd === "reject" || cmd === "remove") {
     const d = DECISIONS[cmd];
-    await setStatus("submissions", id, d.from, { status: d.to, reviewer_note: note }, d.done);
+    // A removed posting keeps a "removed: " note: the database refuses the same program again, and prune keeps the row.
+    const prefix = "notePrefix" in d ? d.notePrefix : "";
+    await setStatus("submissions", id, d.from, { status: d.to, reviewer_note: prefix + (note ?? "") || null }, d.done);
   } else if (cmd === "list-removals") {
     const reqs = await rows<Record<string, string>>("removal_requests", "status=eq.pending&order=created_at.asc&limit=200");
     console.log(`${reqs.length} removal request${reqs.length === 1 ? "" : "s"} pending. Find the posting with list-approved, then \`remove <id>\`, then \`removal-done <request id>\`.`);
-    for (const q of reqs) console.log(`\n${q.id}  ${show(q.created_at)}\n  ${show(q.program_name)}\n  site ${show(q.org_website)}\n  apply ${show(q.apply_url)}\n  reason: ${show(q.reason)} | contact (team only): ${show(q.contact_email)}`);
+    // Anyone can send a request, so check the sender looks like the funder before removing anything.
+    const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
+    for (const q of reqs) {
+      const mail = show(q.contact_email).split("@")[1]?.toLowerCase() ?? "", site = host(q.org_website);
+      const same = Boolean(mail && site && (mail === site || mail.endsWith(`.${site}`) || site.endsWith(`.${mail}`)));
+      console.log(`\n${q.id}  ${show(q.created_at)}  ${same ? "email domain matches the site" : "CHECK: email domain does not match the site"}\n  ${show(q.program_name)}\n  site ${show(q.org_website)}\n  apply ${show(q.apply_url)}\n  reason: ${show(q.reason)} | contact (team only): ${show(q.contact_email)}`);
+    }
   } else if (cmd === "removal-done" || cmd === "removal-dismiss") {
     await setStatus("removal_requests", id, "pending", { status: cmd === "removal-done" ? "done" : "dismissed" }, cmd);
   } else if (cmd === "prune") {
     const ago = (days: number) => encodeURIComponent(new Date(Date.now() - days * 864e5).toISOString());
     const steps: [string, string, string, Record<string, unknown> | null][] = [
-      ["submissions", "status=eq.rejected", "DELETE", null],
+      // Rejected rows go; rows taken down after approval stay (their note starts "removed:") so the same program can't be posted again.
+      ["submissions", `status=eq.rejected&or=${encodeURIComponent("(reviewer_note.is.null,reviewer_note.not.like.removed:*)")}`, "DELETE", null],
       ["submissions", `status=eq.pending&created_at=lt.${ago(60)}`, "DELETE", null],
       ["submissions", `status=eq.approved&reviewed_at=lt.${ago(Math.round(KEEP_PRIVATE_MONTHS * 30.5))}&ip_hash=neq.`, "PATCH", { contact_email: "cleared", ip_hash: "" }],
+      ["submissions", `status=eq.rejected&reviewer_note=like.${encodeURIComponent("removed:*")}&reviewed_at=lt.${ago(Math.round(KEEP_PRIVATE_MONTHS * 30.5))}&ip_hash=neq.`, "PATCH", { contact_email: "cleared", ip_hash: "" }],
       ["removal_requests", `status=neq.pending&reviewed_at=lt.${ago(60)}`, "DELETE", null],
+      ["removal_requests", `status=eq.pending&created_at=lt.${ago(60)}`, "DELETE", null],
     ];
     for (const [table, q, method, body] of steps) {
       const r = await fetch(`${BASE}/rest/v1/${table}?${q}`, { method, headers, body: body ? JSON.stringify(body) : undefined });

@@ -114,7 +114,32 @@ describe("the post-grant function behind a proxy", () => {
     expect(r.res.status).toBe(200);
     expect(r.seen.some((s) => s.url.includes("/rpc/insert_removal_request") && s.method === "POST")).toBe(true);
     expect(r.seen.some((s) => s.url.includes("/rest/v1/removal_requests?"))).toBe(true);
-    expect(RATE.removalSiteDay).toBeLessThan(RATE.siteDay);
+    expect(RATE.removalSiteDay).toBeGreaterThanOrEqual(RATE.siteDay); // postings can't crowd out a takedown request
+  });
+});
+
+describe("the second round of audit fixes", () => {
+  it("exports the validator's cleaned fields, and holds back a row with entries the validator would drop", () => {
+    const dirty = row({ id: "d", funds: "Tutoring and literacy programs for children‮ in grades K to 5.​", support_kind: " grant " as never, states: ["oh" as never] });
+    const out = exportApproved([dirty], NOW);
+    expect(out).toHaveLength(1);
+    expect(out[0].funds).not.toMatch(/[‮​]/);
+    expect(out[0]).toMatchObject({ support_kind: "grant", states: ["OH"] });
+    expect(exportApproved([row({ id: "j", org_types: ["501(c)(3) nonprofit", "<img src=x onerror=alert(1)>"] })], NOW)).toEqual([]);
+    expect(exportApproved([row({ id: "k", states: ["FL", "ZZ"] })], NOW)).toEqual([]);
+  });
+  it("returns no key, and does not throw, for an over-long IPv6 address with ::", () => {
+    expect(ipKey("1:2:3:4:5:6:7::8:9")).toBeNull();
+    expect(ipKey("1:2:3:4:5:6:7::")).toBe("0001:0002:0003:0004::/64");
+  });
+  it("keeps a removed posting: the note, the dup check and prune", () => {
+    expect(DECISIONS.remove.notePrefix).toBe("removed: ");
+    const sql = readFileSync(new URL("../../supabase/migrations/20261201120000_submissions.sql", import.meta.url), "utf8").replace(/\s+/g, " ").toLowerCase();
+    expect(sql).toContain("status = 'rejected' and reviewer_note like 'removed:%'");
+    const cli = readFileSync(new URL("../scripts/review-submissions.ts", import.meta.url), "utf8");
+    expect(cli).toContain("reviewer_note.not.like.removed:*");
+    expect(cli).toContain("email domain does not match the site");
+    expect(cli).toContain('["removal_requests", `status=eq.pending&created_at=lt.');
   });
 });
 
