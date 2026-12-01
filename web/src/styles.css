@@ -799,6 +799,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 /* Post your grant (post.tsx): the funder's form, the posting rules and the Posted by funders cards. Same tokens as the rest. */
 .post-page { max-width: 40rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: grid; gap: 1rem; }
 .post-page h1 { font: 400 clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem)/1.2 var(--sans); }
+.post-page h2 { font: 700 1.0625rem/1.3 var(--sans); margin: 0; }
 .post-page h1:focus-visible { outline-offset: 4px; }
 .post-back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; width: fit-content; }
 .post-page .rules { margin: 0; padding-left: 1.25rem; display: grid; gap: .625rem; }
