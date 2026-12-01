@@ -8,6 +8,7 @@ import copy
 import gzip
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from . import peerorgs
@@ -76,6 +77,7 @@ def without_contacts(text: str, phones: re.Pattern = PHONE_IN_TEXT) -> str:
     return re.sub(r"\s+([.,;])", r"\1", re.sub(r"[ \t]{2,}", " ", out)).strip()
 
 
+@lru_cache(maxsize=200_000)
 def looks_like_person(contact: str) -> bool:
     c = " ".join(re.split(r"\s+[-–—]\s+|,", str(contact or ""))[0].split())
     if re.match(r"(?:mr|mrs|ms|miss|dr|rev|hon)\.?\s+[A-Za-z]", c, re.I):
@@ -126,6 +128,7 @@ def _holds_contact(text: str, contact: str) -> bool:
     return len(words) >= 2 and sum(bool(re.search(rf"\b{re.escape(w)}\b", text.lower())) for w in words) >= 2
 
 
+@lru_cache(maxsize=200_000)
 def return_text(value, contact: str = "") -> str:
     """A short free-text field from a return: contacts taken out, "" when what is left names a person or a mailing address."""
     clean = without_contacts(str(value or ""), PHONE_IN_RETURN)
@@ -200,14 +203,30 @@ def scrub_apply(apply: dict) -> dict:
     return out
 
 
+@lru_cache(maxsize=200_000)
+def _name_key(name: str) -> str:
+    """The key a recipient name is looked up by, or "" when the name itself can't be shipped."""
+    return "" if MAILING.search(name) or names_a_person(name) else peerorgs.org_key(name)
+
+
 def org_name(name: str, orgs: set[str]) -> str:
     """The recipient name when an organization with an EIN in the IRS master file bears it, else ""."""
     name = str(name or "")
-    return name if peerorgs.org_key(name) in orgs and not (MAILING.search(name) or names_a_person(name)) else ""
+    key = _name_key(name)
+    return name if key and key in orgs else ""
 
 
+# A city field that holds part of a street line: "suite ...", "blvd ...", "... road", "... st". "st" and "ste" count only
+# at the end or before a unit word, so "St Petersburg", "East St Louis" and "Ste Genevieve" stay; so does Ave Maria.
+STREET_FRAGMENT = re.compile(r"\b(?:suite|blvd|avenue)\b|\bave\b(?! mari[ae]\b)"
+                             r"|(?<=\w )(?:rd|road|drive|lane|street)\b(?![-\w])|\b(?:rd|road|drive|lane|street)\b(?= \w)"
+                             r"|(?<=\w )(?:st|ste)\b\.?(?=$|,|\s+(?:unit|apt|bldg|ste|th|n|s|e|w|ne|nw|se|sw)\b)", re.I)
+
+
+@lru_cache(maxsize=100_000)
 def _place(value):
-    return "" if MAILING.search(str(value or "")) or re.search(r"\bbox\b|\d", str(value or ""), re.I) else value
+    text = str(value or "").strip()
+    return "" if MAILING.search(text) or STREET_FRAGMENT.search(text) or re.search(r"\bbox\b|\d", text, re.I) else value
 
 
 def _words(text) -> list[str]:

@@ -118,6 +118,22 @@ def test_care_of_written_without_the_slash_comes_off_a_name(name):
     assert export_web.without_care_of(name).upper() in ("HARBOR FAMILY FOUNDATION", "HARBOR FAMILY TRUST", "HARBOR GIVING")
 
 
+@pytest.mark.parametrize("city", [
+    "suite buford", "baker st", "bemble beach rd unit", "oak ave", "mill road", "sample blvd ste", "harbor drive", "elm lane",
+    "ste 4 tampa", "po box 7", "blvd venice", "ave fresno", "drive tallahassee",
+])
+def test_a_street_fragment_is_not_a_place(city):
+    rec = export_web.scrub({"ein": "1", "name": "A", "hist": {"pl": {city: 2025, "tampa": 2025}}}, ORGS)
+    assert rec["hist"]["pl"] == {"tampa": 2025}
+
+
+def test_towns_that_look_like_a_street_word_stay():
+    towns = ["st petersburg", "ste genevieve", "port st lucie", "st. louis", "mount st helens", "lane", "drive-in creek", "avenel",
+             "ave maria", "east st louis", "bay st louis", "glen st mary", "hampton roads", "cross lanes"]
+    rec = export_web.scrub({"ein": "1", "name": "A", "hist": {"pl": dict.fromkeys(towns, 2025)}}, ORGS)
+    assert sorted(rec["hist"]["pl"]) == sorted(towns)
+
+
 def test_a_company_name_keeps_its_co():
     assert export_web.without_care_of("HARBOR LUMBER CO FOUNDATION") == "HARBOR LUMBER CO FOUNDATION"
 
