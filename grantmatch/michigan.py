@@ -37,6 +37,7 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
 from . import webpages
 from .cycles import page_text
 
@@ -232,8 +233,7 @@ def build(out: Path, skipped_out: Path | None = None, saved: Path | None = None,
     payload = {"fetched_at": datetime.now(timezone.utc).isoformat(timespec="minutes"), "source": SOURCE, "state": "MI",
                "count": len(records), "programs": records, "crawl": {**counts(seen, len(days)), "seen": seen}}
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     c = payload["crawl"]
     print(f"read {len(fetched)} pages this run; {c['read']} of {c['sitemap_pages']} sitemap pages read so far; "
           f"wrote {len(records)} open Michigan calls to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")

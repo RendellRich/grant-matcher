@@ -30,6 +30,7 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
 from .cycles import paced_session
 from .display import without_email
 
@@ -209,8 +210,7 @@ def build(out: Path, skipped_out: Path | None = None, saved: Path | None = None)
         "state": "WV", "count": len(records), "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} open West Virginia grants to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")
     if skipped_out is not None:
         from .fetch import write_skips

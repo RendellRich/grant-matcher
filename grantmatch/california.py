@@ -25,6 +25,8 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
+
 # The daily CSV's own address, pinned. data.ca.gov's and publish.data.ca.gov's robots.txt both say `Disallow: /api/`, so
 # the dataset's listing at /api/3/action/package_show is never asked for (read 2026-11-30). This address is the
 # resource's download link, which is not under /api/; it answers with a redirect to the file in cloud storage. If the
@@ -197,8 +199,7 @@ def build(out: Path, source: Path | None = None, skipped_out: Path | None = None
         "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     open_ones = sum(1 for r in records if r["nonprofit_eligible"])
     print(f"wrote {len(records)} open California calls to {out}; {open_ones} open to nonprofits")
     if skipped_out is not None:

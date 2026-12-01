@@ -35,6 +35,7 @@ from urllib.parse import unquote, urljoin, urlparse
 
 import requests
 
+from .privacy import write_release
 from . import local
 from .display import present
 from .export_web import fetch, foundation_states
@@ -778,10 +779,7 @@ def main() -> None:
         counts[r["s"]] = counts.get(r["s"], 0) + 1
     print("results:", counts)
     payload = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sites": results}
-    text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)  # a fresh runner has no build/ folder
-    with open(args.out, "wb") as f:
-        f.write(gzip.compress(text, compresslevel=9, mtime=0))
+    write_release(args.out, payload)  # creates a fresh runner's build/ folder
 
 
 if __name__ == "__main__":

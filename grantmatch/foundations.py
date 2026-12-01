@@ -27,6 +27,7 @@ from xml.etree import ElementTree as ET
 
 import requests
 
+from .privacy import foundation_names, irs_names, write_release, write_release_lines
 from .coverage import tally
 from .history import History, default_years
 
@@ -264,19 +265,17 @@ def current(latest: dict[str, dict], filed: dict[str, int], newest: int) -> dict
 def write_left_out(path: Path, seen: dict[str, dict], listed: set[str], newest: int, source: str) -> int:
     """Every return read that isn't listed, with why, one JSON line each, for the skipped-grants review
     (grantmatch/skipped.py). The .jsonl name keeps it out of the per-state *.json.gz files."""
-    n = 0
-    with gzip.open(path, "wt", encoding="utf-8") as fh:
+    def rows():
         for ein, s in seen.items():
             if ein in listed:
                 continue
             why = "no_recent_return" if s["filed"] <= newest - CURRENT_FILING_YEARS else (s["why"] or "older_return_listed")
-            fh.write(json.dumps({"source": source, "id": ein, "name": s.get("name", ""), "state": s.get("state", ""),
-                                 "city": s.get("city", ""), "reason": why, "tax_year": s.get("tax_year", ""),
-                                 "filed": s["filed"], "assets": s.get("assets"), "website": s.get("website", ""),
-                                 "url": f"https://projects.propublica.org/nonprofits/organizations/{ein}"},
-                                separators=(",", ":")) + "\n")
-            n += 1
-    return n
+            yield {"source": source, "id": ein, "name": s.get("name", ""), "state": s.get("state", ""),
+                   "city": s.get("city", ""), "reason": why, "tax_year": s.get("tax_year", ""),
+                   "filed": s["filed"], "assets": s.get("assets"), "website": s.get("website", ""),
+                   "url": f"https://projects.propublica.org/nonprofits/organizations/{ein}"}
+
+    return write_release_lines(path, rows())
 
 
 def build(years: list[int], out_dir: Path, only_batches: list[str] | None = None) -> None:
@@ -327,10 +326,11 @@ def build(years: list[int], out_dir: Path, only_batches: list[str] | None = None
             if re.fullmatch(r"[A-Z]{2}", st or ""):
                 by_state[st].append(hist.for_state(rec, st))
     stamp = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    # one read of the IRS master file for every state's recipients (privacy.py)
+    orgs = irs_names(foundation_names(r for recs in by_state.values() for r in recs))
     for st, recs in by_state.items():
         payload = {"fetched_at": stamp, "state": st, "years": years, "count": len(recs), "foundations": recs}
-        with gzip.open(out_dir / f"{st}.json.gz", "wt", encoding="utf-8") as fh:
-            json.dump(payload, fh, separators=(",", ":"))
+        write_release(out_dir / f"{st}.json.gz", payload, orgs)
     (out_dir / "parsed.json").write_text(json.dumps(tally(seen, set(latest), max(years), CURRENT_FILING_YEARS)), encoding="utf-8")
     write_left_out(out_dir / "skipped.jsonl.gz", seen, set(latest), max(years), "foundation")
     steady = sum(1 for rec in latest.values() if (hist.summary(rec["ein"], rec["tax_year"]) or {}).get("steady"))

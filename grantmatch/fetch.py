@@ -17,6 +17,8 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
+
 API = "https://api.grants.gov/v1/api"
 # 12 = 501(c)(3) nonprofits, 13 = nonprofits without 501(c)(3), 25 = others (see text), 99 = unrestricted
 NONPROFIT_ELIGIBILITIES = "12|13|25|99"
@@ -154,8 +156,7 @@ def build(out: Path, limit: int | None = None, skipped_out: Path | None = None) 
         "opportunities": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as f:
-        json.dump(payload, f, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} records to {out} ({failures} skipped)")
     if skipped_out is not None and not limit:
         try:  # the review list must never stop the data refresh
@@ -233,8 +234,7 @@ def write_skips(path: Path, rows: list[dict], error: str = "") -> None:
     payload = {"fetched_at": datetime.now(timezone.utc).isoformat(timespec="minutes"), "rows": rows}
     if error:
         payload["error"] = error
-    with gzip.open(path, "wt", encoding="utf-8") as f:
-        json.dump(payload, f, separators=(",", ":"))
+    write_release(path, payload)
 
 
 def main() -> None:
