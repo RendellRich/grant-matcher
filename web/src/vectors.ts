@@ -38,3 +38,16 @@ export function similarities(set: VectorSet, query: ArrayLike<number>): Map<stri
   }
   return out;
 }
+
+const rowIndex = new WeakMap<VectorSet, Map<string, number>>();
+
+/** One id's embedding row, or null when the set has none for it. */
+export function rowOf(set: VectorSet, id: string): Float32Array | null {
+  let index = rowIndex.get(set);
+  if (!index) {
+    index = new Map(set.ids.map((v, i) => [v, i]));
+    rowIndex.set(set, index);
+  }
+  const r = index.get(id);
+  return r === undefined ? null : set.data.subarray(r * set.dim, (r + 1) * set.dim);
+}
