@@ -83,7 +83,7 @@ describe("the rate limit", () => {
   it("is enforced in the function before anything is stored, and never sends email", () => {
     const fn = readFileSync(new URL("../../supabase/functions/post-grant/index.ts", import.meta.url), "utf8");
     expect(fn.indexOf("rateVerdict(")).toBeGreaterThan(0);
-    expect(fn.indexOf("rateVerdict(")).toBeLessThan(fn.indexOf("rpc/insert_submission"));
+    expect(fn.indexOf("rateVerdict(")).toBeLessThan(fn.indexOf('"insert_submission"'));
     expect(fn).toMatch(/429/);
     for (const f of ["../../supabase/functions/post-grant/index.ts", "../scripts/review-submissions.ts", "../src/posting.ts", "../src/post.tsx"]) {
       expect(readFileSync(new URL(f, import.meta.url), "utf8")).not.toMatch(/smtp|sendgrid|resend|mailgun|postmark|nodemailer|auth\/v1\/(otp|magiclink|invite|recover|admin)|mailto:/i);
@@ -149,7 +149,7 @@ describe("row level security", () => {
   it("adds no policy and grants nothing, so there is no anon or authenticated select or insert", () => {
     expect(sql).not.toMatch(/create policy/);
     expect(sql).not.toMatch(/\bgrant\s+(all|select|insert|update|delete|usage)/);
-    expect(sql.match(/\bgrant\s+execute[^;]*;/g)).toEqual(["grant execute on function public.insert_submission(jsonb, text) to service_role;"]);
+    expect(sql.match(/\bgrant\s+execute[^;]*;/g)).toEqual(["grant execute on function public.insert_submission(jsonb, text) to service_role;", "grant execute on function public.insert_removal_request(jsonb, text) to service_role;"]);
     expect(sql).not.toMatch(/disable row level security/);
   });
   it("keeps the status values, the review columns and the private columns", () => {
@@ -207,7 +207,7 @@ describe("scoring and the card", () => {
 describe("the post-grant function", () => {
   const body = (over: Record<string, unknown> = {}) => JSON.stringify({ ...good(), deadline: new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10), ...over });
   async function run(over: Record<string, unknown>, counts: number[], origin = "http://localhost:5173") {
-    (globalThis as { Deno?: unknown }).Deno = { env: { get: (k: string) => ({ SUPABASE_URL: "https://x.example", SUPABASE_SERVICE_ROLE_KEY: "svc" } as Record<string, string>)[k] }, serve: () => undefined };
+    (globalThis as { Deno?: unknown }).Deno = { env: { get: (k: string) => ({ SUPABASE_URL: "https://x.example", SUPABASE_SERVICE_ROLE_KEY: "svc", ALLOWED_ORIGINS: "http://localhost:5173", POST_IP_SALT: "salt" } as Record<string, string>)[k] }, serve: () => undefined };
     const calls: { url: string; method?: string }[] = [];
     const insertVerdict = over.__verdict ?? "ok"; delete over.__verdict;
     let n = 0;

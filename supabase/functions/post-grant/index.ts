@@ -1,13 +1,18 @@
-// "Post your grant": takes a funder's submission from the form and stores it as pending in public.submissions.
+// "Post your grant": takes a funder's submission (or a request to take a posting down) from the form and stores it as
+// pending, for a person to review.
 //
-//   POST { ...form fields }  ->  { ok: true }  or  { errors: { field: message } }  or  429 { error }
+//   POST { ...form fields }                ->  { ok: true }  or  { errors: { field: message } }  or  429 { error }
+//   POST { kind: "removal", ...fields }    ->  the same, stored in public.removal_requests
 //
-// The browser roles have no access to the table (supabase/migrations/20261201120000_submissions.sql), so this function
+// The browser roles have no access to the tables (supabase/migrations/20261201120000_submissions.sql), so this function
 // (service role) is the only way in. It checks length limits, personal data, the apply link and a hidden honeypot field
-// (web/src/posting.ts), and limits each caller: 2 an hour and 5 a day per keyed IP hash, 300 a day for the site.
-// It sends no email, ever: not to the funder, not to the Grant Matcher team. Nothing from the body is logged.
+// (web/src/posting.ts), turns most callers away on the early counts, and public.insert_submission checks them again and
+// inserts under one lock. Limits: 2 an hour and 5 a day per caller (an IPv4 address or an IPv6 /64, keyed hash), and 300 a
+// day for the site (100 for removal requests). It sends no email, ever. Nothing from the body is logged.
+// The caller's address comes from cf-connecting-ip, else the last x-forwarded-for entry (the one the platform's proxy added).
+// With neither, the request is refused: pooling everyone under one key would cap the whole site at two posts an hour.
 // Built into one file by `npm run build:post` in web/ and deployed with the other bundled functions.
-import { MAX_BODY, rateVerdict, validateSubmission } from "../../../web/src/posting";
+import { ipKey, MAX_BODY, RATE, rateVerdict, validateRemoval, validateSubmission } from "../../../web/src/posting";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -16,8 +21,12 @@ declare const Deno: {
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const SALT = Deno.env.get("POST_IP_SALT") ?? SERVICE; // a secret either way, so a hash can't be reversed by trying every address
-const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+// POST_IP_SALT is required (set it as a function secret). The service key is only a safety net so a missing salt can't take
+// posting down; it is still secret, but it ties the hashes to a key that rotates.
+const SALT = Deno.env.get("POST_IP_SALT") ?? "";
+if (!SALT) console.warn("post-grant: POST_IP_SALT is not set; falling back to the service key. Set it as a function secret.");
+// Only the live site by default; add localhost origins for local work through the ALLOWED_ORIGINS secret.
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io").split(",").map((s) => s.trim());
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
 
 function cors(origin: string | null): Record<string, string> {
@@ -31,16 +40,16 @@ function cors(origin: string | null): Record<string, string> {
 const reply = (origin: string | null, status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-async function ipHash(req: Request): Promise<string> {
-  // cf-connecting-ip is set by the platform; failing that, the LAST x-forwarded-for entry (the proxy's, not one the caller wrote).
-  const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",").pop() ?? "unknown").trim().slice(0, 64);
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${SALT}|${ip}`));
+async function ipHash(req: Request): Promise<string | null> {
+  const key = ipKey(req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",").pop());
+  if (!key) return null;
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${SALT || SERVICE}|${key}`));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** How many rows match, from PostgREST's Content-Range, without reading them. */
-async function count(query: string): Promise<number> {
-  const r = await fetch(`${BASE}/rest/v1/submissions?select=id&${query}`, { headers: { ...service, Prefer: "count=exact", Range: "0-0" } });
+async function count(table: string, query: string): Promise<number> {
+  const r = await fetch(`${BASE}/rest/v1/${table}?select=id&${query}`, { headers: { ...service, Prefer: "count=exact", Range: "0-0" } });
   if (!r.ok) throw new Error(`count ${r.status}`);
   return Number(r.headers.get("content-range")?.split("/")[1] ?? NaN);
 }
@@ -55,28 +64,33 @@ export async function handle(req: Request): Promise<Response> {
   if (raw.length > MAX_BODY) return reply(origin, 413, { error: "That is too long to send." });
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return reply(origin, 400, { error: "Bad request." }); }
-  const v = validateSubmission(body);
+  const removal = typeof body === "object" && body !== null && (body as { kind?: unknown }).kind === "removal";
+  const v = removal ? validateRemoval(body) : validateSubmission(body);
   if (!v.ok && v.honeypot) return reply(origin, 200, { ok: true }); // looks like success to a bot; nothing is stored
   if (!v.ok) return reply(origin, 400, { errors: v.errors });
   try {
     const hash = await ipHash(req);
+    if (!hash) {
+      console.error("post-grant: no usable client address header (cf-connecting-ip or x-forwarded-for); refused");
+      return reply(origin, 503, { error: "Posting is unavailable right now. Please try again later." });
+    }
+    const table = removal ? "removal_requests" : "submissions";
     const now = Date.now();
     const since = (ms: number) => encodeURIComponent(new Date(now - ms).toISOString());
     const [ipHour, ipDay, siteDay] = await Promise.all([
-      count(`ip_hash=eq.${hash}&created_at=gte.${since(36e5)}`),
-      count(`ip_hash=eq.${hash}&created_at=gte.${since(864e5)}`),
-      count(`created_at=gte.${since(864e5)}`),
+      count(table, `ip_hash=eq.${hash}&created_at=gte.${since(36e5)}`),
+      count(table, `ip_hash=eq.${hash}&created_at=gte.${since(864e5)}`),
+      count(table, `created_at=gte.${since(864e5)}`),
     ]);
     if ([ipHour, ipDay, siteDay].some(Number.isNaN)) throw new Error("count unreadable");
-    const limit = rateVerdict({ ipHour, ipDay, siteDay });
-    if (limit !== "ok") {
-      return reply(origin, 429, { error: limit === "ip" ? "You have sent several already. Please try again tomorrow." : "We are not taking more today. Please try again tomorrow." });
+    if (rateVerdict({ ipHour, ipDay, siteDay }, removal ? RATE.removalSiteDay : RATE.siteDay) !== "ok") {
+      return reply(origin, 429, { error: "We are not taking more from you right now. Please try again tomorrow." });
     }
     // The counts above turn most callers away early. This call checks them again and inserts in one locked step, so a
     // burst of parallel posts can't all read "under the limit" (public.insert_submission, in the migration).
-    const ins = await fetch(`${BASE}/rest/v1/rpc/insert_submission`, {
+    const ins = await fetch(`${BASE}/rest/v1/rpc/${removal ? "insert_removal_request" : "insert_submission"}`, {
       method: "POST", headers: { ...service, "Content-Type": "application/json" },
-      body: JSON.stringify({ p: { ...v.clean, flags: v.flags }, p_ip_hash: hash }),
+      body: JSON.stringify({ p: removal ? v.clean : { ...v.clean, flags: (v as { flags?: string[] }).flags ?? [] }, p_ip_hash: hash }),
     });
     if (!ins.ok) throw new Error(`insert ${ins.status}`);
     const verdict = (await ins.json()) as string;

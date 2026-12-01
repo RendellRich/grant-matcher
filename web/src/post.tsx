@@ -2,13 +2,13 @@
 // #/post-grant and #/posting-rules; the matcher stays mounted underneath, so nobody loses a profile by looking.
 import { useEffect, useRef, useState } from "preact/hooks";
 import { SUPABASE_KEY, SUPABASE_URL } from "./access";
-import { awardText, httpsHost, LIMITS, ORG_TYPES, POSTED_LABEL, POSTED_TITLE, SUPPORT_KINDS, validateSubmission, type PostedRec } from "./posting";
+import { awardText, httpsHost, LIMITS, ORG_TYPES, POSTED_LABEL, POSTED_TITLE, SUPPORT_KINDS, validateRemoval, validateSubmission, type PostedRec } from "./posting";
 import { STATES, STATE_NAMES } from "./profile";
 import { ScoreRule } from "./ui";
 import type { FloridaRec, Scored } from "./score";
 
-export type Page = "post-grant" | "posting-rules" | "";
-const pageOf = (hash: string): Page => (hash === "#/post-grant" ? "post-grant" : hash === "#/posting-rules" ? "posting-rules" : "");
+export type Page = "post-grant" | "posting-rules" | "remove-posting" | "";
+const pageOf = (hash: string): Page => (hash === "#/post-grant" ? "post-grant" : hash === "#/posting-rules" ? "posting-rules" : hash === "#/remove-posting" ? "remove-posting" : "");
 
 export function usePage(): Page {
   const [page, setPage] = useState<Page>(() => pageOf(location.hash));
@@ -43,9 +43,10 @@ export function RulesPage() {
         <li><strong>Your own site.</strong> The apply link should be on your organization's website. If it is not, a person looks at it twice before it is listed.</li>
         <li><strong>We may edit or reject.</strong> We may shorten text for length, or reject a posting without a reason. A posting is not listed until a person approves it.</li>
         <li><strong>Posted by the funder.</strong> Each listing says so, and says Grant Matcher has not verified every detail. Listings drop off the site when their deadline passes. Rolling programs stay until we remove them.</li>
-        <li><strong>Your contact email stays private.</strong> It is for the Grant Matcher team only. It is never shown on the site, and this site sends no email: we do not send confirmations, and we will not email you. If you want a posting removed, ask through the project's GitHub page.</li>
+        <li><strong>Your contact email stays private.</strong> It is for the Grant Matcher team only. It is never shown on the site, and this site sends no email: we do not send confirmations, and we will not email you. We also keep a one-way hash of your network address, only to limit how many postings one place can send. Both are kept while your posting is waiting or listed, and cleared 12 months after it is approved. Rejected postings are deleted, and so are ones nobody reviewed within 60 days.</li>
+        <li><strong>Taking a posting down.</strong> The funder can ask at any time with <a href="#/remove-posting">Request removal of a posting</a>. A person reads it and removes the posting. There is no email either way.</li>
       </ul>
-      <p><a class="btn" href="#/post-grant">Post your grant</a></p>
+      <p><a class="btn" href="#/post-grant">Post your grant</a> <a class="btn" href="#/remove-posting">Request removal of a posting</a></p>
     </main>
   );
 }
@@ -122,7 +123,7 @@ export function PostGrantPage() {
     <main class="post-page" aria-labelledby="post-h">
       <Back />
       <h1 id="post-h" tabIndex={-1} ref={h1}>Funders: post your grant</h1>
-      <p>Offer a grant, sponsorship or in-kind support to small nonprofits. Posting is free. Read the <a href="#/posting-rules">posting rules</a> first. Everything here except your contact email is public once a person approves it.</p>
+      <p>Offer a grant, sponsorship or in-kind support to small nonprofits. Posting is free. Read the <a href="#/posting-rules">posting rules</a> first. Everything here except your contact email is public once a person approves it. To take a posting down, use <a href="#/remove-posting">Request removal of a posting</a>.</p>
       <form class="post-form" onSubmit={submit} noValidate>
         {list.length ? (
           <div class="error-summary" role="alert" tabIndex={-1} ref={summary}>
@@ -246,10 +247,94 @@ export function PostedItem({ rec, scored }: { rec: PostedRec; scored: Scored<Flo
 export function PostedView({ list }: { list: { rec: PostedRec; scored: Scored<FloridaRec> }[] }) {
   return (
     <>
-      <p class="note"><strong>{POSTED_TITLE}.</strong> Funders and companies posted these themselves. {POSTED_LABEL} They are scored the same way as other open calls and are counted apart from your grant matches. <a href="#/post-grant">Funders: post your grant</a>.</p>
+      <p class="note"><strong>{POSTED_TITLE}.</strong> Funders and companies posted these themselves, and each card says so. They are scored the same way as other open calls and are counted apart from your grant matches. <a href="#/post-grant">Funders: post your grant</a>.</p>
       {list.length ? (
         <ul class="entries">{list.map((x) => <li key={x.rec.id}><PostedItem rec={x.rec} scored={x.scored} /></li>)}</ul>
       ) : <p class="quiet">Nothing is posted for your state right now.</p>}
     </>
+  );
+}
+
+/** The funder's request to take a posting down: a moderated request through the same function. Nothing is emailed. */
+export function RemovalPage() {
+  const [f, setF] = useState<Record<string, string | boolean>>({ program_name: "", org_website: "", apply_url: "", contact_email: "", reason: "", agree: false, url_confirm: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle");
+  const [message, setMessage] = useState("");
+  const h1 = useRef<HTMLHeadingElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => h1.current?.focus(), []);
+  const text = (k: string) => (e: Event) => setF((x) => ({ ...x, [k]: (e.target as HTMLInputElement).value }));
+  const props = (id: string) => ({ id, "aria-invalid": errors[id] ? ("true" as const) : undefined, "aria-describedby": [errors[id] ? `${id}-err` : "", `${id}-hint`].filter(Boolean).join(" ") || undefined });
+
+  async function submit(e: Event) {
+    e.preventDefault();
+    if (state === "sending") return;
+    const v = validateRemoval(f);
+    if (!v.ok && !v.honeypot) { setErrors(v.errors); window.requestAnimationFrame(() => summary.current?.focus()); return; }
+    setErrors({}); setState("sending"); setMessage("");
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/post-grant`, {
+        method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, body: JSON.stringify({ ...f, kind: "removal" }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { errors?: Record<string, string>; error?: string };
+      if (res.ok) { setState("done"); window.requestAnimationFrame(() => h1.current?.focus()); return; }
+      if (body.errors) { setErrors(body.errors); setState("idle"); window.requestAnimationFrame(() => summary.current?.focus()); return; }
+      setState("failed"); setMessage(body.error ?? "Sending is unavailable right now. Please try again later.");
+    } catch { setState("failed"); setMessage("We could not reach the server. Check your connection and try again."); }
+  }
+
+  if (state === "done") {
+    return (
+      <main class="post-page" aria-labelledby="rm-h">
+        <Back />
+        <h1 id="rm-h" tabIndex={-1} ref={h1}>Request received</h1>
+        <p role="status" class="note">A person at Grant Matcher will read it and remove the posting if it matches. This site sends no email, so you will not hear back by email. The posting leaves the site the next time the list is published.</p>
+        <p><a class="btn" href="#">Back to Grant Matcher</a></p>
+      </main>
+    );
+  }
+  const list = Object.entries(errors);
+  return (
+    <main class="post-page" aria-labelledby="rm-h">
+      <Back />
+      <h1 id="rm-h" tabIndex={-1} ref={h1}>Request removal of a posting</h1>
+      <p>Funders can ask for a posting to be taken down. Tell us which one. A person reads each request. Your email is private and never used to write to you. See the <a href="#/posting-rules">posting rules</a>.</p>
+      <form class="post-form" onSubmit={submit} noValidate>
+        {list.length ? (
+          <div class="error-summary" role="alert" tabIndex={-1} ref={summary}>
+            <p><strong>Fix {list.length === 1 ? "this" : `these ${list.length}`} before sending:</strong></p>
+            <ul>{list.map(([k, m]) => <li key={k}>{m}</li>)}</ul>
+          </div>
+        ) : null}
+        <div class="field"><label for="program_name">Program name, as posted</label>
+          <input type="text" {...props("program_name")} maxLength={140} value={f.program_name as string} onInput={text("program_name")} />
+          {errors.program_name ? <p class="error" id="program_name-err">{errors.program_name}</p> : null}</div>
+        <div class="field"><label for="org_website">Organization website</label><p class="hint" id="org_website-hint">Start with https://</p>
+          <input type="text" inputMode="url" {...props("org_website")} maxLength={400} value={f.org_website as string} onInput={text("org_website")} />
+          {errors.org_website ? <p class="error" id="org_website-err">{errors.org_website}</p> : null}</div>
+        <div class="field"><label for="apply_url">Apply link, as posted</label><p class="hint" id="apply_url-hint">Start with https://</p>
+          <input type="text" inputMode="url" {...props("apply_url")} maxLength={400} value={f.apply_url as string} onInput={text("apply_url")} />
+          {errors.apply_url ? <p class="error" id="apply_url-err">{errors.apply_url}</p> : null}</div>
+        <div class="field"><label for="contact_email">Contact email for the Grant Matcher team</label><p class="hint" id="contact_email-hint">Private. Never shown on the site. This site sends no email, so we will not write to it.</p>
+          <input type="email" {...props("contact_email")} maxLength={254} value={f.contact_email as string} onInput={text("contact_email")} autoComplete="email" />
+          {errors.contact_email ? <p class="error" id="contact_email-err">{errors.contact_email}</p> : null}</div>
+        <div class="field"><label for="reason">Reason <span class="quiet">(optional, private)</span></label>
+          <textarea rows={3} {...props("reason")} maxLength={300} value={f.reason as string} onInput={text("reason")} />
+          {errors.reason ? <p class="error" id="reason-err">{errors.reason}</p> : null}</div>
+        <div class="hp" aria-hidden="true">
+          <label>Leave this empty<input type="text" name="url_confirm" tabIndex={-1} autoComplete="off" value={f.url_confirm as string} onInput={text("url_confirm")} /></label>
+        </div>
+        <div class="field">
+          <label class="check agree"><input type="checkbox" id="agree" aria-invalid={errors.agree ? "true" : undefined} aria-describedby={errors.agree ? "agree-err" : undefined}
+            checked={f.agree as boolean} onChange={(e) => setF((x) => ({ ...x, agree: (e.target as HTMLInputElement).checked }))} />
+            <span>I represent the funder that posted this.</span></label>
+          {errors.agree ? <p class="error" id="agree-err">{errors.agree}</p> : null}
+        </div>
+        {state === "failed" ? <p class="error" role="alert">{message}</p> : null}
+        <button type="submit" class="btn primary" disabled={state === "sending"}>{state === "sending" ? "Sending" : "Send request"}</button>
+        <p class="quiet" role="status">{state === "sending" ? "Sending your request." : ""}</p>
+      </form>
+    </main>
   );
 }

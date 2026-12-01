@@ -65,3 +65,40 @@ end;
 $$;
 revoke execute on function public.insert_submission(jsonb, text) from public, anon, authenticated;
 grant execute on function public.insert_submission(jsonb, text) to service_role;
+
+-- A funder's request to take its posting down, sent through the same function (no email). Server-only like submissions;
+-- a person reads it with the review script and removes the posting. Same lock and limits, with a smaller site cap.
+create table public.removal_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  status text not null default 'pending' check (status in ('pending', 'done', 'dismissed')),
+  program_name text not null check (length(program_name) between 3 and 140),
+  org_website text not null check (length(org_website) between 10 and 400),
+  apply_url text not null check (length(apply_url) between 10 and 400),
+  contact_email text not null check (length(contact_email) between 6 and 254),   -- team only; never shown, never emailed
+  reason text not null default '' check (length(reason) <= 300),
+  ip_hash text not null check (length(ip_hash) <= 64),
+  reviewed_at timestamptz
+);
+alter table public.removal_requests enable row level security;
+revoke all on public.removal_requests from public, anon, authenticated;
+create index removal_requests_ip_idx on public.removal_requests (ip_hash, created_at);
+
+create function public.insert_removal_request(p jsonb, p_ip_hash text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('removal_requests'));
+  if (select count(*) from public.removal_requests where created_at > now() - interval '1 day') >= 100 then return 'site'; end if;
+  if (select count(*) from public.removal_requests where ip_hash = p_ip_hash and created_at > now() - interval '1 hour') >= 2
+     or (select count(*) from public.removal_requests where ip_hash = p_ip_hash and created_at > now() - interval '1 day') >= 5 then return 'ip'; end if;
+  insert into public.removal_requests (program_name, org_website, apply_url, contact_email, reason, ip_hash)
+  values (p->>'program_name', p->>'org_website', p->>'apply_url', p->>'contact_email', coalesce(p->>'reason', ''), p_ip_hash);
+  return 'ok';
+end;
+$$;
+revoke execute on function public.insert_removal_request(jsonb, text) from public, anon, authenticated;
+grant execute on function public.insert_removal_request(jsonb, text) to service_role;
