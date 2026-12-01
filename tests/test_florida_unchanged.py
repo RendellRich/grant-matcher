@@ -59,7 +59,7 @@ def without_new(raw: bytes) -> bytes:
 @pytest.fixture(scope="module")
 def baseline():
     if not FIXTURE.exists() or not (DATA / "florida.json.gz").exists():
-        pytest.skip("the Florida catalog and its baseline were removed from the repo on 2026-12-01 while the catalog is held; "
+        pytest.skip("the Florida catalog and its baseline were removed from the repo on 2026-12-01 (the catalog now comes from the data-latest release); "
                     "restore both from the private backup to run this")
     fx = json.loads(gzip.decompress(FIXTURE.read_bytes()))
     changed = [n for n, h in fx["inputs"].items() if input_sha(n) != h]
