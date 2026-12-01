@@ -1,0 +1,76 @@
+# Privacy (DRAFT, not published, awaiting Ren's approval: Decision 0)
+
+> Before this ships as the /privacy page (PR-C or PR-C2), fill in the two marked blanks: [CONTACT EMAIL] and [EFFECTIVE DATE]. Check it against `docs/data-inventory.md`. This is not legal advice; counsel is the safe check.
+
+Effective [EFFECTIVE DATE].
+
+Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
+
+## Without an account
+
+Your mission is turned into numbers in your browser. When you search, your profile (your mission, key words, state, cities and other answers) and those numbers are sent to our search server to rank grants. The server does not save them. Please don't type names or details about the people you serve.
+
+Your shortlist and your choices stay in your browser.
+
+## With an account
+
+We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates, and on Consultant your clients' profiles under the names you give them. We keep a log of when you searched, with a one-way code for each search instead of its words.
+
+On a paid plan your profile and shortlist are saved to your account so they follow you between devices. You can turn that off, and turning it off deletes the saved copy.
+
+## Emails
+
+We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe.
+
+## If you post a grant or ask for a removal
+
+We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public.
+
+## Counts
+
+We count how often things happen, such as searches or sign-ups, as one number per day. The count holds no name, account, network address, page address or state. We use no third-party analytics, advertising or tracking cookies.
+
+## Who handles data for us
+
+- **Supabase:** our database, sign-in and server functions. Its platform logs include network addresses.
+- **Stripe:** payments. Card details are entered on Stripe's pages; we never see your card number.
+- **Resend:** sends the weekly email and deadline reminders, so it receives your email address and the email's content.
+- **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
+
+We do not sell your data, or funders' data. If the copy of the matching model on our site is missing, your browser downloads it from Hugging Face. If you use Grant Matcher inside Exceed the Odds, your strong matches and anything you send to its pipeline go to that site.
+
+## What stays on your device
+
+Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, and the downloaded data and matching model.
+
+To clear it: sign out, then use your browser's "clear site data" (sometimes called "cookies and site data") for this site. This also removes the downloaded model, which downloads again if you need it.
+
+## How long we keep it
+
+- Your account and what you save: until you ask us to delete it.
+- Saved profiles, shortlists, weekly email settings and reminders: deleted one year after a paid plan ends. Your account stays, on the Free plan.
+- Search log: 13 months.
+- Funder and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request.
+- Billing records: Stripe and our billing log keep what we need for accounts and tax.
+
+## Download or delete your data
+
+Email [CONTACT EMAIL] from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. If you pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
+
+## Correct or remove a listing
+
+For a grant you posted, use "Request removal of a posting" at the bottom of the site. For anything else about your organization, email [CONTACT EMAIL].
+
+> Note for PR-C and M6: once the "Is this your organization?" link ships (M6), name it here as the correction and removal route.
+
+## Consultants
+
+If you enter a client's details, you are responsible for having that client's permission.
+
+## Changes
+
+We will update this page when what we collect or who handles it changes, and change the date above.
+
+## Contact
+
+[CONTACT EMAIL]

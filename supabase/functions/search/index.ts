@@ -7,12 +7,16 @@
 //    ranks them itself, the way it always has.
 // public.record_search() says which plan the account has and logs each search once a month, as a hash.
 //
+// It also counts funnel events (public.funnel_daily, _shared/funnel.ts), with nothing about who sent them: its
+// own searches and previews, and { "event": name } from the page.
+//
 // The data lives in the private "data" bucket, which only the service role reads. Built into one file by
 // `npm run build:fn` in web/, which bundles the scoring code, and deployed with that file as index.ts.
 import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature } from "../../../web/src/server/preview";
 import { parseProfile, type ProfileForm } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
 import { decodeF16 } from "../../../web/src/vectors";
+import { bump, PAGE_EVENTS } from "../_shared/funnel";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -163,6 +167,11 @@ export async function handle(req: Request): Promise<Response> {
   let form: ProfileForm, vector: number[] | null;
   try {
     const body = JSON.parse(text);
+    if (typeof body?.event === "string") {
+      if (!PAGE_EVENTS.includes(body.event)) return reply(origin, 400, { error: "Unknown event" });
+      await bump(BASE, SERVICE, body.event);
+      return reply(origin, 200, { ok: true });
+    }
     form = parseProfile(JSON.stringify(body.form));
     vector = readVector(body.vector);
   } catch {
@@ -174,6 +183,9 @@ export async function handle(req: Request): Promise<Response> {
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
     const user = token !== PUBLIC_KEY && (await signedIn(token));
     let count: Count | null = null;
+    // An account's repeat of the same search this month isn't counted again; a visitor's can't be told apart.
+    const counted = (event: string) => (count?.repeat ? undefined : bump(BASE, SERVICE, event));
+    const ran = `search_run:${vector ? "model" : "keywords"}`;
     if (user) {
       count = await recordSearch(token!, await sha256(searchSignature(form)));
       if (count.full) {
@@ -186,6 +198,7 @@ export async function handle(req: Request): Promise<Response> {
           const j = n && links.get(`${n}.json.gz`), v = n && links.get(`${n}.f16`);
           out[k] = n && j && v ? { name: n, json: j, f16: v, version: `${have.get(`${n}.json.gz`)}|${have.get(`${n}.f16`)}` } : null;
         }
+        await counted(ran);
         return reply(origin, 200, { access: "full", files: out, plan: count.plan ?? null });
       }
     }
@@ -198,6 +211,7 @@ export async function handle(req: Request): Promise<Response> {
     ]);
     const src: RankSources = { fed, fdn, fl, flState: form.state, counties };
     const pv = user ? preview(form, src, vector, new Date(), FREE_SIZE, true) : preview(form, src, vector, new Date(), PREVIEW_SIZE);
+    await Promise.all([counted(ran), counted("preview_shown")]);
     return reply(origin, 200, { access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null });
   } catch (e) {
     console.error("search failed:", e instanceof Error ? e.message : String(e));

@@ -34,6 +34,18 @@ export async function currentSession(): Promise<Session | null> {
   try { return (await supabase.auth.getSession()).data.session; } catch { return null; }
 }
 
+const tracked = new Set<string>();
+/** Counts a funnel event (supabase/functions/_shared/funnel.ts): the event's name only, never who or what. Once per
+ *  `once` on each page load. */
+export function track(event: string, once: string = event): void {
+  if (typeof window === "undefined" || !SUPABASE_KEY || tracked.has(once)) return;
+  tracked.add(once);
+  void fetch(`${SUPABASE_URL}/functions/v1/search`, {
+    method: "POST", keepalive: true, headers: { Authorization: `Bearer ${SUPABASE_KEY}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ event }),
+  }).catch(() => { /* a count that doesn't arrive is only a count */ });
+}
+
 /** Asks the gate for this profile. */
 export async function search(form: ProfileForm, vector: number[] | null, signal?: AbortSignal): Promise<Gate> {
   if (!SUPABASE_KEY) return { state: "error", message: "Search isn't set up on this copy of the site." };
@@ -57,13 +69,14 @@ export async function search(form: ProfileForm, vector: number[] | null, signal?
 export async function sendCode(email: string): Promise<string | null> {
   if (!supabase) return "Sign-in isn't set up on this copy of the site.";
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  if (!error) return null;
+  if (!error) { track("signup_started"); return null; }
   return /rate|too many|seconds/i.test(error.message) ? "Too many codes were asked for. Wait a minute, then try again." : "That code couldn't be sent. Check the email address and try again.";
 }
 
 export async function verifyCode(email: string, code: string): Promise<string | null> {
   if (!supabase) return "Sign-in isn't set up on this copy of the site.";
   const { error } = await supabase.auth.verifyOtp({ email, token: code.replace(/\s+/g, ""), type: "email" });
+  if (!error) track("code_verified");
   return error ? "That code didn't work. Codes expire after an hour; ask for a new one if it's old." : null;
 }
 
@@ -223,6 +236,7 @@ export async function saveDigest(form: unknown, vector: number[] | null, on: boo
   if (!supabase) return { error: "Sign in first." };
   const { data, error } = await supabase.rpc("save_digest", { p_profile: on ? form : null, p_vector: on ? vector : null, p_on: on });
   if (error) return { error: error.message.includes("Pro") ? "The weekly email comes with Pro." : "Couldn't save that. Try again in a minute." };
+  if (on) track("email_optin");
   return { info: data as DigestInfo };
 }
 
@@ -258,6 +272,7 @@ export async function saveReminders(on: boolean, items: unknown[], client: strin
   if (!supabase) return { error: "Sign in first." };
   const { data, error } = await supabase.rpc("set_reminders", { p_on: on, p_items: on ? items : [], p_id: client });
   if (error) return { error: error.message.includes("Pro") ? "Deadline reminders come with Pro." : "Couldn't save that. Try again in a minute." };
+  if (on) track("email_optin");
   return { info: data as DigestInfo };
 }
 
@@ -290,6 +305,7 @@ export async function addClient(label: string): Promise<{ id?: string; error?: s
   if (!supabase) return { error: "Sign in first." };
   const { data, error } = await supabase.rpc("add_client", { p_label: label });
   if (error) return { error: /keeps 10/.test(error.message) ? "You have 10 clients, the most this plan keeps." : /Name the client|Consultant|Turn on saving/.test(error.message) ? error.message : "Couldn't add that client. Try again in a minute." };
+  track("client_added", `client:${(data as { id?: string })?.id}`);
   return { id: (data as { id?: string })?.id };
 }
 export async function renameClient(id: string, label: string): Promise<string | null> {

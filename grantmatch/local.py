@@ -28,6 +28,7 @@ LEVELS = ("State", "County", "City", "Children's services council", "Community f
           "Regional funder")
 STATEWIDE = "Statewide"  # counties: ["Statewide"] for a program open across the state
 REQUIRED = ("slug", "title", "agency", "level", "counties", "objectives", "who", "application", "award", "url", "checked")
+CDBG = re.compile(r"\bCDBG\b|Community Development Block Grant")
 # Names people type for a place that the Census places-by-county file doesn't carry, allowed in "places".
 ALIASES = {"NY": {"Kings": ["Brooklyn"], "New York": ["Manhattan", "New York City"], "Richmond": ["Staten Island"]}}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
@@ -130,6 +131,12 @@ def check(entry: dict, counties: dict[str, list[str]], state: str = "FL") -> lis
     return problems + check_places(entry, counties, state)
 
 
+def entry_kind(entry: dict) -> str:
+    if CDBG.search(entry["title"]):
+        return "cdbg"
+    return "cf_cycle" if entry["level"] == "Community foundation" else "local"
+
+
 def deadline_text(entry: dict) -> str:
     if entry.get("deadlines"):
         return entry["deadlines"]
@@ -180,6 +187,10 @@ def to_record(entry: dict, counties: dict[str, list[str]], fiscal_year: str = ""
         "level": entry["level"],
         "area": area,
         "places": sorted(places),
+        # The free lane the page reads (web/src/lanes.ts): what kind of listing this is, and the counties it is for
+        # (empty when it is open statewide). No score reads either.
+        "entry_kind": entry_kind(entry),
+        "counties": names,
         "requires_501c3": entry["requires_501c3"],
         "opens": entry.get("opens"),
         "closes": entry.get("closes"),

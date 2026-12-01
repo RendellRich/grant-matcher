@@ -8,8 +8,8 @@
 //   npm run review-posted -- list-approved                                 (id, program, organization)
 //   npm run review-posted -- remove <id> ["note"]                          (takes an approved posting down; export again to publish)
 //   npm run review-posted -- list-removals | removal-done <id> | removal-dismiss <id>
-//   npm run review-posted -- prune         (deletes rejected rows and pending ones older than 60 days, clears the contact email
-//                                           and caller hash on postings approved over 12 months ago, deletes closed removal requests)
+//   npm run review-posted -- prune         (deletes rejected rows and pending ones older than 60 days, and closed removal requests;
+//                                           the database clears contact emails and caller hashes nightly after 90 days)
 //   npm run review-posted -- export        (writes ../data/posted.json: approved rows whose deadline hasn't passed and that
 //                                           still pass the public-field rules)
 //
@@ -17,7 +17,7 @@
 // The contact email is printed here for the Grant Matcher team and is never written to the export. Sends nothing.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { DECISIONS, exportApproved, KEEP_PRIVATE_MONTHS, passesGate, type SubmissionRow } from "../src/posting";
+import { DECISIONS, exportApproved, passesGate, type SubmissionRow } from "../src/posting";
 
 const BASE = (process.env.SUPABASE_URL ?? "https://lthfecwgvpekrjjqszof.supabase.co").replace(/\/$/, "");
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
@@ -86,8 +86,6 @@ async function main() {
       // Rejected rows go; rows taken down after approval stay (their note starts "removed:") so the same program can't be posted again.
       ["submissions", `status=eq.rejected&or=${encodeURIComponent("(reviewer_note.is.null,reviewer_note.not.like.removed:*)")}`, "DELETE", null],
       ["submissions", `status=eq.pending&created_at=lt.${ago(60)}`, "DELETE", null],
-      ["submissions", `status=eq.approved&reviewed_at=lt.${ago(Math.round(KEEP_PRIVATE_MONTHS * 30.5))}&ip_hash=neq.`, "PATCH", { contact_email: "cleared", ip_hash: "" }],
-      ["submissions", `status=eq.rejected&reviewer_note=like.${encodeURIComponent("removed:*")}&reviewed_at=lt.${ago(Math.round(KEEP_PRIVATE_MONTHS * 30.5))}&ip_hash=neq.`, "PATCH", { contact_email: "cleared", ip_hash: "" }],
       ["removal_requests", `status=neq.pending&reviewed_at=lt.${ago(60)}`, "DELETE", null],
       ["removal_requests", `status=eq.pending&created_at=lt.${ago(60)}`, "DELETE", null],
     ];
@@ -95,7 +93,7 @@ async function main() {
       const r = await fetch(`${BASE}/rest/v1/${table}?${q}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
       if (!r.ok) throw new Error(`prune failed: HTTP ${r.status}`);
     }
-    console.log(`Pruned: rejected and stale pending submissions deleted, contact email and caller hash cleared on postings approved over ${KEEP_PRIVATE_MONTHS} months ago, closed removal requests deleted.`);
+    console.log(`Pruned: rejected and stale pending submissions deleted, closed removal requests deleted.`);
   } else if (cmd === "export") {
     const approved = await rows("submissions", "status=eq.approved&order=created_at.asc&limit=1000");
     const out = exportApproved(approved);

@@ -84,7 +84,8 @@ describe.skipIf(!have)("with the test data", () => {
     expect(r.body.files).toBeUndefined();
     for (const k of Object.keys(r.body.counts)) {
       const n = r.body.counts[k].strong + r.body.counts[k].possible;
-      if (n) expect(r.body.lists[k]).toHaveLength(Math.min(10, n));
+      // Past the top ten, only free-lane listings follow (lanes.test.ts).
+      if (n) expect(r.body.lists[k].filter((e: { entryKind?: string }, i: number) => i < 10 || !e.entryKind)).toHaveLength(Math.min(10, n));
     }
     expect(searches).toHaveLength(1);
   });

@@ -3,6 +3,7 @@
 // source. Runs in the search function (supabase/functions/search), on the same scoring code as the page, so the
 // counts and the matches shown are exactly what a Pro search shows first.
 import { federalEntry, floridaEntry, profileNarrow, type Entry, type SourceKey } from "../entries";
+import { factsOnly, laneOf, myCounties } from "../lanes";
 import { expandCities, type ProfileForm } from "../profile";
 import { isBlank, KINDS, rankFoundationLists, simFor, toProfile, type RankSources } from "../rank";
 import { scoreFederal, scoreFlorida } from "../score";
@@ -17,7 +18,8 @@ export interface Preview {
   counts: Partial<Record<SourceKey, Counts>>;
   /** The source with the most strong matches (then the most possible), or null when none match. */
   source: SourceKey | null;
-  /** The matches shown, by source, best first. */
+  /** The matches shown, by source, best first. A free account's lists also carry every free-lane match past the limit,
+   *  so what a list doesn't show (counts minus shown) never includes one. */
   lists: Partial<Record<SourceKey, Entry[]>>;
 }
 
@@ -32,7 +34,8 @@ export function shownSources(f: ProfileForm, hasPrograms: boolean): SourceKey[] 
   return out;
 }
 
-/** `every` shows `take` from each source (a free account); otherwise only from the leading source (a visitor). */
+/** `every` shows `take` from each source plus the free lanes (a free account); otherwise only from the leading source
+ *  (a visitor). */
 export function preview(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date(), take = PREVIEW_SIZE,
   every = false): Preview {
   if (isBlank(f)) return { counts: {}, source: null, lists: {} };
@@ -65,7 +68,14 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
     .sort((a, b) => counts[b]!.strong - counts[a]!.strong || counts[b]!.possible - counts[a]!.possible);
   const source = ranked[0] ?? null;
   const shown: Partial<Record<SourceKey, Entry[]>> = {};
-  for (const k of every ? ranked : source ? [source] : []) shown[k] = lists[k]!.slice(0, take);
+  const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
+  for (const k of every ? ranked : source ? [source] : []) {
+    shown[k] = !every ? lists[k]!.slice(0, take) : lists[k]!.flatMap((e, i) => {
+      if (i < take) return [e];
+      const lane = laneOf(e, mine);
+      return !lane ? [] : [lane === "facts" ? factsOnly(e) : e];
+    });
+  }
   return { counts, source, lists: shown };
 }
 
