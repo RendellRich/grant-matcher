@@ -1,5 +1,6 @@
 // The ranking that turns a saved profile and the data into each source's list of entries. The page and the
 // background scorer (scripts/score-eto.ts) both use it, so ETO's strong-match count is the same wherever it is made.
+import { acceptingEntry, acceptingFor, type Accepting } from "./accepting";
 import { federalEntry, floridaEntry, foundationEntry, type Entry } from "./entries";
 import { expandCities, profileKeywords, profileMinorKeywords, type ProfileForm } from "./profile";
 import { queryText as cleanQuery, scoreFederal, scoreFlorida, scoreFoundations, type FederalRec, type FloridaRec, type FoundationRec, type Profile } from "./score";
@@ -41,6 +42,31 @@ export const rankFoundations = (records: FoundationRec[], p: Profile, state: str
   scoreFoundations(records.filter((r) => kinds.includes(r.kind || "Private foundation")), p, state, cities, sim, preselected)
     .map((s) => foundationEntry(s, state, p.keywords.length > 0, cities, p));
 
+const acceptingCache = new WeakMap<object, { day: string; by: Map<string, Accepting> }>();
+
+/** The foundation matches in two lists: the foundations whose filings give how to apply or a deadline (accepting.ts), as their
+ *  own group, and every other foundation. Both come from one scoring of the state's file, so a foundation's score is the same
+ *  wherever it is shown, and each foundation is on one list only. */
+export function rankFoundationLists(records: FoundationRec[], p: Profile, state: string, cities: string[], sim: Sim,
+  kinds: string[] = KINDS, preselected = false, strongOrPossible = false): { fdn: Entry[]; acc: Entry[] } {
+  const day = p.today.toDateString();
+  let hit = acceptingCache.get(records);
+  if (!hit || hit.day !== day) {
+    const by = new Map<string, Accepting>();
+    for (const r of records) { const a = acceptingFor(r, p.today); if (a) by.set(r.ein, a); }
+    acceptingCache.set(records, (hit = { day, by }));
+  }
+  const fdn: Entry[] = [], acc: Entry[] = [];
+  const scored = scoreFoundations(records.filter((r) => kinds.includes(r.kind || "Private foundation")), p, state, cities, sim, preselected);
+  for (const s of scored) {
+    if (strongOrPossible && s.tier === "Long shot") continue; // a preview never builds entries for long shots
+    const e = foundationEntry(s, state, p.keywords.length > 0, cities, p);
+    const a = hit.by.get(s.rec.ein);
+    if (a) acc.push(acceptingEntry(e, a, s.rec)); else fdn.push(e);
+  }
+  return { fdn, acc };
+}
+
 export const rankFlorida = (records: FloridaRec[], p: Profile, sim: Sim, earmarks = false, cities: string[] = []): Entry[] =>
   scoreFlorida(records, p, sim, earmarks, cities).map((s) => floridaEntry(s, p.keywords.length > 0, p, cities));
 
@@ -56,12 +82,14 @@ export interface RankSources {
 
 /** Every source's entries for a saved profile, with the page's starting settings. */
 export function rankAll(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date()) {
-  if (isBlank(f)) return { fed: null, fdn: null, fl: null };
+  if (isBlank(f)) return { fed: null, fdn: null, fl: null, acc: null };
   const p = toProfile(f, now);
   const cities = expandCities(f.cities, src.counties);
+  const lists = src.fdn ? rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector)) : null;
   return {
     fed: src.fed ? rankFederal(src.fed.records, p, simFor(src.fed.vecs, vector)) : null,
-    fdn: src.fdn ? rankFoundations(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector)) : null,
+    fdn: lists ? lists.fdn : null,
+    acc: lists ? lists.acc : null,
     fl: src.fl && f.state === (src.flState ?? "FL") ? rankFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities) : null,
   };
 }

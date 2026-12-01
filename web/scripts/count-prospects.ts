@@ -15,6 +15,7 @@ if (!dir) { console.error("usage: count-prospects <dir>"); process.exit(1); }
 const profile = { keywords: [], budgetBand: "$50k to $250k", has501c3: "Yes" as const, fiscalSponsor: false, today: new Date(), state: "" };
 
 const states = new Set(readdirSync(dir).map((f) => f.match(/^(?:foundations|community)-([A-Z]{2})\.json(?:\.gz)?$/)?.[1]).filter(Boolean) as string[]);
+const distinct = new Set<string>(); // a foundation that gives in several states is a prospect in each, but is one foundation
 const rows: { state: string; records: number; prospects: number; open: number; closed: number; website: number; bytes: number }[] = [];
 for (const st of [...states].sort()) {
   const byEin = new Map<string, FoundationRec>();
@@ -34,6 +35,7 @@ for (const st of [...states].sort()) {
     const x = prospectFor(r, { ...profile, state: st }, st, [], "");
     if (!x) continue;
     prospects += 1;
+    distinct.add(String(r.ein));
     if (x.check.some((c) => /preselected|unsolicited|isn't taking/.test(c))) closed += 1; else open += 1;
     if (typeof r.website === "string" && /\./.test(r.website) && !/\s|@/.test(r.website)) website += 1;
   }
@@ -44,5 +46,6 @@ else {
   console.log("state records prospects not-flagged flagged-closed with-website file-MB");
   for (const r of rows) console.log(`${r.state} ${r.records} ${r.prospects} ${r.open} ${r.closed} ${r.website} ${(r.bytes / 1e6).toFixed(2)}`);
   const sum = (k: "records" | "prospects" | "open" | "closed" | "website" | "bytes") => rows.reduce((a, r) => a + r[k], 0);
+  console.log(`DISTINCT foundations that are a prospect in at least one state: ${distinct.size}`);
   console.log(`ALL ${sum("records")} ${sum("prospects")} ${sum("open")} ${sum("closed")} ${sum("website")} ${(sum("bytes") / 1e6).toFixed(1)}`);
 }

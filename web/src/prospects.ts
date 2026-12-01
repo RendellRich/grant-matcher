@@ -3,6 +3,7 @@
 // to reach it. Every rule reads fields the records and the profile already have (no outside lookups, no model), so the
 // same record and profile always give the same lines. Where the return is thin the line says "likely" or "check".
 // It never changes the match scores: it is a second list beside them.
+import { isAccepting } from "./accepting";
 import { applyContacts, phoneDigits } from "./contact";
 export { businessEmail, withoutContacts } from "./contact";
 import { budgetOf, type FitLine } from "./fit";
@@ -261,13 +262,13 @@ export interface Prospect {
 
 export type KindFilter = (kind: string) => boolean;
 
-/** One foundation as a prospect, or null when the data says it isn't one: an open call (shown in the match list), too
- *  few grants to read, a scholarship fund, no sign it gives in your state, a community foundation for another place,
+/** One foundation as a prospect, or null when the data says it isn't one: an open call (shown in the match list), a foundation
+ *  accepting applications (shown in its own group, accepting.ts), too few grants to read, a scholarship fund, no sign it gives in your state, a community foundation for another place,
  *  or a company program limited to places that aren't yours. */
 export function prospectFor(r: FoundationRec, p: Pick<Profile, "keywords" | "budgetBand" | "has501c3" | "fiscalSponsor" | "today" | "state">,
   state: string, cities: string[], siteHref: string): Prospect | null {
   const n = r.grant_count ?? 0;
-  if (hasOpenCall(r) || n < MIN_GRANTS || scholarshipFund(r)) return null;
+  if (hasOpenCall(r) || n < MIN_GRANTS || scholarshipFund(r) || isAccepting(r, p.today)) return null;
   const kind = r.kind || "Private foundation";
   if (kind === "Community foundation" && r.state !== state) return null;
   const mine = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
