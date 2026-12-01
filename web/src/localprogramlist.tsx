@@ -17,10 +17,10 @@ export function LocalProgramCard({ p, info, state }: { p: LocalProgram; info: Fu
     <div class="funder local-program">
       <h3>{f.name}</h3>
       <p class="facts">{facts.map((fact, i) => <span key={fact}>{i ? <Sep /> : null}{fact}</span>)}</p>
-      <p>Public services can use up to 15% of this (about {dollars(publicServicesCeiling(p.cdbg))}, an estimate).</p>
+      <p>Public services can use up to 15% of this (about {dollars(publicServicesCeiling(p.cdbg))}, an estimate): a legal ceiling, not a budget, and many spend less or nothing on nonprofits.</p>
       <p class="recurring">{RECURRING_LABEL}</p>
       <p class="quiet">
-        {p.place ? "Covers a place you listed." : "In your state."}
+        {p.place ? "Covers a place you listed." : "Not a place you listed."}
         {p.themes.length ? ` Your work touches ${p.themes.join(", ")}.` : ""}
         {` Source: HUD FY ${info.fiscal_year} formula allocations (as of ${info.hud_as_of}).`}
       </p>
@@ -35,24 +35,33 @@ export function LocalProgramCard({ p, info, state }: { p: LocalProgram; info: Fu
 
 /** The panel's content. No hooks, so it can be read straight in tests. */
 export function LocalProgramsView({ list, info, state, stateName }: { list: LocalProgram[]; info: FundersMeta; state: string; stateName: string }) {
-  const shown = list.filter((p) => p.tier !== "Long shot");
+  const counted = list.filter((p) => p.tier !== "Elsewhere");
+  const elsewhere = list.filter((p) => p.tier === "Elsewhere");
   const strong = countTier(list, "Strong"), possible = countTier(list, "Possible");
   return (
     <>
       <p class="note">
         <strong>{LOCAL_TITLE}.</strong> {list.length.toLocaleString("en-US")} {stateName} {list.length === 1 ? "government gets" : "governments get"} HUD
-        CDBG money, and many usually run a yearly process to fund local nonprofits, so each is listed once. These are not open
+        CDBG money, and some run a yearly process to fund local nonprofits while others spend it on their own projects, so each is listed once. These are not open
         calls, have no deadline here and are counted apart from your grant matches. Governments that get only HOME money are
         not listed, since HOME mostly funds housing developers.
       </p>
       <p class="quiet" role="status">
-        {strong.toLocaleString("en-US")} strong and {possible.toLocaleString("en-US")} possible for your places and work
-        {shown.length < list.length ? ` (${(list.length - shown.length).toLocaleString("en-US")} more in ${stateName} don't match either)` : ""}.
+        {strong.toLocaleString("en-US")} strong and {possible.toLocaleString("en-US")} possible in the places you listed
+        {elsewhere.length ? ` (${elsewhere.length.toLocaleString("en-US")} more in ${stateName} are not in a place you listed and are not counted)` : ""}.
       </p>
-      {shown.length ? (
+      {counted.length ? (
         <ul class="entries">
-          {shown.map((p) => <li key={p.funder.id}><LocalProgramCard p={p} info={info} state={state} /></li>)}
+          {counted.map((p) => <li key={p.funder.id}><LocalProgramCard p={p} info={info} state={state} /></li>)}
         </ul>
+      ) : null}
+      {elsewhere.length ? (
+        <>
+          <h3 class="elsewhere">Elsewhere in your state</h3>
+          <ul class="entries">
+            {elsewhere.map((p) => <li key={p.funder.id}><LocalProgramCard p={p} info={info} state={state} /></li>)}
+          </ul>
+        </>
       ) : null}
       <p class="quiet">
         Sources: HUD's FY {info.fiscal_year} formula allocations and the Census Bureau's {info.census_year} Government Units

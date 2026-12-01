@@ -619,6 +619,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .funder-site { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .funder-none { font-size: .875rem; }
 /* Recurring local government programs: the same ruled entries, with the recurring label set apart and no score. */
+.local-programs .elsewhere, h3.elsewhere { font: 600 1rem/1.3 var(--serif); margin-top: 1rem; }
 .local-program .recurring { max-width: 37rem; padding-left: .75rem; border-left: 3px solid var(--rule, currentColor); font-size: .9375rem; }
 
 /* ---------- loading: the shape of the answer ---------- */

@@ -256,7 +256,7 @@ Built November 25, 2026. "Local funders to ask" on the site lists the local gove
 
 ### Recurring local government programs tab
 
-Added December 1, 2026 from this directory with no new data. It lists the 1,249 entries with a CDBG amount above zero (every CDBG entitlement grantee) and leaves out the 15 that get only HOME, since HOME mostly funds housing developers. HUD requires a CDBG grantee to run a yearly process for its funds; public services can take up to 15% of the grant, shown as an estimate. The site says "usually open a yearly application" and nothing about a given year's round, deadline or eligibility.
+Added December 1, 2026 from this directory with no new data. It lists the 1,249 entries with a CDBG amount above zero and leaves out the 15 that get only HOME, since HOME mostly funds housing developers. "Every CDBG grantee" means the 50 states, DC and Puerto Rico: the four insular areas (AS, GU, MP, VI) get CDBG but are not in the directory. Public services are an eligible CDBG use, capped at 15% of the grant plus 15% of the prior year's program income (24 CFR 570.201(e), 570.200(g)); no rule makes a grantee run a yearly competition for nonprofits, and many spend CDBG only on their own projects. The site says "some ... open a yearly application" and nothing about a given year's round, deadline or eligibility; the 15% line is shown as an estimate and a ceiling.
 
 ### How a government is matched
 

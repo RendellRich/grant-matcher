@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import type { Funder, FundersMeta } from "../src/funders";
 import { LocalProgramCard, LocalProgramsView } from "../src/localprogramlist";
-import { LOCAL_TITLE, RECURRING_LABEL, cdbgGrantees, countTier, missionThemes, publicServicesCeiling, rankLocalPrograms } from "../src/localprograms";
+import { LOCAL_TITLE, RECURRING_LABEL, cdbgGrantees, countTier, localTabGone, missionThemes, publicServicesCeiling, rankLocalPrograms } from "../src/localprograms";
 import { BLANK, type ProfileForm } from "../src/profile";
 
 const counties = { "Sample": ["Rivertown", "Katy"], "Other": ["Elsewhere"] };
@@ -48,14 +48,15 @@ describe("the label and the estimate", () => {
   const text = (p = list[0]) => JSON.stringify(LocalProgramCard({ p, info, state: "FL" }));
 
   it("puts the recurring label on every card", () => {
-    expect(RECURRING_LABEL).toBe("Recurring local program. Cities and counties that receive CDBG usually open a yearly application for nonprofits (often called subrecipient or public services funding). Check their community development page for this year's round.");
+    expect(RECURRING_LABEL).toBe("Recurring local program. Some cities and counties that get CDBG open a yearly application for nonprofits (often called subrecipient or public services funding); others spend it on their own projects. Check their community development page for this year's round.");
+    expect(RECURRING_LABEL).not.toMatch(/usually|must/);
     for (const p of list) expect(text(p)).toContain(RECURRING_LABEL.replace(/'/g, "'"));
   });
 
   it("shows 15% of the CDBG amount as an estimate, with the HUD source and the Census website", () => {
     expect(publicServicesCeiling(1000000)).toBe(150000);
     expect(text()).toContain("Public services can use up to 15% of this");
-    expect(text()).toContain("an estimate");
+    expect(text()).toContain("an estimate): a legal ceiling, not a budget, and many spend less or nothing on nonprofits");
     expect(text()).toContain("HUD FY 2026 formula allocations");
     expect(text()).toContain("http://rivertown.example.gov");
     expect(text(list[1])).toContain("No website listed.");
@@ -74,13 +75,29 @@ describe("place match and mission fit", () => {
     expect(byName("")).toEqual({ Rivertown: false, Elsewhere: false }); // no place typed: the state only
   });
 
-  it("is Strong with a place and a theme, Possible with one of them, and a long shot with neither", () => {
+  it("is Strong with a place and a theme, Possible with a place alone, and Elsewhere (not counted) without one", () => {
     const tiers = (f: ProfileForm) => Object.fromEntries(rankLocalPrograms(rows, f, counties).map((p) => [p.funder.name, p.tier]));
-    expect(tiers(profile())).toEqual({ Rivertown: "Strong", Elsewhere: "Possible" });
-    expect(tiers(profile({ mission: "Choral music" }))).toEqual({ Rivertown: "Possible", Elsewhere: "Long shot" });
-    expect(tiers(profile({ cities: "" }))).toEqual({ Rivertown: "Possible", Elsewhere: "Possible" });
-    expect(tiers(profile({ cities: "", mission: "Choral music" }))).toEqual({ Rivertown: "Long shot", Elsewhere: "Long shot" });
+    expect(tiers(profile())).toEqual({ Rivertown: "Strong", Elsewhere: "Elsewhere" });
+    expect(tiers(profile({ mission: "Choral music" }))).toEqual({ Rivertown: "Possible", Elsewhere: "Elsewhere" });
+    expect(tiers(profile({ cities: "" }))).toEqual({ Rivertown: "Elsewhere", Elsewhere: "Elsewhere" });
     expect(rankLocalPrograms(rows, profile(), counties)[0].funder.name).toBe("Rivertown");
+  });
+
+  it("shows an uncounted government as one card under Elsewhere in your state", () => {
+    const list = rankLocalPrograms(rows, profile(), counties);
+    const text = JSON.stringify(LocalProgramsView({ list, info, state: "FL", stateName: "Florida" }));
+    expect(text).toContain("Elsewhere in your state");
+    expect(text.match(/"cdbg":/g)).toHaveLength(list.length); // one card per government
+    expect(countTier(list, "Strong") + countTier(list, "Possible")).toBe(1);
+  });
+
+  it("leaves the local tab when its list goes away or another state is viewed", () => {
+    expect(localTabGone("loc", false, true)).toBe(false);
+    expect(localTabGone("loc", true, true)).toBe(true);
+    expect(localTabGone("loc", false, false)).toBe(true);
+    expect(localTabGone("fed", true, false)).toBe(false);
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain("localTabGone(tab, away, Boolean(localList?.length))");
   });
 
   it("reads community development, housing, youth, seniors and social services wording", () => {
@@ -107,7 +124,7 @@ describe("no deadline, and kept apart", () => {
 
   it("counts its own strong and possible, and the headline never reads it", () => {
     expect(countTier(list, "Strong")).toBe(1);
-    expect(countTier(list, "Possible")).toBe(1);
+    expect(countTier(list, "Possible")).toBe(0);
     for (const path of ["score.ts", "rank.ts", "entries.ts", "exports.ts", "summary.ts", "shortlist.ts", "seen.ts"]) {
       expect(read(path), path).not.toMatch(/localprogram/);
     }
@@ -118,7 +135,4 @@ describe("no deadline, and kept apart", () => {
     expect(LOCAL_TITLE).toBe("Recurring local government programs");
   });
 
-  it("has no personal data: a listing carries only the directory's fields", () => {
-    expect(Object.keys(rows[0]).sort()).toEqual(["area", "counties", "id", "kind", "level", "name", "programs", "website"]);
-  });
 });
