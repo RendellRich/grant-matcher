@@ -45,7 +45,7 @@ const PLACE_NAMES = new Set("christian virginia paul grace austin madison lawren
 const PLACE_LEAD = new Set("st saint san santa fort lake mount port west east north south of county cabin glen loma little mother ss".split(" "));
 // Words that make a recipient an institution on their own. A foundation, fund or trust is also a person's namesake, so those count
 // only with a topical word (TOPIC); "Inc" alone says nothing.
-const STRONG_ORG = /\b(?:centers?|centres?|societ(?:y|ies)|associations?|assn|councils?|leagues?|clubs?|alliances?|coalitions?|institutes?|universit(?:y|ies)|colleges?|schools?|academ(?:y|ies)|churches|church|ministr(?:y|ies)|museums?|librar(?:y|ies)|hospitals?|clinics?|ymca|ywca|habitat|united way|humane|zoo|zoological|theat(?:er|re)s?|symphony|ballet|opera|orchestra|shelters?|pantry|food bank|conservancy|preserve|botanic\w*|gardens?|partnerships?|networks?|agency|agencies|department|district|county|city of|town of|village of|scouts?|rescue|hospice|salvation army|red cross|collaborative|initiative|corps|camps?|chamber|authority|commission|laborator(?:y|ies)|aquarium|sanctuary|wildlife|services|program|programs|project|projects|coalition|mission|ministries|temple|synagogue|seminary|parks?)\b/i;
+const STRONG_ORG = /\b(?:centers?|centres?|societ(?:y|ies)|associations?|assn|councils?|leagues?|clubs?|alliances?|coalitions?|institutes?|universit(?:y|ies)|colleges?|schools?|academ(?:y|ies)|churches|church|ministr(?:y|ies)|museums?|librar(?:y|ies)|hospitals?|clinics?|ymca|ywca|habitat|united way|humane|zoo|zoological|theat(?:er|re)s?|symphony|ballet|opera|orchestra|shelters?|pantry|food bank|conservancy|preserve|botanic\w*|gardens?|partnerships?|networks?|agency|agencies|department|district|county|city of|town of|village of|scouts?|rescue|hospice|salvation army|red cross|collaborative|initiative|corps|camps?|chamber|authority|commission|laborator(?:y|ies)|aquarium|sanctuary|wildlife|services|program|programs|project|projects|coalition|mission|ministries|temple|synagogue|congregation|yeshiva|kehila|seminary|parks?)\b/i;
 const FUNDISH = /\b(?:foundations?|funds?|trusts?|charit(?:y|ies|able)|memorial|endowment|fdn)\b/i;
 const TOPIC = /\b(?:community|education\w*|children'?s?|youth|health\w*|arts?|literacy|reading|animal|environment\w*|conservation|cancer|heart|science|research|library|schools?|families|family services|women'?s|seniors?|veterans|housing|hunger|disabilit\w*|wildlife|nature|humane|cultural|civic|public|united)\b/i;
 
@@ -92,13 +92,14 @@ export function orgName(raw: string | undefined, known: Set<string> = new Set())
 }
 
 /** A listed grant that reads as going to a person: a purpose for a person, or a recipient shaped like a name (two or three plain words,
- *  or one with an initial, and no institution, foundation or company word). An institution dropped only for a leading word that could be
- *  a surname is not a person's row. */
+ *  no institution, foundation or company word) that starts with a given name or has an initial. Used only for the door label, so a
+ *  misread makes a card say less, never more. An institution dropped for a leading word that could be a surname is not a person's row. */
 const personRow = (g: SampleGrant) => {
   if (PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`)) return true;
   const n = squash(g._to ?? g.to);
   const toks = n.split(" ");
-  return /^[\p{L}.'-]+(?: [\p{L}.'-]+){1,2}$/u.test(n) && toks.length <= 3 && !STRONG_ORG.test(n) && !FUNDISH.test(n) && !TOPIC.test(n) && !/\b(?:inc|llc|corp|co|ltd)\b/i.test(n);
+  const first = toks[0].toLowerCase().replace(/\W/g, "");
+  return /^[\p{L}.'-]+(?: [\p{L}.'-]+){1,2}$/u.test(n) && toks.length <= 3 && (FIRST_NAMES.has(first) || toks.some((w) => /^[A-Za-z]\.?$/.test(w))) && !STRONG_ORG.test(n) && !FUNDISH.test(n) && !TOPIC.test(n) && !/\b(?:inc|llc|corp|co|ltd)\b/i.test(n);
 };
 
 const placeWords = (g: SampleGrant) => new Set(String(g.city ?? "").toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2));
@@ -266,7 +267,8 @@ const LABELS: Record<DoorKind, string> = {
   unclear: "No clear pattern in its filings: check its website, then send a short letter of inquiry",
 };
 // Restriction text that limits grants to a defined group of people: "graduates of ...", "members of ...", "residents of ...".
-const GROUP_ONLY = /\b(?:graduates|alumni|members|residents|employees|students|relatives|descendants|congregants|parishioners)\s+(?:of|from|at)\b/i;
+// "Residents of" counts only as a limit ("limited to residents of"), not as a service area ("serving residents of").
+const GROUP_ONLY = /\b(?:graduates|alumni|members|employees|students|relatives|descendants|congregants|parishioners)\s+(?:of|from|at)\b|\b(?:limited|restricted|only|exclusively)\s+(?:to\s+)?(?:\w+\s+){0,3}residents\s+of\b/i;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** A plain label for how to get in the door, worked out from its giving history and filing text. Rules, in this order:
@@ -281,7 +283,8 @@ export function doorFor(r: Pick<FoundationRec, "preselected_only" | "apply" | "_
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
   // A funder of people, or of a defined group, is never "invitation only" or "new organizations": those labels are for organizations.
   const listed = (r.sample_grants ?? []).length;
-  if (listed >= 3 && (r.sample_grants ?? []).filter(personRow).length / listed >= 0.5) return { kind: "unclear", label: LABELS.unclear, basis: "most of its listed grants went to people, not organizations" };
+  const people = (r.sample_grants ?? []).filter(personRow).length;
+  if (listed >= 3 && people >= 2 && people / listed >= 0.5) return { kind: "unclear", label: LABELS.unclear, basis: "most of its listed grants went to people, not organizations" };
   if (GROUP_ONLY.test(`${a.restrictions ?? ""} ${a.materials ?? ""}`)) return { kind: "unclear", label: LABELS.unclear, basis: "its return limits who may receive grants (graduates, residents, members or the like); check it fits" };
   if (r.preselected_only) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it gives only to preselected organizations" };
   if (NO_UNSOLICITED.test(a.restrictions ?? "")) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it takes no unsolicited requests" };
