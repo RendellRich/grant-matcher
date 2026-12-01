@@ -33,7 +33,7 @@ export function hasOpenCall(r: Pick<FoundationRec, "_cycle">): boolean {
 }
 
 const FOR_PEOPLE = /scholarship|student|tuition|financial aid|social security|date of birth|\bgpa\b|transcript/i;
-const INDIVIDUALS = /individuals?/i;
+const INDIVIDUALS = /individuals?(?!\s+(?:basis|case|cases|merits?|review|consideration|evaluation|requests?|proposals?|projects?)\b)/i; // "evaluated on an individual basis" is not about people
 const NEGATED_INDIVIDUALS = /\b(?:no|not|never|nor|neither|cannot|can ?not|other than|excluding)\b[^.;]{0,60}\bindividuals?\b/gi;
 const NAMED_FUND = /scholarship|student|tuition/i;
 
