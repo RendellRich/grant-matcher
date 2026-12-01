@@ -40,7 +40,7 @@ create index submissions_status_idx on public.submissions (status, created_at);
 
 -- The only way a row gets in. It counts and inserts under one lock, so parallel posts cannot all read "under the limit".
 -- Limits match web/src/posting.ts RATE: 2 an hour and 5 a day per caller, 300 a day for the site. The same program (apply
--- link and name) already waiting or approved is dropped quietly. Returns ok, ip, site or dup. Only the service role runs it.
+-- link and name) already waiting, approved or taken down after approval is dropped quietly. Returns ok, ip, site or dup. Only the service role runs it.
 create function public.insert_submission(p jsonb, p_ip_hash text)
 returns text
 language plpgsql
@@ -52,7 +52,7 @@ begin
   if (select count(*) from public.submissions where created_at > now() - interval '1 day') >= 300 then return 'site'; end if;
   if (select count(*) from public.submissions where ip_hash = p_ip_hash and created_at > now() - interval '1 hour') >= 2
      or (select count(*) from public.submissions where ip_hash = p_ip_hash and created_at > now() - interval '1 day') >= 5 then return 'ip'; end if;
-  if exists (select 1 from public.submissions where apply_url = p->>'apply_url' and program_name = p->>'program_name' and status in ('pending', 'approved')) then return 'dup'; end if;
+  if exists (select 1 from public.submissions where apply_url = p->>'apply_url' and program_name = p->>'program_name' and (status in ('pending', 'approved') or (status = 'rejected' and reviewer_note like 'removed:%'))) then return 'dup'; end if;
   insert into public.submissions (org_name, org_website, program_name, funds, who_can_apply, org_types, states, counties, award_min, award_max,
                                   deadline, rolling, apply_url, support_kind, contact_email, flags, ip_hash)
   values (p->>'org_name', p->>'org_website', p->>'program_name', p->>'funds', p->>'who_can_apply',
@@ -67,7 +67,7 @@ revoke execute on function public.insert_submission(jsonb, text) from public, an
 grant execute on function public.insert_submission(jsonb, text) to service_role;
 
 -- A funder's request to take its posting down, sent through the same function (no email). Server-only like submissions;
--- a person reads it with the review script and removes the posting. Same lock and limits, with a smaller site cap.
+-- a person reads it with the review script and removes the posting. Same lock and limits, with its own site cap, so a flood of postings can't crowd out a funder's takedown request.
 create table public.removal_requests (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -92,7 +92,7 @@ set search_path = ''
 as $$
 begin
   perform pg_advisory_xact_lock(hashtext('removal_requests'));
-  if (select count(*) from public.removal_requests where created_at > now() - interval '1 day') >= 100 then return 'site'; end if;
+  if (select count(*) from public.removal_requests where created_at > now() - interval '1 day') >= 300 then return 'site'; end if;
   if (select count(*) from public.removal_requests where ip_hash = p_ip_hash and created_at > now() - interval '1 hour') >= 2
      or (select count(*) from public.removal_requests where ip_hash = p_ip_hash and created_at > now() - interval '1 day') >= 5 then return 'ip'; end if;
   insert into public.removal_requests (program_name, org_website, apply_url, contact_email, reason, ip_hash)

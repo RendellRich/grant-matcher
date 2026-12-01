@@ -13,7 +13,7 @@ export const SUPPORT_KINDS = { grant: "Grant", sponsorship: "Sponsorship", in_ki
 export type SupportKind = keyof typeof SUPPORT_KINDS;
 export const ORG_TYPES = ["501(c)(3) nonprofit", "Group with a fiscal sponsor", "Group waiting on IRS status", "School or school district", "Faith-based organization", "Local government", "Tribe"] as const;
 /** The rate limit, per keyed IP hash and for the whole site, counted from the submissions table. */
-export const RATE = { perIpHour: 2, perIpDay: 5, siteDay: 300, removalSiteDay: 100 } as const;
+export const RATE = { perIpHour: 2, perIpDay: 5, siteDay: 300, removalSiteDay: 300 } as const;
 export const POSTED_LABEL = "Posted by the funder. Grant Matcher has not verified every detail.";
 export const POSTED_TITLE = "Posted by funders";
 
@@ -149,17 +149,25 @@ export interface PostedRec {
 export const isLive = (r: { deadline: string | null; rolling: boolean }, now: Date = new Date()) => r.rolling || (r.deadline !== null && r.deadline >= isoDay(now));
 
 /** The second gate: an approved row must still pass the public-field rules (the private fields are stood in for), so a rule
- *  added after approval, or a row edited by hand in the table, can't reach the site. */
-export function passesGate(r: SubmissionRow, now: Date = new Date()): boolean {
-  return validateSubmission({ ...r, contact_email: "gate@check.org", agree: true, url_confirm: "", award_min: r.award_min ?? "", award_max: r.award_max ?? "", deadline: r.deadline ?? "" }, now).ok;
+ *  added after approval, or a row edited by hand in the table, can't reach the site. It returns the validator's own cleaned
+ *  fields, which are what gets exported, or null. A row whose list fields had entries the validator dropped is held back. */
+export function gate(r: SubmissionRow, now: Date = new Date()): Clean | null {
+  const v = validateSubmission({ ...r, contact_email: "gate@check.org", agree: true, url_confirm: "", award_min: r.award_min ?? "", award_max: r.award_max ?? "", deadline: r.deadline ?? "" }, now);
+  return v.ok && v.clean.org_types.length === r.org_types.length && v.clean.states.length === r.states.length ? v.clean : null;
 }
+export const passesGate = (r: SubmissionRow, now: Date = new Date()) => gate(r, now) !== null;
 
 export function exportApproved(rows: SubmissionRow[], now: Date = new Date()): PostedRec[] {
-  return rows.filter((r) => r.status === "approved" && isLive(r, now) && passesGate(r, now)).map((r) => ({
-    id: r.id, org_name: r.org_name, org_website: r.org_website, program_name: r.program_name, funds: r.funds, who_can_apply: r.who_can_apply,
-    org_types: r.org_types, states: r.states, counties: r.counties, award_min: r.award_min, award_max: r.award_max,
-    deadline: r.deadline, rolling: r.rolling, apply_url: r.apply_url, support_kind: r.support_kind,
-  })).sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") || a.id.localeCompare(b.id));
+  const out: PostedRec[] = [];
+  for (const r of rows) {
+    const c = r.status === "approved" && isLive(r, now) ? gate(r, now) : null;
+    if (c) out.push({
+      id: r.id, org_name: c.org_name, org_website: c.org_website, program_name: c.program_name, funds: c.funds, who_can_apply: c.who_can_apply,
+      org_types: c.org_types, states: c.states, counties: c.counties, award_min: c.award_min, award_max: c.award_max,
+      deadline: c.deadline, rolling: c.rolling, apply_url: c.apply_url, support_kind: c.support_kind,
+    });
+  }
+  return out.sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") || a.id.localeCompare(b.id));
 }
 
 export const awardText = (r: Pick<PostedRec, "award_min" | "award_max">) => {
@@ -215,7 +223,9 @@ export function ipKey(raw: string | null | undefined): string | null {
   if (!/^[0-9a-f:]+$/.test(ip) || !ip.includes(":") || (ip.match(/::/g) ?? []).length > 1) return null;
   const [head, tail] = ip.split("::");
   const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
-  const groups = ip.includes("::") ? [...h, ...Array(8 - h.length - t.length).fill("0"), ...t] : h;
+  const fill = 8 - h.length - t.length;
+  if (ip.includes("::") && fill < 1) return null;
+  const groups = ip.includes("::") ? [...h, ...Array(fill).fill("0"), ...t] : h;
   if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
   return groups.slice(0, 4).map((g) => g.padStart(4, "0")).join(":") + "::/64";
 }
@@ -224,7 +234,7 @@ export function ipKey(raw: string | null | undefined): string | null {
 export const DECISIONS = {
   approve: { from: "pending", to: "approved", done: "approved" },
   reject: { from: "pending", to: "rejected", done: "rejected" },
-  remove: { from: "approved", to: "rejected", done: "removed (export again to take it off the site)" },
+  remove: { from: "approved", to: "rejected", notePrefix: "removed: ", done: "removed (export again to take it off the site)" },
 } as const;
 /** How long an approved posting keeps its private contact email and caller hash before `prune` clears them. */
 export const KEEP_PRIVATE_MONTHS = 12;
