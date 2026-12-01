@@ -61,7 +61,7 @@ def test_hosts_read_late_and_found_without_a_bar_are_released_and_the_rest_stay_
     for host in released:
         assert not cycles.blocked_by_terms(f"https://www.{host}/grants"), host
     stays = ["pbaf.org", "wfacf.org", "cfwtx.org", "cfsga.net", "lreci.coop", "collier.gov", "goldmanprize.org",
-             "goldsekerfoundation.org", "merchantsfoundation.org", "philafound.org", "robinhood.org", "phila.gov", "nc.gov", "youngstownfoundation.org", "halletttrusts.org"]
+             "merchantsfoundation.org", "philafound.org", "robinhood.org", "phila.gov", "nc.gov", "youngstownfoundation.org", "halletttrusts.org"]
     for host in stays:
         assert cycles.blocked_by_terms(f"https://{host}/"), host
 
@@ -166,7 +166,9 @@ def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
     released = {r["host"] for r in rows if r["outcome"] == "released"}
     assert released == {"erbff.org", "mayersonfoundation.org", "morganfamilyfdn.org", "cfmco.org", "clevelandfoundation.org",
                         "peoplewhocare.org", "ceresgiving.org", "intlfoundation.org", "wennergren.org",
-                        "pcefonline.com", "keizerrotary.org"}
+                        "pcefonline.com", "keizerrotary.org",
+                        # Ren decided the "any other use needs written permission" case, so these four were released too
+                        "uwvbr.org", "goldsekerfoundation.org", "ef.org", "fwjf.org"}
     kept = noncommercial.load()
     for r in rows:
         assert r["page"].startswith("https://"), r["host"]
@@ -182,10 +184,12 @@ def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
     assert {cycles.HELD_HOSTS[r["host"]]["kind"] for r in rows if r["outcome"] == "held"} == {"terms bar"}
     for host in released:
         assert "commercial" in kept[host]["clause"].lower() and kept[host]["page"].startswith("https://")
-    # fwjf.org's terms read two ways, and uwvbr.org and goldsekerfoundation.org share one licence shape: held, named for Ren
+    # Ren decided the "other uses need written permission" case (November 30, 2026): the rule is the same for every host
+    assert len(released) == 15 and len([r for r in rows if r["outcome"] == "held"]) == 181
     for host in ("fwjf.org", "uwvbr.org", "goldsekerfoundation.org", "ef.org"):
-        row = next(r for r in rows if r["host"] == host)
-        assert row["outcome"] == "held" and "needs Ren" in row["reason"], host
+        assert host in kept and host not in cycles.HELD_HOSTS and "Ren decided" in next(
+            r for r in rows if r["host"] == host)["reason"], host
+    assert len(kept) == 19 and len(cycles.HELD_HOSTS) == 3535
 
 
 def test_every_reason_in_the_scan_table_names_a_word_its_bar_sentence_says():
@@ -231,7 +235,8 @@ def test_the_new_entries_of_the_release_are_marked_noncommercial_and_stay_clear_
     expected = {"CA": {"cfmco-impact-grants", "cfmco-small-grants"},
                 "OH": {"cflc-health-human-services-cycle", "cflc-education-youth-cycle", "cflc-arts-culture-strengthening-cycle",
                        "cflc-mini-grants", "cleveland-foundation-standard-grant"},
-                "MI": {"erbff-arts-culture", "erbff-great-lakes"}}
+                "MI": {"erbff-arts-culture", "erbff-great-lakes"},
+                "MD": {"goldseker-grantmaking"}}
     for st, slugs in expected.items():
         entries = {e["slug"]: e for e in json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]}
         for slug in slugs:

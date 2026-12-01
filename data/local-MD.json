@@ -65,6 +65,28 @@
    "url": "https://www.aacounty.org/county-executive/community-support-grants",
    "source_note": "The FY2028 guidelines weren't posted yet, so match and tax status rules may be missing.",
    "checked": "2026-11-28"
+  },
+  {
+   "slug": "goldseker-grantmaking",
+   "title": "Goldseker Foundation grants (four board meetings a year)",
+   "agency": "Goldseker Foundation",
+   "level": "Regional funder",
+   "counties": [
+    "Baltimore"
+   ],
+   "objectives": "Strategic grants for community development (operating support for neighborhood revitalization groups), education, growth and competitiveness (including work with immigrant communities) and nonprofit capacity building. It does not fund arts and culture, specific diseases or disabilities, religious programs, political action groups, individuals, capital projects, endowments, publications or projects normally financed by government.",
+   "who": "501(c)(3) or 509(a) nonprofits, or fiscally sponsored organizations, that carry out their work principally in Baltimore City and do not discriminate on any protected class.",
+   "requires_501c3": null,
+   "application": "Email a brief letter of interest (evidence of charitable status, background, objectives, how success is measured, projected budget) to the program officer; follow the officer's next steps, which may include a meeting and a full proposal.",
+   "award": "Not stated on the page; recent awards shown run from $55,000 to $85,000.",
+   "opens": null,
+   "closes": "2027-01-01",
+   "deadlines": "Proposals are typically due on or around January 1 (winter meeting), April 1 (spring), July 1 (summer) and September 1 (fall). The page gives no year; the next one, January 1, 2027, is entered, and a letter of interest comes first.",
+   "area": "Baltimore City",
+   "url": "https://goldsekerfoundation.org/grantmaking/how-to-apply/",
+   "source_note": "The page gives due dates without a year, so January 1, 2027 is inferred as the next one. The county list in the data has one Baltimore entry, so the card says Baltimore City in the area words.",
+   "noncommercial_only": true,
+   "checked": "2026-11-30"
   }
  ]
 }
