@@ -62,11 +62,10 @@
   {
    "topic": "STEM education",
    "terms": [
-    "STEM",
-    "STEAM",
     "science education",
     "STEM education",
-    "science and math education"
+    "science and math education",
+    "STEAM education"
    ]
   },
   {
@@ -674,7 +673,6 @@
    "topic": "Language access",
    "terms": [
     "language access",
-    "interpretation",
     "translation services",
     "multilingual services"
    ]
@@ -732,7 +730,6 @@
     "capacity building",
     "organizational development",
     "nonprofit capacity",
-    "technical assistance",
     "organizational capacity"
    ]
   },
@@ -869,8 +866,7 @@
    "terms": [
     "transportation assistance",
     "transit access",
-    "public transportation",
-    "mobility"
+    "public transportation"
    ]
   },
   {
@@ -1012,8 +1008,7 @@
     "performing arts",
     "theatre",
     "theater",
-    "dance",
-    "drama"
+    "dance"
    ]
   },
   {

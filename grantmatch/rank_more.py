@@ -7,7 +7,7 @@ from statistics import median
 
 import pandas as pd
 
-from .match import BUDGET_BANDS, MINOR_WEIGHT, SEMANTIC_SPREAD, current_band, Profile, _coverage, _keyword_hits, _keyword_matches, _money
+from .match import BUDGET_BANDS, MINOR_WEIGHT, SEMANTIC_SPREAD, current_band, Profile, _coverage, _keyword_hits, _keyword_matches, _money, _related_names
 
 NO_UNSOLICITED = re.compile(
     r"(no|not accept\w*|does not (accept|consider)|do not (accept|consider)) unsolicited|unsolicited (requests|applications|proposals) (are )?not"
@@ -94,7 +94,7 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
         if matched:
             reasons.append("Past grants mention " + ", ".join(matched[:5]))
         if related:
-            reasons.append("Past grants use related words for " + ", ".join(related[:3]))
+            reasons.append("Past grants use related words for " + ", ".join(_related_names(related)[:3]))
 
         n = r["grant_count"] or 0
         in_state = r["recipient_states"].get(state, 0)
@@ -321,7 +321,7 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         reasons = [UNSTATED_REASON if ELIGIBILITY_UNSTATED.search(str(r["applicant_types"])) else "Open to nonprofits"]
         cautions = []
         if related:
-            reasons.insert(0, "Uses related words for " + ", ".join(related[:3]))
+            reasons.insert(0, "Uses related words for " + ", ".join(_related_names(related)[:3]))
         if matched:
             reasons.insert(0, "Mentions " + ", ".join(matched[:5]))
         if COMPETITIVE.search(r["award"] + " " + r["application"]):

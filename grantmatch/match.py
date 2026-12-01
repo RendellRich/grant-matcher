@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from .synonyms import SYNONYM_WEIGHT, stem, synonyms_of
+from .synonyms import SYNONYM_WEIGHT, group_hit, group_of, stem
 
 BUDGET_BANDS = {
     "Under $10k": 10_000,
@@ -155,28 +155,34 @@ def _keyword_hits(keywords: list[str], text: str) -> list[str]:
     return hits
 
 
-def _keyword_matches(keywords: list[str], text: str) -> tuple[list[str], list[str]]:
-    """(exact, related): the key words the text has, and the ones it lacks but says in a synonym's words.
-    A word whose group already has an exact hit among the key words is not counted again."""
+def _keyword_matches(keywords: list[str], text: str) -> tuple[list[str], list[list[str]]]:
+    """(exact, related): the key words the text has, and the groups of key words it lacks but speaks of in a
+    synonym's words. A group counts once, and not at all when one of its key words is already an exact hit."""
     exact = _keyword_hits(keywords, text)
-    exact_stems = {stem(k) for k in exact}
+    exact_groups = {group_of(k) for k in exact}
     lower = text.lower()
-    related = []
+    by_group: dict[int, list[str]] = {}
     for kw in keywords:
         k = kw.strip()
         if not k or k in exact:
             continue
-        syn = synonyms_of(k)
-        if not syn or any(stem(s) in exact_stems for s in syn):
-            continue
-        if any(re.search(r"\b" + re.escape(stem(s)), lower) for s in syn):
-            related.append(k)
+        g = group_of(k)
+        if g is not None and g not in exact_groups:
+            by_group.setdefault(g, []).append(k)
+    related = [kws for g, kws in by_group.items() if group_hit(g, lower)]
     return exact, related
 
 
-def _coverage(exact: list[str], related: list[str], weights: dict[str, float], best3: float) -> float:
-    """Share of the best three key words' weight the text covers; a related word counts SYNONYM_WEIGHT of its own."""
-    got = sum(weights.get(m, 0.15) for m in exact) + SYNONYM_WEIGHT * sum(weights.get(m, 0.15) for m in related)
+def _related_names(related: list[list[str]]) -> list[str]:
+    """The key words of the related groups, in order, for the reason line."""
+    return [k for group in related for k in group]
+
+
+def _coverage(exact: list[str], related: list[list[str]], weights: dict[str, float], best3: float) -> float:
+    """Share of the best three key words' weight the text covers. Each related group counts SYNONYM_WEIGHT of its
+    best key word, once, however many of its key words the profile lists."""
+    got = sum(weights.get(m, 0.15) for m in exact)
+    got += SYNONYM_WEIGHT * sum(max(weights.get(m, 0.15) for m in group) for group in related)
     return min(1.0, got / best3)
 
 
@@ -252,7 +258,7 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
         if matched:
             reasons.append("Mentions " + ", ".join(matched[:5]))
         if related:
-            reasons.append("Uses related words for " + ", ".join(related[:3]))
+            reasons.append("Uses related words for " + ", ".join(_related_names(related)[:3]))
         cats = [CATEGORY_NAMES.get(c, c) for c in r["categories"]]
         if p.categories and set(r["categories"]) & set(p.categories):
             reasons.append("In your categories: " + ", ".join(cats))
@@ -333,7 +339,7 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
             "reasons": reasons,
             "cautions": cautions,
             "matched": matched,
-            "related": related,
+            "related": _related_names(related),
             "award_range": _award_range(floor, r["award_ceiling"]),
             "size_ref": size_ref,
         })
