@@ -41,6 +41,6 @@ export function factsOnly(e: Entry): Entry {
     fits: [], also: [], support: [],
     status: ["Free facts shown. Why it fits and how to apply come with Pro."],
     ...(e.fit ? { fit: { why: [], check: e.fit.check } } : {}),
-    rows: (e.rows ?? []).filter((r) => r.label === "Source"),
+    rows: (e.rows ?? []).filter((r) => r.label === "Deadlines" || r.label === "Source"),
   };
 }

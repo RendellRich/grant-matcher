@@ -165,10 +165,10 @@ export function App() {
   const upgraded = useRef(takeUpgradedParam());
   const [emailOffLink] = useState(takeEmailOffParam);
   const [signInProblem] = useState(takeSignInReturn);
-  async function upgrade(plan: "pro" | "consultant" = "pro", interval: Interval = "month") {
+  async function upgrade(plan: "pro" | "consultant" = "pro", interval: Interval = "month", from = "lock") {
     if (!email) { pendingUpgrade.current = { plan, interval }; saveUpgrade({ plan, interval }); setSignInOpen(true); return; }
     setBillBusy(true); setBillNote(null);
-    const problem = await billing("checkout", plan, interval);
+    const problem = await billing("checkout", plan, interval, from);
     if (problem) { setBillBusy(false); setBillNote({ ok: false, text: problem }); }
   }
   async function managePlan() {
@@ -183,7 +183,7 @@ export function App() {
     setSignInOpen(false);
     pendingUpgrade.current = null;
     clearUpgrade();
-    void upgrade(picked.plan, picked.interval);
+    void upgrade(picked.plan, picked.interval, "link");
   }, [email, sessionKnown]);
   useEffect(() => {
     if (upgraded.current) setBillNote({ ok: true, text: "Thanks for upgrading. Your full results will appear here in a few seconds." });
@@ -882,7 +882,7 @@ export function App() {
                   <span class="account-email">{email}</span>
                   {embedded ? null : isPaid(plan) || paidFor === email
                     ? <button type="button" class="band-btn" disabled={billBusy} onClick={() => void managePlan()}>Manage plan</button>
-                    : <button type="button" class="band-btn" disabled={billBusy} onClick={() => void upgrade("pro")}>Upgrade</button>}
+                    : <button type="button" class="band-btn" disabled={billBusy} onClick={() => void upgrade("pro", "month", "header")}>Upgrade</button>}
                   <button type="button" class="band-btn" onClick={() => void signOut()}>Sign out</button>
                 </span>
               ) : (

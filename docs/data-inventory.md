@@ -28,7 +28,7 @@ Client profiles (Consultant) are details about another organization, entered by 
 
 ### Funnel events
 
-`search_run:model`, `search_run:keywords`, `preview_shown` (counted by the search function; an account's repeat of the same search in a month is not counted again, a visitor's is), `save_first`, `signup_started`, `code_verified`, `card_opened`, `upgrade_shown:lock`, `plans_view`, `email_optin`, `client_added` (sent by the page as the name only), `checkout_started:<trigger>` (billing function), `paid`, `trial_started`, `cancelled` (Stripe webhook, live events only). `meter_full` and `report_printed` are reserved and have no sender yet.
+`search_run:model`, `search_run:keywords`, `preview_shown` (counted by the search function; an account's repeat of the same search in a month is not counted again, a visitor's is), `save_first`, `signup_started`, `code_verified`, `card_opened`, `upgrade_shown:lock`, `plans_view`, `email_optin`, `client_added` (sent by the page as the name only), `checkout_started:<trigger>` (billing function), `paid`, `trial_started`, `cancelled` (Stripe webhook, live events only). `signup_started` and `code_verified` count every sign-in code sent and accepted, returning people included. `upgrade_shown:lock` counts the lock card a free account sees. `meter_full` (M4) and `report_printed` (M7) are added with those features.
 
 ## Processors
 
@@ -41,7 +41,7 @@ Client profiles (Consultant) are details about another organization, entered by 
 
 Sign-in code emails are sent by Supabase's sign-in service (check in the Supabase dashboard whether a custom mail sender is set).
 
-Also reached from the browser, not holding account data: Hugging Face serves the matching model only if the copy beside the site is missing. Links to funders, Grants.gov and ProPublica open their own sites.
+Also reached from the browser, without account data, though each sees the visitor's network address: jsDelivr (`cdn.jsdelivr.net`) serves the code that runs the matching model, and Hugging Face serves the model only if the copy beside the site is missing. Links to funders, Grants.gov and ProPublica open their own sites.
 
 When the matcher is open inside Exceed the Odds, it sends the strong matches, anything the person sends to the pipeline and a profile they save to that page.
 

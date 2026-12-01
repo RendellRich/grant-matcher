@@ -157,14 +157,14 @@ export function watchSession(on: (email: string | null) => void): () => void {
 }
 
 /** Starts a Pro or Consultant checkout, or opens the billing portal, and goes there. Returns an error to show. */
-export async function billing(action: "checkout" | "portal", plan?: "pro" | "consultant", interval: Interval = "month"): Promise<string | null> {
+export async function billing(action: "checkout" | "portal", plan?: "pro" | "consultant", interval: Interval = "month", from?: string): Promise<string | null> {
   const session = await currentSession();
   if (!session) return "Sign in first.";
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/billing`, {
       method: "POST",
       headers: { Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ action, plan, interval }),
+      body: JSON.stringify({ action, plan, interval, from }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body.url) return body.error ?? "Billing is unavailable right now. Try again in a minute.";
@@ -351,6 +351,7 @@ export async function saveClientDigest(id: string, on: boolean): Promise<{ info?
   if (!supabase) return { error: "Sign in first." };
   const { data, error } = await supabase.rpc("save_client_digest", { p_id: id, p_on: on });
   if (error) return { error: /Search with this client/.test(error.message) ? "Search with this client's profile first, then turn the email on." : "Couldn't save that. Try again in a minute." };
+  if (on) track("email_optin");
   return { info: data as DigestInfo };
 }
 export async function setDigestMode(mode: "each" | "combined"): Promise<{ info?: DigestInfo; error?: string }> {

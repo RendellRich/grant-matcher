@@ -9,7 +9,7 @@ import { toProfile } from "../src/rank";
 import { scoreFlorida, type FloridaRec } from "../src/score";
 import { preview } from "../src/server/preview";
 
-const NOW = new Date(2026, 11, 1);
+const NOW = new Date(2026, 11, 1, 12);
 const COUNTIES = { Manatee: ["Bradenton", "Palmetto"], Sarasota: ["Sarasota", "Venice"], Leon: ["Tallahassee"] };
 const form: ProfileForm = { ...BLANK, mission: "Reading tutoring for children and families", keywords: "children, families, youth, reading", state: "FL", cities: "Bradenton" };
 
@@ -87,7 +87,7 @@ describe("which listings stay free", () => {
       expect(e.checked).toBeDefined();
       expect(e.fits).toEqual([]);
       expect(e.fit?.why ?? []).toEqual([]);
-      expect(e.rows?.map((r) => r.label)).toEqual(["Source"]);
+      expect(e.rows?.map((r) => r.label)).toEqual(["Deadlines", "Source"]);
     }
     expect(pv.lists.fl!.map((e) => e.key)).not.toContain("fl:state-123");
   });
@@ -108,10 +108,15 @@ describe("honest cycle dates", () => {
     expect(kept("2026-11-30").entries).toEqual([]);
   });
   it("says when dates aren't posted, with no estimate, and labels the day it was checked", () => {
-    const e = entry(cf({ closes: null }));
+    const e = entry(cf({ closes: null, deadlines: "No dates are posted yet." }));
     expect(e.side).toBe("Dates not posted. See their site");
     expect(e.ready?.find((c) => c.key === "open")?.label).toBe("Dates not posted");
     expect(e.entryKind).toBe("cf_cycle");
+    expect(entry(cf({ closes: null, deadlines: "Due April 1 and September 1 each year." })).side).toBe("See Deadlines");
+  });
+  it("goes by the US Eastern day, not the server's UTC day", () => {
+    const evening = new Date(Date.UTC(2026, 11, 1, 2)); // still November 30 in New York
+    expect(profileNarrow([entry(cf({ closes: "2026-12-01" }))], BLANK, evening).entries).toHaveLength(1);
   });
   it("never counts an undated CDBG listing as open", () => {
     const e = entry(rec("cdbg", "cdbg", ["Manatee"], { opens: null, closes: null }));
