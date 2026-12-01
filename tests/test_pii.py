@@ -148,8 +148,11 @@ def test_a_street_address_typed_as_the_website_goes(site):
 
 
 def test_the_returns_own_email_typed_without_its_at_sign_goes():
-    rec = {"ein": "1", "name": "A", "website": "JSAMPLEHARBORFUND.ORG", "apply": {"email": "JSAMPLE@HARBORFUND.ORG"}}
-    shipped = export_web.scrub(export_web.tidy_foundation(rec), ORGS)
+    def rec():
+        return {"ein": "1", "name": "A", "website": "JSAMPLEHARBORFUND.ORG", "apply": {"email": "JSAMPLE@HARBORFUND.ORG"}}
+    # the upload path: a release file is scrubbed without the export's tidying, which would blank it first
+    assert privacy.clean({"foundations": [rec()]}, ORGS)["foundations"][0]["website"] == ""
+    shipped = export_web.scrub(export_web.tidy_foundation(rec()), ORGS)
     assert shipped["website"] == "" == shipped["_site"]
     other = export_web.scrub({"ein": "1", "name": "A", "website": "harborfund.org", "apply": {"email": "JSAMPLE@HARBORFUND.ORG"}}, ORGS)
     assert other["website"] == "harborfund.org"
