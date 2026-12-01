@@ -574,7 +574,7 @@ berriencommunity.org,UNREAD,program could not read
 bersaglierisociety.com,PASS-NONE,
 berthamcmorrislegacy.com,PASS-NONE,
 bessiecolemanaviationallstars.org,PASS-NONE,
-best-charities.org,PASS-NONE,
+best-charities.org,UNREAD,site said no
 bestbeginningsalaska.org,PASS,
 bestbuyfoundation.org,TRANSPORT,
 bestlocalcharities.org,PASS-NONE,
@@ -876,7 +876,7 @@ cafritzfoundation.org,PASS-NONE,
 caillouxfoundation.org,UNREAD,program could not read
 cajfoundation.org,PASS-NONE,
 calamusfoundation.org,TRANSPORT,
-calaverascommunityfoundation.org,PASS-NONE,
+calaverascommunityfoundation.org,UNREAD,site said no
 calcot.com,PASS-NONE,
 caldwellpreloadfoundation.com,UNREAD,program could not read
 calfund.org,FAIL-BAR,terms bar
@@ -3095,7 +3095,7 @@ impact100nyc.org,PASS-NONE,
 impact100pbc.org,PASS,
 impact100pensacola.org,PASS,
 impact100philly.org,PASS-NONE,
-impact100sonoma.org,PASS-NONE,
+impact100sonoma.org,UNREAD,program could not read
 impact100westchester.org,UNREAD,program could not read
 impactassets.org,FAIL-BAR,terms bar
 impactaustin.org,PASS-NONE,
@@ -3403,6 +3403,7 @@ johnekostic.org,PASS-NONE,
 johnfiorefoundation.com,PASS-NONE,
 johnjordanfoundation.org,UNREAD,program could not read
 johnmarshallmemorialpark.org,TRANSPORT,
+johnmuirchf.com,UNREAD,program could not read
 johnmuirhealthchf.com,TRANSPORT,
 johnnymercerfoundation.com,UNREAD,program could not read
 johnsagefoundation.org,PASS-NONE,
@@ -4249,6 +4250,7 @@ mercerff.org,TRANSPORT,
 merchantsfoundation.org,FAIL-BAR,terms bar
 mergensfoundation.org,TRANSPORT,
 meridenfoundation.org,FAIL-BAR,terms bar
+meriwestfoundation.org,UNREAD,program could not read
 merkabaearth.org,UNREAD,program could not read
 merlofoundation.org,PASS-NONE,
 mertzfoundation.org,PASS-NONE,

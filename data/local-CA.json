@@ -207,6 +207,126 @@
    "source_note": "The page lists the three due dates without a year, so February 27, 2027 is inferred as the next one.",
    "noncommercial_only": true,
    "checked": "2026-11-30"
+  },
+  {
+    "slug": "palo-alto-community-fund-grants",
+    "title": "Annual Grant Application",
+    "agency": "Palo Alto Community Fund",
+    "level": "Community foundation",
+    "counties": [
+      "Santa Clara",
+      "San Mateo"
+    ],
+    "area": "Palo Alto, East Palo Alto and Menlo Park",
+    "places": [
+      "Palo Alto",
+      "East Palo Alto",
+      "Menlo Park"
+    ],
+    "objectives": "General operating support for nonprofits working on children and youth, mental health and wellness, food insecurity and affordable housing, local communities, and the arts and environment. The fund gave $1.5 million or more to 80 organizations in fiscal year 2026.",
+    "who": "501(c)(3) organizations, or groups with a 501(c)(3) fiscal sponsor, that currently provide services in Palo Alto, East Palo Alto or Menlo Park. It does not fund religious or partisan political activities.",
+    "requires_501c3": null,
+    "application": "Complete a short eligibility questionnaire, then the full online application in the fund's grant portal.",
+    "award": "Most grants are one year and typically $5,000 to $20,000; some two-year grants.",
+    "opens": "2026-12-01",
+    "closes": "2027-01-07",
+    "deadlines": "Application opens December 1, 2026 and is due January 7, 2027 at 11:59 p.m.; funding decisions come in mid-April 2027. An optional online information session is December 8, 2026.",
+    "url": "https://paloaltocommfund.org/pacf-grantees/grantee-application/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "sbf-senior-programs-grants",
+    "title": "Senior Programs of Santa Barbara Grants",
+    "agency": "Santa Barbara Foundation (Senior Programs of Santa Barbara Committee Advised Fund)",
+    "level": "Community foundation",
+    "counties": [
+      "Santa Barbara"
+    ],
+    "area": "the cities of Santa Barbara, Goleta and Carpinteria",
+    "places": [
+      "Santa Barbara",
+      "Goleta",
+      "Carpinteria"
+    ],
+    "objectives": "Programs and projects for the welfare of senior citizens. Grants cannot pay for overhead, salaries, capital or building funds; collaborative applications are accepted.",
+    "who": "Nonprofits with programs for seniors in the cities of Santa Barbara, Goleta and Carpinteria. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's SmartSimple grant portal.",
+    "award": "$2,000 to $10,000.",
+    "opens": "2026-09-30",
+    "closes": "2026-12-15",
+    "deadlines": "Open September 30, 2026; applications are due December 15, 2026; funds are awarded in January 2027.",
+    "url": "https://sbfoundation.org/nonprofits/grant-opportunities/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "sbf-milton-brown-express-grants",
+    "title": "Milton Brown Express Grants",
+    "agency": "Santa Barbara Foundation (Senior Programs of Santa Barbara Committee Advised Fund)",
+    "level": "Community foundation",
+    "counties": [
+      "Santa Barbara"
+    ],
+    "area": "the cities of Santa Barbara, Goleta and Carpinteria",
+    "places": [
+      "Santa Barbara",
+      "Goleta",
+      "Carpinteria"
+    ],
+    "objectives": "Small projects, short-term opportunities and sponsorships that improve the welfare of senior citizens. A limited number of one grant per year.",
+    "who": "Organizations dedicated to the welfare of senior citizens. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's SmartSimple grant portal; decisions are made within eight weeks of a request.",
+    "award": "Up to $1,000.",
+    "opens": null,
+    "rolling": true,
+    "deadlines": "No application deadline; grant decisions are made within eight weeks of the request.",
+    "url": "https://sbfoundation.org/nonprofits/grant-opportunities/",
+    "source_note": "The page lists the area for the Senior Programs fund, not for this grant by name, so the three cities are taken from that fund's description.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "corte-madera-cf-grants",
+    "title": "Community Grants (spring and fall)",
+    "agency": "Corte Madera Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Marin"
+    ],
+    "area": "the town of Corte Madera",
+    "places": [
+      "Corte Madera"
+    ],
+    "objectives": "Projects, programs, events and services that improve quality of life in Corte Madera and build community spirit. Grants that benefit a larger part of the community are favored. It does not fund individuals' personal needs.",
+    "who": "Local Corte Madera organizations. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Complete the online grant form on the foundation's grants page; expect a response within 60 days of the deadline.",
+    "award": "Typically $500 to $3,000.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Two cycles a year: spring applications are due April 1 and fall applications September 1. The page does not give the year.",
+    "url": "https://www.cortemaderacommunityfoundation.org/grants",
+    "source_note": "The page states the two dates without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "community-foundation-merced-county-grants",
+    "title": "Nonprofit Grants",
+    "agency": "Community Foundation Merced County",
+    "level": "Community foundation",
+    "counties": [
+      "Merced"
+    ],
+    "objectives": "Grants that strengthen organizations and the impact of work serving Merced County residents, across a broad range of community needs.",
+    "who": "Nonprofits with 501(c)(3) tax-exempt status that are not private foundations, located within and primarily serving Merced County, and that do not discriminate in hiring or services.",
+    "requires_501c3": true,
+    "application": "Apply through the foundation's online grant portal when it reopens.",
+    "award": "The page does not give an amount.",
+    "opens": "2027-06-01",
+    "closes": null,
+    "deadlines": "The grant portal is closed now and reopens June 1, 2027; the page gives no closing date.",
+    "url": "https://www.mercedfoundation.org/apply/nonprofit-grants",
+    "checked": "2026-12-01"
   }
  ]
 }
