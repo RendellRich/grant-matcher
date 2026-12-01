@@ -5,12 +5,10 @@ import { describe, expect, it } from "vitest";
 import SYNONYMS from "../src/synonyms.json";
 import { keywordHits, keywordMatches, scoreFederal, scoreFlorida, stemOf, synonymsOf, type FederalRec, type FloridaRec, type Profile } from "../src/score";
 
-interface MatchCase { name: string; keywords: string[]; text: string; exact: string[]; related: string[] }
-interface Fixture {
-  matches: MatchCase[];
-  federal: { keywords: string[]; sim: number; records: { id: string; title: string; description: string }[];
-    expected: { id: string; score: number; reasons: string[] }[] };
-}
+interface MatchCase { name: string; keywords: string[]; text: string; exact: string[]; related: string[][] }
+interface Scenario { keywords: string[]; sim: number; records: { id: string; title: string; description: string }[];
+  expected: { id: string; score: number; reasons: string[] }[] }
+interface Fixture { matches: MatchCase[]; false_texts: { keywords: string[]; text: string }[]; federal: Scenario; federal_group: Scenario }
 const fixture = JSON.parse(readFileSync(new URL("../../tests/fixtures/synonyms.json", import.meta.url), "utf8")) as Fixture;
 
 describe("shared match cases", () => {
@@ -50,31 +48,47 @@ describe("the group file", () => {
   });
 });
 
-describe("scoring", () => {
-  const c = fixture.federal;
-  const profile: Profile = {
-    mission: "Reading help.", keywords: c.keywords, has501c3: "Yes", budgetBand: "$50k to $250k", canCostShare: false,
-    categories: [], includeForecasted: true, minDaysLeft: 14, today: new Date(2026, 10, 13),
-  };
-  const records = c.records.map((r): FederalRec => ({
-    id: r.id, number: "X-1", title: r.title, agency_code: "ED", agency: "Department of Education", status: "posted",
-    close_date: "2027-03-01", award_ceiling: 100000, award_floor: null, cost_sharing: false, applicant_types: ["12"],
-    categories: ["ED"], category_labels: ["Education"], description: r.description, eligibility_text: "",
-    url: "https://example.org/" + r.id,
-  }));
-  const scored = scoreFederal(records, profile, new Map(records.map((r) => [r.id, c.sim])), new Date(2026, 10, 13));
+describe("generic words", () => {
+  it.each(fixture.false_texts)("$text makes no related hit", (c) => {
+    expect(keywordMatches(c.keywords, c.text)).toEqual({ exact: [], related: [] });
+  });
+});
 
-  it("scores each record the way Python does", () => {
-    for (const want of c.expected) {
+describe("scoring", () => {
+  const scoreCase = (c: Scenario) => {
+    const profile: Profile = {
+      mission: "Reading help.", keywords: c.keywords, has501c3: "Yes", budgetBand: "$50k to $250k", canCostShare: false,
+      categories: [], includeForecasted: true, minDaysLeft: 14, today: new Date(2026, 10, 13),
+    };
+    const records = c.records.map((r): FederalRec => ({
+      id: r.id, number: "X-1", title: r.title, agency_code: "ED", agency: "Department of Education", status: "posted",
+      close_date: "2027-03-01", award_ceiling: 100000, award_floor: null, cost_sharing: false, applicant_types: ["12"],
+      categories: ["ED"], category_labels: ["Education"], description: r.description, eligibility_text: "",
+      url: "https://example.org/" + r.id,
+    }));
+    return scoreFederal(records, profile, new Map(records.map((r) => [r.id, c.sim])), new Date(2026, 10, 13));
+  };
+
+  it.each([["federal"], ["federal_group"]] as const)("scores each record in %s the way Python does", (name) => {
+    const scored = scoreCase(fixture[name]);
+    for (const want of fixture[name].expected) {
       const got = scored.find((s) => s.rec.id === want.id)!;
       expect({ score: got.score, reasons: got.reasons }, want.id).toEqual({ score: want.score, reasons: want.reasons });
     }
   });
 
   it("gives a related word half the credit of an exact one, and an exact hit still ranks first", () => {
+    const scored = scoreCase(fixture.federal);
     const by = (id: string) => scored.find((s) => s.rec.id === id)!.score;
     expect(by("related") * 2).toBe(by("exact"));
     expect(scored.map((s) => s.rec.id)).toEqual(["exact", "related", "none"]);
+  });
+
+  it("gives three key words of one group a single related credit, no more than half of one exact hit", () => {
+    const scored = scoreCase(fixture.federal_group);
+    const by = (id: string) => scored.find((s) => s.rec.id === id)!.score;
+    expect(by("related")).toBeGreaterThan(0);
+    expect(by("related")).toBeLessThanOrEqual(by("a") / 2);
   });
 
   it("leaves exact matching alone", () => {

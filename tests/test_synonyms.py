@@ -54,8 +54,7 @@ def test_the_lookup_is_symmetric():
                     assert b.lower() in synonyms.synonyms_of(a), (a, b)
 
 
-def test_a_related_word_scores_half_of_an_exact_one():
-    case = FIXTURE["federal"]
+def _scored(case):
     records = [{
         "id": r["id"], "number": "X-1", "title": r["title"], "agency_code": "ED", "agency": "Department of Education",
         "status": "posted", "open_date": "2026-10-01", "close_date": "2027-03-01", "award_ceiling": 100000.0,
@@ -64,11 +63,32 @@ def test_a_related_word_scores_half_of_an_exact_one():
         "aln": [], "description": r["description"], "eligibility_text": "", "url": "https://example.org/" + r["id"],
     } for r in case["records"]]
     p = Profile(mission="Reading help.", keywords=case["keywords"], today=date(2026, 11, 13))
-    out = score(load_frame(records), p, semantic={r["id"]: case["sim"] for r in case["records"]}).set_index("id")
+    return score(load_frame(records), p, semantic={r["id"]: case["sim"] for r in case["records"]}).set_index("id")
+
+
+@pytest.mark.parametrize("name", ["federal", "federal_group"])
+def test_scores_match_the_shared_cases(name):
+    case = FIXTURE[name]
+    out = _scored(case)
     for want in case["expected"]:
         got = out.loc[want["id"]]
         assert (int(got["score"]), list(got["reasons"])) == (want["score"], want["reasons"]), want["id"]
+
+
+def test_a_related_word_scores_half_of_an_exact_one():
+    out = _scored(FIXTURE["federal"])
     assert out.loc["related", "score"] * 2 == out.loc["exact", "score"]
+
+
+def test_three_key_words_of_one_group_get_one_related_credit():
+    # exact hits are worth a third each (three equal key words); a related group is worth half of one exact hit
+    out = _scored(FIXTURE["federal_group"])
+    assert 0 < out.loc["related", "score"] <= out.loc["a", "score"] / 2
+
+
+@pytest.mark.parametrize("case", FIXTURE["false_texts"], ids=lambda c: c["text"])
+def test_generic_words_do_not_make_a_related_hit(case):
+    assert _keyword_matches(case["keywords"], case["text"]) == ([], [])
 
 
 def test_florida_reasons_put_related_words_after_mentions_and_before_eligibility():

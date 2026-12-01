@@ -241,47 +241,63 @@ export function keywordHits(keywords: string[], text: string): string[] {
 
 // ---------- synonyms (grantmatch/synonyms.py) ----------
 
-/** A related word counts this much of an exact one, so a synonym can help a match but never swamp it. */
+/** A related group counts this much of an exact hit on its best key word, so synonyms help but never swamp a match. */
 export const SYNONYM_WEIGHT = 0.5;
 
-let synonymIndex: Map<string, string[]> | null = null;
+interface SynonymTable { index: Map<string, number>; groups: string[][] }
+let synonymTable: SynonymTable | null = null;
 
-/** Each term's stem mapped to the other terms in its groups. */
-function synonymTable(): Map<string, string[]> {
-  if (synonymIndex) return synonymIndex;
-  const out = new Map<string, string[]>();
-  for (const g of SYNONYMS.groups) {
-    const terms = g.terms.map((t) => t.trim().toLowerCase()).filter(Boolean);
-    for (const t of terms) {
-      const bucket = out.get(stemOf(t)) ?? [];
-      for (const other of terms) if (stemOf(other) !== stemOf(t) && !bucket.includes(other)) bucket.push(other);
-      out.set(stemOf(t), bucket);
-    }
-  }
-  return (synonymIndex = out);
+function table(): SynonymTable {
+  if (synonymTable) return synonymTable;
+  const groups = SYNONYMS.groups.map((g) => g.terms.map((t) => t.trim().toLowerCase()).filter(Boolean));
+  const index = new Map<string, number>();
+  groups.forEach((terms, n) => { for (const t of terms) if (!index.has(stemOf(t))) index.set(stemOf(t), n); });
+  return (synonymTable = { index, groups });
 }
 
-/** The other words that mean what the key word means, or none. */
+/** The number of the group a key word belongs to, or undefined. */
+export function groupOf(keyword: string): number | undefined {
+  return table().index.get(stemOf(keyword));
+}
+
+/** The other words in the key word's group, or none. */
 export function synonymsOf(keyword: string): string[] {
-  return synonymTable().get(stemOf(keyword)) ?? [];
+  const n = groupOf(keyword);
+  return n === undefined ? [] : table().groups[n].filter((t) => stemOf(t) !== stemOf(keyword));
 }
 
-/** The key words the text has (exact), and the ones it lacks but says in a synonym's words (related). A word
- *  whose group already has an exact hit among the key words is not counted again. match.py _keyword_matches. */
-export function keywordMatches(keywords: string[], text: string): { exact: string[]; related: string[] } {
+const wholeCache = new Map<string, RegExp>();
+/** A group word as a whole word with an optional plural s, so a short term never matches inside a longer word. */
+function wholePattern(term: string): RegExp {
+  let re = wholeCache.get(term);
+  if (!re) {
+    re = new RegExp("(?<![\\p{L}\\p{N}\\p{M}_])" + escapeRe(stemOf(term)) + "s?(?![\\p{L}\\p{N}\\p{M}_])", "u");
+    wholeCache.set(term, re);
+  }
+  return re;
+}
+
+/** The key words the text has (exact), and the groups of key words it lacks but speaks of in a synonym's words
+ *  (related). A group counts once, and not at all when one of its key words is already an exact hit.
+ *  match.py _keyword_matches. */
+export function keywordMatches(keywords: string[], text: string): { exact: string[]; related: string[][] } {
   const exact = keywordHits(keywords, text);
-  const exactStems = new Set(exact.map(stemOf));
+  const exactGroups = new Set(exact.map(groupOf));
   const lower = text.toLowerCase();
-  const related: string[] = [];
+  const byGroup = new Map<number, string[]>();
   for (const kw of keywords) {
     const k = kw.trim();
     if (!k || exact.includes(k)) continue;
-    const syn = synonymsOf(k);
-    if (!syn.length || syn.some((s) => exactStems.has(stemOf(s)))) continue;
-    if (syn.some((s) => stemPattern(s)?.test(lower))) related.push(k);
+    const g = groupOf(k);
+    if (g === undefined || exactGroups.has(g)) continue;
+    byGroup.set(g, [...(byGroup.get(g) ?? []), k]);
   }
+  const related = [...byGroup].filter(([g]) => table().groups[g].some((t) => wholePattern(t).test(lower))).map(([, kws]) => kws);
   return { exact, related };
 }
+
+/** The key words of the related groups, in order, for the reason line. */
+export const relatedNames = (related: string[][]): string[] => related.flat();
 
 function missing(n: unknown): boolean {
   return n === null || n === undefined || (typeof n === "number" && Number.isNaN(n));
@@ -315,9 +331,10 @@ function keywordWeights(keywords: string[], texts: string[], minor: string[] = [
   return [weights, best3];
 }
 
-function coverageOf(matched: string[], related: string[], weights: Map<string, number>, best3: number): number {
+function coverageOf(matched: string[], related: string[][], weights: Map<string, number>, best3: number): number {
   const w = (m: string) => weights.get(m) ?? 0.15;
-  return Math.min(1.0, (matched.reduce((s, m) => s + w(m), 0) + SYNONYM_WEIGHT * related.reduce((s, m) => s + w(m), 0)) / best3);
+  const got = matched.reduce((t, m) => t + w(m), 0) + SYNONYM_WEIGHT * related.reduce((t, g) => t + Math.max(...g.map(w)), 0);
+  return Math.min(1.0, got / best3);
 }
 
 function tierOf(shown: number): Tier {
@@ -401,7 +418,7 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
     const reasons: string[] = [];
     const cautions: string[] = [];
     if (matched.length) reasons.push("Mentions " + matched.slice(0, 5).join(", "));
-    if (related.length) reasons.push("Uses related words for " + related.slice(0, 3).join(", "));
+    if (related.length) reasons.push("Uses related words for " + relatedNames(related).slice(0, 3).join(", "));
     const cats = r.categories.map((c) => CATEGORY_NAMES[c] ?? c);
     if (p.categories.length && r.categories.some((c) => p.categories.includes(c))) {
       reasons.push("In your categories: " + cats.join(", "));
@@ -556,7 +573,7 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     const { exact: matched, related } = keywordMatches(p.keywords, purposeText[i]);
     let points = 60 * fit(r.ein) + 15 * coverageOf(matched, related, weights, best3);
     if (matched.length) reasons.push("Past grants mention " + matched.slice(0, 5).join(", "));
-    if (related.length) reasons.push("Past grants use related words for " + related.slice(0, 3).join(", "));
+    if (related.length) reasons.push("Past grants use related words for " + relatedNames(related).slice(0, 3).join(", "));
 
     const n = r.grant_count || 0;
     const inState = r.recipient_states?.[state] ?? 0;
@@ -744,7 +761,7 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
     let points = 75 * fit(r.id) + 25 * coverageOf(matched, related, weights, best3);
     const reasons = [ELIGIBILITY_UNSTATED.test(r.applicant_types ?? "") ? UNSTATED_REASON : "Open to nonprofits"];
     const cautions: string[] = [];
-    if (related.length) reasons.unshift("Uses related words for " + related.slice(0, 3).join(", "));
+    if (related.length) reasons.unshift("Uses related words for " + relatedNames(related).slice(0, 3).join(", "));
     if (matched.length) reasons.unshift("Mentions " + matched.slice(0, 5).join(", "));
     if (COMPETITIVE.test(r.award + " " + r.application)) reasons.push("Awarded through a competitive application");
     if (SCHOLARSHIP.test(r.title) || STUDENT_GRANT.test(r.title)) {

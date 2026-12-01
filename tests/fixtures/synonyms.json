@@ -1,31 +1,375 @@
 {
-  "matches": [
-    {"name": "a related word earns a related hit", "keywords": ["dyslexia"], "text": "Programs for reading and tutoring.", "exact": [], "related": ["dyslexia"]},
-    {"name": "an exact hit is exact, not related", "keywords": ["dyslexia"], "text": "Dyslexia screening for children.", "exact": ["dyslexia"], "related": []},
-    {"name": "a group already matched exactly is not counted twice", "keywords": ["dyslexia", "literacy"], "text": "Free literacy tutoring.", "exact": ["literacy"], "related": []},
-    {"name": "two key words in different groups", "keywords": ["seniors", "food pantry"], "text": "Services for older adults facing hunger.", "exact": [], "related": ["seniors", "food pantry"]},
-    {"name": "typed case and spaces do not matter", "keywords": ["  Mental Health "], "text": "Behavioral health clinic.", "exact": [], "related": ["Mental Health"]},
-    {"name": "a plural key word finds its group", "keywords": ["libraries"], "text": "Support for public library programs.", "exact": [], "related": ["libraries"]},
-    {"name": "hyphen and space spellings are related", "keywords": ["after school"], "text": "An after-school program.", "exact": [], "related": ["after school"]},
-    {"name": "a phrase from the group", "keywords": ["after-school"], "text": "Funding for out-of-school time providers.", "exact": [], "related": ["after-school"]},
-    {"name": "autism and developmental disabilities", "keywords": ["autism"], "text": "Adults with developmental disabilities.", "exact": [], "related": ["autism"]},
-    {"name": "a word with no group gets nothing", "keywords": ["robotics"], "text": "Reading and literacy.", "exact": [], "related": []},
-    {"name": "a synonym must start a word", "keywords": ["dyslexia"], "text": "Spreading awareness.", "exact": [], "related": []},
-    {"name": "nothing in the text", "keywords": ["seniors"], "text": "Rural broadband expansion.", "exact": [], "related": []},
-    {"name": "a blank key word is skipped", "keywords": ["", " "], "text": "Reading.", "exact": [], "related": []}
-  ],
-  "federal": {
-    "keywords": ["dyslexia"],
-    "sim": 0.4,
-    "records": [
-      {"id": "exact", "title": "Dyslexia screening grants", "description": "Screening for children."},
-      {"id": "related", "title": "Reading support grants", "description": "Tutoring for children."},
-      {"id": "none", "title": "Rural broadband grants", "description": "Fiber internet for rural counties."}
-    ],
-    "expected": [
-      {"id": "exact", "score": 30, "reasons": ["Mentions dyslexia", "Open to 501(c)(3) nonprofits"]},
-      {"id": "related", "score": 15, "reasons": ["Uses related words for dyslexia", "Open to 501(c)(3) nonprofits"]},
-      {"id": "none", "score": 0, "reasons": ["Open to 501(c)(3) nonprofits"]}
+ "matches": [
+  {
+   "name": "a related word earns a related hit",
+   "keywords": [
+    "dyslexia"
+   ],
+   "text": "Programs for reading and tutoring.",
+   "exact": [],
+   "related": [
+    [
+     "dyslexia"
     ]
+   ]
+  },
+  {
+   "name": "an exact hit is exact, not related",
+   "keywords": [
+    "dyslexia"
+   ],
+   "text": "Dyslexia screening for children.",
+   "exact": [
+    "dyslexia"
+   ],
+   "related": []
+  },
+  {
+   "name": "a group already matched exactly is not counted twice",
+   "keywords": [
+    "dyslexia",
+    "literacy"
+   ],
+   "text": "Free literacy tutoring.",
+   "exact": [
+    "literacy"
+   ],
+   "related": []
+  },
+  {
+   "name": "two key words in different groups",
+   "keywords": [
+    "seniors",
+    "food pantry"
+   ],
+   "text": "Services for older adults facing hunger.",
+   "exact": [],
+   "related": [
+    [
+     "seniors"
+    ],
+    [
+     "food pantry"
+    ]
+   ]
+  },
+  {
+   "name": "typed case and spaces do not matter",
+   "keywords": [
+    "  Mental Health "
+   ],
+   "text": "Behavioral health clinic.",
+   "exact": [],
+   "related": [
+    [
+     "Mental Health"
+    ]
+   ]
+  },
+  {
+   "name": "a plural key word finds its group",
+   "keywords": [
+    "libraries"
+   ],
+   "text": "Support for public library programs.",
+   "exact": [],
+   "related": [
+    [
+     "libraries"
+    ]
+   ]
+  },
+  {
+   "name": "hyphen and space spellings are related",
+   "keywords": [
+    "after school"
+   ],
+   "text": "An after-school program.",
+   "exact": [],
+   "related": [
+    [
+     "after school"
+    ]
+   ]
+  },
+  {
+   "name": "a phrase from the group",
+   "keywords": [
+    "after-school"
+   ],
+   "text": "Funding for out-of-school time providers.",
+   "exact": [],
+   "related": [
+    [
+     "after-school"
+    ]
+   ]
+  },
+  {
+   "name": "autism and developmental disabilities",
+   "keywords": [
+    "autism"
+   ],
+   "text": "Adults with developmental disabilities.",
+   "exact": [],
+   "related": [
+    [
+     "autism"
+    ]
+   ]
+  },
+  {
+   "name": "a word with no group gets nothing",
+   "keywords": [
+    "robotics"
+   ],
+   "text": "Reading and literacy.",
+   "exact": [],
+   "related": []
+  },
+  {
+   "name": "a synonym must start a word",
+   "keywords": [
+    "dyslexia"
+   ],
+   "text": "Spreading awareness.",
+   "exact": [],
+   "related": []
+  },
+  {
+   "name": "nothing in the text",
+   "keywords": [
+    "seniors"
+   ],
+   "text": "Rural broadband expansion.",
+   "exact": [],
+   "related": []
+  },
+  {
+   "name": "a blank key word is skipped",
+   "keywords": [
+    "",
+    " "
+   ],
+   "text": "Reading.",
+   "exact": [],
+   "related": []
+  },
+  {
+   "name": "three key words of one group get one related credit",
+   "keywords": [
+    "hunger",
+    "food bank",
+    "food insecurity"
+   ],
+   "text": "Emergency food assistance for families.",
+   "exact": [],
+   "related": [
+    [
+     "hunger",
+     "food bank",
+     "food insecurity"
+    ]
+   ]
+  },
+  {
+   "name": "an exact hit on one key word of a group closes the group",
+   "keywords": [
+    "hunger",
+    "food bank"
+   ],
+   "text": "Hunger relief and food assistance.",
+   "exact": [
+    "hunger"
+   ],
+   "related": []
+  },
+  {
+   "name": "a plural group word still counts as a whole word",
+   "keywords": [
+    "seniors"
+   ],
+   "text": "Programs for older adults.",
+   "exact": [],
+   "related": [
+    [
+     "seniors"
+    ]
+   ]
   }
+ ],
+ "federal": {
+  "keywords": [
+   "dyslexia"
+  ],
+  "sim": 0.4,
+  "records": [
+   {
+    "id": "exact",
+    "title": "Dyslexia screening grants",
+    "description": "Screening for children."
+   },
+   {
+    "id": "related",
+    "title": "Reading support grants",
+    "description": "Tutoring for children."
+   },
+   {
+    "id": "none",
+    "title": "Rural broadband grants",
+    "description": "Fiber internet for rural counties."
+   }
+  ],
+  "expected": [
+   {
+    "id": "exact",
+    "score": 30,
+    "reasons": [
+     "Mentions dyslexia",
+     "Open to 501(c)(3) nonprofits"
+    ]
+   },
+   {
+    "id": "related",
+    "score": 15,
+    "reasons": [
+     "Uses related words for dyslexia",
+     "Open to 501(c)(3) nonprofits"
+    ]
+   },
+   {
+    "id": "none",
+    "score": 0,
+    "reasons": [
+     "Open to 501(c)(3) nonprofits"
+    ]
+   }
+  ]
+ },
+ "false_texts": [
+  {
+   "keywords": [
+    "HIV"
+   ],
+   "text": "hearing aids and teaching aids"
+  },
+  {
+   "keywords": [
+    "parks and recreation"
+   ],
+   "text": "trailer and trailblazer"
+  },
+  {
+   "keywords": [
+    "transportation assistance"
+   ],
+   "text": "mobility scooter research"
+  },
+  {
+   "keywords": [
+    "language access"
+   ],
+   "text": "interpretation of results"
+  },
+  {
+   "keywords": [
+    "capacity building"
+   ],
+   "text": "technical assistance center"
+  },
+  {
+   "keywords": [
+    "science education"
+   ],
+   "text": "stem cells and stem cell research"
+  },
+  {
+   "keywords": [
+    "performing arts"
+   ],
+   "text": "drama in the news"
+  },
+  {
+   "keywords": [
+    "after-school"
+   ],
+   "text": "youth developmental screening"
+  }
+ ],
+ "federal_group": {
+  "keywords": [
+   "hunger",
+   "food bank",
+   "food insecurity"
+  ],
+  "sim": 0.4,
+  "records": [
+   {
+    "id": "a",
+    "title": "Hunger relief grants",
+    "description": "Meals."
+   },
+   {
+    "id": "b",
+    "title": "Food bank support grants",
+    "description": "Warehouses."
+   },
+   {
+    "id": "c",
+    "title": "Food insecurity grants",
+    "description": "Families."
+   },
+   {
+    "id": "related",
+    "title": "Emergency food assistance grants",
+    "description": "Families in crisis."
+   },
+   {
+    "id": "none",
+    "title": "Rural broadband grants",
+    "description": "Fiber internet for rural counties."
+   }
+  ],
+  "expected": [
+   {
+    "id": "a",
+    "score": 10,
+    "reasons": [
+     "Mentions hunger",
+     "Open to 501(c)(3) nonprofits"
+    ]
+   },
+   {
+    "id": "b",
+    "score": 10,
+    "reasons": [
+     "Mentions food bank",
+     "Open to 501(c)(3) nonprofits"
+    ]
+   },
+   {
+    "id": "c",
+    "score": 10,
+    "reasons": [
+     "Mentions food insecurity",
+     "Open to 501(c)(3) nonprofits"
+    ]
+   },
+   {
+    "id": "related",
+    "score": 5,
+    "reasons": [
+     "Uses related words for hunger, food bank, food insecurity",
+     "Open to 501(c)(3) nonprofits"
+    ]
+   },
+   {
+    "id": "none",
+    "score": 0,
+    "reasons": [
+     "Open to 501(c)(3) nonprofits"
+    ]
+   }
+  ]
+ }
 }
