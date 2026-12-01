@@ -21,13 +21,13 @@ Grant Matcher ranks federal grants (Grants.gov), private and community foundatio
 
 ## Positioning
 
-It reads the funders' own records (tax returns, the federal and state catalogs) rather than a curated database, ranks by meaning and rare key words rather than keyword search alone, and checks the things that sink small applicants: 501(c)(3) status, cost sharing, award size against budget, research-only programs, programs aimed at tribes or state agencies, and deadlines. Every score comes with its reasons and cautions. It is free, and the mission never leaves the visitor's device.
+It reads the funders' own records (tax returns, the federal and state catalogs) rather than a curated database, ranks by meaning and rare key words rather than keyword search alone, and checks the things that sink small applicants: 501(c)(3) status, cost sharing, award size against budget, research-only programs, programs aimed at tribes or state agencies, and deadlines. Every score comes with its reasons and cautions. It is freemium: searching and a first look at the matches are free, and Pro and Consultant plans pay for the full lists, downloads, email and client work. The matching model reads the mission in the visitor's browser; the profile is sent to the search server to rank, and is stored only when an account chooses to save it. Posted calls are never paid placement, and a source that bars commercial use is never part of a paid plan.
 
 ## Operating Context
 
 - The visitor describes their work (mission, key words, funding areas, state, cities, 501(c)(3) status, budget, matching funds), then reads results grouped by source.
 - Results are ranked Strong (60 and up), Possible (35 to 59) and Long shot. Each result shows a score out of 100, reasons it fits, cautions, facts, and details such as how to apply and past grants.
-- Exports: CSV of matches and a calendar file (.ics) of federal deadlines. A profile can be downloaded as JSON and loaded later; nothing is stored on a server.
+- Exports: CSV of matches and a calendar file (.ics) of federal deadlines. A profile can be downloaded as JSON and loaded later; it is stored on the server only for an account that saves it.
 - Data refreshes: Grants.gov twice a day, Florida weekly (again since 2026-12-01), foundations monthly for every state (GitHub Actions).
 - Foundation data covers every state once the monthly refresh has run; a state with no file says so.
 
@@ -57,7 +57,7 @@ It reads the funders' own records (tax returns, the federal and state catalogs) 
 2. Every score explains itself, cautions included; the ranking is a starting point for judgment.
 3. Nothing changes until the person asks; edits stay a draft until they update.
 4. Fast to use and fast to trust, on a phone as well as a laptop.
-5. Free and private: no account, no server-side storage, the mission stays on the device.
+5. Useful before paying, private by default: searching needs no account, a profile is stored only when someone chooses to save it, and no file or card names a person or gives their contact details.
 
 ## Accessibility & Inclusion
 

@@ -158,7 +158,7 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
         if NO_UNSOLICITED.search(restrictions):
             points -= 30
             cautions.append("Says it does not accept unsolicited requests")
-        if apply and (apply.get("materials") or apply.get("contact")):
+        if apply and (apply.get("materials") or apply.get("contact") or apply.get("listed")):
             reasons.append("Publishes how to apply")
         apply_text = " ".join(v for v in (apply or {}).values() if isinstance(v, str))
         if p.has_501c3 in ASKS_501C3_PENALTY and ASKS_501C3.search(apply_text):

@@ -6,8 +6,8 @@ grant notices in the Texas Register's "In Addition" section.
    summary. Only the first table is read. Terms (read 2026-11-30, docs/policy-scan.md): the HHSC policy page grants
    permission to copy and distribute its information "for noncommercial and nonprofit use" on conditions (unaltered,
    not implying endorsement, with a statement that neither it nor the user is endorsed by the State of Texas, and
-   naming HHSC as the source with its web address and the date copied) and says HHSC may not charge a fee. Grant
-   Matcher is free, so the source is flagged noncommercial_only and every record carries those words in its note.
+   naming HHSC as the source with its web address and the date copied) and says HHSC may not charge a fee. The
+   source is flagged noncommercial_only, so its listings ship only as facts-only stubs with those words (noncommercial.py).
 2. The Texas Register is published weekly by the Secretary of State; its "In Addition" section holds notices from state
    agencies and local bodies. Each issue's In Addition page is read (the newest few, from the archive page) and a notice
    is kept only when it is a grant: a notice of funding availability, a request for applications, or a request for
@@ -43,7 +43,7 @@ AGENCIES = {"HHSC": "Texas Health and Human Services Commission", "DFPS": "Texas
             "DSHS": "Texas Department of State Health Services", "TDI": "Texas Department of Insurance"}
 HHS_NOTE = ("From the Texas Health and Human Services Commission's Request for Applications page ({page}), copied {read}. "
             "Neither this listing nor Grant Matcher is endorsed by the State of Texas or any state agency. HHSC asserts its "
-            "copyright on this content and allows copying for noncommercial and nonprofit use; Grant Matcher is free.")
+            "copyright on this content and allows copying for noncommercial and nonprofit use. Facts only. See the source for full details.")
 WHO = "Not stated in the summary; read the request for applications"
 REGISTER_WHO = "Not stated in the notice; read the notice"
 GRANT_TITLE = re.compile(r"funding availability|funds availability|\bNOFA\b|\bNOFO\b|request for applications|funding opportunit|"

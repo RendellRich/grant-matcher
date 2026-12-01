@@ -1,5 +1,5 @@
-"""Ren's policy change of November 30, 2026: Grant Matcher is free, so terms that bar only commercial use no longer hold
-a host. Nothing else is relaxed. No network."""
+"""Sources whose terms or licence bar commercial use. Grant Matcher sells plans, so such a bar means hold: the sources
+released before then are registered (data/noncommercial-hosts.json) and ship only as facts-only stubs. No network."""
 import csv
 import re
 import json
@@ -154,11 +154,83 @@ def test_a_sentence_the_loose_rules_flag_that_is_not_about_reusing_content_is_no
     assert noncommercial.judge(sentence) == "neutral"
 
 
-def test_a_page_is_a_licence_only_when_every_flagged_sentence_passes_and_one_is_quoted():
-    licence = "These materials may be used or reproduced for noncommercial or personal use only."
-    assert noncommercial.licence_page([licence, "Personal Use."]) == ([licence], "")
-    bar = "You may not modify or copy the materials."
-    assert noncommercial.licence_page([licence, bar]) == ([licence], bar)
+@pytest.mark.parametrize("bar", [
+    "These materials may be used or reproduced for noncommercial or personal use only.",
+    "Any use of this Site for commercial purposes is strictly prohibited.",
+    "You may not modify or copy the materials.",
+])
+def test_a_commercial_use_bar_means_hold(bar):
+    assert noncommercial.licence_page(["Personal Use.", bar]) == ([], bar)
+    assert noncommercial.licence_page(["Personal Use."]) == ([], "")
+
+
+# ---------------- the register, the stubs and the hold rule ----------------
+
+def test_every_registered_host_says_its_commercial_answer_bar_type_status_and_dates():
+    register = noncommercial.load()
+    noncommercial.check_register(register)
+    for field in ("commercial_ok", "bar_type", "status", "reviewed", "review_by"):
+        broken = {h: dict(r) for h, r in register.items()}
+        del broken["nc.gov"][field]
+        with pytest.raises(SystemExit, match=f"nc.gov: {field}"):
+            noncommercial.check_register(broken)
+
+
+def test_the_hold_rule_names_terms_and_unknown_hosts_and_no_hold_is_applied_yet():
+    register = noncommercial.load()
+    due = noncommercial.hold_due(register)
+    assert "hhs.texas.gov" in due and "ceresgiving.org" not in due
+    assert noncommercial.hold_due({"x.org": {"commercial_ok": "unknown", "bar_type": "licence", "status": "stub"}}) == ["x.org"]
+    assert not [h for h in due if h in cycles.HELD_HOSTS or h in cycles.BLOCKED_HOSTS]  # Ren's Decision 3 is pending
+
+
+RECORD = {"id": "x-1", "title": "A grant", "agency": "An agency", "objectives": "COPIED WORDS", "url": "https://example.org/g",
+          "closes": "2027-01-15", "checked": "2026-11-30", "source_note": "COPIED NOTE", "contact": "COPIED CONTACT"}
+
+
+def test_a_flagged_record_or_one_on_a_registered_host_ships_only_as_a_facts_only_stub():
+    flagged = {**RECORD, "id": "x-2", "noncommercial_only": True, "url": "https://www.cfmco.org/grant"}
+    on_host = {**RECORD, "id": "x-3", "url": "https://resources.hhs.texas.gov/rfa/1"}
+    by_source = {**RECORD, "id": "x-4", "noncommercial_only": True, "url": "https://agency.example.net/p"}  # NC's listing
+    keep, stubs = noncommercial.split([RECORD, flagged, on_host, by_source], "NC")
+    assert keep == [RECORD] and [s["id"] for s in stubs] == ["x-2", "x-3", "x-4"]
+    assert [s["bar_type"] for s in stubs] == ["licence", "terms", "terms"] and all(s["nc"] for s in stubs)
+    assert "COPIED" not in json.dumps(stubs)
+    assert stubs[0]["note"] == "Facts only. See the source for full details." and stubs[0]["closes"] == "2027-01-15"
+    assert "copied 2026-11-30" in stubs[1]["credit"] and "endorsed" in stubs[1]["credit"]
+
+
+def test_a_non_commercial_listing_with_no_register_row_stops_the_build():
+    with pytest.raises(SystemExit, match="no row"):
+        noncommercial.split([{**RECORD, "noncommercial_only": True}], "FL")
+
+
+def test_no_file_says_grant_matcher_is_free():
+    import gzip
+
+    claim = b"grant matcher is " + b"free"
+    root = local.LOCAL.parent
+    paths = [p for d in ("grantmatch", "data", "web/src", "docs", "supabase/functions") for p in (root / d).rglob("*")
+             if p.suffix in (".py", ".ts", ".tsx", ".md", ".json", ".gz") and "node_modules" not in p.parts]
+    paths += [root / "README.md", root / "PRODUCT.md", root / "web" / "index.html"]
+    found = []
+    for p in paths:
+        raw = p.read_bytes()
+        if (gzip.decompress(raw) if p.suffix == ".gz" else raw).lower().find(claim) >= 0:
+            found.append(str(p.relative_to(root)))
+    assert not found
+
+
+def test_every_hand_kept_record_flagged_noncommercial_has_a_registered_source():
+    register = noncommercial.load()
+    count = 0
+    for st in local.states():
+        records = local.load(state=st)
+        flagged = [r for r in records if r.get("noncommercial_only")]
+        _, stubs = noncommercial.split(records, st, register)
+        assert {r["id"] for r in flagged} <= {s["id"] for s in stubs}
+        count += len(flagged)
+    assert count == 10
 
 
 def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():

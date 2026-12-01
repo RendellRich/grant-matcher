@@ -7,7 +7,9 @@ import { STAGE_LABEL, type Item } from "./shortlist";
 type Cell = string | number | boolean | null | undefined;
 
 function csvCell(v: Cell): string {
-  const s = v === null || v === undefined ? "" : String(v);
+  let s = v === null || v === undefined ? "" : String(v);
+  // A spreadsheet runs a cell that starts like a formula, so a leading quote keeps it text. Numbers stay numbers.
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

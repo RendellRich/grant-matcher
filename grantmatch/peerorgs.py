@@ -23,6 +23,12 @@ def norm(name) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(name or "").lower()).strip()
 
 
+def org_key(name) -> str:
+    """A name as it is compared with the IRS master file: "&" as "and", no leading "the", no company ending."""
+    n = re.sub(r"^the ", "", norm(str(name or "").replace("&", " and ")))
+    return re.sub(r"(?: (?:inc|incorporated|corp|corporation|co|ltd|llc))+$", "", n)
+
+
 def recipient(grant: dict) -> str:
     return norm(grant.get("to") or grant.get("_to"))
 

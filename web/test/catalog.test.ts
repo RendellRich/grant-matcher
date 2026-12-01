@@ -175,6 +175,12 @@ describe("the line above a state's open calls", () => {
     }
   });
 
+  it("says a list is shown as facts only instead of counting zero calls", () => {
+    const t = callsTally("WA", "Washington", [{ nonprofit_eligible: true, level: "County" }], { source: "FundHubWA" }, "Nov 28", 12);
+    expect(t).toContain("The Washington state listings are below, as facts only.");
+    expect(t).not.toContain("0 of 0");
+  });
+
   it("doesn't call the District a state or say its list names nonprofits", () => {
     const t = callsTally("DC", "District of Columbia", calls(0, 10), { source: "District Grants Clearinghouse (DC.gov, CC BY 3.0)", who_listed: false }, "Nov 25");
     expect(t).toBe("10 of 10 open District of Columbia grant calls are shown, from the District Grants Clearinghouse (DC.gov, CC BY 3.0), updated Nov 25. The list doesn't say who may apply, so read each notice.");
@@ -222,7 +228,7 @@ describe("a state with county and city programs but no state catalog", () => {
   it("names the tab local and leaves the state-call wording out", () => {
     const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
     expect(app).toContain("fl: localOnly ? [`${state} local programs`, `${state} local programs`, `${state} local program`]");
-    expect(app).toContain("vLocalOnly ? localTally(vName, all.length, Boolean(info?.local)) : callsTally(vst, vName, all, info, updated)");
+    expect(app).toContain("vLocalOnly ? localTally(vName, all.length, Boolean(info?.local)) : callsTally(vst, vName, all, info, updated, meta?.nc?.[vst])");
   });
 });
 

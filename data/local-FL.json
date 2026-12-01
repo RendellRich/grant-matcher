@@ -14,7 +14,7 @@
       "award": "Award amounts are not stated. Funded programs run October 1 to September 30.",
       "opens": "2026-12-07",
       "closes": "2027-01-29",
-      "contact": "Manatee County Children's Services staff, listed on the county's page",
+      "contact": "Manatee County, Human Services Division, Children's Section: https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-children's-services-investment",
       "subjects": "Children; Youth; Families; Child welfare; Prevention; Early childhood",
       "url": "https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-children's-services-investment",
       "checked": "2026-11-18"
@@ -32,7 +32,7 @@
       "award": "Award amounts are not stated. County staff score applications with input from the Health and Human Services Investment Review Committee, and the Board of County Commissioners decides. Funding starts October 1, 2027.",
       "opens": "2026-12-04",
       "closes": "2027-01-15",
-      "contact": "Manatee County Community and Veterans Services staff, listed on the county's page",
+      "contact": "Manatee County, Community and Veterans Services Department: https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-human-services-funding",
       "subjects": "Health; Mental health; Disabilities; Food security; Housing; Homelessness; Employment; Aging; Reentry",
       "url": "https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-human-services-funding",
       "checked": "2026-11-18"
@@ -50,7 +50,7 @@
       "award": "Up to $25,000 in general program support.",
       "opens": "2027-01-11",
       "closes": "2027-01-29",
-      "contact": "Arts@HCFL.gov",
+      "contact": "Arts Council of Hillsborough County (Hillsborough County): https://www.hillsborougharts.org/organizational-grants",
       "subjects": "Arts; Culture; History; Music; Theatre; Dance; Visual arts; Literature",
       "url": "https://www.hillsborougharts.org/organizational-grants",
       "checked": "2026-11-19"
@@ -68,7 +68,7 @@
       "award": "Up to $5,000 for nonprofit organizations.",
       "opens": "2027-03-29",
       "closes": "2027-04-16",
-      "contact": "Arts@HCFL.gov",
+      "contact": "Arts Council of Hillsborough County (Hillsborough County): https://www.hillsborougharts.org/organizational-grants",
       "subjects": "Arts; Culture; Underserved communities; Capacity building",
       "url": "https://www.hillsborougharts.org/organizational-grants",
       "checked": "2026-11-19"
@@ -86,7 +86,7 @@
       "award": "Up to $100,000.",
       "opens": "2027-04-05",
       "closes": "2027-04-30",
-      "contact": "Arts@HCFL.gov",
+      "contact": "Arts Council of Hillsborough County (Hillsborough County): https://www.hillsborougharts.org/organizational-grants",
       "subjects": "Arts; Culture; Events; Festivals; Tourism",
       "url": "https://www.hillsborougharts.org/organizational-grants",
       "checked": "2026-11-19"
@@ -126,7 +126,7 @@
       "subjects": "Public safety; Crime prevention; Mentoring; Substance use; Domestic violence; Mental health",
       "url": "https://www.tampa.gov/TPDcares",
       "checked": "2026-11-20",
-      "contact": "Jamel Michini, TPD-CARES@tampagov.net, (813) 276-6998"
+      "contact": "City of Tampa, Tampa Police Department: https://www.tampa.gov/TPDcares"
     },
     {
       "slug": "pinellas-arts-tourism",
@@ -268,7 +268,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. The program year 2026 window was March 2 to 31, 2026; expect the next window in March 2027.",
-      "contact": "Julia Vieira, Community Development Project Manager",
+      "contact": "Manatee County, Community and Veterans Services Department: https://mymanatee.org/departments/neighborhood_services/community_development/cdbg/application",
       "subjects": "Housing; Homelessness; Community development; Low income; Public services",
       "url": "https://mymanatee.org/departments/neighborhood_services/community_development/cdbg/application",
       "checked": "2026-11-19"
@@ -305,7 +305,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. The 2026-2027 deadline was September 15, 2026.",
-      "contact": "cityclerk@lakelandgov.net, 863-834-6210",
+      "contact": "City of Lakeland, Mayor's Council on the Arts: https://www.lakelandgov.net/departments/city-clerk/municipal-boards-committees/lakeland-mayors-council-on-the-arts/",
       "subjects": "Arts; Culture",
       "url": "https://www.lakelandgov.net/departments/city-clerk/municipal-boards-committees/lakeland-mayors-council-on-the-arts/",
       "checked": "2026-11-19"
@@ -342,7 +342,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. See the page or contact the Housing Division for the next cycle.",
-      "contact": "Housing@largo.com, 727-586-7489",
+      "contact": "City of Largo, Housing Division: https://www.largo.com/services/residents/housing_assistance/subrecipient_applications.php",
       "subjects": "Homelessness; Special needs; Eviction prevention; Housing; Low income; Public services",
       "url": "https://www.largo.com/services/residents/housing_assistance/subrecipient_applications.php",
       "checked": "2026-11-20"
@@ -361,7 +361,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly, in spring. The 2026 round opened March 16, 2026 and has concluded; expect the next one around March 2027.",
-      "contact": "funding-crp@ocfl.net, (407) 836-7610",
+      "contact": "Orange County Citizens' Commission for Children: https://www.ocfl.net/CommunityFamilyServices/CitizensReviewPanelFundDistributionProcess.aspx",
       "subjects": "Children; Youth; Families; Human services; Public safety",
       "url": "https://www.ocfl.net/CommunityFamilyServices/CitizensReviewPanelFundDistributionProcess.aspx",
       "checked": "2026-11-20"
@@ -380,7 +380,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly, in late spring. In 2026 the notice of intent was due May 25 and proposals June 24; the round has closed.",
-      "contact": "funding-crp@ocfl.net, (407) 836-7610",
+      "contact": "Orange County Citizens' Commission for Children: https://ocfl.net/familieshealthsocialsvcs/CitizensCommissionforChildren/grantfunding.aspx",
       "subjects": "Youth; Violence prevention; Public safety; Mentoring",
       "url": "https://ocfl.net/familieshealthsocialsvcs/CitizensCommissionforChildren/grantfunding.aspx",
       "checked": "2026-11-20"
@@ -399,7 +399,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. The 2026 window was March 20 to April 24, 2026 at 5 p.m.; expect the next one in spring 2027.",
-      "contact": "HousingandSupportiveServices@HernandoCounty.us, (352) 540-4338",
+      "contact": "Hernando County Housing and Supportive Services: https://www.hernandocounty.us/media/ppxmpni5/cdbg-home-open-applications-public-notice.pdf",
       "subjects": "Human services; Mental health; Child care; Employment; Tutoring; Low income",
       "url": "https://www.hernandocounty.us/media/ppxmpni5/cdbg-home-open-applications-public-notice.pdf",
       "checked": "2026-11-20"
@@ -418,7 +418,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "The 2026 request was released March 20, 2026 and was due April 20, 2026 at 5 p.m. Watch for the next round in spring 2027.",
-      "contact": "HousingandSupportiveServices@hernandocounty.us",
+      "contact": "Hernando County Health and Human Services: https://www.hernandocounty.us/media/o2kdygmm/opioid-settlement-program-2026-request-for-applications.docx",
       "subjects": "Substance use; Opioids; Prevention; Treatment; Recovery",
       "url": "https://www.hernandocounty.us/media/o2kdygmm/opioid-settlement-program-2026-request-for-applications.docx",
       "checked": "2026-11-20"
@@ -437,7 +437,7 @@
       "opens": null,
       "closes": "2026-12-06",
       "deadlines": "Applications for 2027 grants are due December 6, 2026. Grants are chosen January 14, 2027 and projects run January to December 2027.",
-      "contact": "grants@hernandoarts.org, 352-587-8062",
+      "contact": "Hernando County Fine Arts Council: https://www.hernandoarts.org/cag",
       "subjects": "Arts; Culture; Events; Arts education",
       "url": "https://www.hernandoarts.org/cag",
       "checked": "2026-11-20"
@@ -456,7 +456,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "The 2026 request was released March 2, 2026, with pre-applications due March 13 and applications due May 11, 2026 at 5 p.m. Watch the funding page for the next round.",
-      "contact": "Tara Martinson, tmartinson@leegov.com",
+      "contact": "Lee County Human and Veteran Services: https://www.leefl.gov/341/Funding-Opportunities",
       "subjects": "Substance use; Opioids; Behavioral health; Prevention; Treatment; Recovery",
       "url": "https://www.leefl.gov/DocumentCenter/View/1116/RFA-051126-OAP---Request-for-Applications-for-Projects-Aligned-with-the-Lee-County-Opioid-Abatement-Plan-PDF",
       "web": "https://www.leefl.gov/341/Funding-Opportunities",
@@ -476,7 +476,7 @@
       "opens": "2026-11-30",
       "closes": "2027-01-08",
       "deadlines": "The cycle opens November 30, 2026 and applications are due January 8, 2027. Final notification June 11, 2027.",
-      "contact": "Community Foundation Tampa Bay grants staff, through the page",
+      "contact": "Community Foundation Tampa Bay: https://www.cftampabay.org/nonprofits",
       "subjects": "Economic opportunity; Environment; Health; Mental health; Education; Youth; Community",
       "url": "https://www.cftampabay.org/annual-competitive-grants",
       "web": "https://www.cftampabay.org/nonprofits",
@@ -496,7 +496,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Two cycles a year, each starting with a required letter of interest. The fall 2026 cycle took letters until June 3, 2026 and final applications until August 5, 2026; the spring 2026 finals were due April 15, 2026. Watch the page for the next letter-of-interest date.",
-      "contact": "grants@flahum.org, 813-324-5329",
+      "contact": "Florida Humanities (the state's humanities council): https://floridahumanities.org/funding-opportunities/",
       "subjects": "Humanities; History; Culture; Literature; Civic dialogue; Public programs",
       "url": "https://floridahumanities.org/funding-opportunities/public-humanities-program-grants/",
       "web": "https://floridahumanities.org/funding-opportunities/",
@@ -516,7 +516,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "A competitive round each fall and a formula round each spring. The FY 2027 competitive applications were due October 28, 2026; the FY 2025 formula round closed March 28, 2025. Watch the page for the next formula round.",
-      "contact": "americorpsrfp@volunteerflorida.org",
+      "contact": "Volunteer Florida (the state's service commission): https://www.volunteerflorida.org/",
       "subjects": "National service; Volunteers; Education; Disaster services; Environment; Workforce",
       "url": "https://www.volunteerflorida.org/americorps-grant-opportunities/",
       "web": "https://www.volunteerflorida.org/",
@@ -536,7 +536,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Annual. The 2026-2027 applications were due September 8, 2026, with a technical assistance call on August 14, 2026. Watch Volunteer Florida for the next round.",
-      "contact": "Volunteer Florida, through its website",
+      "contact": "Volunteer Florida (the state's service commission): https://www.volunteerflorida.org/",
       "subjects": "Volunteers; Disaster recovery; Veterans; Military families; Capacity building",
       "url": "https://www.volunteerflorida.org/volunteer-florida-announces-2026-2027-volunteer-generation-fund-grant-opportunity/",
       "web": "https://www.volunteerflorida.org/",
@@ -551,7 +551,7 @@
       "objectives": "State grants to expand free health care screenings and services for the public run by nonprofits, in these categories: autism, cancer, COPD, dental, diabetes, hearing, heart disease, hypertension, kidney disease, scoliosis, stroke and vision. A program must be new for the organization, or an existing one brought to new locations, a mobile health unit, or more staff.",
       "who": "Nonprofit organizations (hospitals, universities, charities and foundations count), applying under their own federal employer ID number, to start screening or service programs they have not offered before or to expand existing ones to new places. Individuals cannot apply.",
       "requires_501c3": false,
-      "application": "Read RFA 26-005 and apply through the Department of Health's online upload system linked from the Cinotti Grant Program page. Email questions with the subject \"RFA 26-005 Questions\" to CinottiGrantProgram@flhealth.gov by December 2, 2026. A pre-application webinar was held November 17, 2026.",
+      "application": "Read RFA 26-005 and apply through the Department of Health's online upload system linked from the Cinotti Grant Program page. Email questions with the subject \"RFA 26-005 Questions\" to the address on the program page by December 2, 2026. A pre-application webinar was held November 17, 2026.",
       "award": "$250,000 to $750,000 per award from about $10,000,000, for a 12-month budget period from July 1, 2027 to June 30, 2028. Fixed-price contract paid as deliverables are completed.",
       "opens": "2026-11-03",
       "closes": "2027-01-06",
@@ -560,7 +560,7 @@
       "url": "https://www.floridahealth.gov/funding-grants/cinotti-grant-program/",
       "web": "https://www.floridahealth.gov/wp-content/uploads/2026/11/FINAL-RFA-26-005-Cinotti-Grant-Program-11-2-26.pdf",
       "checked": "2026-11-23",
-      "contact": "CinottiGrantProgram@flhealth.gov"
+      "contact": "Florida Department of Health: https://www.floridahealth.gov/wp-content/uploads/2026/11/FINAL-RFA-26-005-Cinotti-Grant-Program-11-2-26.pdf"
     },
     {
       "slug": "doh-florida-cancer-innovation-fund",
@@ -580,7 +580,7 @@
       "url": "https://www.floridahealth.gov/funding-grants/casey-desantis-cancer-research-programs/florida-cancer-connect-innovation-fund-foa/",
       "web": "https://www.floridahealth.gov/wp-content/uploads/2026/08/FY-26-27-Florida-Cancer-Innovation-Fund-FOA.pdf",
       "checked": "2026-11-24",
-      "contact": "FloridaCancerInnovationFund@flhealth.gov"
+      "contact": "Florida Department of Health, Casey DeSantis Cancer Research Program: https://www.floridahealth.gov/wp-content/uploads/2026/08/FY-26-27-Florida-Cancer-Innovation-Fund-FOA.pdf"
     },
     {
       "slug": "miami-dade-community-grants",
