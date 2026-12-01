@@ -36,7 +36,7 @@ UPLOADS = {
 # the ways a module may put a file on disk that goes up
 THROUGH = re.compile(r"\b(?:write_release|write_release_lines|republish|write_skips|webpages\.write|webpages\.keep_open|keep_published|scrub_row|"
                      r"refresh_one)\(")
-AROUND = re.compile(r"gzip\.compress\(|gzip\.open\([^)\n]*[\"']w[tb]?[\"']|\.write_bytes\(")
+AROUND = re.compile(r"gzip\.GzipFile\(|gzip\.compress\(|gzip\.open\(.*[\"']w|\.write_bytes\(")
 
 
 def uploads() -> dict[str, set[str]]:
@@ -57,6 +57,24 @@ def test_every_upload_is_one_this_test_knows():
     found = uploads()
     assert found, "no uploads found: the workflows changed shape"
     assert not set(found) - set(UPLOADS), "a new upload: scrub what writes it and add it to UPLOADS"
+
+
+def test_the_workflows_add_nothing_to_an_upload_by_another_route():
+    """What the writers don't see: files a workflow itself puts beside an upload. A new line here needs a scrub first."""
+    added = sorted(line.strip() for path in WORKFLOWS.glob("*.yml") for line in path.read_text(encoding="utf-8").splitlines()
+                   if re.search(r"(?:\bcp\b|>>?|--out)[^#]*\bupload(?:/|\.txt)|uploads\.github\.com|releases/[^ ]*/assets", line)
+                   and not line.strip().startswith("#"))
+    assert added == sorted([
+        ': > build/upload.txt',
+        'echo "build/$f.json.gz" >> build/upload.txt',
+        'echo "build/$f.npz" >> build/upload.txt',
+        '--cache cache/foundation-vectors.npz --parts parts/*.npz --out-cache upload/foundation-vectors.npz',
+        'for f in build/$dir/*.json.gz; do st=$(basename "$f" .json.gz); cp "$f" "upload/$dir-$st.json.gz"; cp "build/$dir/$st.npz" "upload/$dir-$st.npz"; done',
+        'if [ -f "build/$dir/skipped.jsonl.gz" ]; then cp "build/$dir/skipped.jsonl.gz" "upload/skipped-$dir.jsonl.gz"; fi',
+        'if [ -f "build/skipped-$f.json.gz" ]; then echo "build/skipped-$f.json.gz" >> build/upload.txt; fi',
+        'run: python -m grantmatch.coverage --foundations build/foundations --community build/community --out upload/coverage.json',
+        '| python -c "import json,sys; print(json.dumps([s.strip() for s in sys.stdin if s.strip()]))" > upload/states.json',
+    ]), added
 
 
 def source(module: str) -> str:
@@ -150,6 +168,14 @@ def test_the_page_watch_keeps_and_quotes_no_contact(tmp_path):
     assert memory["fp"] == watch.fingerprint(page)  # a change is still seen on the whole page
     watch.save_state(tmp_path / "w.json.gz", {"k": memory})
     clean_of(read(tmp_path / "w.json.gz")["k"]["text"])
+
+
+def test_the_page_watch_never_quotes_a_contact_from_the_earlier_reading():
+    before = {"fp": "old", "status": [], "text": "Our grants support reading programs across the county every year. "
+                                                 "Contact Jordan Sample at jordan@example.org or 813-555-0147 for the application."}
+    page = "Our grants support reading programs across the county every year. Applications close on January 5, 2027."
+    found, _ = watch.assess({"checked": ""}, {"s": "ok", "text": page}, before, date(2026, 12, 1), 90)
+    assert found and not planted(json.dumps(found))
 
 
 def test_the_weekly_report_scrubs_its_rows_before_the_csv_and_the_issue():

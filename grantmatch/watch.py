@@ -215,7 +215,7 @@ def assess(row: dict, reading: dict, before: dict | None, today: date, stale_day
         found.append({"t": "status", "lines": new_status[:SHOW_STATUS], "more": max(0, len(new_status) - SHOW_STATUS)})
     fp = fingerprint(raw)
     if before and before.get("fp") and before["fp"] != fp:
-        added, removed = differences(before.get("text", ""), text)
+        added, removed = differences(long_text(before.get("text", "")), text)
         if added or removed:
             found.append({"t": "changed", "added": added[:SHOW_ADDED], "removed": removed[:SHOW_REMOVED],
                           "more": max(0, len(added) - SHOW_ADDED) + max(0, len(removed) - SHOW_REMOVED)})

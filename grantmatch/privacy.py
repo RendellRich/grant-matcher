@@ -50,7 +50,7 @@ NOT_NAME = set(("us the our a an any this that them their trustees trustee board
     "concerning prior is are be should must may can will would upon regular paper written writing online internet program "
     "programs charities charity nonprofits non-profit nonprofit qualified eligible interested public local tax-exempt exempt "
     "individuals groups agencies churches schools panel member members applicant applicants guidelines page pages section").split())
-OFFICE_HELD = re.compile(r"([A-Za-z.'-]+)\s+([A-Za-z.'-]+),\s*(?:co-?)?(?:trustee|president|director|treasurer|secretary|chair\w*)\b", re.I)
+OFFICE_HELD = re.compile(r"([A-Za-z.'-]+)\s+([A-Za-z.'-]+),\s*(?:executive\s+)?(?:co-?)?(?:trustee|president|director|treasurer|secretary|chair\w*)\b", re.I)
 TITLE_WORD = re.compile(r"(?:mr|mrs|ms|miss|dr)\.?$", re.I)
 # For long texts, where contact.ts's cues would drop too much: a title before a capitalised name, or "contact First Last".
 HONORIFIC = re.compile(r"\b(?:Mr|Mrs|Ms|Miss|Dr|Rev)\.?\s+(?!Martin Luther King)[A-Z][a-z]+")  # the holiday is not a contact
@@ -88,12 +88,26 @@ def looks_like_person(contact: str) -> bool:
     return 1 <= len(words) <= 5 and all(re.fullmatch(r"[A-Za-z][A-Za-z.'-]*", w) for w in words)
 
 
+# Who to send to, when no stronger cue says it. Both words after the cue must be able to be a name.
+SEND_CUE = re.compile(r"\b(?:request(?:s)?|writing|written|sent|submit(?:ted)?|apply|application(?:s)?|proposal(?:s)?|inquir(?:y|ies)|letter(?:s)?)"
+                      r"\s+(?:sent\s+)?to\s*:?\s+(?:(?:mr|mrs|ms|dr)\.?\s+)?([a-z][a-z'-]+)\s+(?:[a-z]\.?\s+)?([a-z][a-z'-]+)", re.I)
+NOT_SENT_TO = set("his her their its be been being only make made all any support fund funds receive provide assist help meet "
+                  "serve each every other another both such following above below".split())
+
+
+def _sent_to_someone(text: str) -> bool:
+    def could_be_a_name(w: str) -> bool:
+        w = w.lower()
+        return not (w in NOT_NAME or w in NOT_SENT_TO or ORG_WORD.search(w) or BUSINESS.search(w))
+    return any(could_be_a_name(m.group(1)) and could_be_a_name(m.group(2)) for m in SEND_CUE.finditer(text))
+
+
 def names_a_person(text: str, contact: str = "") -> bool:
     """contact.ts namesAPerson: a street, a state and ZIP, a name after a cue, or the return's own contact name."""
     t = str(text or "")
     if not t:
         return False
-    if STREET.search(t) or STATE_ZIP.search(t) or SPELLED_EMAIL.search(t):
+    if STREET.search(t) or STATE_ZIP.search(t) or SPELLED_EMAIL.search(t) or _sent_to_someone(t):
         return True
     if any(m.group(1).lower().rstrip(".") not in NOT_NAME for m in STRONG_CUE.finditer(t)):
         return True
@@ -120,12 +134,23 @@ def names_a_person(text: str, contact: str = "") -> bool:
     return False
 
 
+ROLE_WORDS = re.compile(r"\b(?:co-?)?(?:trustee|president|director|treasurer|secretary|chair\w*|officer|manager|"
+                        r"administrator|executive|vice)s?\b", re.I)
+
+
 def _holds_contact(text: str, contact: str) -> bool:
-    """Both a person's name words from the return's contact field appear in the text."""
-    if ORG_WORD.search(contact) or BUSINESS.search(contact):
+    """The person's two name words from the return's contact field appear in the text. When the field also holds a role,
+    a firm or a bank, those words come off and the two left must stand side by side."""
+    mixed = bool(ORG_WORD.search(contact) or BUSINESS.search(contact) or ROLE_WORDS.search(contact))
+    bare = ROLE_WORDS.sub(" ", BUSINESS.sub(" ", ORG_WORD.sub(" ", contact))) if mixed else contact
+    words = [w for w in dict.fromkeys(re.findall(r"[a-z']{3,}", bare.lower())) if w not in NOT_NAME and w not in ("and", "mrs", "rev", "hon")]
+    if len(words) < 2:
         return False
-    words = {w for w in re.findall(r"[a-z']{3,}", contact.lower()) if w not in NOT_NAME and w not in ("and", "mrs", "rev", "hon")}
-    return len(words) >= 2 and sum(bool(re.search(rf"\b{re.escape(w)}\b", text.lower())) for w in words) >= 2
+    low = text.lower()
+    if not mixed:
+        return sum(bool(re.search(rf"\b{re.escape(w)}\b", low)) for w in words) >= 2
+    a, b = (re.escape(w) for w in words[:2])
+    return bool(re.search(rf"\b(?:{a}\W+(?:\w\W+)?{b}|{b}\W+{a})\b", low))
 
 
 @lru_cache(maxsize=200_000)

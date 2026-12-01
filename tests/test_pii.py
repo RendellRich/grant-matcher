@@ -192,6 +192,23 @@ def test_an_already_scrubbed_source_file_comes_out_the_same():
     assert once["sample_grants"][1]["p"] == 1 and once["sample_grants"][0]["to"] == "SALVATION ARMY"
 
 
+@pytest.mark.parametrize("text, contact", [
+    ("SEND A WRITTEN REQUEST TO JORDAN SAMPLE", ""), ("IN WRITING SENT TO JORDAN SAMPLE", ""), ("Apply to Jordan Sample", ""),
+    ("Submit proposals to Jordan Sample, Executive Director", ""), ("Letters go to Jordan Sample, Executive Director.", ""),
+    ("REVIEWED BY JORDAN SAMPLE", "JORDAN SAMPLE, TRUSTEE"), ("JORDAN Q SAMPLE DECIDES", "JORDAN SAMPLE FIRST NATIONAL BANK"),
+])
+def test_a_person_to_send_to_is_never_kept(text, contact):
+    assert export_web.return_text(text, contact) == ""
+
+
+@pytest.mark.parametrize("text", [
+    "SEND A WRITTEN REQUEST TO THE FOUNDATION", "Apply to qualified local organizations", "Proposals to be submitted by March",
+    "Grants are limited to applications to support youth programs",
+])
+def test_ordinary_instructions_are_kept(text):
+    assert export_web.return_text(text) == text
+
+
 def test_the_return_contacts_name_and_a_cut_off_email_never_pass():
     assert export_web.return_text("LETTERS REVIEWED BY SAMPLE AND JORDAN", "SAMPLE, JORDAN") == ""
     assert export_web.return_text("APPLY TO JSAMPLE@GMAIL") == "APPLY TO"

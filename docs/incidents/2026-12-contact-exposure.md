@@ -64,7 +64,7 @@ State lists (repository snapshot): California 158 records with a contact, Washin
 
 ## What the fix does
 
-`grantmatch/export_web.py` takes the contact name, phone, email and address out of every foundation record, blanks state contact fields, removes emails and phone numbers from listing text, drops text that names a person to reach or gives a mailing address, and keeps a recipient name only when an organization in the IRS Exempt Organizations Business Master File bears it. `tests/test_pii.py` checks the output. The rules find names by cues and shapes, so a bare name in running text with no cue can get through.
+`grantmatch/privacy.py`, used by every refresh writer and by the export, takes the contact name, phone, email and address out of every foundation record, blanks state contact fields, removes emails and phone numbers from listing text, drops text that names a person to reach or gives a mailing address, and keeps a recipient name only when an organization in the IRS Exempt Organizations Business Master File bears it. `tests/test_pii.py` checks the output. The rules find names by cues and shapes, so a bare name in running text with no cue can get through.
 
 ## Not recallable
 
