@@ -64,6 +64,15 @@ def detail(page: str) -> dict:
     return {"overview": tidy(overview)[:1500], "who": tidy(who.group(1)) if who else "", "text": text}
 
 
+def short(text: str, limit: int = 300) -> str:
+    """The overview's first sentences up to about `limit` characters: a short fact, with the Department's page linked."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    end = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[:end + 1] if end > 120 else cut[:cut.rfind(" ")].rstrip(" ,;") + " ...").strip()
+
+
 def build_records(items: list[dict], pages: dict[str, str], today: str | None = None,
                   skips: list[dict] | None = None) -> list[dict]:
     rows = []
@@ -81,8 +90,10 @@ def build_records(items: list[dict], pages: dict[str, str], today: str | None = 
             "WI", webpages.slug(item["title"])[:70], item["title"], "Wisconsin Department of Health Services", item["url"],
             item["url"], who or "Not stated on the Department's page; read the notice",
             webpages.open_to_nonprofits(who), closes=closes, deadline_words=item["due"],
-            objectives=d["overview"][:1500], today=today,
+            objectives=short(d["overview"]), today=today,
             application="Open the Department's page for this request for applications and apply as it says.")
+        if rec["nonprofit_eligible"] and not webpages.NONPROFIT.search(who):
+            rec["eligibility_unknown"] = True  # the page names no kind of applicant: shown, not counted as open to nonprofits
         rec["noncommercial_only"] = True
         rec["source_note"] = NOTE
         rows.append({"record": rec, "closed": webpages.doubt([d["text"]], today)})

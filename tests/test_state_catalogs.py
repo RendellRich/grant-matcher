@@ -299,7 +299,7 @@ def test_the_new_snapshots_have_open_nonprofit_calls_no_emails_and_a_flag_where_
         assert payload["programs"] and payload["count"] == len(payload["programs"]), name
         assert len({r["id"] for r in payload["programs"]}) == len(payload["programs"]), name
         for rec in payload["programs"]:
-            assert set(rec) - {"match_none", "noncommercial_only", "source_note"} == want - {"match_none"}, (name, rec["id"])
+            assert set(rec) - {"match_none", "noncommercial_only", "source_note", "eligibility_unknown"} == want - {"match_none"}, (name, rec["id"])
             assert not [k for k, v in rec.items() if isinstance(v, str) and EMAIL.search(v)], (name, rec["id"])
             if flagged or (flagged is None and rec["id"].startswith("tx-hhs-")):
                 assert rec["noncommercial_only"] is True and rec["source_note"], (name, rec["id"])
@@ -331,3 +331,60 @@ def test_the_other_wisconsin_agency_hosts_stay_held():
 def test_mi_a_federal_program_filed_under_michigan_is_not_kept():
     page = mi_page().replace("Michigan Arts Council", "Michigan USDA-RD")
     assert michigan.judge("1", michigan.parse(page), TODAY)[0] == "federal"
+
+
+# ---- the audit's fixes (2026-11-30) ----
+
+def test_nc_unknown_eligibility_is_marked_and_plainly_governmental_programs_are_dropped():
+    rows = [("Environment", "Clean Water State Revolving Fund", "https://x.nc.gov/a", "DEQ", "This fund supports wastewater treatment facilities."),
+            ("Environment", "Boating Infrastructure Grant Program", "https://x.nc.gov/b", "DEQ", "Grants for boating infrastructure facilities for vessels."),
+            ("Public Safety", "Fire and Rescue Grants", "https://x.nc.gov/c", "OSFM", "These programs support Volunteer Fire Departments and Rescue-EMS Services."),
+            ("Art", "NC Arts Council Grants", "https://x.nc.gov/d", "DNCR", "Grants to artists and organizations across the state.")]
+    recs = northcarolina.build_records(northcarolina.parse(nc_page(rows * 11)), today=TODAY, skips=[])
+    by = {r["title"]: r for r in recs}
+    # wastewater alone names an activity, not an applicant: that row is kept as unknown; boating infrastructure is dropped
+    assert sorted(by) == ["Clean Water State Revolving Fund", "Fire and Rescue Grants", "NC Arts Council Grants"]
+    assert by["Clean Water State Revolving Fund"]["eligibility_unknown"] is True
+    assert by["Fire and Rescue Grants"]["eligibility_unknown"] is True and "Eligibility unknown" in by["Fire and Rescue Grants"]["applicant_types"]
+    assert "eligibility_unknown" not in by["NC Arts Council Grants"]  # "volunteer", "museum", "library" alone no longer count as naming a nonprofit
+
+
+def test_wa_eligibility_text_naming_501c3_counts_but_an_ineligible_sentence_does_not():
+    from grantmatch import washington
+    from tests.test_washington import TAX, row
+    listed = row(eligibility="<p>Who is eligible to apply?</p><li>Businesses</li><li>Non-profit 501(c)(3) organizations</li>")
+    listed["funding-audience"] = [19, 20]  # no Nonprofits tag
+    assert washington.normalize(listed, TAX)["nonprofit_eligible"] is True
+    cdbg = row(eligibility="Special purpose districts, other non-profit organizations, and tribes are not eligible to apply directly.")
+    cdbg["funding-audience"] = [20]
+    assert washington.normalize(cdbg, TAX)["nonprofit_eligible"] is False
+
+
+def test_tx_a_sentence_naming_networks_and_cooperatives_is_not_open_to_nonprofits():
+    assert texas.open_to_nonprofits("HHSC seeks to award funds to eligible Clinically Integrated Networks (CINs), Accountable Care Organizations (ACOs) and cooperatives.") is False
+    assert texas.open_to_nonprofits("Applications from nonprofit organizations that serve rural Texas.") is True
+    assert texas.open_to_nonprofits("") is True
+
+
+def test_mi_a_page_saying_recipients_were_selected_is_closed_even_with_status_open_and_no_date():
+    page = mi_page(due="Not Specified").replace("Funds arts programs.", "Funds dam repair. Recipients for the 2024-2025 cycle have been selected.")
+    assert michigan.judge("1", michigan.parse(page), TODAY)[0] == "closed"
+    assert michigan.judge("1", michigan.parse(mi_page(due="Not Specified")), TODAY)[0] == "kept"
+
+
+def test_wi_the_objective_is_a_short_summary():
+    long = "The Division is seeking applications for funding. " * 20
+    short = wisconsin.short(long)
+    assert len(short) <= 300 and short.endswith(".") and wisconsin.short("Short.") == "Short."
+
+
+def test_tx_and_wi_rows_that_name_no_applicant_are_marked_unknown_not_counted_as_eligible():
+    rows = texas.parse_hhs(TX_HHS)
+    recs = {r["id"]: r for r in texas.build_records(rows, TX_DETAIL, today=TODAY)}
+    assert recs["tx-hhs-hhs0017436"]["eligibility_unknown"] is True
+    assert "eligibility_unknown" not in recs["tx-hhs-hhs0017255"] and recs["tx-hhs-hhs0017255"]["nonprofit_eligible"] is False
+    items = wisconsin.parse(WI_LIST)
+    wi = wisconsin.build_records(items, {i["url"]: WI_DETAIL for i in items}, today=TODAY)[0]
+    assert "eligibility_unknown" not in wi  # it names a nonprofit organization
+    bare = WI_DETAIL.replace("Nonprofit organization providing services in Wisconsin", "Organizations located in Wisconsin")
+    assert wisconsin.build_records(items, {i["url"]: bare for i in items}, today=TODAY)[0]["eligibility_unknown"] is True

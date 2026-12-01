@@ -40,7 +40,7 @@ TERMS = "https://www.nc.gov/disclaimer-terms-use"
 SOURCE = "North Carolina NC.gov Grant Opportunities table (nc.gov), a catalog of programs and not dated calls"
 MIN_ROWS = 40  # the table holds about 85 rows; far fewer means the page changed shape
 CHANGED = "keeping the previous data file"
-WHO_UNKNOWN = "Not stated on the NC.gov table; read the program page"
+WHO_UNKNOWN = "Eligibility unknown: the NC.gov table does not say who may apply; read the program page"
 WHEN = "Not dated on the NC.gov table: open the program page for the current round and its deadline"
 AGENCIES = {
     "AGR": "NC Department of Agriculture and Consumer Services", "APNEP": "Albemarle-Pamlico National Estuary Partnership",
@@ -55,10 +55,13 @@ AGENCIES = {
 # A description that names any of these leaves a nonprofit in. One that names only the ones below (and none of these)
 # leaves it out.
 NONPROFIT = re.compile(
-    r"non-?\s?profit|\borgani[sz]ations?\b|community[- ]based|\bmuseums?\b|\blibrar(?:y|ies)\b|\bvictims?\b"
-    r"|\bvolunteer\b|\bdomestic violence\b|\bAmeriCorps\b", re.I)
+    r"non-?\s?profit|\borgani[sz]ations?\b", re.I)
+# Plainly for governments, marinas or businesses (the programs' own descriptions or titles say so). Words that only name
+# an activity or a place (wastewater, diesel vehicles, counties) don't count: those programs say nothing on who applies.
+PLAINLY_OTHERS = re.compile(
+    r"\bpublic infrastructure\b|\bboating infrastructure\b|\bbuilding reuse\b|\bsite fund\b|\bbroadband (?:pole|deployment)\b", re.I)
 GOVERNMENT_OR_BUSINESS = re.compile(
-    r"\blocal governments?\b|\bunits of local government\b|\bmunicipalit\w+|\bcounties\b|\bbusinesses\b|\bcompanies\b"
+    r"\blocal governments?\b|\bunits of local government\b|\bmunicipalit\w+|\bbusinesses\b"
     r"|\bfarmers\b|\bgrowers\b|\bfilm producers\b|\bschool districts\b|\bmarinas\b|\bcouncils of government\b"
     r"|\bbroadband service providers\b|\bstudents\b|\bfinancial aid\b|\bsmall businesses\b|\bpublic and state controlled", re.I)
 ROW = re.compile(r"<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", re.S)
@@ -95,7 +98,7 @@ def open_to_nonprofits(description: str) -> bool | None:
     the like, None when it says nothing about who may apply."""
     if NONPROFIT.search(description):
         return True
-    return False if GOVERNMENT_OR_BUSINESS.search(description) else None
+    return False if GOVERNMENT_OR_BUSINESS.search(description) or PLAINLY_OTHERS.search(description) else None
 
 
 def normalize(row: dict, categories: list[str], read: str, today: str | None = None) -> dict:
@@ -109,6 +112,8 @@ def normalize(row: dict, categories: list[str], read: str, today: str | None = N
         who is not False, deadline_words=WHEN, objectives=row["description"],
         application="Open the program page for the current round, its deadline and how to apply.", today=today)
     rec["subjects"] = "; ".join(categories)
+    if who is None:
+        rec["eligibility_unknown"] = True  # shown, but never counted as open to nonprofits
     rec["noncommercial_only"] = True
     rec["source_note"] = (f"Listed on NC.gov's Grant Opportunities table ({LIST}), read {read}. The table lists programs, "
                           f"not dated calls. NC.gov's terms ({TERMS}) allow copying for non-commercial use, unaltered and "

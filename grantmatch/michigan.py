@@ -51,6 +51,7 @@ OPEN = {"open", "active", "forecasted", "upcoming", "posted", "rolling", "accept
 NOTE = ("From the MI Funding Hub, run by the Michigan Municipal League and the Michigan Department of Labor and Economic "
         "Opportunity (https://mifundinghub.org). Its page is the official listing.")
 FEDERAL_AGENCY = re.compile(r"\bUSDA\b|^United States\b|\bU\.?S\.? (?:Department|Dept)", re.I)  # a federal program the Hub files under Michigan
+AWARDED = re.compile(r"\b(?:recipients?|awardees?|grantees?|projects?)\b[^.]{0,60}\b(?:have|has|were|was|are|is) (?:been )?(?:selected|chosen|awarded|announced)\b|\bselected (?:recipients|awardees|grantees)\b|\bno longer accepting\b", re.I)
 URL = re.compile(r"<loc>\s*(https://mifundinghub\.org/funding-opportunities/\?grant=(\d+))\s*</loc>\s*<lastmod>\s*([^<\s]+)", re.I)
 
 
@@ -85,7 +86,7 @@ def parse(page: str) -> dict | None:
         "posted": _field(page, "Posted Date") or "", "apply_due": _field(page, "Application Due Date") or "",
         "who": [webpages.clean(page_text(li)) for li in re.findall(r"(?is)<li>(.*?)</li>", who.group(1))] if who else [],
         "web": link.group(1).replace("&amp;", "&") if link else "",
-        "overview": webpages.clean(page_text(overview.group(1)))[:1500] if overview else "",
+        "overview": webpages.clean(page_text(overview.group(1))) if overview else "",
     }
 
 
@@ -98,6 +99,8 @@ def judge(gid: str, info: dict, today: str) -> tuple[str, dict | None]:
     source, status = info["source"].strip().lower(), info["status"].strip().lower()
     if source == "federal" or FEDERAL_AGENCY.search(info["agency"]) or re.search(r"grants\.gov|simpler\.grants", info["web"], re.I):
         return "federal", None
+    if status in OPEN and (AWARDED.search(info["overview"]) or webpages.doubt([info["overview"]], today)):
+        return "closed", None  # the page says its round is over, whatever its status field still says
     if status not in OPEN:
         return "closed" if status in {"closed", "archived", "awarded", "expired", "past"} else "other_status", None
     due = info["apply_due"] if not _unspecified(info["apply_due"]) else info["due"]
@@ -109,7 +112,7 @@ def judge(gid: str, info: dict, today: str) -> tuple[str, dict | None]:
         info["web"] or PAGE.format(gid), who or "Not stated on the Hub's page; read the notice",
         webpages.open_to_nonprofits(who), closes=closes, rolling=closes is None and status != "forecasted",
         deadline_words="" if closes else ("Not specified" if status == "forecasted" else ""),
-        opens=None, objectives=info["overview"], award=amount,
+        opens=None, objectives=info["overview"][:1500], award=amount,
         match="Required" if info["match"].strip().lower() == "yes" else "", match_none=info["match"].strip().lower() == "no",
         application="Open the Hub's page for the notice and apply as it says.", today=today)
     if status == "forecasted":
