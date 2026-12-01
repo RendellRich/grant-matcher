@@ -9,8 +9,8 @@ import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
 import { federalReadiness, floridaReadiness, foundationReadiness, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
 
-/** The result lists. "acc" is the foundations accepting applications (accepting.ts): its entries have source "fdn", like any foundation's. */
-export type SourceKey = "fl" | "fdn" | "fed" | "acc";
+/** The result lists. "rec" is the recurring federal programs (recurring.ts), "acc" is the foundations accepting applications (accepting.ts): its entries have source "fdn", like any foundation's. */
+export type SourceKey = "fl" | "fdn" | "fed" | "acc" | "rec";
 
 export interface DetailRow { label: string; text?: string; href?: string; linkText?: string }
 
@@ -62,6 +62,7 @@ export interface Entry {
   dead?: boolean; // its link didn't open at the last freshness check
   reach?: "national" | "state" | ""; // a foundation that gives in 5 or more states, or mostly in the person's state
   forecast?: boolean; // a federal forecast, not open yet
+  openNow?: boolean; // a recurring program with an open call on Grants.gov (recurring.ts)
   ready?: ReadyCheck[]; // "Can we apply?": the facts that stop a small nonprofit, checked against the profile
   covered?: string[]; // cautions and status lines the checks already say, left off the card (still filtered on)
   fit?: Fit; // "Why it fits" and "Check first": eligibility, place, area, deadline and award size against the profile (fit.ts)
@@ -83,7 +84,7 @@ const FIT = ["Mentions ", "Past grants mention ", "In your categories", "Funded 
 const WORDS = ["Mentions ", "Past grants mention "];
 
 /** Reasons about the person's work first, then cautions, then plain facts, as the app's why(). */
-function sortReasons(reasons: string[], cautionsIn: string[], wordsIn: string, hasKeywords: boolean) {
+export function sortReasons(reasons: string[], cautionsIn: string[], wordsIn: string, hasKeywords: boolean) {
   const status = reasons.filter((x) => STATUS.some((p) => x.startsWith(p)));
   const fits = reasons.filter((x) => FIT.some((p) => x.startsWith(p)) || x.includes(" grants went to ") || x.startsWith("Its only grant"));
   const also = reasons.filter((x) => !fits.includes(x) && !status.includes(x));
@@ -162,7 +163,7 @@ export function federalEntry(s: Scored<FederalRec & FederalExtra>, hasKw: boolea
 }
 
 /** The "Can we apply?" checks and the fit lines together, with every scorer line either one says left off the card. */
-function judged(x: { checks: ReadyCheck[]; covered: string[] }, fit: Fit, lines: string[]) {
+export function judged(x: { checks: ReadyCheck[]; covered: string[] }, fit: Fit, lines: string[]) {
   return { ready: x.checks, fit, covered: [...new Set([...x.covered, ...coveredBy(fit, lines)])] };
 }
 
@@ -452,7 +453,7 @@ export function narrow(entries: Entry[], n: Narrow): Entry[] {
     if (n.agency && e.agency !== n.agency) return false;
     if (band) {
       const [, lo, hi] = band;
-      if (e.source === "fed") {
+      if (e.source === "fed" || e.source === "rec") {
         // the award range overlaps the band
         if (e.amountLow == null && e.amountHigh == null) return false;
         const a = e.amountLow ?? e.amountHigh!, b = e.amountHigh ?? e.amountLow!;
@@ -511,14 +512,15 @@ export function profileNarrow(entries: Entry[] | null, f: ProfileForm, today: Da
     if (avoid.length && avoid.some((w) => haystack(e).includes(w))) return false;
     if (f.support_types.length && e.support?.length && !e.support.some((s) => f.support_types.includes(s))) return false;
     if (lo !== null || hi !== null) {
-      const a = e.source === "fed" ? e.amountLow : e.source === "fdn" ? e.sortMedian : null;
-      const b = e.source === "fed" ? e.amountHigh : a;
+      const fed = e.source === "fed" || e.source === "rec";
+      const a = fed ? e.amountLow : e.source === "fdn" ? e.sortMedian : null;
+      const b = fed ? e.amountHigh : a;
       if (a != null && b != null && ((hi !== null && Math.min(a, b) > hi) || (lo !== null && Math.max(a, b) < lo))) return false;
     }
     if (e.source === "fdn" && e.kind && !f.funder_types.includes(e.kind)) return false;
     if (f.timing === "open") {
-      const open = e.source === "fed" ? !e.forecast : e.cycle === "open" || e.cycle === "deadline";
-      if (!open && !(f.include_rolling && e.sortClose == null && e.source !== "fed")) return false;
+      const open = e.source === "fed" ? !e.forecast : e.source === "rec" ? Boolean(e.openNow) : e.cycle === "open" || e.cycle === "deadline";
+      if (!open && !(f.include_rolling && e.sortClose == null && e.source !== "fed" && e.source !== "rec")) return false;
     } else if (days !== null) {
       if (e.sortClose == null) { if (!f.include_rolling) return false; }
       else if (e.sortClose - t0 > days * 86_400_000) return false;

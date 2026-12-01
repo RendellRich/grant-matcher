@@ -36,7 +36,7 @@ export function newStrong(f: ProfileForm, src: RankSources, vector: number[] | n
   return { fresh: strong.filter((e) => !old.has(e.key)), all: strong.map((e) => e.key) };
 }
 
-const LABEL: Record<Entry["source"], string> = { fed: "Federal grant", fdn: "Foundation", fl: "State program" };
+const LABEL: Record<Entry["source"], string> = { fed: "Federal grant", rec: "Recurring federal program", fdn: "Foundation", fl: "State program" };
 const labelOf = (e: Entry) => (e.notice ? "Foundation accepting applications" : LABEL[e.source] ?? "");
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

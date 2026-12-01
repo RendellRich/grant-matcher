@@ -45,7 +45,7 @@ export function toIcs(rows: Scored<FederalRec & FederalExtra>[]): string {
 }
 
 export function entriesCsv(items: (Entry & Partial<Pick<Item, "stage" | "stageAt">>)[], withStage = false): string {
-  const src = (e: Entry) => (e.source === "fed" ? "Federal grant" : e.notice ? "Foundation accepting applications (IRS filing)" : e.source === "fdn" ? "Foundation"
+  const src = (e: Entry) => (e.source === "fed" ? "Federal grant" : e.source === "rec" ? "Recurring federal program (SAM.gov Assistance Listing)" : e.notice ? "Foundation accepting applications (IRS filing)" : e.source === "fdn" ? "Foundation"
     : callState(e.key) ? `${callState(e.key)!.name} grant` : `${programState(e.key)} program`);
   // a last column, only when one of these calls comes from a source that requires its words to travel with it
   const noted = noticesFor(items.map((e) => e.key)).length > 0;

@@ -41,7 +41,7 @@ describe("the saved profile", () => {
     expect(isBlank(form)).toBe(false);
   });
   it("ranks nothing for an empty profile", () => {
-    expect(rankAll(BLANK, { fed: null, fdn: null, fl: null, counties: null }, null)).toEqual({ fed: null, fdn: null, fl: null, acc: null });
+    expect(rankAll(BLANK, { fed: null, fdn: null, fl: null, counties: null }, null)).toEqual({ fed: null, rec: null, fdn: null, fl: null, acc: null });
   });
 });
 

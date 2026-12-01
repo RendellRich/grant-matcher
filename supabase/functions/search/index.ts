@@ -95,9 +95,10 @@ async function source<T>(name: string) {
 interface Meta { states: string[]; programs?: Record<string, { file: string }> }
 
 /** The data files a profile in this state uses, by source. */
-function filesFor(meta: Meta, state: string): Record<"fed" | "fdn" | "fl", string | null> {
+function filesFor(meta: Meta, state: string): Record<"fed" | "rec" | "fdn" | "fl", string | null> {
   return {
     fed: "federal",
+    rec: "recurring",
     fdn: meta.states.includes(state) ? `foundations-${state}` : null,
     fl: state === "FL" ? "florida" : meta.programs?.[state]?.file ?? null,
   };
@@ -190,13 +191,14 @@ export async function handle(req: Request): Promise<Response> {
       }
     }
     const files = filesFor(meta, form.state);
-    const [fed, fdn, fl, counties] = await Promise.all([
+    const [fed, rec, fdn, fl, counties] = await Promise.all([
       source<never>("federal"),
+      source<never>("recurring"),
       files.fdn ? source<never>(files.fdn) : null,
       files.fl ? source<never>(files.fl) : null,
       json<Record<string, string[]>>(`counties-${form.state}.json`),
     ]);
-    const src: RankSources = { fed, fdn, fl, flState: form.state, counties };
+    const src: RankSources = { fed, rec, fdn, fl, flState: form.state, counties };
     const pv = user ? preview(form, src, vector, new Date(), FREE_SIZE, true) : preview(form, src, vector, new Date(), PREVIEW_SIZE);
     return reply(origin, 200, { access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null });
   } catch (e) {

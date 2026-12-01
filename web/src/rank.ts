@@ -2,6 +2,7 @@
 // background scorer (scripts/score-eto.ts) both use it, so ETO's strong-match count is the same wherever it is made.
 import { acceptingEntry, acceptingFor, type Accepting } from "./accepting";
 import { federalEntry, floridaEntry, foundationEntry, type Entry } from "./entries";
+import { recurringEntry, scoreRecurring, type RecurringRec } from "./recurring";
 import { expandCities, profileKeywords, profileMinorKeywords, type ProfileForm } from "./profile";
 import { queryText as cleanQuery, scoreFederal, scoreFlorida, scoreFoundations, type FederalRec, type FloridaRec, type FoundationRec, type Profile } from "./score";
 import { strongKeys } from "./seen";
@@ -36,6 +37,9 @@ export const federalEntries = (scored: ReturnType<typeof scoreFederal>, p: Profi
   scored.map((s) => federalEntry(s, p.keywords.length > 0, p));
 
 export const rankFederal = (records: FederalRec[], p: Profile, sim: Sim): Entry[] => federalEntries(scoreFederal(records, p, sim), p);
+
+export const rankRecurring = (records: RecurringRec[], p: Profile, sim: Sim): Entry[] =>
+  scoreRecurring(records, p, sim).map((s) => recurringEntry(s, p.keywords.length > 0, p));
 
 export const rankFoundations = (records: FoundationRec[], p: Profile, state: string, cities: string[], sim: Sim,
   kinds: string[] = KINDS, preselected = false): Entry[] =>
@@ -73,6 +77,8 @@ export const rankFlorida = (records: FloridaRec[], p: Profile, sim: Sim, earmark
 interface Loaded<T> { records: T[]; vecs: VectorSet }
 export interface RankSources {
   fed: Loaded<FederalRec> | null;
+  /** The recurring federal programs (recurring.ts). Left out where the data isn't loaded: ETO's count and the weekly email never use them. */
+  rec?: Loaded<RecurringRec> | null;
   fdn: Loaded<FoundationRec> | null;
   /** The state's programs, and the state they are for (Florida unless said). */
   fl: Loaded<FloridaRec> | null;
@@ -82,12 +88,13 @@ export interface RankSources {
 
 /** Every source's entries for a saved profile, with the page's starting settings. */
 export function rankAll(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date()) {
-  if (isBlank(f)) return { fed: null, fdn: null, fl: null, acc: null };
+  if (isBlank(f)) return { fed: null, rec: null, fdn: null, fl: null, acc: null };
   const p = toProfile(f, now);
   const cities = expandCities(f.cities, src.counties);
   const lists = src.fdn ? rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector)) : null;
   return {
     fed: src.fed ? rankFederal(src.fed.records, p, simFor(src.fed.vecs, vector)) : null,
+    rec: src.rec ? rankRecurring(src.rec.records, p, simFor(src.rec.vecs, vector)) : null,
     fdn: lists ? lists.fdn : null,
     acc: lists ? lists.acc : null,
     fl: src.fl && f.state === (src.flState ?? "FL") ? rankFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities) : null,
@@ -107,7 +114,7 @@ export function strongItems(lists: (Entry[] | null)[], max = 2000): { k: string;
   for (const list of lists) for (const e of list ?? []) if (keys.has(e.key) && !byKey.has(e.key)) byKey.set(e.key, e);
   return [...keys].map((k) => {
     const e = byKey.get(k)!;
-    const funder = e.source === "fed" ? e.agency ?? null : e.source === "fdn" ? e.title : null;
+    const funder = e.source === "fed" || e.source === "rec" ? e.agency ?? null : e.source === "fdn" ? e.title : null;
     return { k, title: e.title.slice(0, 200), funder: funder ? funder.slice(0, 200) : null, deadline: day(e.sortClose) };
   });
 }

@@ -21,9 +21,9 @@ describe("the search signature", () => {
     expect(searchSignature({ ...form, focus_areas: ["animals"] })).not.toBe(searchSignature(form));
   });
   it("follows the profile's funder choices", () => {
-    expect(shownSources(BLANK, true)).toEqual(["fed", "fdn", "acc", "fl"]);
-    expect(shownSources({ ...BLANK, funder_types: ["federal"] }, true)).toEqual(["fed"]);
-    expect(shownSources(BLANK, false)).toEqual(["fed", "fdn", "acc"]);
+    expect(shownSources(BLANK, true)).toEqual(["fed", "rec", "fdn", "acc", "fl"]);
+    expect(shownSources({ ...BLANK, funder_types: ["federal"] }, true)).toEqual(["fed", "rec"]);
+    expect(shownSources(BLANK, false)).toEqual(["fed", "rec", "fdn", "acc"]);
   });
   it("shows nothing for an empty profile", () => {
     expect(preview(BLANK, { fed: null, fdn: null, fl: null, counties: null }, null)).toEqual({ counts: {}, source: null, lists: {} });

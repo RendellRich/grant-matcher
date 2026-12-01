@@ -3,6 +3,7 @@ mission (built in the app). Uses a small ONNX model through fastembed, so no GPU
 
 Run:
   python -m grantmatch.embed federal data/opportunities.json.gz data/embeddings.npz
+  python -m grantmatch.embed assistance data/assistance.json.gz data/assistance.npz
   python -m grantmatch.embed florida data/florida.json.gz data/florida.npz
   python -m grantmatch.embed foundations data/foundations/FL.json.gz data/foundations/FL.npz
 """
@@ -64,6 +65,8 @@ def main() -> None:
     limit = 2000
     if kind == "federal":
         records, key, doc = payload["opportunities"], "id", doc_text
+    elif kind == "assistance":  # SAM.gov Assistance Listings (grantmatch/assistance.py), shaped like federal records
+        records, key, doc = payload["programs"], "id", doc_text
     elif kind in ("florida", "programs"):  # any state's programs (grantmatch/florida.py, california.py)
         records, key, doc = payload["programs"], "id", florida_doc
     elif kind == "foundations":

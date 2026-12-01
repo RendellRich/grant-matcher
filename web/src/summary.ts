@@ -5,7 +5,7 @@ import { callState, checkedLabel, DEAD_LINK, type Entry } from "./entries";
 import { fitView } from "./fit";
 import { readySummary } from "./ready";
 
-const SOURCE: Record<Entry["source"], string> = { fed: "Federal grant", fdn: "Foundation", fl: "State or local program" };
+const SOURCE: Record<Entry["source"], string> = { fed: "Federal grant", rec: "Recurring federal program", fdn: "Foundation", fl: "State or local program" };
 const STATE_WORD = { ok: "OK", check: "Check", no: "Stops you" } as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const day = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;

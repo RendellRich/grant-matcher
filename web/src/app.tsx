@@ -18,6 +18,7 @@ import { exampleForm, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
+import { recurringEntry, scoreRecurring, type RecurringRec } from "./recurring";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
 import {
   closeDate, fmtDate, scoreFederal,
@@ -47,7 +48,7 @@ import {
 const NOTICE = "This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.";
 // The state tab is named for the profile's state: "Florida programs", "California programs".
 // "District of Columbia" doesn't fit a phone's two-by-two tabs, so its short label is "DC".
-const shortName = (k: string, state: string) => (k === "fl" ? (state === "District of Columbia" ? "DC" : state) : { fdn: "Foundations", acc: "Accepting", fed: "Federal", shortlist: "Shortlist" }[k] ?? k);
+const shortName = (k: string, state: string) => (k === "fl" ? (state === "District of Columbia" ? "DC" : state) : { fdn: "Foundations", acc: "Accepting", fed: "Federal", rec: "Recurring", shortlist: "Shortlist" }[k] ?? k);
 // A state with no state catalog but hand-kept county and city programs says "local", never just "programs".
 const nouns = (state: string, localOnly = false): Record<SourceKey, [string, string, string]> => ({
   fl: localOnly ? [`${state} local programs`, `${state} local programs`, `${state} local program`]
@@ -55,7 +56,10 @@ const nouns = (state: string, localOnly = false): Record<SourceKey, [string, str
   fdn: ["Foundations", "foundations", "foundation"],
   acc: ["Foundations accepting applications", "foundations accepting applications", "foundation accepting applications"],
   fed: ["Federal grants", "federal grants", "federal grant"],
+  rec: ["Recurring federal programs", "recurring federal programs", "recurring federal program"],
 });
+/** Federal sources are nationwide: the state and county choices don't change them. */
+const national = (k: string) => k === "fed" || k === "rec";
 
 type Loaded<T> = { state: "loading" } | { state: "ready"; data: T } | { state: "error" };
 
@@ -138,6 +142,7 @@ export function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [examples, setExamples] = useState<Record<string, Example> | null>(null);
   const [fed, setFed] = useState<Loaded<Source<FederalRec>>>({ state: "loading" });
+  const [rec, setRec] = useState<Loaded<Source<RecurringRec>>>({ state: "loading" });
   const [progs, setProgs] = useState<Record<string, Loaded<Source<FloridaRec>>>>({});
   const [fdn, setFdn] = useState<Record<string, Loaded<Source<FoundationRec>>>>({});
   // The search gate (access.ts): a preview for visitors and accounts past their free searches, links to the
@@ -207,7 +212,7 @@ export function App() {
   const [flEar, setFlEar] = useState(false);
   // Filters narrow what is shown; they never change a score. The search words apply on every tab.
   const [q, setQ] = useState("");
-  const [nar, setNar] = useState<Record<SourceKey, Narrow>>({ fed: NO_NARROW, fdn: NO_NARROW, acc: NO_NARROW, fl: NO_NARROW });
+  const [nar, setNar] = useState<Record<SourceKey, Narrow>>({ fed: NO_NARROW, rec: NO_NARROW, fdn: NO_NARROW, acc: NO_NARROW, fl: NO_NARROW });
   const [filtersOpen, setFiltersOpen] = useState(false); // phones fold the filters under one button
   const [tab, setTab] = useState<string>("");
   const [order, setOrder] = useState<SourceKey[]>([]);
@@ -298,6 +303,7 @@ export function App() {
   useEffect(() => {
     if (gate.state !== "full") return;
     want<FederalRec>("fed", gate.files.fed, setFed);
+    want<RecurringRec>("rec", gate.files.rec, setRec);
     loadState(st, gate.files);
   }, [gate]);
   const pv = gate.state === "preview" ? gate : null;
@@ -375,15 +381,20 @@ export function App() {
 
   const fedScored = useMemo(() => fed.state === "ready" && !blank
     ? scoreFederal(fed.data.records, profile, sim(fed.data.vecs)) : null, [fed, profile, vector]);
+  // The recurring programs (recurring.ts) are scored by the same scorer, and never count toward the matches above the tabs.
+  const recScored = useMemo(() => rec.state === "ready" && !blank
+    ? scoreRecurring(rec.data.records, profile, sim(rec.data.vecs)) : null, [rec, profile, vector]);
   const fdnSrc = fdn[st];
   // What's new since the last visit is about the data, not the profile, so it is worked out once per source.
   const fedFresh = useMemo(() => (fed.state === "ready" ? newSince("fed", fed.data.records.map((r) => r.id)) : null), [fed]);
   const fdnFresh = useMemo(() => (fdnSrc?.state === "ready" ? newSince(`fdn-${st}`, fdnSrc.data.records.map((r) => r.ein)) : null), [fdnSrc]);
   const flFresh = useMemo(() => (fl.state === "ready" ? newSince(st === "FL" ? "fl" : `fl-${st}`, fl.data.records.map((r) => r.id)) : null), [fl]);
-  const fresh: Record<SourceKey, Fresh | null> = { fed: fedFresh, fdn: fdnFresh, acc: fdnFresh, fl: flFresh };
+  const recFresh = useMemo(() => (rec.state === "ready" ? newSince("rec", rec.data.records.map((r) => r.id)) : null), [rec]);
+  const fresh: Record<SourceKey, Fresh | null> = { fed: fedFresh, rec: recFresh, fdn: fdnFresh, acc: fdnFresh, fl: flFresh };
   // Inside ETO, New means a strong match ETO hasn't seen, shared by everyone who signs in; elsewhere it is this browser's.
   const mark = <T extends Entry>(list: T[] | null, f: Fresh | null) => (etoSeen ? markOrgNew(list, etoSeen) : markNew(list, f));
   const fedAll = useMemo(() => mark(fedScored ? federalEntries(fedScored, profile) : null, fedFresh), [fedScored, fedFresh, etoSeen]);
+  const recAll = useMemo(() => mark(recScored ? recScored.map((x) => recurringEntry(x, profile.keywords.length > 0, profile)) : null, recFresh), [recScored, recFresh, etoSeen]);
   // One scoring of the state's foundations, split into the ones accepting applications (src/accepting.ts) and the rest.
   const fdnLists = useMemo(() => (fdnSrc?.state === "ready" && !blank
     ? rankFoundationLists(fdnSrc.data.records, profile, st, cityList, sim(fdnSrc.data.vecs), fdnKinds, fdnPre) : null),
@@ -397,15 +408,17 @@ export function App() {
   const done = embedded ? NO_KEYS : shortlist.done;
   // Entries marked "Not for us" leave the lists the same way, in this browser only (taste.ts).
   const fedOut = useMemo(() => dropSubmitted(withoutHidden(fedAll, hiddenKeys).entries, done), [fedAll, done, hiddenKeys]);
+  const recOut = useMemo(() => dropSubmitted(withoutHidden(recAll, hiddenKeys).entries, done), [recAll, done, hiddenKeys]);
   const fdnOut = useMemo(() => dropSubmitted(withoutHidden(fdnAll, hiddenKeys).entries, done), [fdnAll, done, hiddenKeys]);
   const accOut = useMemo(() => dropSubmitted(withoutHidden(accAll, hiddenKeys).entries, done), [accAll, done, hiddenKeys]);
   const flOut = useMemo(() => dropSubmitted(withoutHidden(flAll, hiddenKeys).entries, done), [flAll, done, hiddenKeys]);
   // The profile's filters (what you ask for, which funders, timing, the hide list) apply on every tab.
   const fedP = useMemo(() => profileNarrow(fedOut.entries, applied, undefined, pipelineToHide), [fedOut, applied, pipelineToHide]);
+  const recP = useMemo(() => profileNarrow(recOut.entries, applied, undefined, pipelineToHide), [recOut, applied, pipelineToHide]);
   const fdnP = useMemo(() => profileNarrow(fdnOut.entries, applied, undefined, pipelineToHide), [fdnOut, applied, pipelineToHide]);
   const accP = useMemo(() => profileNarrow(accOut.entries, applied, undefined, pipelineToHide), [accOut, applied, pipelineToHide]);
   const flP = useMemo(() => profileNarrow(flOut.entries, applied, undefined, pipelineToHide), [flOut, applied, pipelineToHide]);
-  const fedEntries = fedP.entries, fdnEntries = fdnP.entries, accEntries = accP.entries, flEntries = flP.entries;
+  const fedEntries = fedP.entries, recEntries = recP.entries, fdnEntries = fdnP.entries, accEntries = accP.entries, flEntries = flP.entries;
   // Another state's lists, ranked for the same profile. Kept apart from the profile's own, which feed the headline
   // and ETO's count, and given no New marks.
   const vfdnSrc = fdn[vst];
@@ -431,16 +444,16 @@ export function App() {
   // "More like this": how close each record is to the ones liked, so the lists can be ordered around them. This
   // moves entries up the list and never changes a score, a tier or a count (taste.ts).
   const likeMap = useMemo((): Record<SourceKey, Map<string, number> | null> => {
-    const none = { fed: null, fdn: null, acc: null, fl: null };
+    const none = { fed: null, rec: null, fdn: null, acc: null, fl: null };
     if (!taste.state.liked.length) return none;
     const sets = (srcs: Loaded<Source<unknown>>[]): VectorSet[] => srcs.flatMap((x) => (x.state === "ready" ? [x.data.vecs] : []));
     const mean = meanVector(likedRows(taste.state.liked, {
-      fed: sets([fed]), fdn: sets(Object.values(fdn)), fl: sets(Object.values(progs)),
+      fed: sets([fed]), rec: sets([rec]), fdn: sets(Object.values(fdn)), fl: sets(Object.values(progs)),
     }));
     if (!mean) return none;
     const one = (x: Loaded<Source<unknown>> | undefined) => (x?.state === "ready" ? likeness(x.data.vecs, mean) : null);
-    return { fed: one(fed), fdn: one(vfdnSrc), acc: one(vfdnSrc), fl: one(vfl) };
-  }, [taste.state.liked, fed, fdn, progs, vfdnSrc, vfl]);
+    return { fed: one(fed), rec: one(rec), fdn: one(vfdnSrc), acc: one(vfdnSrc), fl: one(vfl) };
+  }, [taste.state.liked, fed, rec, fdn, progs, vfdnSrc, vfl]);
   const tasteActions: TasteActions = {
     liked: useMemo(() => new Set(taste.state.liked), [taste.state.liked]),
     onLike: (e) => { setUndoHide(null); taste.like(e.key); },
@@ -451,8 +464,8 @@ export function App() {
       window.requestAnimationFrame(() => tasteNoteRef.current?.focus({ preventScroll: true }));
     },
   };
-  const hiddenByProfile: Record<SourceKey, number> = { fed: fedP.hidden, fdn: away ? awayFdn.hidden : fdnP.hidden, acc: away ? awayAcc.hidden : accP.hidden, fl: away ? awayFl.hidden : flP.hidden };
-  const hiddenDone: Record<SourceKey, number> = { fed: fedOut.hidden, fdn: away ? awayFdn.done : fdnOut.hidden, acc: away ? awayAcc.done : accOut.hidden, fl: away ? awayFl.done : flOut.hidden };
+  const hiddenByProfile: Record<SourceKey, number> = { fed: fedP.hidden, rec: recP.hidden, fdn: away ? awayFdn.hidden : fdnP.hidden, acc: away ? awayAcc.hidden : accP.hidden, fl: away ? awayFl.hidden : flP.hidden };
+  const hiddenDone: Record<SourceKey, number> = { fed: fedOut.hidden, rec: recOut.hidden, fdn: away ? awayFdn.done : fdnOut.hidden, acc: away ? awayAcc.done : accOut.hidden, fl: away ? awayFl.done : flOut.hidden };
   // Funders to approach (src/prospects.ts): foundations with no open call that likely give to groups like yours.
   const [showProspects, setShowProspects] = useState(true);
   // Ranking a big state takes about a second on a phone, so it runs when the browser is idle, only while the section is on,
@@ -498,10 +511,12 @@ export function App() {
 
   const lists: Partial<Record<SourceKey, Entry[] | null>> = {};
   if (applied.funder_types.includes("federal")) lists.fed = fedEntries;
+  // The recurring programs follow the federal choice; ETO's page has no place to send them, so it doesn't show them.
+  if (applied.funder_types.includes("federal") && !embedded && !(full && !full.files.rec)) lists.rec = recEntries;
   if (applied.funder_types.some((t) => !["federal", "florida"].includes(t))) { lists.fdn = fdnEntries; lists.acc = accEntries; }
   if (hasProgs && applied.funder_types.includes("florida")) lists.fl = flEntries;
   // A preview brings its own counts; with the data here they come from the lists.
-  const keys = shownSources(pv ? (Object.keys(pv.counts) as SourceKey[]) : (Object.keys(lists) as SourceKey[]), hasProgs);
+  const keys = shownSources(pv ? (Object.keys(pv.counts) as SourceKey[]) : (Object.keys(lists) as SourceKey[]), hasProgs).filter((k) => !(embedded && k === "rec"));
   const count = (k: SourceKey, tier: string) => (lists[k] ?? []).filter((e) => e.tier === tier).length;
   const strong = Object.fromEntries(keys.map((k) => [k, pv ? pv.counts[k]!.strong : count(k, "Strong")])) as Record<SourceKey, number>;
   const possible = Object.fromEntries(keys.map((k) => [k, pv ? pv.counts[k]!.possible : count(k, "Possible")])) as Record<SourceKey, number>;
@@ -512,18 +527,19 @@ export function App() {
   useEffect(() => {
     if (!ready) return;
     // The foundations accepting applications are not open calls, so their tab goes after the sources that are
-    const last = (k: SourceKey) => (k === "acc" ? 1 : 0);
+    const last = (k: SourceKey) => (k === "rec" ? 2 : k === "acc" ? 1 : 0);
     const ranked = [...keys].sort((a, b) => last(a) - last(b) || strong[b] - strong[a] || possible[b] - possible[a]);
     const same = order.length === keys.length && order.every((k) => keys.includes(k));
-    if (!same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (k === "acc" || order[i] === "acc"))) setOrder(ranked);
+    if (!same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (last(k) || last(order[i])))) setOrder(ranked);
   }, [ready, JSON.stringify(strong), JSON.stringify(possible), keys.join()]);
   useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist"))) setTab(order[0]); }, [order]);
 
-  const total = keys.reduce((s, k) => s + strong[k], 0);
+  // The recurring programs are not open calls, so they stay out of the strong-match total and the line under it; their tab says its own count.
+  const total = keys.filter((k) => k !== "rec").reduce((s, k) => s + strong[k], 0);
   // The saved order can still name a source the new state doesn't have (Florida programs after a switch to
   // New York) until the effect above catches up, so keep only today's sources, in that order.
   const shownOrder = [...order.filter((k) => keys.includes(k)), ...keys.filter((k) => !order.includes(k))];
-  const parts = shownOrder.map((k) => strong[k] || !possible[k]
+  const parts = shownOrder.filter((k) => k !== "rec").map((k) => strong[k] || !possible[k]
     ? n(strong[k], HOME_NOUN[k][2], HOME_NOUN[k][1])
     : `no strong ${HOME_NOUN[k][1]} (${possible[k].toLocaleString("en-US")} possible)`);
   const listing = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
@@ -779,9 +795,9 @@ export function App() {
     && (tab === "fl" || (away && Boolean(programsFile(meta, vst))));
   const tabKeys: SourceKey[] = addFl ? [...shownOrder, "fl"] : shownOrder;
   const awayList = (k: SourceKey) => (k === "fdn" ? shownFdn : k === "acc" ? shownAcc : shownFl);
-  const viewCount = (k: SourceKey, tier: "Strong" | "Possible") => (away && k !== "fed"
+  const viewCount = (k: SourceKey, tier: "Strong" | "Possible") => (away && !national(k)
     ? (awayList(k) ?? []).filter((e) => e.tier === tier).length : tier === "Strong" ? strong[k] : possible[k]);
-  const counted = (k: SourceKey) => (away && k !== "fed" ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
+  const counted = (k: SourceKey) => (away && !national(k) ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
   useEffect(() => { if (tab && tab !== "shortlist" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
   // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
   const tabs: [string, string, number | null, number | null][] = [
@@ -973,7 +989,7 @@ export function App() {
               </div>
               {tabs.map(([k]) => (
                 <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={onTab !== k} key={k} class="panel">
-                  {onTab !== k ? null : tab ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : "Opening your shortlist."} />}
+                  {onTab !== k ? null : tab ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "rec" ? "Opening the recurring federal programs." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : "Opening your shortlist."} />}
                 </section>
               ))}
             </>
@@ -1029,15 +1045,15 @@ export function App() {
   function filtersOn(k: SourceKey): number {
     const n = nar[k];
     if (!n) return 0;
-    return Object.entries(n).filter(([key, v]) => key !== "q" && Boolean(v)).length + (away && k !== "fed" ? 1 : 0) + (county && k !== "fed" ? 1 : 0) + (q.trim() ? 1 : 0);
+    return Object.entries(n).filter(([key, v]) => key !== "q" && Boolean(v)).length + (away && !national(k) ? 1 : 0) + (county && !national(k) ? 1 : 0) + (q.trim() ? 1 : 0);
   }
 
   function panel(k: string) {
     if (k === "shortlist") return <ShortlistPanel list={shortlist} listed={listed} synced={synced} />;
     if (pv) return previewPanel(k as SourceKey);
     const unavailable = "This data isn't available right now. Try again in a few minutes.";
-    if (k === "fed" && missing(k)) return <p class="note">{unavailable}</p>;
-    if (k !== "fed" && full) {
+    if (national(k) && missing(k as SourceKey)) return <p class="note">{unavailable}</p>;
+    if (!national(k) && full) {
       const source = k as SourceKey;
       const files = away ? elsewhere[vst] : full.files;
       if (files === null) return awayNote(source, `${vName} data couldn't be loaded. Try again in a few minutes.`);
@@ -1047,6 +1063,7 @@ export function App() {
       }
     }
     if (k === "fed") return federalPanel();
+    if (k === "rec") return recurringPanel();
     if (k === "fdn") return foundationPanel();
     if (k === "acc") return acceptingPanel();
     return floridaPanel();
@@ -1112,7 +1129,7 @@ export function App() {
   /** What the state and county choices do to this tab, in words. */
   function placeNote(k: SourceKey) {
     if (!away && !county) return null;
-    if (k === "fed") return <p class="quiet">Federal grants are nationwide, so state and county don't change this list. They apply to foundations and state programs.</p>;
+    if (national(k)) return <p class="quiet">Federal {k === "rec" ? "programs" : "grants"} are nationwide, so state and county don't change this list. They apply to foundations and state programs.</p>;
     const word = countyWord(vst);
     const where = county ? countyPhrase(vst, county) : "";
     return (
@@ -1139,7 +1156,7 @@ export function App() {
   function narrowBar(k: SourceKey, all: Entry[], shown: Entry[], noun: string, waiting = false) {
     const n = nar[k];
     const agencies = k === "fdn" || k === "acc" ? [] : [...new Set(all.map((e) => e.agency).filter(Boolean) as string[])].sort();
-    const on = !waiting && (isNarrowed(cur(k)) || (k !== "fed" && away)); // nothing to count while there is no list
+    const on = !waiting && (isNarrowed(cur(k)) || (!national(k) && away)); // nothing to count while there is no list
     const id = (s: string) => `${k}-${s}`;
     // Every count here is of strong and possible matches, the same pool the tab and the line under the filters count.
     const pool = all.filter((e) => e.tier !== "Long shot");
@@ -1198,9 +1215,9 @@ export function App() {
           </span>
           {k !== "fl" ? (
             <span class={fold(n.size)}>
-              <PopChip id={id("p-size")} label={k === "fed" ? "Award size" : "Typical grant"} value={sizeLabel} on={Boolean(n.size)}>
+              <PopChip id={id("p-size")} label={national(k) ? "Award size" : "Typical grant"} value={sizeLabel} on={Boolean(n.size)}>
                 <div class="field">
-                  <label for={id("size")}>{k === "fed" ? "Award size" : "Typical grant"}</label>
+                  <label for={id("size")}>{national(k) ? "Award size" : "Typical grant"}</label>
                   <select id={id("size")} value={n.size} onChange={(e) => setN(k, { size: (e.target as HTMLSelectElement).value })}>
                     <option value="">Any size</option>
                     {Object.entries(SIZE_BANDS).map(([v, [label]]) => <option value={v} key={v}>{label}</option>)}
@@ -1381,6 +1398,38 @@ export function App() {
               </button>
               <button type="button" class="btn" onClick={() => download("grant-deadlines.ics", toIcs(picks), "text/calendar")}>
                 <IconDownload />Add deadlines to your calendar (.ics)
+              </button>
+            </div>
+          ) : null} />
+      </>
+    );
+  }
+
+  /** Recurring federal programs (recurring.ts): SAM.gov Assistance Listings, apart from the open calls. */
+  function recurringPanel() {
+    if (rec.state === "error") return <p class="error">The recurring federal programs could not be loaded right now. Try again in a few minutes.</p>;
+    if (!recEntries || rec.state !== "ready") return loading("Opening the recurring federal programs.");
+    const updated = rec.data.fetchedAt ? fmtStamp(rec.data.fetchedAt) : "";
+    const shown = narrowed("rec", recEntries);
+    const picks = shown.filter((e) => e.tier !== "Long shot");
+    const open = recEntries.filter((e) => e.openNow).length;
+    return (
+      <>
+        {tally("rec", `${rec.data.records.length.toLocaleString("en-US")} programs from the SAM.gov Assistance Listings that list nonprofits as eligible and give grants or cooperative agreements${updated ? `, updated ${updated}` : ""}. `
+          + `${open.toLocaleString("en-US")} ${open === 1 ? "has" : "have"} a call open on Grants.gov now; the rest are between rounds, so use them to plan. These are not counted in the strong matches above, which are open calls.`, shown)}
+        {!applied.registrations.includes("sam") ? (
+          <p class="note">Federal applications need a free SAM.gov registration and a Unique Entity ID first, and approval can take several weeks. Start at <a href="https://sam.gov" target="_blank" rel="noopener">sam.gov<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+        ) : null}
+        {narrowBar("rec", recEntries, shown, "programs")}
+        <p class="quiet">Scored by the same rules as the Federal grants tab. Listings give no deadlines, so the profile's timing choices keep only programs with an open call.</p>
+        <ResultList name="rec" noun="recurring federal programs" entries={shown} narrowed={isNarrowed(cur("rec"))} {...markProps} widen={widen()}
+          sorts={[["Best fit", null],
+            ["Open call first", (a, b) => Number(Boolean(b.openNow)) - Number(Boolean(a.openNow))],
+            ["Largest award", (a, b) => (b.sortAward ?? -Infinity) - (a.sortAward ?? -Infinity)]]}
+          exports={picks.length ? (
+            <div class="exports">
+              <button type="button" class="btn" onClick={() => download("recurring-federal-programs.csv", entriesCsv(picks), "text/csv")}>
+                <IconDownload />Download recurring federal programs (CSV)
               </button>
             </div>
           ) : null} />
