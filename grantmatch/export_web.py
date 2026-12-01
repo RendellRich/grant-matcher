@@ -385,11 +385,13 @@ def main() -> None:
         write(out, "federal", {"fetched_at": payload.get("fetched_at", ""), "records": records}, ids, vecs)
         meta["federal"] = payload.get("fetched_at", "")
 
-    # Florida's catalog is held (grantmatch/states.py): it is not even downloaded, nothing from it is written, and the
+    # While Florida's catalog is held (grantmatch/states.py; off since 2026-12-01) it is not even downloaded, nothing from it is written, and the
     # file keeps its name but holds only the hand-entered programs (data/local-FL.json), so the page, the search
     # function and the weekly scorer need no other change. No florida.npz is read.
     hold = held("FL")
     raw = None if hold else fetch("florida.json.gz")
+    if not hold and not raw:
+        raise SystemExit("florida.json.gz is on neither the data-latest release nor in data/; nothing was written. Restore it, or hold the catalog (grantmatch/states.py).")
     if hold or raw:
         payload = {"fetched_at": "", "fiscal_year": "", "programs": []} if hold else json.loads(gzip.decompress(raw))
         ids, vecs = ([], np.zeros((0, 384), dtype=np.float16)) if hold else vectors(fetch("florida.npz"))

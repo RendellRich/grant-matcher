@@ -27,6 +27,14 @@ ADDRESSES = [florida.BASE + "catalog.aspx", "https://www.myfloridacfo.com/requir
 FETCHED = "2026-11-28T14:50+00:00"
 
 
+@pytest.fixture(autouse=True)
+def florida_paused(monkeypatch):
+    """Florida's pause was lifted 2026-12-01; these tests are about the pause switch, so they put it back for the test."""
+    monkeypatch.setitem(states.STATES["FL"], "paused",
+                        {"why": "because its terms bar copying and republishing; held while permission is decided",
+                         "hosts": HOSTS["FL"]})
+
+
 def gz(obj) -> bytes:
     return gzip.compress(json.dumps(obj).encode("utf-8"))
 
@@ -178,7 +186,6 @@ def test_the_skipped_report_reads_only_files_on_disk(tmp_path, monkeypatch):
 
 
 def test_the_export_marks_both_as_paused_and_keeps_their_data_date(tmp_path, monkeypatch):
-    monkeypatch.delitem(states.STATES["FL"], "held")  # the catalog on, as before the hold (test_florida_held.py has the held case)
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(export_web, "fetch", lambda name, local=None: FILES.get(name))
     monkeypatch.setattr(export_web, "foundation_states", lambda: [])
