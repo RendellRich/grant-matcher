@@ -395,11 +395,14 @@ def main() -> None:
         payload = json.loads(gzip.decompress(raw))
         programs = payload["programs"]
         linked = assistance.link_open(programs, records)
-        open_now = sum(any(c["status"] == "posted" for c in r.get("open_calls", [])) for r in programs)
+        # "open" counts only a call posted for the program itself; an announcement that covers many programs is counted apart
+        open_now = sum(any(c["status"] == "posted" and not c.get("general") for c in r.get("open_calls", [])) for r in programs)
+        general = sum(not any(c["status"] == "posted" and not c.get("general") for c in r.get("open_calls", []))
+                      and any(c["status"] == "posted" and c.get("general") for c in r.get("open_calls", [])) for r in programs)
         ids, vecs = vectors(fetch("assistance.npz"))
         stamp(programs, payload.get("fetched_at", ""))
         write(out, "recurring", {"fetched_at": payload.get("fetched_at", ""), "records": programs}, ids, vecs)
-        meta["recurring"] = {"updated": payload.get("fetched_at", ""), "open": open_now, "linked": linked, **payload.get("counts", {})}
+        meta["recurring"] = {"updated": payload.get("fetched_at", ""), "open": open_now, "general": general, "linked": linked, **payload.get("counts", {})}
 
     # Florida's catalog is held (grantmatch/states.py): it is not even downloaded, nothing from it is written, and the
     # file keeps its name but holds only the hand-entered programs (data/local-FL.json), so the page, the search

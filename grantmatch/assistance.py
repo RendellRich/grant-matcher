@@ -36,6 +36,20 @@ ELIGIBILITY_CHARS = 500
 # Fiscal years from this one on count as recent (FY26 is the latest actual year in the December 2026 file).
 FIRST_RECENT_FY = 25
 
+# Listings a reviewer read and found closed to a general nonprofit although their text names nonprofits (formula money to
+# states, utilities, designated or named awardees, current partners only, individual awards). Checked against the extract.
+EXCLUDED = {
+    "20.219": "formula money to states; nonprofits only as subrecipients", "10.758": "electric and telephone cooperatives only",
+    "10.854": "electric and telephone cooperatives and utilities only", "93.AG4": "individual training grants",
+    "10.228": "Alaska Native and Native Hawaiian serving institutions only", "45.311": "Native Hawaiian nonprofits only",
+    "66.456": "designated estuary programs only", "11.436": "named fisheries commissions", "11.437": "named fisheries commissions",
+    "11.439": "named fisheries commissions", "66.508": "organizations designated under Title V", "66.518": "organizations designated under Title V",
+    "15.011": "organizations designated under Title V", "15.019": "organizations designated under Title V", "15.070": "organizations designated under Title V",
+    "15.072": "organizations designated under Title V", "15.079": "organizations designated under Title V", "15.089": "organizations designated under Title V",
+    "11.611": "state-affiliated centers only", "11.045": "states and treaty tribes", "11.429": "a donation agreement, not a grant",
+    "15.964": "9/11 memorial organizations only", "14.265": "named national 501(c)(3)s only",
+}
+
 # The listing's contact columns. They hold individual names, emails and phones, so they are never read.
 CONTACT_FIELDS = ("Regional or Local Office (151)", "Headquarters Office (152)")
 
@@ -43,14 +57,22 @@ NONPROFIT = re.compile(r"non-?\s?profit|\bNGOs?\b|non-?governmental|501\s*\(c\)|
 # One named organization gets the award, or "nonprofit" means a government body, so nobody else can apply.
 ONE_ENTITY = re.compile(r"only (?:1|one) eligible (?:entity|applicant|organization)|noncompetitive(?:ly)? (?:basis )?to the |"
                         r"non-?profit agency with authority|only (?:states|local governments)|"
+                        r"limited/situational|situational basis|non-?profit (?:village )?consortia|small business(?:es)? (?:concerns? )?only|"
+                        r"national (?:AI/AN|American Indian)[^.]{0,40}constituency|"
+                        r"non-?profit[^.]{0,80}definition of (?:a |an )?(?:tribal|urban Indian)|"
+                        r"only eligible applicant\b|eligibility is limited to the |single[- ]source|"
+                        r"(?:award|contract)(?: [\w-]+){0,5} is made to an? non-?profit organization that administers|"
                         r"awarded to the [A-Z][\w&.' ]{2,60} (?:Foundation|Corporation|Association|Council|Society|Institute)\b", re.I)
-SUBAWARD = re.compile(r"sub-?recipients?|sub-?grant|sub-?award|in partnership with (?:a|the) (?:state|local|government|tribe)", re.I)
+HIGHER_ED = re.compile(r"non-?profit\s+(?:\d-year\s+)?(?:and\s+\d-year\s+)?(?:accredited\s+)?(?:institutions? of higher|universit|college|\d-year)\w*", re.I)
+SUBAWARD = re.compile(r"sub-?recipients?|organization means|organization is defined|sub-?grant|sub-?award|partnership with|partner(?:s|ing)? with|in collaboration with|"
+                      r"(?!x)x", re.I)
 DIRECT = re.compile(r"non-?\s?profit[^.]{0,60}(?:may|can|are eligible to) apply|apply[^.]{0,40}non-?\s?profit", re.I)
-BARRED = re.compile(r"non-?\s?profits?(?:\s+[\w-]+){0,3}\s+(?:cannot|can't|are not eligible|are ineligible|may not apply)|"
+BARRED = re.compile(r"non-?\s?profits?(?:\s+[\w-]+){0,3}\s+(?:(?:cannot|can't|may not) (?:apply|receive|be eligible|participate)|are not eligible|are ineligible)|"
                     r"not available (?:to|for)[^.]{0,60}(?:non-?governmental|non-?profit)", re.I)
 C3 = re.compile(r"501\s*\(c\)\s*\(?3\)?", re.I)
 NOT_A_GRANT = re.compile(r"\([^)]*loan|training, individual|individual (?:fellowship|training)", re.I)
 FORMULA_ONLY = re.compile(r"FORMULA GRANTS?", re.I)
+SBIR_TITLE = re.compile(r"SBIR|STTR|small business", re.I)
 GRANTS = re.compile(r"GRANT|COOPERATIVE AGREEMENT", re.I)
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|mailto:\S+")
 PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)")
@@ -64,19 +86,30 @@ def scrub(text: str | None) -> str:
     t = re.sub(r"<[^>]+>", " ", t)
     t = EMAIL.sub("", t)
     t = PHONE.sub("", t)
+    t = re.sub(r"[\x00-\x1f\x7f]", "", t.replace("\t", " ").replace("\n", " "))
     t = re.sub(r"\s+", " ", t).strip()
-    return re.sub(r"^(?:Title:\s*|[\u2022*-]+\s*)", "", t)
+    return re.sub(r"^(?:Title:\s*|[^\w($\"']+)", "", t)
+
+
+_ABBREV = re.compile(r"(?:\b(?:U\.S|Pub|U\.S\.C|C\.F\.R|P\.L|Pub\. L|Sec|No|Nos|Dept|Inc|St|e\.g|i\.e|vs)|[\s;(]\d{1,2})$")
 
 
 def clip(text: str, n: int) -> str:
-    """At most about n characters, ending at a sentence or a word."""
+    """At most about n characters, ending at a sentence or a word, never at an abbreviation, citation or list number."""
     if len(text) <= n:
         return text
     cut = text[:n]
-    stop = max((m.end() - 1 for m in re.finditer(r"(?<!\bU\.S)(?<!\bU\.S\.[A-Z])[.;](?= )", cut)), default=-1)
+    stop = max((m.start() + 1 for m in re.finditer(r"[.;](?= )", cut) if not _ABBREV.search(cut[:m.start()])), default=-1)
     if stop >= n * 0.5:
-        return cut[:stop + 1].rstrip(";")
-    return cut[:cut.rfind(" ")].rstrip(",;: ") + "..."
+        return cut[:stop].rstrip(";")
+    cut = cut[:cut.rfind(" ")].rstrip(",;: ")
+    while True:  # a word cut can land right after an abbreviation too
+        m = re.search(r"\s\S*$", cut)
+        if m and (_ABBREV.search(cut[:m.start() + len(m.group(0))].rstrip(".")) or re.search(r"[\s;(]\d{1,2}\.?$", cut)) and len(cut) > n // 2:
+            cut = cut[:m.start()].rstrip(",;: ")
+        else:
+            cut = re.sub(r"(?:\s+(?:and|or|to|the|for|of|a|an|in|on|with|by|that|which|as|at|from|is|are))+$", "", cut)
+            return cut + "..."
 
 
 KEEP_UPPER = {"ONR", "HQ", "NAVSEA", "SPAWAR", "USAGM", "NIH", "NIST", "NOAA", "FEMA"}
@@ -119,7 +152,9 @@ _UPTO = re.compile(r"(?:up to|maximum of|not (?:to )?exceed|no more than|more th
 
 def award_range(text: str) -> tuple[float | None, float | None]:
     """(floor, ceiling) from "$15,000 to $1.5M. Average $200,000" or "up to $50,000"; (None, None) otherwise."""
-    t = text or ""
+    t = scrub(text)
+    if re.search(r"cumulative", t, re.I):
+        return None, None
     m = _PAIR.search(t)
     if m:
         lo, hi = sorted((amount(m.group(1), m.group(2) or ""), amount(m.group(3), m.group(4) or "")))
@@ -145,24 +180,37 @@ def funded_recently(text: str) -> bool | None:
     return any(v > 0 for y, v in by_year.items() if int(y[3:]) >= FIRST_RECENT_FY)
 
 
+def only_loans(obligation_text: str) -> bool:
+    """True when every kind of assistance the listing obligates money for is a loan or insurance."""
+    kinds = re.findall(r"\(([^)]+)\)\s*FY", obligation_text or "")
+    return bool(kinds) and all(re.search(r"loan|insurance", k, re.I) for k in kinds)
+
+
 def nonprofit_eligible(text: str, objectives: str = "") -> bool:
     """Nonprofits can apply directly: named in the eligibility prose outside any sentence about subrecipients, with
     no bar, and no single named awardee."""
-    direct = " ".join(x for x in re.split(r"(?<=[.;])\s+", text) if not SUBAWARD.search(x))
+    direct = " ".join(x for x in re.split(r"(?<=[.;])\s+", HIGHER_ED.sub(" ", text)) if not SUBAWARD.search(x))
     return (bool(NONPROFIT.search(direct)) and not BARRED.search(text)
             and not ONE_ENTITY.search(text) and not ONE_ENTITY.search(objectives))
 
 
+TLDS = {"gov", "mil", "org", "com", "edu", "net", "us", "int", "info", "biz", "co"}
+
+
 def website(value: str) -> str:
-    """The agency's own website, or "" when the field holds anything but a web address."""
-    v = (value or "").strip().split()[0] if (value or "").strip() else ""
+    """The agency's own website, or "" when the field holds anything but a clean web address (not SAM.gov or
+    Grants.gov, which are not the agency's page)."""
+    v = (value or "").strip().split()[0].rstrip(".,;)") if (value or "").strip() else ""
     p = urlparse(v)
-    return v if p.scheme in ("http", "https") and p.netloc and "@" not in v else ""
+    host = p.netloc.lower()
+    ok = (p.scheme in ("http", "https") and re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", host) and host.rsplit(".", 1)[1] in TLDS
+          and not host.endswith(("grants.gov", "sam.gov")))
+    return v if ok else ""
 
 
 _MATCH = re.compile(r"match|cost[- ]shar|non-?federal (?:share|funds)|federal share|local share|share of the cost|must contribute|"
                     r"contribut\w+ to the cost|\d+ percent|1:1", re.I)
-_NO_MATCH = re.compile(r"not applicable|\bno (?:statutory )?(?:match|cost)|not (?:required|a requirement)|does not (?:require|have)|none\b", re.I)
+_NO_MATCH = re.compile(r"encourag|voluntar|recommend|no matching|not applicable|\bno (?:statutory )?(?:match|cost)|not (?:required|a requirement)|does not (?:require|have)|none\b", re.I)
 
 
 def cost_sharing(text: str) -> tuple[bool, bool]:
@@ -210,6 +258,8 @@ def build_records(rows: list[dict]) -> tuple[list[dict], dict]:
     out: list[dict] = []
     seen: set[str] = set()
     for row in rows:
+        if row["Program Number"].strip() in EXCLUDED or SBIR_TITLE.search(row["Program Title"]) or only_loans(row["Obligations (122)"]):
+            continue
         if not GRANTS.search(row["Types of Assistance (060)"]) or NOT_A_GRANT.search(row["Types of Assistance (060)"] + " " + row["Program Title"]):
             continue
         counts["grants_or_agreements"] += 1
@@ -243,6 +293,16 @@ def read_csv(raw: bytes) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text, newline="")))
 
 
+# Administrative notices under a program's number (NIH revisions, supplements, change of recipient) are not calls to apply.
+ADMIN_NOTICE = re.compile(r"single source|limited competition|existing award|supplemental|continuation (?:of|and)|renewal of|\bRFI\b|special notice|notice of intent|competing continuation|continuation of solicitation|successor-in-interest|\(type [3-9]\b|award extension|change of recipient|administrative supplement|competitive revision|\brevisions?\b|\bsupplements?\b", re.I)
+GENERAL_FROM = 10  # an announcement listing this many Assistance Listing numbers covers a field, not one program
+NIH_GENERAL_FROM = 4  # NIH announcements (PA-, PAR-, RFA-, NOT-) are shared by institutes sooner
+# An individual's fellowship, scholarship or career award is not a call for a nonprofit.
+INDIVIDUAL_CALL = re.compile(r"fellowships?|scholarships?|scholar'?s|investigator award|early career|\bKS1\b|career (?:development|transition)|\b[KF]\d\d\b|graduate (?:student|research)|"
+                             r"NSTGRO|early independence|new innovator|pioneer award|predoctoral|postdoctoral", re.I)
+FAR_OFF = "2040"  # a close date this far out is a placeholder
+
+
 def link_open(programs: list[dict], opportunities: list[dict], today: str | None = None) -> int:
     """Adds "open_calls" to each program: the Grants.gov opportunities (open or forecast) that list its Assistance
     Listing number. Returns how many programs have one."""
@@ -252,10 +312,17 @@ def link_open(programs: list[dict], opportunities: list[dict], today: str | None
             by_aln.setdefault(str(aln).strip(), []).append(o)
     linked = 0
     today = today or date.today().isoformat()
+    one_year_ago = f"{int(today[:4]) - 1}{today[4:]}"  # an undated call opened longer ago than this is long past
     for p in programs:
         calls = sorted(({"id": str(o["id"]), "number": o.get("number", ""), "title": scrub(o.get("title")), "status": o.get("status", ""),
-                         "close_date": o.get("close_date"), "url": o.get("url", "")} for o in by_aln.get(p["number"], []) if not (o.get("close_date") and str(o["close_date"]) < today)),
-                       key=lambda c: (c["status"] != "posted", c["close_date"] or "9999", c["id"]))
+                         "close_date": o.get("close_date"), "url": o.get("url", ""),
+                         **({"general": True} if len(o.get("aln") or []) >= (NIH_GENERAL_FROM if re.match(r"(?:PA|PAR|RFA|NOT)-", o.get("number") or "") else GENERAL_FROM) else {})}
+                        for o in by_aln.get(p["number"], [])
+                        if not (o.get("close_date") and str(o["close_date"]) < today)
+                        and not ADMIN_NOTICE.search(o.get("title") or "") and not INDIVIDUAL_CALL.search(o.get("title") or "")
+                        and not str(o.get("close_date") or "") >= FAR_OFF
+                        and not (not o.get("close_date") and str(o.get("open_date") or "9999") < one_year_ago)),
+                       key=lambda c: (c.get("general", False), c["status"] != "posted", c["close_date"] or "9999", c["id"]))
         if calls:
             p["open_calls"] = calls
             linked += 1

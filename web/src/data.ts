@@ -30,7 +30,7 @@ export interface Meta {
   states: string[];
   federal?: string;
   /** The recurring federal programs (grantmatch/assistance.py): when read, how many have a call open on Grants.gov now, and what each filter step left. */
-  recurring?: { updated: string; open: number; linked: number; total: number; grants_or_agreements: number; nonprofit_eligible: number; no_recent_money: number; kept: number };
+  recurring?: { updated: string; open: number; general: number; linked: number; total: number; grants_or_agreements: number; nonprofit_eligible: number; no_recent_money: number; kept: number };
   florida?: string;
   /** Why reading Florida's catalog is paused (grantmatch/states.py), while it is. */
   florida_paused?: string;

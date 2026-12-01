@@ -8,7 +8,11 @@ import { federalFit } from "./fit";
 import { federalReadiness, type ReadyCheck } from "./ready";
 import { closeDate, fmtDate, scoreFederal, type FederalExtra, type FederalRec, type Profile, type Scored } from "./score";
 
-export interface OpenCall { id: string; number: string; title: string; status: string; close_date: string | null; url: string }
+export interface OpenCall {
+  id: string; number: string; title: string; status: string; close_date: string | null; url: string;
+  /** An announcement that lists many programs (an NIH parent announcement), not a call for this one. */
+  general?: boolean;
+}
 
 export interface RecurringRec extends FederalRec {
   /** The listing's objectives, at most about 300 characters, for the card. */
@@ -30,21 +34,29 @@ export function scoreRecurring(records: RecurringRec[], p: Profile, semantic: Ma
 }
 
 const plain = (u: string | undefined) => (u && /^https?:\/\//i.test(u) ? u : "");
-const host = (u: string) => u.split("://")[1].replace(/^www\./, "").replace(/\/$/, "").slice(0, 60);
+/** The address without its scheme, cut at a slash, never mid-word. */
+export function host(u: string): string {
+  const t = u.split("://")[1].replace(/^www\./, "").replace(/\/$/, "");
+  if (t.length <= 60) return t;
+  const cut = t.lastIndexOf("/", 60);
+  return cut > 0 ? `${t.slice(0, cut)}/...` : `${t.split("/")[0]}/...`;
+}
 
-/** The program's open call, if any: the soonest posted one, else a forecast. */
-function callOf(r: RecurringRec, today: Date): { call: OpenCall | null; more: number; open: boolean } {
+/** The program's call, if any: its own posted call, else its own forecast, else a general announcement that lists it. */
+function callOf(r: RecurringRec, today: Date): { call: OpenCall | null; more: number; open: boolean; general: boolean } {
+  const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const live = (r.open_calls ?? []).filter((c) => {
     const d = closeDate(c.close_date, today);
-    return !d || d.getTime() >= new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+    return !d || d.getTime() >= t0;
   });
-  const call = live.find((c) => c.status === "posted") ?? live[0] ?? null;
-  return { call, more: live.length - (call ? 1 : 0), open: call?.status === "posted" };
+  const own = live.filter((c) => !c.general);
+  const call = own.find((c) => c.status === "posted") ?? own[0] ?? live[0] ?? null;
+  return { call, more: own.length - (call && !call.general ? 1 : 0), open: call?.status === "posted" && !call.general, general: Boolean(call?.general) };
 }
 
 export function recurringEntry(s: Scored<RecurringRec & FederalExtra>, hasKw: boolean, p: Profile): Entry {
   const r = s.rec;
-  const { call, more, open } = callOf(r, p.today);
+  const { call, more, open, general } = callOf(r, p.today);
   // The scorer's close-date lines are about notices; a program has none, and the card says so in its own words.
   const cautions = s.cautions.filter((x) => !x.startsWith(NO_DATE));
   const why = sortReasons(s.reasons, cautions, "its objectives", hasKw);
@@ -53,10 +65,11 @@ export function recurringEntry(s: Scored<RecurringRec & FederalExtra>, hasKw: bo
   const sam = /^https:\/\/sam\.gov\//.test(r.url) ? r.url : "";
   const notice = open
     ? `Open now on Grants.gov${due ? `, closes ${fmtDate(due)}` : ""}: ${call!.title}.${more ? ` ${more} more call${more === 1 ? "" : "s"} under this program.` : ""}`
+    : general ? `Recurring program. No open call of its own right now. A general announcement on Grants.gov that covers many programs lists it: ${call!.title}. Check the agency page for the next round.`
     : call ? "Recurring program. A forecast is posted on Grants.gov, not open yet. Check the agency page for the next round."
     : NO_CALL;
   const links: DetailRow[] = [
-    ...(call && plain(call.url) ? [{ label: "Grants.gov", href: call.url, linkText: open ? "Apply on Grants.gov" : "Forecast on Grants.gov" }] : []),
+    ...(call && plain(call.url) ? [{ label: "Grants.gov", href: call.url, linkText: open ? "Apply on Grants.gov" : general ? "General announcement on Grants.gov" : "Forecast on Grants.gov" }] : []),
     ...(agency ? [{ label: "Agency page", href: agency, linkText: host(agency) }] : []),
     ...(sam ? [{ label: "SAM.gov listing", href: sam, linkText: "SAM.gov listing" }] : []),
   ];
@@ -72,7 +85,7 @@ export function recurringEntry(s: Scored<RecurringRec & FederalExtra>, hasKw: bo
   return {
     key: `rec:${r.id}`, source: "rec", title: r._title || r.title, url: sam, catalog: r.number,
     facts: [r.agency, ...(hasRange ? [`Typical award ${r.award_range}`] : []), r.assistance].filter(Boolean),
-    side: open ? "Open on Grants.gov" : call ? "Forecast posted" : "No open call",
+    side: open ? "Open on Grants.gov" : general ? "General announcement" : call ? "Forecast posted" : "No open call",
     sideQuiet: !open,
     score: s.score, tier: s.tier, ...why, cautions: why.cautions,
     status: [],

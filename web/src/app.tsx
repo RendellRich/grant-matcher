@@ -46,6 +46,8 @@ import {
 } from "./taste";
 
 const NOTICE = "This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.";
+/** Shown with the Grants.gov notice: the recurring programs come from SAM.gov's public Assistance Listings. */
+const NOTICE_SAM = "Recurring federal programs use SAM.gov's public Assistance Listings and are not endorsed by the U.S. General Services Administration (GSA).";
 // The state tab is named for the profile's state: "Florida programs", "California programs".
 // "District of Columbia" doesn't fit a phone's two-by-two tabs, so its short label is "DC".
 const shortName = (k: string, state: string) => (k === "fl" ? (state === "District of Columbia" ? "DC" : state) : { fdn: "Foundations", acc: "Accepting", fed: "Federal", rec: "Recurring", shortlist: "Shortlist" }[k] ?? k);
@@ -924,6 +926,7 @@ export function App() {
             </>
           )}
           <p class="notice">{NOTICE}</p>
+          <p class="notice">{NOTICE_SAM}</p>
         </div>
       </header>
 
@@ -1413,10 +1416,11 @@ export function App() {
     const shown = narrowed("rec", recEntries);
     const picks = shown.filter((e) => e.tier !== "Long shot");
     const open = recEntries.filter((e) => e.openNow).length;
+    const general = recEntries.filter((e) => !e.openNow && e.side === "General announcement").length;
     return (
       <>
         {tally("rec", `${rec.data.records.length.toLocaleString("en-US")} programs from the SAM.gov Assistance Listings that list nonprofits as eligible and give grants or cooperative agreements${updated ? `, updated ${updated}` : ""}. `
-          + `${open.toLocaleString("en-US")} ${open === 1 ? "has" : "have"} a call open on Grants.gov now; the rest are between rounds, so use them to plan. These are not counted in the strong matches above, which are open calls.`, shown)}
+          + `${open.toLocaleString("en-US")} ${open === 1 ? "has" : "have"} a call of its own open on Grants.gov now${general ? ` and ${general.toLocaleString("en-US")} more ${general === 1 ? "is" : "are"} listed only in a general announcement that covers many programs` : ""}; the rest are between rounds, so use them to plan. These are not counted in the strong matches above, which are open calls.`, shown)}
         {!applied.registrations.includes("sam") ? (
           <p class="note">Federal applications need a free SAM.gov registration and a Unique Entity ID first, and approval can take several weeks. Start at <a href="https://sam.gov" target="_blank" rel="noopener">sam.gov<span class="sr-only"> (opens in a new tab)</span></a>.</p>
         ) : null}
@@ -2059,6 +2063,7 @@ function Footer({ meta, state }: { meta: Meta | null; state: string }) {
     <footer class="footer">
       <CoverageNote meta={meta} state={state} />
       <p>{NOTICE}</p>
+      <p>{NOTICE_SAM}</p>
       <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you have Pro and save your profile and shortlist to your account.</p>
       <p>Source code: <a href="https://github.com/RendellRich/grant-matcher">github.com/RendellRich/grant-matcher</a></p>
     </footer>
