@@ -179,7 +179,7 @@ export const awardText = (r: Pick<PostedRec, "award_min" | "award_max">) => {
 /** A posting in the shape the open-call scorer reads (scoreFlorida), so the same words, nonprofit-fit and cautions apply. */
 export function toScorerRec(r: PostedRec): FloridaRec {
   return {
-    id: `posted-${r.id}`, csfa: "", title: r.program_name, agency: r.org_name, objectives: r.funds, assistance: SUPPORT_KINDS[r.support_kind],
+    id: `posted-${r.id}`, entry_kind: "posted", csfa: "", title: r.program_name, agency: r.org_name, objectives: r.funds, assistance: SUPPORT_KINDS[r.support_kind],
     applicant_types: r.who_can_apply, nonprofit_eligible: true, earmark: false, restrictions: "", application: "", award: awardText(r),
     deadlines: r.rolling ? "Rolling" : r.deadline ?? "", contact: "", web: r.org_website, subjects: r.org_types.join(" "), url: r.apply_url,
     rolling: r.rolling, closes: r.deadline,
@@ -236,5 +236,3 @@ export const DECISIONS = {
   reject: { from: "pending", to: "rejected", done: "rejected" },
   remove: { from: "approved", to: "rejected", notePrefix: "removed: ", done: "removed (export again to take it off the site)" },
 } as const;
-/** How long an approved posting keeps its private contact email and caller hash before `prune` clears them. */
-export const KEEP_PRIVATE_MONTHS = 12;

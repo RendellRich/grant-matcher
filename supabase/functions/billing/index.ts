@@ -9,6 +9,7 @@
 // Secrets: STRIPE_SECRET_KEY (a restricted key). Prices are found by lookup key (_shared/billing-core.ts).
 import Stripe from "npm:stripe@23";
 import { CHECKOUT_LABEL, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed } from "../_shared/billing-core.ts";
+import { bump, checkoutEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return reply(origin, 405, { error: "POST only" });
   if (!KEY) return reply(origin, 503, { error: "Paid plans aren't open yet." });
-  let body: { action?: string; plan?: string; interval?: string };
+  let body: { action?: string; plan?: string; interval?: string; from?: string };
   try { body = await req.json(); } catch { return reply(origin, 400, { error: "Send an action" }); }
   try {
     const user = await currentUser(req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null);
@@ -134,6 +135,7 @@ Deno.serve(async (req) => {
       cancel_url: site,
       integration_identifier: CHECKOUT_LABEL,
     } as Stripe.Checkout.SessionCreateParams);
+    if (!TEST_MODE) await bump(BASE, SERVICE, checkoutEvent(body.from));
     return reply(origin, 200, { url: session.url });
   } catch (e) {
     console.error("billing failed:", e instanceof Error ? e.message : String(e));
