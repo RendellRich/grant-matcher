@@ -299,3 +299,106 @@ describe("one card per foundation", () => {
     expect(prospectFor(withApply({ materials: "Contact the foundation office" }), p, "OH", [], "")).not.toBeNull();
   });
 });
+
+// Filings the first rules left out although they accept applications from organizations. Each string is a real filing's
+// wording (the EIN is in the comment). A name is never shown: these rules loosen the wording rules, not the people, employee,
+// needy-individual, preselected, dissolved or religious-only ones, which are checked again at the end.
+describe("filings that were wrongly left out", () => {
+  const listed = (a: Record<string, string>, extra: Partial<FoundationRec> = {}) => acceptingFor(withApply(a, extra), today) !== null;
+
+  it("keeps a filing that only rules out individuals, or a way of applying", () => {
+    expect(listed({ materials: "Applications from individuals are not accepted.", deadlines: "Applications are accepted anytime from charitable organizations." })).toBe(true); // 521199165
+    expect(listed({ materials: "Applications for grants should be submitted in letter or proposal form.", restrictions: "Grants are made only to publicly supported 501(c)(3) organizations. applications from individuals are not considered." })).toBe(true); // 746039393
+    expect(listed({ materials: "Written request.", restrictions: "The foundation does not consider requests on behalf of individuals or from outside the united states." })).toBe(true); // 251127705
+    expect(listed({ materials: "Written request stating purpose and amount.", restrictions: "Does not accept requests of funds for individuals." })).toBe(true); // 346513798
+    expect(listed({ materials: "Applications should be in writing.", restrictions: "No grants to individuals will be made." })).toBe(true);
+    expect(listed({ materials: "By application only; telephone applications are not accepted." })).toBe(true); // 237423942
+    expect(listed({ materials: "The foundation does not accept paper grant applications. See the foundation's website www.example.org." })).toBe(true); // 560690140
+    expect(listed({ materials: "Letter of inquiry", restrictions: "We do not consider requests for: operating deficits, scholarships." })).toBe(true); // 352318752
+    // still no: it declines everyone, or individuals and organizations alike
+    expect(listed({ materials: "Letter", restrictions: "The foundation does not accept applications." })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "We do not accept requests from individuals or organizations." })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "No applications are being accepted." })).toBe(false);
+  });
+
+  it("reads 'worthy charities' and 'no application is required' as organizations, not as a no", () => {
+    expect(listed({ materials: "Letter", restrictions: "The foundation also contributes to worthy charities within its principal area of giving." })).toBe(true); // 010437556
+    expect(listed({ materials: "Letter", restrictions: "Must be to charitable, religious, literary, educational or other worthy institutions or organizations." })).toBe(true); // 421448100
+    expect(listed({ materials: "No application is required, just a general letter of request" })).toBe(true); // 136138272
+    expect(listed({ materials: "No application, requests accepted via letter.", deadlines: "None - year round" })).toBe(true); // 030442445
+    expect(listed({ materials: "No predetermined formal application form is required. accepts unsolicited requests for funds." })).toBe(true); // 876853242
+    expect(listed({ materials: "Letter", restrictions: "Grants are rarely approved for public entities, sectarian organizations or capital expenses." })).toBe(true); // 061508286
+    expect(listed({ materials: "Letter", restrictions: "Health and education programs of organizations that serve the needy and elderly." })).toBe(true); // 206464377
+    // worthy people, needy people and predetermined charities stay out
+    expect(listed({ materials: "Letter", restrictions: "Grants to worthy students" })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "Grants to needy families" })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "Contributions to predetermined charities" })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "Grants are rarely made to new organizations that apply unsolicited." })).toBe(false);
+  });
+
+  it("does not take 'seniors', 'individual basis' or people an organization serves for a fund for people", () => {
+    expect(listed({ materials: "Grant application form", restrictions: "Awards are available to institutions that assist seniors in alameda county, ca." })).toBe(true); // 941652296
+    expect(listed({ materials: "Written proposal", restrictions: "Grants are evaluated on a individual basis and compared to the purposes of our family foundation." })).toBe(true); // 911979191
+    expect(listed({ materials: "Letter of inquiry", restrictions: "Must be a 501(c)(3) organization serving low income individuals and students in bucks county." })).toBe(true); // 383773417
+    expect(listed({ materials: "Letter", restrictions: "Grants are limited to charitable organizations that benefit patients" })).toBe(false); // a patients fund is still for people
+    expect(listed({ materials: "Letter", restrictions: "Individuals demonstrating financial need" })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "Must be a graduating senior of the local high school" })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "Seniors at galva holstein high school may apply" })).toBe(false);
+    expect(listed({ materials: "Student loan application" })).toBe(false);
+    expect(listed({ materials: "Letter", restrictions: "Student grants are based on recommendation of the student aid department; also grants to charitable organizations" })).toBe(false); // 262189909
+    expect(listed({ materials: "Letter" }, { name: "Camden Area Senior Assistance" })).toBe(true); // 'senior' in a name is not a scholarship
+    expect(listed({ materials: "Letter" }, { name: "Smith Educational Loan Fund" })).toBe(false); // 256030462
+  });
+
+  it("reads Title Case, a letter method and the foundation's own name as ordinary text", () => {
+    expect(namesSomeone("Mail Only-Request Should Include A Complete Description of Requesting Organization and Program")).toBe(false); // 621713829
+    expect(namesSomeone("Personal letter stating needs, goals, funding desired and name, address and telephone number of contact person")).toBe(false); // 382470907
+    expect(namesSomeone("Name, address and description of need")).toBe(false); // 464338322
+    expect(namesSomeone("Your request for funding should be submitted as a formal proposal.")).toBe(false); // 208483773
+    expect(namesSomeone("Grant application forms can be found on the Talem Foundation website www.talemfoundation.org")).toBe(true);
+    expect(namesSomeone("Grant application forms can be found on the Talem Foundation website www.talemfoundation.org", "Talem Foundation")).toBe(false); // 901899633: its own name is on the title
+    expect(namesSomeone("Send the application to Talem Foundation", "Other Foundation")).toBe(true);
+    expect(namesSomeone("Send written request c/o trust company of the south")).toBe(true); // c/o is a mailing address
+    expect(namesSomeone("Attn: Grant Committee")).toBe(true);
+    expect(namesSomeone("Letter to Jordan Example")).toBe(true);
+    const own = withApply({ materials: "Grant application forms can be found on the Talem Foundation website www.talemfoundation.org" }, { name: "TALEM FOUNDATION" });
+    expect(acceptingFor(own, today)).not.toBeNull();
+  });
+
+  it("lists a filing whose method names what to send, not only 'letter' or 'form'", () => {
+    for (const m of ["Name of organization, exempt purpose, proof of 501(c)(3) status", // 203086008
+      "Purpose of charitable organization, exempt organization certificate, purpose of grant", // 201930790
+      "Formal request outlining details related to the organization you are requesting funds to support.", // 454068388
+      "Name, address, purpose of charitable contribution", // 113037134
+      "Detailed letter explaining reason for grant request, use of funds, qualifications of recipient and amount requested", // 116033504
+      "Description of program and outline of needs"]) { // 731520309
+      expect(listed({ materials: m }), m).toBe(true);
+    }
+    expect(listed({ materials: "No specific form is required" })).toBe(false);
+    expect(listed({ materials: "Trustees may request documentation at their discretion" })).toBe(false);
+    expect(listed({ materials: "Available upon request" })).toBe(false);
+    expect(listed({ materials: "See attached description for part xv" })).toBe(false);
+  });
+
+  it("counts 'see website' only when there is a website to send them to, and reads a numeric date", () => {
+    expect(listed({ materials: "See website" })).toBe(false); // 431831800 has a site in the data; here there is none
+    expect(listed({ materials: "See website" }, { _site: "www.example.org" } as Partial<FoundationRec>)).toBe(true);
+    expect(iso("9 30 2027")).toBe("2027-09-30"); // month, day, year (901899633 wrote "9 30 2026")
+    expect(parseDeadline("06 01 2023", today).kind).toBe("text"); // a year that has passed is never rolled forward
+  });
+
+  it("leaves out an application for personal or academic information, which is a person's, not an organization's", () => {
+    expect(listed({ materials: "Application with personal information and a business plan, through trusted advisors" })).toBe(false); // 612006034
+    expect(listed({ materials: "Include financial & academic information" })).toBe(false); // 232294358
+  });
+
+  it("still leaves out every kind of fund the audit required", () => {
+    for (const r of ["No applications; distributable funds fully committed", "This program is no longer accepting applications. All funds are committed to support existing applicants.",
+      "Applicants must be graduates of canton high school and be enrolled in a 4-year college", "Scholarship application",
+      "Restricted to indigent protestant women", "Grants to pre-selected qualified charities named in the governing document", "Foundation dissolved",
+      "Company employees and retirees only", "Nominations are accepted from january 1", "Organizations already favorably known to the trustees"]) {
+      expect(listed({ materials: "Letter", restrictions: r }), r).toBe(false);
+    }
+    expect(listed({ materials: "Letter" }, { preselected_only: true })).toBe(false);
+  });
+});
