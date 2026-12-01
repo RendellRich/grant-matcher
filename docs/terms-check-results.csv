@@ -497,6 +497,7 @@ bcbsmafoundation.org,TRANSPORT,
 bcbsncfoundation.org,UNREAD,program could not read
 bcbsnd.com,UNREAD,program could not read
 bcc.cuny.edu,UNREAD,site said no
+bccf.org,UNREAD,program could not read
 bccfoundation.org,PASS-NONE,
 bcctrust.org,PASS,
 bccu2af.org,UNREAD,program could not read
@@ -1086,7 +1087,7 @@ cffrv.org,UNREAD,site said no
 cffsbc.org,UNREAD,program could not read
 cffta.org,UNREAD,program could not read
 cfgaston.org,UNREAD,program could not read
-cfgcpa.org,PASS-NONE,
+cfgcpa.org,UNREAD,site said no
 cfgf.org,PASS,
 cfgfw.org,TRANSPORT,
 cfgg.org,PASS-NONE,
@@ -4878,7 +4879,7 @@ oswegounitedway.org,UNREAD,program could not read
 otec.coop,PASS-NONE,
 otefe.org,UNREAD,program could not read
 othonia.org,UNREAD,program could not read
-othsendowmentfund.us,PASS-NONE,
+othsendowmentfund.us,UNREAD,program could not read
 otpco.com,UNREAD,program could not read
 otsegocountyunitedway.org,TRANSPORT,
 otsegofoundation.org,UNREAD,program could not read
@@ -7055,7 +7056,7 @@ uwct.org,PASS-NONE,
 uwdavidson.org,PASS-NONE,
 uwdecatur.org,UNREAD,program could not read
 uwdelta.org,PASS-NONE,
-uwdor.org,PASS-NONE,
+uwdor.org,UNREAD,program could not read
 uwdp.org,UNREAD,program could not read
 uweca.org,UNREAD,program could not read
 uweci.org,UNREAD,program could not read

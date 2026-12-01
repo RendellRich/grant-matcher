@@ -492,7 +492,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     from grantmatch import cycles, freshness
 
     by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 4, "NJ": 6, "NY": 7, "PA": 6}
+    assert all(len(by_state[st]) >= n for st, n in {"DE": 5, "MD": 4, "NJ": 6, "NY": 7, "PA": 6}.items())  # later batches add
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}

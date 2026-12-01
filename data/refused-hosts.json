@@ -83,6 +83,21 @@
   "etcf.org": "BAR 2026-12-01: https://etcf.org/privacy-policy-2/: That information is only used on this site and is not distributed or sold to any other party or site..",
   "umcomal.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "uwconchovalley.org": "REFUSED 2026-12-01: robots.txt could not be read",
-  "pampauw.org": "REFUSED 2026-12-01: robots.txt could not be read"
+  "pampauw.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cfscny.org,www.donorswhocare.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cortlandcommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "scrlc.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "uwdor.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.poughkeepsiejournal.com/public-notices/notice/09/20/2026/notice-of-available-funding-holiday-2026-09-20-poughkeepsie-journal-new-y",
+  "rocklandcommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cfgcpa.org": "REFUSED 2026-12-01: 403 from https://www.cfgcpa.org/robots.txt",
+  "bccf.org": "BAR 2026-12-01: https://bccf.org/policies-and-terms-of-service/: mail or other commercial carrier or by an employee of the Community Foundation and will only be delivered to the named payee.",
+  "necommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "thecommunitycoalition.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "uwadams.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "uwaywestcc.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "boonecountycf.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "llccfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "othsendowmentfund.us": "BAR 2026-12-01: https://www.othsendowmentfund.us/grants: Arduino Alvik Robots for Science Dept - $840.",
+  "unitedwayiv.com": "REFUSED 2026-12-01: robots.txt could not be read"
  }
 }
