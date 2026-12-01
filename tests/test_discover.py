@@ -284,10 +284,13 @@ def test_seeds_are_gap_counties_one_per_website():
     fund = {"ein": "1", "kind": "Community foundation", "state": "GA", "city": "Macon", "website": "WWW.CF.EXAMPLE/GRANTS",
             "recipient_states": {"GA": 3}, "grant_count": 3, "sample_grants": []}
     got = discover.seeds("GA", {"Bibb"}, places, units, [fund, {**fund, "ein": "2", "kind": "Public foundation",
-                                                               "website": "public.example"}])
+                                                               "website": "public.example"},
+                                                        {**fund, "ein": "3", "kind": "United Way or federated fund",
+                                                         "website": "uw.example"}])
     assert [(s["url"], s["counties"], s["kinds"]) for s in got] == [
         ("https://www.bibb.example/", ["Bibb"], ["county government"]),
-        ("https://www.cf.example/", ["Bibb"], ["community foundation"])]
+        ("https://www.cf.example/", ["Bibb"], ["community foundation"]),
+        ("https://uw.example/", ["Bibb"], ["United Way"])]
 
 
 SEED = {"state": "GA", "site": "county.example", "url": HOME, "counties": ["Bibb"], "kinds": []}

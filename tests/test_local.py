@@ -331,9 +331,9 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
         socket.create_connection(("github.com", 443), timeout=5).close()
     except Exception:  # offline, or sockets blocked (a blocker may raise anything)
         pytest.skip("needs the network, and sockets are blocked or there is none")
-    for st, n in (("IL", 5), ("CA", 9), ("NY", 7)):  # CA 9: two Monterey County entries of the noncommercial release
+    for st, n in (("IL", 5), ("CA", 9), ("NY", 7)):  # at least these: later batches add entries
         rows = export_web.hand_kept(st)
-        assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
+        assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) >= n, st
     assert export_web.has_local(export_web.hand_kept("OH"))  # since the local depth batch of November 30, 2026
     # King County's programs were removed (docs/policy-scan.md): Washington's local entries are Gorge's, batch 10's two and
     # local depth batch 2's four (November 30, 2026)
@@ -377,9 +377,11 @@ def test_the_match_and_tax_status_rules_found_in_the_guidelines():
         "local-tx-htx-exhibition-grants": "1:1 cost share",
     }
     required = sorted(i for i, r in records.items() if r.get("level") not in (None, "State") and r["requires_501c3"] is True)
-    assert required == ["local-az-maricopa-cdbg-py27", "local-az-maricopa-esg-cdbg-ps-py27",
-                        "local-az-thunderbirds-charities-spring-2027",
-                        "local-il-cook-cdbg-2026", "local-il-cook-esg-2026", "local-tx-san-antonio-arts-operational-fy27"]
+    # Those the guidelines of the first batches name; later hand-kept programs (the community foundation cycles of
+    # 2026-12-01 on) may say 501(c)(3) is required too, so the list may only grow.
+    assert {"local-az-maricopa-cdbg-py27", "local-az-maricopa-esg-cdbg-ps-py27",
+            "local-az-thunderbirds-charities-spring-2027", "local-il-cook-cdbg-2026", "local-il-cook-esg-2026",
+            "local-tx-san-antonio-arts-operational-fy27"} <= set(required)
     sb = records["local-ca-sbc-cdbg-py2027"]
     assert len(sb["places"]) == 14 and "surrounding communities" in sb["source_note"]
 
@@ -829,8 +831,8 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
-        assert len(new) == n and len(entries) == total[st], st
-        assert len(local.load(state=st)) == total[st]
+        assert len(new) == n and len(entries) >= total[st], st  # later batches only add entries
+        assert len(local.load(state=st)) == len(entries)
         for e in new:
             assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
             assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]
@@ -869,8 +871,8 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
-        assert len(new) == n and len(entries) == total[st], st
-        assert len(local.load(state=st)) == total[st]
+        assert len(new) == n and len(entries) >= total[st], st  # later batches only add entries
+        assert len(local.load(state=st)) == len(entries)
         for e in new:
             assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
             assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]
@@ -934,8 +936,8 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30"]
-        assert len(new) == n and len(entries) == total[st], st
-        assert len(local.load(state=st)) == total[st]
+        assert len(new) == n and len(entries) >= total[st], st  # later batches only add entries
+        assert len(local.load(state=st)) == len(entries)
         for e in new:
             assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
             assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]
