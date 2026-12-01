@@ -295,6 +295,46 @@
     "url": "https://www.huronccf.org/grants",
     "source_note": "The page states the two dates without a year, so no closing date is entered.",
     "checked": "2026-12-01"
-  }
+  },
+    {
+      "slug": "findlay-hancock-cf-responsive-grants",
+      "title": "Responsive Grants",
+      "agency": "The Findlay-Hancock County Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Hancock"
+      ],
+      "objectives": "Projects, programs and partnerships that improve quality of life in Hancock County.",
+      "who": "Nonprofit organizations, public charities and government entities working for Hancock County residents.",
+      "requires_501c3": null,
+      "application": "Talk with the foundation's community engagement team, then apply in its grant portal.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": null,
+      "rolling": true,
+      "deadlines": "Applications are accepted on a rolling basis.",
+      "url": "https://www.community-foundation.com/grantees/grant-opportunities",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "akron-cf-education-grants-2026",
+      "title": "Community Fund Grants: Education",
+      "agency": "Akron Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Summit"
+      ],
+      "objectives": "Education, with preference for work that follows the Cradle to Career transitions and for early learning from birth to age 5.",
+      "who": "Nonprofits serving Summit County.",
+      "requires_501c3": null,
+      "application": "First-time applicants fill in the foundation's Tell Us About Your Program form first, then apply online.",
+      "award": "Not stated on the page.",
+      "opens": "2026-11-15",
+      "closes": "2026-12-15",
+      "deadlines": "Education applications are accepted November 15 to December 15. Arts and culture: March 1 to April 1. Civic affairs: June 1 to July 1. Health and human services: September 1 to October 1.",
+      "url": "https://www.akroncf.org/grantmaking-initiatives/overview/competitive-grants/",
+      "source_note": "The page gives these windows without a year; 2026 is assumed.",
+      "checked": "2026-12-01"
+    }
   ]
 }

@@ -91,6 +91,26 @@
    "subjects": "Children; Youth; Families",
    "url": "https://caringforcolorado.org/apply-for-a-grant/",
    "checked": "2026-11-30"
+  },
+  {
+   "slug": "colorado-gives-foundation-food-security-2027",
+   "title": "Jeffco community grants: Food Security (expected February 2027)",
+   "agency": "Colorado Gives Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Jefferson"
+   ],
+   "objectives": "Access to local, healthy and culturally relevant food for Jefferson County residents.",
+   "who": "Nonprofits working for Jefferson County residents.",
+   "requires_501c3": null,
+   "application": "Watch the foundation's grant opportunities page.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Expected to open in February 2027. Early care and education is expected in May 2027 and workforce development in August 2027.",
+   "url": "https://coloradogivesfoundation.org/grant-opportunities/",
+   "source_note": "The page gives only expected months, no dates.",
+   "checked": "2026-12-01"
   }
  ]
 }

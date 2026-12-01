@@ -433,6 +433,7 @@ def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
         ("local-ma-cfncm-environmental-animal-welfare", "2027-03-12", False),
         ("local-ma-cfncm-organizational-development", "2027-05-04", False),
         ("local-ma-boston-age-strong-rolling-grants", "2027-03-23", False),
+        ("local-ma-gwcf-nonprofit-effectiveness", None, True),
         ("local-ms-sexual-risk-avoidance-education", "2026-12-10", False),
         ("local-ms-americorps-state-formula", "2027-01-15", False),
         ("local-ms-creative-aging-grant", "2027-03-01", False)]
