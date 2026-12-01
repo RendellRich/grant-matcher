@@ -1828,6 +1828,53 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           </ul>
         </>
       ) : null}
+      {state === "NC" ? (
+        <>
+          <h3>For North Carolina state grants</h3>
+          <ul>
+            <li>These come from the NC.gov Grant Opportunities table. It lists standing programs, not dated calls, so a card has no deadline: open the agency's program page for the current round, its dates and who may apply.</li>
+            <li>The table doesn't say who may apply. A program whose description names only local governments, businesses, farmers or schools is left out; the rest say to read the program page.</li>
+            <li>NC.gov's terms allow copying for non-commercial use with the source cited. Grant Matcher is free, and each card names its source.</li>
+          </ul>
+        </>
+      ) : null}
+      {state === "WA" ? (
+        <>
+          <h3>For Washington state grants</h3>
+          <ul>
+            <li>These are the state-funded listings on FundHubWA, the Department of Commerce's funding portal. Its federal listings are on the federal list, so they aren't repeated here.</li>
+            <li>A listing with no closing date is rolling or open until the money is spent; open the program page for the current window.</li>
+            <li>The Department's conditions of use bar commercial use of its information. Grant Matcher is free, and each card names its source.</li>
+          </ul>
+        </>
+      ) : null}
+      {state === "WI" ? (
+        <>
+          <h3>For Wisconsin state grants</h3>
+          <ul>
+            <li>This isn't a statewide list. Only the Department of Health Services' list of current grant solicitations is read, one agency; other Wisconsin agencies post calls on their own pages.</li>
+            <li>Wisconsin.gov's policy limits its material to noncommercial use. Grant Matcher is free, and each card links the Department's page.</li>
+          </ul>
+        </>
+      ) : null}
+      {state === "MI" ? (
+        <>
+          <h3>For Michigan state grants</h3>
+          <ul>
+            <li>These come from the MI Funding Hub's grant pages, read a few at a time each week, so this list fills in over several weeks and isn't every Michigan call. Federal listings on the Hub are left to the federal list.</li>
+            <li>Who may apply is the Hub's own list for each grant. When it says nothing, read the notice before you start.</li>
+          </ul>
+        </>
+      ) : null}
+      {state === "TX" ? (
+        <>
+          <h3>For Texas state grants</h3>
+          <ul>
+            <li>This isn't a statewide list. Only the Health and Human Services Commission's Request for Applications table and the grant notices in the Texas Register's In Addition section are read; other Texas agencies post calls on their own pages.</li>
+            <li>Neither list gives who may apply in a field, so a card quotes the notice where it says. When it says nothing, read the notice. Listings from the Health and Human Services Commission are not endorsed by the State of Texas or any state agency.</li>
+          </ul>
+        </>
+      ) : null}
       {local ? (
         <>
           <h3>For county and city programs</h3>

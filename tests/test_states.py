@@ -18,8 +18,9 @@ def test_state_programs_come_from_the_registry_and_keep_the_existing_states_as_t
     assert progs["IL"] == {"file": "illinois", "source": "Illinois Catalog of State Financial Assistance", "catalog": "Illinois NOFO"}
     assert progs["IA"] == {"file": "iowa", "source": "IowaGrants.gov", "catalog": "IowaGrants"}
     assert progs["OH"] == {"file": "ohio", "source": "Ohio Grants Partnership", "catalog": "Ohio"}
-    assert set(progs) == {"AR", "CA", "DC", "IL", "IA", "MD", "MN", "MT", "NJ", "NY", "OH", "WV", "WY", "KY", "MO"}
-    assert [c for c, s in progs.items() if "who_listed" in s] == ["DC", "MD", "NJ"]   # lists with no eligibility field
+    assert set(progs) == {"AR", "CA", "DC", "IL", "IA", "MD", "MN", "MT", "NJ", "NY", "OH", "WV", "WY", "KY", "MO",
+                          "MI", "NC", "TX", "WA", "WI"}  # the last five joined on November 30, 2026
+    assert sorted(c for c, s in progs.items() if "who_listed" in s) == ["DC", "MD", "NC", "NJ", "TX"]   # lists with no eligibility field
     assert progs["DC"]["who_listed"] is progs["MD"]["who_listed"] is progs["NJ"]["who_listed"] is False
     assert export_web.STATE_PROGRAMS is progs
 
@@ -150,15 +151,15 @@ def test_the_export_drops_closed_snapshot_calls_but_not_florida_or_hand_kept_pro
 def test_every_state_has_the_status_the_research_established():
     by = {st: {c for c, s in states.STATES.items() if s["status"] == st} for st in states.STATUSES}
     assert by["built"] == {"AR", "CA", "DC", "FL", "IA", "IL", "KY", "MD", "MN", "MO", "MT", "NJ", "NY", "OH",
-                           "WV", "WY"}
+                           "WV", "WY", "MI", "NC", "TX", "WA", "WI"}  # MI, NC, TX, WA and WI on 2026-11-30 (Ren's policy)
     # robots.txt, terms or a refusal to scripts keep the pages out
-    assert by["blocked"] == {"AL", "CO", "IN", "LA", "ME", "NC", "NE", "NH", "NM", "NV", "RI", "TX", "VT", "WI"}
+    assert by["blocked"] == {"AL", "CO", "IN", "LA", "ME", "NE", "NH", "NM", "NV", "RI", "VT"}
     assert by["unchecked"] == set()   # Massachusetts and Mississippi were closed out on 2026-11-27
     # "none" only where nowhere the research looked posts current state calls
     assert by["none"] == {"AZ", "DE", "OR"} and by["decide"] == {"AK", "HI", "PA"} and by["next"] == set()
     # of the 18 web-page states looked at on 2026-11-26, six had pages that could be built, and two more once Ren
     # allowed them on 2026-11-27 (docs/state-coverage.md)
-    assert by["html"] == {"CT", "GA", "ID", "KS", "MA", "MI", "MS", "ND", "OK", "SC", "SD", "TN", "UT", "VA", "WA"}
+    assert by["html"] == {"CT", "GA", "ID", "KS", "MA", "MS", "ND", "OK", "SC", "SD", "TN", "UT", "VA"}
 
 
 def test_the_coverage_page_counts_and_statuses_match_the_registry():
@@ -167,7 +168,7 @@ def test_the_coverage_page_counts_and_statuses_match_the_registry():
     assert (f"{n['decide']} left out by decision, {n['html']} HTML only, {n['blocked']} blocked, "
             f"{n['none']} none found, {n['unchecked']} unchecked. Total {len(states.STATES)}.") in doc
     label = {"html": "HTML only", "blocked": "blocked"}
-    for code in ("MA", "MI", "MS", "OK", "SD", "VA"):
+    for code in ("MA", "MS", "OK", "SD", "VA"):
         assert f"| {STATE_NAMES[code]} | {label[states.STATES[code]['status']]} |" in doc, code
 
 
@@ -175,7 +176,7 @@ def test_the_four_states_checked_further_are_no_longer_marked_unfinished():
     doc = (Path(export_web.__file__).parent.parent / "docs/state-coverage.md").read_text(encoding="utf-8")
     found, finished = doc.split("## (j) Connecticut, Georgia, Kansas and Michigan")
     assert "check is unfinished" not in doc and "check unfinished" not in doc.lower()
-    for code in ("CT", "GA", "KS", "MI"):
+    for code in ("CT", "GA", "KS"):
         name = STATE_NAMES[code]
         row = next(line for line in found.splitlines() if line.startswith(f"| {name} | HTML only |"))
         assert "Skipped 2026-11-27" in row and "(section (j))" in row, code
@@ -191,9 +192,9 @@ def test_nothing_learned_from_a_page_we_may_not_use_is_recorded():
                  "crt.louisiana.gov/", "gn.ecivis.com/GO", "airtable.com/app", "txsmartbuy.gov/esbd", "maine.gov/moca",
                  "gov.texas.gov/", "(gov.texas.gov)", "Governor's site policies"):
         assert gone not in text, gone
-    # gov.texas.gov's robots.txt keeps ClaudeBot out, so Texas's reason doesn't use what its pages say
-    assert states.STATES["TX"]["source"] == ("txsmartbuy.gov robots.txt disallows all crawlers; "
-                                             "no usable terms were confirmed for the eGrants page")
+    # gov.texas.gov's robots.txt keeps ClaudeBot out, so Texas's source doesn't use what its pages say; the two lists
+    # read since November 30, 2026 are on hosts whose robots.txt and policies were read
+    assert states.STATES["TX"]["source"].startswith("Texas HHS Request for Applications table and the Texas Register")
 
 
 def _workflow(name):

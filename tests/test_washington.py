@@ -39,7 +39,8 @@ def test_a_listing_becomes_an_open_call_record():
     assert (rec["opens"], rec["closes"], rec["deadlines"]) == ("2026-10-12", "2026-12-01", "2026-12-01")
     assert rec["funding_method"] == "Reimbursement" and rec["subjects"] == "Climate; Resilience"
     assert rec["web"] == "https://app.example.com/form" and rec["application"].endswith("Apply: https://app.example.com/form")
-    assert rec["contact"] == "Program manager grants@commerce.wa.gov"
+    assert rec["contact"] == "Contact details are on the program page."  # no name, email address or phone number is kept
+    assert rec["noncommercial_only"] is True and "conditions-of-use" in rec["source_note"]
     assert rec["match"] == "" and rec["loan"] is False and rec["loi"] is False
 
 

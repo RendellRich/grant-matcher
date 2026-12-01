@@ -35,7 +35,7 @@ LOCAL = Path(__file__).resolve().parent.parent / "data"
 # The states come from the registry (grantmatch/states.py), so a new state's adapter joins the report with no edit here.
 STATE_SOURCES = [r["source"] for code, r in REPORT.items() if code != "FL"]
 # Held states (docs/policy-scan.md): the Friday workflow still names them, so their option is accepted and unused.
-HELD_SOURCES = ("washington", "northdakota", "tennessee")
+HELD_SOURCES = ("northdakota", "tennessee")
 SOURCES = {
     "federal": "Federal (Grants.gov)",
     **{r["source"]: r["label"] for code, r in REPORT.items() if code != "FL"},

@@ -25,7 +25,13 @@ from pathlib import Path
 
 import requests
 
-DATASET = "https://data.ca.gov/api/3/action/package_show?id=california-grants-portal"
+# The daily CSV's own address, pinned. data.ca.gov's and publish.data.ca.gov's robots.txt both say `Disallow: /api/`, so
+# the dataset's listing at /api/3/action/package_show is never asked for (read 2026-11-30). This address is the
+# resource's download link, which is not under /api/; it answers with a redirect to the file in cloud storage. If the
+# portal ever moves the resource, the read fails with a clear message and the last file is kept; the dataset's page,
+# https://data.ca.gov/dataset/california-grants-portal, links the new address.
+CSV = ("https://publish.data.ca.gov/dataset/e1b1c799-cdd4-4219-af6d-93b79747fffb/resource/"
+       "111c8c88-21f6-453c-ae2c-b4785a0624f5/download/california-grants-portal-data.csv")
 PORTAL = "https://www.grants.ca.gov/"
 OPEN_STATUSES = ("active", "forecasted")
 VAGUE = re.compile(r"^dependa?nt on\b", re.I)  # the portal's stock answer when an agency gives no figure
@@ -42,23 +48,17 @@ session = requests.Session()
 session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"})
 
 
-def csv_url() -> str:
-    """The daily CSV's address, read from the dataset's own listing so a moved file is still found."""
-    r = session.get(DATASET, timeout=60)
-    r.raise_for_status()
-    for res in r.json()["result"]["resources"]:
-        if (res.get("format") or "").upper() == "CSV":
-            return res["url"]
-    raise RuntimeError("The California Grants Portal dataset lists no CSV file")
-
-
 def fetch_rows(path: Path | None = None) -> list[dict]:
     if path is not None:
         text = path.read_text(encoding="utf-8-sig")
     else:
-        r = session.get(csv_url(), timeout=300)
+        r = session.get(CSV, timeout=300)
+        if r.status_code == 404:
+            raise RuntimeError("The California Grants Portal CSV moved (404); keeping the previous data file")
         r.raise_for_status()
         text = r.content.decode("utf-8-sig")
+        if not text.startswith("PortalID"):
+            raise RuntimeError("The California Grants Portal CSV is not the portal's file; keeping the previous data file")
     return list(csv.DictReader(io.StringIO(text)))
 
 

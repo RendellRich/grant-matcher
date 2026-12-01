@@ -37,6 +37,13 @@
    "clause": "However, the Foundation does not grant permission to use its copyrighted materials for commercial purposes.",
    "read": "2026-11-30"
   },
+  "fundhub.wa.gov": {
+   "noncommercial_only": true,
+   "terms_host": "commerce.wa.gov",
+   "page": "https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/",
+   "clause": "Post, transmit, or in any way exploit any information, software, or other material for commercial purposes or which contains advertising.",
+   "read": "2026-11-30"
+  },
   "fwjf.org": {
    "noncommercial_only": true,
    "page": "https://fwjf.org/terms-of-use/",
@@ -47,6 +54,12 @@
    "noncommercial_only": true,
    "page": "https://goldsekerfoundation.org/terms-of-service/",
    "clause": "You may view, download, and print content for personal, non-commercial use only.",
+   "read": "2026-11-30"
+  },
+  "hhs.texas.gov": {
+   "noncommercial_only": true,
+   "page": "https://www.hhs.texas.gov/policies-practices-privacy",
+   "clause": "HHSC grants permission to copy and distribute information on its website for noncommercial and nonprofit use, as long as all the following conditions are met: The content remains unaltered. The information does not imply that either it, as it is presented on your website, or you are endorsed by the state. The information is accompanied by a statement that neither it, as it is presented on your website, nor you are endorsed by the State of Texas or any state agency. The information identifies HHSC as its source and gives the HHSC web address and the date the information was copied from the HHSC website. HHSC may not charge a fee to access, use or reproduce information on its website or to link to information on its website.",
    "read": "2026-11-30"
   },
   "intlfoundation.org": {
@@ -85,6 +98,13 @@
    "clause": "These materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial and personal use only.",
    "read": "2026-11-30"
   },
+  "nc.gov": {
+   "noncommercial_only": true,
+   "page": "https://www.nc.gov/disclaimer-terms-use",
+   "clause": "Unless otherwise noted on an individual document, the State of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the source.",
+   "also": "nc.gov/privacy (Copyright Policy) adds: \"For permission to use content beyond fair use, please contact the NC.gov webmaster\". The terms already grant non-commercial copying and distribution, so no permission is asked for this use; Ren decides whether to keep this reading.",
+   "read": "2026-11-30"
+  },
   "pcefonline.com": {
    "noncommercial_only": true,
    "page": "https://www.pcefonline.com/terms-and-conditions/",
@@ -107,6 +127,13 @@
    "noncommercial_only": true,
    "page": "https://wennergren.org/terms-of-use/",
    "clause": "You may reproduce and distribute textual W-G content for non-commercial purposes provided that you credit Wenner-Gren as the source of the content and do not modify or alter the content in any manner.",
+   "read": "2026-11-30"
+  },
+  "wisconsin.gov": {
+   "noncommercial_only": true,
+   "page": "https://www.wisconsin.gov/Pages/Policies.aspx",
+   "clause": "The material is for the noncommercial use of the general public.",
+   "also": "The same paragraph says fair use applies and \"For copy or use of information on the State of Wisconsin website that is outside of the fair use provisions of copyright law, please seek permission\". Listings are shown with their source linked; Ren decides whether to keep this reading.",
    "read": "2026-11-30"
   },
   "yellowstoneclubfoundation.org": {
