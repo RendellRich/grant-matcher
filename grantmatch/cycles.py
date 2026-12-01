@@ -631,7 +631,7 @@ def off_limits(url: str) -> str | None:
     path = (p.path or "/") + (f"?{p.query}" if p.query else "")
     if not rp.can_fetch(AGENT, url) or robots_disallows(lines, TOKEN, path):
         return "robots.txt asks automated visitors to stay out"
-    if float(rp.crawl_delay(AGENT) or 0) > MAX_DELAY:
+    if _asked_delay(rules) > MAX_DELAY:
         return f"robots.txt asks for more than {MAX_DELAY:.0f} seconds between requests"
     for agent in ANTHROPIC_AGENTS:
         if not rp.can_fetch(agent, url) or robots_disallows(lines, agent, path):

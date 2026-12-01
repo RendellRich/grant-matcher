@@ -398,3 +398,8 @@ def test_a_crawl_delay_written_before_any_user_agent_line_is_kept(monkeypatch):
     cycles.wait_turn("https://early.example/a")
     cycles.wait_turn("https://early.example/b")
     assert slept == [10.0]
+    long = ["Crawl-delay: 300", "User-agent: *"]
+    rp = cycles.robotparser.RobotFileParser()
+    rp.parse(long)
+    monkeypatch.setitem(cycles._robots, "https://slow.example", (rp, long))
+    assert "more than 120 seconds" in cycles.off_limits("https://slow.example/a")
