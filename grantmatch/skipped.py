@@ -28,7 +28,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .privacy import scrub_row
+from .privacy import long_text, scrub_row
 from .states import DISCLAIMERS, REPORT, STATES
 
 LOCAL = Path(__file__).resolve().parent.parent / "data"
@@ -182,7 +182,7 @@ def to_csv_row(r: dict, first_seen: str, decision: dict | None) -> dict:
         "City": r.get("city", ""), "ID": r.get("id", ""), "Details": r.get("detail", ""), "Link": r.get("url", ""),
         "Assets": f"{assets:.0f}" if isinstance(assets, (int, float)) else "", "Tax year": r.get("tax_year", ""),
         "First seen": first_seen, "Review decision": (decision or {}).get("decision", ""),
-        "Review note": (decision or {}).get("note", ""),
+        "Review note": long_text((decision or {}).get("note", "")),
     }
 
 
