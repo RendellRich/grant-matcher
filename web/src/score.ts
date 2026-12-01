@@ -505,6 +505,8 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
 export interface SampleGrant {
   to: string; city: string; state: string; purpose: string; amount: number | null;
   _to?: string; _city?: string; _city_title?: string; _purpose?: string;
+  /** 1 when the export vouches that the recipient is an organization (grantmatch/peerorgs.py); without it nothing about the row is shown. */
+  o?: number;
 }
 
 export interface FoundationRec extends Stamps {

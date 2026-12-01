@@ -42,7 +42,7 @@ const FIRST_NAMES = new Set(("james john robert michael william david richard jo
 ).split(" "));
 // Given names that are also places or saints, and the words before a place name: "West Virginia Symphony", "Society of St Paul".
 const PLACE_NAMES = new Set("christian virginia paul grace austin madison lawrence charlotte florence jordan rose kelly linda scott logan douglas howard henry john mary peter ann anna maria teresa marie leo jose helen".split(" "));
-const PLACE_LEAD = new Set("st saint san santa fort lake mount port west east north south of county cabin glen loma little mother ss the".split(" "));
+const PLACE_LEAD = new Set("st saint san santa fort lake mount port west east north south of county cabin glen loma little mother ss".split(" "));
 // Words that make a recipient an institution on their own. A foundation, fund or trust is also a person's namesake, so those count
 // only with a topical word (TOPIC); "Inc" alone says nothing.
 const STRONG_ORG = /\b(?:centers?|centres?|societ(?:y|ies)|associations?|assn|councils?|leagues?|clubs?|alliances?|coalitions?|institutes?|universit(?:y|ies)|colleges?|schools?|academ(?:y|ies)|churches|church|ministr(?:y|ies)|museums?|librar(?:y|ies)|hospitals?|clinics?|ymca|ywca|habitat|united way|humane|zoo|zoological|theat(?:er|re)s?|symphony|ballet|opera|orchestra|shelters?|pantry|food bank|conservancy|preserve|botanic\w*|gardens?|partnerships?|networks?|agency|agencies|department|district|county|city of|town of|village of|scouts?|rescue|hospice|salvation army|red cross|collaborative|initiative|corps|camps?|chamber|authority|commission|laborator(?:y|ies)|aquarium|sanctuary|wildlife|services|program|programs|project|projects|coalition|mission|ministries|temple|synagogue|seminary|parks?)\b/i;
@@ -72,7 +72,7 @@ export function orgName(raw: string | undefined, known: Set<string> = new Set())
   const toks = t.split(/[^\p{L}'’]+/u).filter(Boolean);
   for (let i = 0; i < toks.length; i++) {
     const w = toks[i].toLowerCase().replace(/['’]s$/, "");
-    if (w === "fbo") return false;
+    if (w === "fbo" || (w.length === 1 && w !== "a")) return false; // FBO, or a middle initial: a person
     if (!FIRST_NAMES.has(w) || i + 1 >= toks.length) continue;
     const before = i ? toks[i - 1].toLowerCase() : "";
     if (PLACE_LEAD.has(before)) continue;
@@ -103,9 +103,11 @@ const personRow = (g: SampleGrant) => {
 
 const placeWords = (g: SampleGrant) => new Set(String(g.city ?? "").toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2));
 
-/** A listed grant that may be counted and shown: to an organization, for a purpose that isn't a person's. */
+/** A listed grant that may be counted and shown: the export vouches for the recipient ("o": 1, grantmatch/peerorgs.py: named by 3 or
+ *  more foundations, or only common words), it passes the name rules here, and its purpose isn't a person's. A row without the mark is
+ *  never shown, so older data shows no peers rather than a guess. */
 export function orgGrant(g: SampleGrant | null | undefined): g is SampleGrant {
-  return Boolean(g && typeof g === "object" && orgName(g._to ?? g.to, placeWords(g)) && !PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`));
+  return Boolean(g && typeof g === "object" && g.o === 1 && orgName(g._to ?? g.to, placeWords(g)) && !PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`));
 }
 
 /** The grants of a record that pass the people filter. */
@@ -158,6 +160,8 @@ export interface Proof {
   here: number;
   inState: number;
   stateTotal: number;
+  /** Listed grants whose name or purpose mentions your key words (among those confirmed as organizations). */
+  matched: number;
   /** One plain sentence, or "" when the listed grants say nothing about your work. */
   sentence: string;
 }
@@ -190,22 +194,23 @@ export function proofFor(r: FoundationRec, keywords: string[], cities: string[],
   for (const g of matched) for (const k of hit(g)) tally.set(k, (tally.get(k) ?? 0) + 1);
   const said = [...tally.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map(([k]) => k);
   const placeOf = (gs: SampleGrant[]) => list([...new Set(gs.map(placeName).filter(Boolean))].sort().slice(0, 3));
-  const of = `Of its ${plural(grants.length, "listed grant")} to organizations, `;
+  const M = (r.sample_grants ?? []).length;
+  const sure = grants.length < M ? ` Only ${grants.length} of the ${M} could be confirmed as organizations, and only those are counted.` : "";
   let sentence = "";
   if (grants.length < 3) { /* too few organizations listed to say anything */ } else if (both.length) {
     const m = typical(both);
-    sentence = `${of}${both.length} went to groups whose name or purpose mentions ${list(said)}, in ${placeOf(both)}${m ? `, typically ${money(m)} for those` : ""}.`;
+    sentence = `${both.length} of its ${M} listed grants went to groups whose name or purpose mentions ${list(said)}, in ${placeOf(both)}${m ? `, typically ${money(m)} for those` : ""}.${sure}`;
   } else if (matched.length) {
     const m = typical(matched);
-    sentence = `${of}${matched.length} went to groups whose name or purpose mentions ${list(said)}${m ? `, typically ${money(m)} for those` : ""}.`;
+    sentence = `${matched.length} of its ${M} listed grants went to groups whose name or purpose mentions ${list(said)}${m ? `, typically ${money(m)} for those` : ""}.${sure}`;
   } else if (themes.length && grants.length >= 3) {
     const top = themes[0];
     const m = typical(grants.filter((g) => themeOf(g) === top.theme));
-    sentence = `${of}${top.n} went to groups in ${top.theme}${near.length ? `, ${near.length} of them in your area` : ""}${m ? `, typically ${money(m)} for those` : ""}.`;
+    sentence = `${top.n} of its ${M} listed grants went to groups in ${top.theme}${near.length ? `, ${near.length} of them in your area` : ""}${m ? `, typically ${money(m)} for those` : ""}.${sure}`;
   }
   return {
     listed: (r.sample_grants ?? []).length, orgs: grants.length, themes, median: sized(r.grant_median) ? r.grant_median : null,
-    matchedMedian: matched.length ? typical(matched) : null, here: near.length,
+    matchedMedian: matched.length ? typical(matched) : null, matched: matched.length, here: near.length,
     inState: r.recipient_states?.[state] ?? 0, stateTotal: r.grant_count ?? 0, sentence,
   };
 }
@@ -244,7 +249,7 @@ export function peersFor(r: FoundationRec, keywords: string[], cities: string[],
 
 // ---------- how to get in the door ----------
 
-export type DoorKind = "invitation" | "same-groups" | "new-names" | "small-local" | "unclear";
+export type DoorKind = "invitation" | "closed" | "same-groups" | "new-names" | "small-local" | "unclear";
 export interface Door {
   kind: DoorKind;
   /** What to tell the reader. */
@@ -254,11 +259,14 @@ export interface Door {
 }
 const LABELS: Record<DoorKind, string> = {
   invitation: "Invitation only: start with a short letter of inquiry",
+  closed: "Not taking requests right now: check its website for when it reopens",
   "same-groups": "Gives to the same groups each year: hard to break in",
   "new-names": "Gave to new organizations in the last 2 years: open to new names",
   "small-local": "Small and local",
   unclear: "No clear pattern in its filings: check its website, then send a short letter of inquiry",
 };
+// Restriction text that limits grants to a defined group of people: "graduates of ...", "members of ...", "residents of ...".
+const GROUP_ONLY = /\b(?:graduates|alumni|members|residents|employees|students|relatives|descendants|congregants|parishioners)\s+(?:of|from|at)\b/i;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** A plain label for how to get in the door, worked out from its giving history and filing text. Rules, in this order:
@@ -271,12 +279,13 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
  *  Otherwise "unclear". It is a reading of the filings, never a promise, so the card says "Based on their filings". */
 export function doorFor(r: Pick<FoundationRec, "preselected_only" | "apply" | "_apply" | "_cycle" | "hist" | "tax_year" | "grants_total" | "grant_count" | "recipient_states" | "state" | "sample_grants">, today: Date): Door {
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
-  if (r.preselected_only) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it gives only to preselected organizations" };
-  if (NO_UNSOLICITED.test(a.restrictions ?? "")) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it takes no unsolicited requests" };
-  if (r._cycle?.s === "closed") return { kind: "invitation", label: LABELS.invitation, basis: "its website says it isn't taking requests right now" };
-  // When most of its listed grants went to people, who it funds says nothing about new or repeat organizations.
+  // A funder of people, or of a defined group, is never "invitation only" or "new organizations": those labels are for organizations.
   const listed = (r.sample_grants ?? []).length;
   if (listed >= 3 && (r.sample_grants ?? []).filter(personRow).length / listed >= 0.5) return { kind: "unclear", label: LABELS.unclear, basis: "most of its listed grants went to people, not organizations" };
+  if (GROUP_ONLY.test(`${a.restrictions ?? ""} ${a.materials ?? ""}`)) return { kind: "unclear", label: LABELS.unclear, basis: "its return limits who may receive grants (graduates, residents, members or the like); check it fits" };
+  if (r.preselected_only) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it gives only to preselected organizations" };
+  if (NO_UNSOLICITED.test(a.restrictions ?? "")) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it takes no unsolicited requests" };
+  if (r._cycle?.s === "closed") return { kind: "closed", label: LABELS.closed, basis: "its website says it isn't taking requests right now" };
   const year = Number(r.tax_year);
   const recent = Number.isInteger(year) && today.getFullYear() - year <= DOOR_MAX_AGE;
   const h = r.hist;
