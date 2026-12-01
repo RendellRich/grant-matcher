@@ -14,6 +14,7 @@ The data files carried the contact details foundations put in their IRS returns,
 | Nov 14 to Nov 19 | The static site on GitHub Pages shipped the data files with the page. |
 | Nov 19 | Data files moved to the private bucket. Paid plans went live: paying accounts can download a state's files. |
 | Dec 1 | Found by the planning council. Scrub written (this change). |
+| Dec 1 | With Ren's approval, 128 of the 292 `data-latest` assets replaced with scrubbed copies; all 292 downloaded again and checked, no hits. Florida snapshots scrubbed on the PR branch. |
 | Pending | Scrub merged. |
 | Pending | Private bucket overwritten, bundles rebuilt, Pages redeployed. |
 | Pending | Grep of the bucket, bundles and Pages comes back clean. |
@@ -56,8 +57,8 @@ State lists (repository snapshot): California 158 records with a contact, Washin
 | Place | State on December 1 |
 |---|---|
 | Private `data` bucket (downloadable by paying accounts since Nov 19) | Not read directly; it holds the last export. Needs overwriting. |
-| `data-latest` release assets (public) | Still holds the raw files. Not changed by this scrub: the export reads them. |
-| Repository `main`, `data/` snapshots (public) | The Florida foundation snapshot still holds 4,461 contact fields, 4,335 phones and 1,235 emails. Not changed by this scrub. Local contacts are trimmed. |
+| `data-latest` release assets (public) | Replaced December 1 with scrubbed copies. The scheduled refresh jobs still write unscrubbed files until they scrub too, so this lasts only until each job next runs. |
+| Repository `main`, `data/` snapshots (public) | Until this change merges, the Florida foundation snapshot holds 4,461 contact fields, 4,335 phones and 1,235 emails. Local contacts are trimmed in this change. Other state and federal snapshots still hold contacts. |
 | Git history of `main` (public) | Holds all earlier versions. |
 | GitHub Pages | The live site serves only the small public files; four data file names checked return 404. No `gh-pages` branch exists. Pages carried the data files from Nov 14 to Nov 19. |
 
@@ -71,6 +72,7 @@ Copies that anyone already downloaded cannot be recalled.
 
 ## Open
 
-- Decide how to clean the public `data-latest` release assets and the repository's foundation snapshot (neither is changed by this scrub).
+- Scrub in the refresh writers, so the release assets stay clean (Ren chose this on December 1).
+- Scrub the other committed snapshots (`data/california.json.gz`, `florida`, `opportunities`, `washington`, `westvirginia`, `missouri`).
 - History rewrite (first council, D5), now to include these files.
-- The Streamlit app reads the raw files; check what it shows.
+- The Streamlit app reads the release files; the deployed app may hold an older copy until it restarts.
