@@ -531,6 +531,12 @@ def robots_disallows(lines: list[str], token: str, path: str) -> bool:
     return not best[1]
 
 
+def _asked_delay(rules: tuple[robotparser.RobotFileParser, list[str]]) -> float:
+    """The longest Crawl-delay the file asks. Python's parser misses a line written outside a group."""
+    lines = [float(m[1]) for line in rules[1] if (m := re.match(r"\s*crawl-delay\s*:\s*(\d+(?:\.\d+)?)", line, re.I))]
+    return max([float(rules[0].crawl_delay(AGENT) or 0), *lines])
+
+
 def wait_turn(url: str) -> None:
     """Hold a request until its host's delay has passed since the last one to it, across threads: MIN_DELAY, or longer
     where CRAWL_DELAYS or a robots.txt already read asks. A host and its www. twin, over http or https, share one
@@ -538,7 +544,7 @@ def wait_turn(url: str) -> None:
     p = urlparse(url)
     host = (p.hostname or "").lower().removeprefix("www.")
     roots = [f"{p.scheme}://{p.netloc}"] + [f"{s}://{w}{host}" for s in ("http", "https") for w in ("", "www.")]
-    asked = [float(rules[0].crawl_delay(AGENT) or 0) for root in roots if (rules := _robots.get(root))]
+    asked = [_asked_delay(rules) for root in roots if (rules := _robots.get(root))]
     # Never over MAX_DELAY: a twin asking more is refused itself, and mustn't stall the other name.
     delay = min(MAX_DELAY, max(MIN_DELAY, CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0), *asked))
     with _turn_lock:

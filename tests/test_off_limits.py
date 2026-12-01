@@ -386,3 +386,15 @@ def test_a_missing_or_broken_held_file_stops_the_program(tmp_path, text):
         path.write_text(text, encoding="utf-8")
     with pytest.raises((OSError, ValueError, KeyError, TypeError, AttributeError)):
         cycles.load_held(path)
+
+
+def test_a_crawl_delay_written_before_any_user_agent_line_is_kept(monkeypatch):
+    lines = ["Crawl-delay: 10", "User-agent: *", "Disallow: /private"]
+    rp = cycles.robotparser.RobotFileParser()
+    rp.parse(lines)
+    slept, clock = [], [1000.0]
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=slept.append))
+    monkeypatch.setitem(cycles._robots, "https://early.example", (rp, lines))
+    cycles.wait_turn("https://early.example/a")
+    cycles.wait_turn("https://early.example/b")
+    assert slept == [10.0]
