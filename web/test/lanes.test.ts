@@ -57,7 +57,9 @@ describe("which listings stay free", () => {
     expect(laneOf({ entryKind: "local", counties: [] }, mine)).toBe("facts");
     expect(laneOf({ entryKind: "local" }, mine)).toBe("facts");
     expect(laneOf({ entryKind: "cdbg", counties: ["Manatee"] }, mine)).toBe("facts");
-    expect(laneOf({ nc: true }, mine)).toBe("account");
+    expect(laneOf({ nc: true }, mine)).toBe("account"); // no bar_type yet
+    expect(laneOf({ nc: true, barType: "licence" }, mine)).toBe("account");
+    expect(laneOf({ nc: true, barType: "terms" }, mine)).toBe("");
     expect(laneOf({}, mine)).toBe("");
   });
   // take = 0: nothing is inside the plan's limit, so only the lanes can show.

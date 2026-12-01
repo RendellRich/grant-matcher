@@ -2,6 +2,13 @@
 
 > **Ren's choice, Decision 0: the refund policy.** The wording under "Refunds" is the plan's Recommended option. Keep it, change it, or hold the page. Also fill in [CONTACT EMAIL] and [EFFECTIVE DATE]. This is not legal advice; counsel is the safe check.
 
+> **Counsel items: these clauses are not in the agreed plan.** Claude drafted them. Have counsel or Ren keep, change or remove each one:
+> - "By using it you agree to these terms."
+> - "Accounts": keeping the email address to yourself, and one person or organization per account.
+> - "Fair use".
+> - "Our responsibility": provided as it is, no liability for indirect losses, and the liability cap of 12 months of payments.
+> - "Changes and ending": changing the service or terms, and ending an account that breaks them.
+
 Effective [EFFECTIVE DATE].
 
 Grant Matcher is run by Solutions by Rich LLC. By using it you agree to these terms.
@@ -26,7 +33,7 @@ If you enter a client's details, you are responsible for having permission to en
 
 ## Paid plans and renewal
 
-Pro and Consultant are subscriptions, billed monthly or yearly through Stripe. The price and the billing period are shown before you pay. **Your plan renews automatically until you cancel.** Stripe emails a reminder before each renewal.
+Pro and Consultant are subscriptions, billed monthly or yearly through Stripe. The price and the billing period are shown before you pay. **Your plan renews automatically until you cancel.** Stripe emails a reminder before each renewal. [Ren to check before publishing: this depends on a Stripe dashboard setting.]
 
 ## Cancelling
 

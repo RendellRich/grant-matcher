@@ -92,6 +92,8 @@ Put the `rk_test_` key and the sandbox webhook secret back in Supabase. Checkout
 
   ```sql
   select 'search_log' as past_cap, count(*) from public.search_log where ran_at < now() - interval '13 months 1 day' having count(*) > 0
+  union all select 'unreviewed submissions', count(*) from public.submissions where status = 'pending' and created_at < now() - interval '61 days' having count(*) > 0
+  union all select 'rejected submissions', count(*) from public.submissions where status = 'rejected' and coalesce(reviewer_note, '') not like 'removed:%' and reviewed_at < now() - interval '1 day' having count(*) > 0
   union all select 'submissions ip_hash', count(*) from public.submissions where ip_hash <> '' and created_at < now() - interval '91 days' having count(*) > 0
   union all select 'removal_requests ip_hash', count(*) from public.removal_requests where ip_hash <> '' and created_at < now() - interval '91 days' having count(*) > 0
   union all select 'submissions contact_email', count(*) from public.submissions where contact_email is not null and reviewed_at < now() - interval '91 days' having count(*) > 0

@@ -29,10 +29,14 @@ alter table public.removal_requests alter column contact_email drop not null;
 -- emails: 90 days after the posting was approved or rejected, or the removal request answered. No funder can opt in
 -- to email yet; the change that adds opt-in (M3) must keep an opted-in funder's address until 90 days after the
 -- listing closes or after they unsubscribe.
+-- The posting rules also say rejected postings, and ones nobody reviewed within 60 days, are deleted. A posting
+-- taken down after approval (note "removed:") stays, so the same program can't be posted again.
 create function private.apply_retention()
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   delete from public.search_log where ran_at < now() - interval '13 months';
+  delete from public.submissions where status = 'pending' and created_at < now() - interval '60 days';
+  delete from public.submissions where status = 'rejected' and coalesce(reviewer_note, '') not like 'removed:%';
   update public.submissions set ip_hash = '' where ip_hash <> '' and created_at < now() - interval '90 days';
   update public.removal_requests set ip_hash = '' where ip_hash <> '' and created_at < now() - interval '90 days';
   update public.submissions set contact_email = null where contact_email is not null and reviewed_at < now() - interval '90 days';
