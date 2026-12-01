@@ -31,3 +31,9 @@ verify_jwt = false
 [functions.eto-signin]
 entrypoint = "./functions/eto-signin/index.ts"
 verify_jwt = false
+
+# post-grant takes a funder's submission from the public form. It has no login to check and limits callers itself
+# (2 an hour and 5 a day per keyed IP, 300 a day for the site). Runs from one bundled file, `npm run build:post`.
+[functions.post-grant]
+entrypoint = "./functions/post-grant/dist/index.js"
+verify_jwt = false
