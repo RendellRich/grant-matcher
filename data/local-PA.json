@@ -126,6 +126,26 @@
    "deadlines": "Grants are reviewed twice a year. The due dates are March 1 and September 1.",
    "url": "https://www.waynefoundation.org/grantmaking/grant-application",
    "checked": "2026-11-30"
+  },
+  {
+    "slug": "cf-warren-county-grants",
+    "title": "Community Foundation Grants (capital)",
+    "agency": "Community Foundation of Warren County",
+    "level": "Community foundation",
+    "counties": [
+      "Warren"
+    ],
+    "objectives": "Capital expenses that benefit the arts, education, community and healthcare in Warren County. The foundation does not fund operating expenses, programs or activities. A separate DeFrees Family Memorial Fund can also consider programs, activities and events.",
+    "who": "Charitable causes serving Warren County. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Download the grant application from the page and mail it to the foundation's Warren, Pennsylvania office.",
+    "award": "Up to 20% of total project costs.",
+    "opens": null,
+    "rolling": true,
+    "deadlines": "Applications received by the 20th of a month are usually heard at the next board meeting, held on the second Tuesday of the month (the posted calendar lists a December 20 deadline for the January meeting).",
+    "url": "https://cfowc.org/grants/",
+    "source_note": "The page's calendar is labelled 2026 and has a typo in its last row, so no single closing date is entered.",
+    "checked": "2026-12-01"
   }
  ]
 }

@@ -308,6 +308,103 @@
       "source_note": "Only Peoria and Tazewell are named here as counties; the page names a radius around Peoria and does not list counties for this grant.",
       "url": "https://communityfoundationci.org/for-grant-seekers/grant-opportunities/",
       "checked": "2026-11-30"
+    },
+    {
+      "slug": "barrington-area-cf-2027-grants",
+      "title": "2027 Grant Cycle",
+      "agency": "Barrington Area Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Cook",
+        "Lake",
+        "McHenry",
+        "Kane"
+      ],
+      "area": "the Barrington area",
+      "places": [
+        "Barrington",
+        "Barrington Hills",
+        "South Barrington",
+        "North Barrington",
+        "Lake Barrington",
+        "Port Barrington"
+      ],
+      "objectives": "Grants to local not-for-profit organizations in the Barrington area. The grant page gives no focus areas.",
+      "who": "Local not-for-profit organizations. The page does not define the area or say whether 501(c)(3) status is required.",
+      "requires_501c3": null,
+      "application": "Apply through the foundation's grant portal; primary interviews follow in February and March 2027.",
+      "award": "The page gives no amount.",
+      "opens": "2026-12-01",
+      "closes": "2027-01-29",
+      "deadlines": "Applications open December 1, 2026 and are due January 29, 2027; primary interviews February 1 to March 31, second interviews March and April 2027; awards ceremony in May 2027.",
+      "url": "https://barringtonareacommunityfoundation.org/grantee-dashboard/",
+      "source_note": "The towns listed are the Barrington places in the Census list; the page itself says only 'local not-for-profit organizations'.",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "cf-quincy-area-community-grants",
+      "title": "Community Grant Program",
+      "agency": "Community Foundation of the Quincy Area",
+      "level": "Community foundation",
+      "counties": [
+        "Adams",
+        "Brown",
+        "Hancock",
+        "Pike"
+      ],
+      "objectives": "Grants to organizations and government entities for public and charitable purposes within the foundation's 12-county service area.",
+      "who": "Registered 501(c)(3) organizations, units of government, and faith-based organizations for programs that benefit the public. Groups without 501(c)(3) status need a 501(c)(3) fiscal sponsor. The applicant and grant must serve Adams, Brown, Hancock or Pike County in Illinois, or one of eight Missouri counties (Clark, Knox, Lewis, Marion, Monroe, Pike, Ralls, Shelby).",
+      "requires_501c3": null,
+      "application": "Apply online through the foundation's grant portal.",
+      "award": "The page gives no amount.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "The application becomes available March 1 and is due May 1; grants are awarded in August. The page gives no year.",
+      "url": "https://www.mycommunityfoundation.org/grants",
+      "source_note": "The page states the dates without a year, so no opening or closing date is entered.",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "cf-quincy-area-communityworks-fund",
+      "title": "Communityworks Endowment Fund (workforce and child care)",
+      "agency": "Community Foundation of the Quincy Area",
+      "level": "Community foundation",
+      "counties": [
+        "Adams",
+        "Brown",
+        "Hancock",
+        "Pike"
+      ],
+      "objectives": "Workforce development, child care and early childhood education in Adams, Brown, Hancock and Pike Counties. Priority goes to new or expanded and innovative efforts and high-impact programs, not operations.",
+      "who": "501(c)(3) organizations or units of government.",
+      "requires_501c3": null,
+      "application": "Send a letter of inquiry first (amount requested, short description, population served and timeline), then apply when invited.",
+      "award": "The page gives no amount.",
+      "opens": null,
+      "rolling": true,
+      "deadlines": "Applications are accepted on an ongoing basis and grants are awarded on an ongoing basis.",
+      "url": "https://www.mycommunityfoundation.org/grants",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "cf-mchenry-county-transformational-grants",
+      "title": "Transformational Grants",
+      "agency": "The Community Foundation for McHenry County",
+      "level": "Community foundation",
+      "counties": [
+        "McHenry"
+      ],
+      "objectives": "Projects that serve McHenry County residents and are consistent with the foundation's mission and priorities. Up to three grants are made each year.",
+      "who": "501(c)(3) public charities in good standing in Illinois. It does not fund groups without IRS proof of 501(c)(3) status, groups needing a fiscal sponsor, or programs that require religious participation.",
+      "requires_501c3": true,
+      "application": "Attend the mandatory orientation, then send a letter of intent through the foundation's online grants portal.",
+      "award": "Up to $75,000 a year, for up to three years in a row.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "The letter of intent becomes available January 12 and is due February 16; the mandatory orientation is January 11, 2 to 3 p.m. The page gives no year.",
+      "url": "https://thecfmc.org/receive/grants/",
+      "source_note": "The page states the dates without a year, so no opening or closing date is entered. The page also lists Mission Grants, whose timeline was not read.",
+      "checked": "2026-12-01"
     }
   ]
 }
