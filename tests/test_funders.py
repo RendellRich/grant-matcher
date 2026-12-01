@@ -415,5 +415,25 @@ def test_a_download_goes_through_the_crawling_rule_with_the_project_agent(tmp_pa
 
 
 def test_no_em_dashes_in_what_this_adds():
-    for path in ("grantmatch/funders.py", "tests/test_funders.py", "web/src/funders.ts", "web/src/funderlist.tsx"):
+    for path in ("grantmatch/funders.py", "tests/test_funders.py", "web/src/funders.ts", "web/src/funderlist.tsx",
+                 "web/src/localprograms.ts", "web/src/localprogramlist.tsx", "web/test/localprograms.test.ts"):
         assert "\u2014" not in (ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_recurring_local_programs_are_the_cdbg_grantees_and_carry_no_personal_data(tmp_path, committed):
+    """The "Recurring local government programs" tab (web/src/localprograms.ts) reads the exported funder files and
+    keeps governments with CDBG money; HOME-only ones are left out. Nothing new is exported, so no person is added."""
+    rows = committed["funders"]
+    cdbg = [r for r in rows if r["programs"].get("CDBG", 0) > 0]
+    home_only = [r for r in rows if not r["programs"].get("CDBG", 0)]
+    assert len(cdbg) + len(home_only) == len(rows) and cdbg and home_only
+    assert all(set(r["programs"]) <= {"CDBG", "HOME"} for r in rows)
+    meta: dict = {}
+    export_web.write_funders(tmp_path, meta, ROOT / "data" / "funders.json.gz")
+    exported = [r for st in meta["funders"]["states"] for r in json.loads((tmp_path / f"funders-{st}.json").read_text(encoding="utf-8"))]
+    assert sum(1 for r in exported if r["programs"].get("CDBG", 0) > 0) == len(cdbg)
+    for r in exported:  # only a government's name, place, amounts and website: no person, address or email
+        assert set(r) <= {"id", "name", "level", "kind", "counties", "area", "programs", "home_consortium", "website"}
+    assert "@" not in json.dumps(exported)
+    for path in ("grantmatch/match.py", "web/src/score.ts", "web/src/rank.ts", "web/src/seen.ts", "web/scripts/score-eto.ts"):
+        assert "localprogram" not in (ROOT / path).read_text(encoding="utf-8"), path
