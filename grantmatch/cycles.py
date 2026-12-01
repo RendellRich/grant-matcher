@@ -532,9 +532,15 @@ def robots_disallows(lines: list[str], token: str, path: str) -> bool:
 
 
 def _asked_delay(rules: tuple[robotparser.RobotFileParser, list[str]]) -> float:
-    """The longest Crawl-delay the file asks. Python's parser misses a line written outside a group."""
-    lines = [float(m[1]) for line in rules[1] if (m := re.match(r"\s*crawl-delay\s*:\s*(\d+(?:\.\d+)?)", line, re.I))]
-    return max([float(rules[0].crawl_delay(AGENT) or 0), *lines])
+    """The Crawl-delay asked of us: our group's, or a line written before any User-agent line (Python's parser misses
+    those). Another bot's group asks nothing of us."""
+    asked = [float(rules[0].crawl_delay(AGENT) or 0)]
+    for line in rules[1]:
+        if re.match(r"\s*user-agent\s*:", line, re.I):
+            break
+        if m := re.match(r"\s*crawl-delay\s*:\s*(\d+(?:\.\d+)?)", line, re.I):
+            asked.append(float(m[1]))
+    return max(asked)
 
 
 def wait_turn(url: str) -> None:

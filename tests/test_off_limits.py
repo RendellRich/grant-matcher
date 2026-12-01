@@ -403,3 +403,10 @@ def test_a_crawl_delay_written_before_any_user_agent_line_is_kept(monkeypatch):
     rp.parse(long)
     monkeypatch.setitem(cycles._robots, "https://slow.example", (rp, long))
     assert "more than 120 seconds" in cycles.off_limits("https://slow.example/a")
+
+
+def test_another_bots_crawl_delay_asks_nothing_of_us():
+    lines = ["User-agent: Bingbot", "Crawl-delay: 300", "", "User-agent: *", "Crawl-delay: 5"]
+    rp = cycles.robotparser.RobotFileParser()
+    rp.parse(lines)
+    assert cycles._asked_delay((rp, lines)) == 5
