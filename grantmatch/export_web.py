@@ -189,6 +189,7 @@ def tidy_foundation(rec: dict) -> dict:
         "email": present(apply.get("email")).lower(), "address": format_address(apply.get("address"), rec.get("city", "")),
         "materials": tidy_text(apply.get("materials")), "deadlines": tidy_text(apply.get("deadlines")),
         "restrictions": tidy_text(apply.get("restrictions")),
+        **{k: apply[k] for k in ("listed", "dropped") if apply.get(k)},  # set already when the source file was scrubbed
     }
     for g in rec.get("sample_grants") or []:
         if isinstance(g, dict):
@@ -518,7 +519,8 @@ def scrub_foundation(rec: dict, orgs: set[str]) -> None:
     hist = rec.get("hist")
     if isinstance(hist, dict) and hist.get("pl"):  # the places it has funded are keys: a return's city field as typed
         rec["hist"] = {**hist, "pl": {city: year for city, year in hist["pl"].items() if _place(city)}}
-    if rec.get("website") and EMAIL_IN_TEXT.search(str(rec["website"])):
+    site = str(rec.get("website") or "")
+    if EMAIL_IN_TEXT.search(site) or PHONE_IN_RETURN.search(site):  # a return's website field can hold either
         rec["website"] = rec["_site"] = ""
 
 

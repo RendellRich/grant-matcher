@@ -161,6 +161,21 @@ def test_contact_blocks_in_federal_text_are_dropped(text):
     assert "Sample" not in out and "Example" not in out and out.startswith("Funds reading programs.")
 
 
+def test_a_phone_or_email_typed_as_the_website_goes():
+    for site in ("813-555-0147 JORDAN", "jordan@example.org"):
+        assert export_web.scrub({"ein": "1", "name": "A", "website": site}, ORGS)["website"] == ""
+    assert export_web.scrub({"ein": "1", "name": "A", "website": "www.example.org"}, ORGS)["website"] == "www.example.org"
+
+
+def test_an_already_scrubbed_source_file_comes_out_the_same():
+    """The release files themselves are scrubbed too: reading one again must lose nothing, the flags included."""
+    once = export_web.scrub(export_web.tidy_foundation(export_web.scrub(copy.deepcopy(FOUNDATION), ORGS)), ORGS)
+    direct = export_web.scrub(export_web.tidy_foundation(copy.deepcopy(FOUNDATION)), ORGS)
+    for key in ("apply", "_apply"):
+        assert once[key]["listed"] == direct[key]["listed"] == "1" and once[key]["dropped"] == "1"
+    assert once["sample_grants"][1]["p"] == 1 and once["sample_grants"][0]["to"] == "SALVATION ARMY"
+
+
 def test_the_return_contacts_name_and_a_cut_off_email_never_pass():
     assert export_web.return_text("LETTERS REVIEWED BY SAMPLE AND JORDAN", "SAMPLE, JORDAN") == ""
     assert export_web.return_text("APPLY TO JSAMPLE@GMAIL") == "APPLY TO"
