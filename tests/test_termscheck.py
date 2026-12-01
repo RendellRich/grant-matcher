@@ -248,8 +248,9 @@ def test_the_bar_evidence_has_one_row_per_hand_read_site_and_a_reason_for_every_
     verdicts = {r["host"]: r["verdict"] for r in table("terms-check-results.csv")}
     rows = table("terms-check-bars.csv")
     assert len({r["host"] for r in rows}) == len(rows)
-    for r in rows:  # no reason: a real bar. A reason: a false one, held as unread
-        assert verdicts[r["host"]] == ("UNREAD" if r["reason_cleared"] else "FAIL-BAR"), r["host"]
+    for r in rows:  # no reason: a real bar. A reason: a false one, held as unread until a hand reading releases it
+        allowed = ("UNREAD", "PASS", "PASS-NONE") if r["reason_cleared"] else ("FAIL-BAR",)
+        assert verdicts[r["host"]] in allowed, r["host"]
         quote = [w for w in r["bar_sentence"].split() if w != "..."]
         assert 0 < len(quote) <= 14 and "@" not in r["bar_sentence"] and "?" not in r["page_path"], r["host"]
     assert {h for h, v in verdicts.items() if v == "FAIL-BAR"} <= {r["host"] for r in rows}

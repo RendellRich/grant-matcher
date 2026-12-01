@@ -388,6 +388,66 @@
     "url": "https://mpacf.org/apply-for-a-grant/",
     "source_note": "The opening and closing dates entered are the spring cycle's; the fall cycle's are in the text.",
     "checked": "2026-12-01"
+  },
+  {
+   "slug": "crcf-capacity-building-2027",
+   "title": "Capacity Building Grants",
+   "agency": "Capital Region Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Clinton",
+    "Eaton",
+    "Ingham"
+   ],
+   "objectives": "Help with a nonprofit's organizational infrastructure: board governance, planning, and training and professional development.",
+   "who": "501(c)(3) nonprofits and other eligible entities that mainly benefit residents of Clinton, Eaton and Ingham counties. Having at least one paid staff person is strongly encouraged.",
+   "requires_501c3": null,
+   "application": "Schedule a consultation with the foundation between December 1, 2026 and January 22, 2027, then apply online.",
+   "award": "Not stated on the page.",
+   "opens": "2026-12-01",
+   "closes": "2027-02-01",
+   "deadlines": "The application period is December 1, 2026 to February 1, 2027. A required consultation must be scheduled by January 22, 2027.",
+   "url": "https://ourcommunity.org/nonprofit-support/grants-at-the-community-foundation/capacity-building-grants",
+   "checked": "2026-12-01"
+  },
+  {
+   "slug": "ghacf-community-impact-spring-2027",
+   "title": "Community Impact Grant Program (Spring 2027)",
+   "agency": "Grand Haven Area Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Ottawa"
+   ],
+   "objectives": "Programs that improve quality of life in Northwest Ottawa County: arts and culture, health and human services, diversity, equity and inclusion, education, economic and community betterment, and environment.",
+   "who": "Organizations with 501(c)(3) status, units of government, and religious or educational institutions serving Northwest Ottawa County or the greater West Michigan region.",
+   "requires_501c3": null,
+   "application": "Talk with the foundation's grants team, then send a pre-application in its grant portal.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-02-03",
+   "deadlines": "Spring 2027: pre-application due February 3, 2027 and application due March 24. Summer 2027: pre-application May 5, application June 30.",
+   "url": "https://ghacf.org/grants/types-of-grants/community-impact/",
+   "source_note": "The page lists these dates under Spring 2027. The date entered is the pre-application's.",
+   "checked": "2026-12-01"
+  },
+  {
+   "slug": "berrien-cf-upton-foundation",
+   "title": "Frederick S. Upton Foundation grants",
+   "agency": "Berrien Community Foundation (administers for the Frederick S. Upton Foundation)",
+   "level": "Regional funder",
+   "counties": [
+    "Berrien"
+   ],
+   "objectives": "Work that improves the economy and culture of Berrien County, with organizations and people working together.",
+   "who": "Nonprofit organizations serving Berrien County.",
+   "requires_501c3": null,
+   "application": "Apply through the Berrien Community Foundation's grant application login.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-03-15",
+   "deadlines": "Due March 15, June 15 and October 15 each year.",
+   "url": "https://www.berriencommunity.org/grants",
+   "checked": "2026-12-01"
   }
  ]
 }

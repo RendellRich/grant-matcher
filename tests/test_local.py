@@ -433,6 +433,7 @@ def test_massachusetts_and_mississippi_hand_entries_are_loaded_and_watched():
         ("local-ma-cfncm-environmental-animal-welfare", "2027-03-12", False),
         ("local-ma-cfncm-organizational-development", "2027-05-04", False),
         ("local-ma-boston-age-strong-rolling-grants", "2027-03-23", False),
+        ("local-ma-gwcf-nonprofit-effectiveness", None, True),
         ("local-ms-sexual-risk-avoidance-education", "2026-12-10", False),
         ("local-ms-americorps-state-formula", "2027-01-15", False),
         ("local-ms-creative-aging-grant", "2027-03-01", False)]
@@ -857,6 +858,14 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
     assert not [r for r in oh if "youngstown" in r]  # its privacy page asks permission first: held, entries dropped
 
 
+def hand_released():
+    """Hosts released by reading their policy pages (docs/hand-read-evidence.csv)."""
+    import csv
+
+    with (local.LOCAL.parent / "docs" / "hand-read-evidence.csv").open(encoding="utf-8", newline="") as f:
+        return {r["host"] for r in csv.DictReader(f) if r["verdict"] == "RELEASE"}
+
+
 def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_next_opens():
     """Batch 2 of the local depth work (November 30, 2026): MI, NJ, VA, WA, AZ, MA, TN and IN. Same checks as batch 1,
     and the sources CSV agrees with the entries and holds nothing the hold lists name as added."""
@@ -900,7 +909,7 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
         by.setdefault(r["decision"], []).append(r["host"])
     assert {h for h in by["added"]} == hosts
     for host in by["held, awaiting Ren"]:
-        assert cycles.blocked_by_terms(f"https://www.{host}/"), host  # still held, and never read
+        assert cycles.blocked_by_terms(f"https://www.{host}/") or host in hand_released(), host  # held until a hand reading
     # a host skipped for its terms is held in code, so no scan or watcher can read it; the rest were skipped for robots
     # or an unreadable robots.txt, or sit under a held host
     for host in by["skipped, held awaiting Ren"]:
@@ -961,8 +970,8 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
         by.setdefault(r["decision"], []).append(r["host"])
     assert set(by["added"]) == hosts
     for host in by["held, awaiting Ren"]:
-        # still held, and never read (only dhs.wisconsin.gov went with the November 30 release of wisconsin.gov)
-        assert cycles.blocked_by_terms(f"https://www.{host}/"), host
+        # held until a hand reading (dhs.wisconsin.gov went with the November 30 release of wisconsin.gov)
+        assert cycles.blocked_by_terms(f"https://www.{host}/") or host in hand_released(), host
     # every host skipped for a bar, a robots.txt or an error is held in code, so no scan or watcher can read it
     assert set(by["skipped, held awaiting Ren"]) == {
         "hocoarts.org", "stmaryscountymd.gov", "bcyfund.org", "cfcmo.org", "cfboulder.org", "ccfgives.org", "charlestoncounty.gov",

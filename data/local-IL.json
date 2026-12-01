@@ -405,6 +405,50 @@
       "url": "https://thecfmc.org/receive/grants/",
       "source_note": "The page states the dates without a year, so no opening or closing date is entered. The page also lists Mission Grants, whose timeline was not read.",
       "checked": "2026-12-01"
+    },
+    {
+      "slug": "cfnil-community-opportunities",
+      "title": "Community Opportunities",
+      "agency": "Community Foundation of Northern Illinois",
+      "level": "Community foundation",
+      "counties": [
+        "Boone",
+        "Ogle",
+        "Stephenson",
+        "Winnebago"
+      ],
+      "objectives": "Unexpected opportunities and emergency needs of organizations in northern Illinois.",
+      "who": "501(c)(3) nonprofits located in or serving Boone, Ogle, Stephenson and Winnebago counties.",
+      "requires_501c3": true,
+      "application": "Apply online through the foundation's grant page.",
+      "award": "Not stated on the page.",
+      "opens": null,
+      "closes": null,
+      "rolling": true,
+      "deadlines": "The grant has a rolling application cycle.",
+      "url": "https://cfnil.org/nonprofits/apply-for-a-grant",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "cfnil-kjellstrom-challenge-2027",
+      "title": "Kjellstrom Family Endowment Challenge",
+      "agency": "Community Foundation of Northern Illinois",
+      "level": "Community foundation",
+      "counties": [
+        "Boone",
+        "Ogle",
+        "Stephenson",
+        "Winnebago"
+      ],
+      "objectives": "Nonprofit sustainability: helping organizations build permanent endowments.",
+      "who": "501(c)(3) nonprofits in Boone, Ogle, Stephenson and Winnebago counties.",
+      "requires_501c3": true,
+      "application": "Apply online through the foundation's grant page.",
+      "award": "Not stated on the page.",
+      "opens": "2027-02-27",
+      "closes": "2027-04-15",
+      "url": "https://cfnil.org/nonprofits/apply-for-a-grant",
+      "checked": "2026-12-01"
     }
   ]
 }

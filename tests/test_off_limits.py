@@ -386,3 +386,27 @@ def test_a_missing_or_broken_held_file_stops_the_program(tmp_path, text):
         path.write_text(text, encoding="utf-8")
     with pytest.raises((OSError, ValueError, KeyError, TypeError, AttributeError)):
         cycles.load_held(path)
+
+
+def test_a_crawl_delay_written_before_any_user_agent_line_is_kept(monkeypatch):
+    lines = ["Crawl-delay: 10", "User-agent: *", "Disallow: /private"]
+    rp = cycles.robotparser.RobotFileParser()
+    rp.parse(lines)
+    slept, clock = [], [1000.0]
+    monkeypatch.setattr(cycles, "time", SimpleNamespace(monotonic=lambda: clock[0], sleep=slept.append))
+    monkeypatch.setitem(cycles._robots, "https://early.example", (rp, lines))
+    cycles.wait_turn("https://early.example/a")
+    cycles.wait_turn("https://early.example/b")
+    assert slept == [10.0]
+    long = ["Crawl-delay: 300", "User-agent: *"]
+    rp = cycles.robotparser.RobotFileParser()
+    rp.parse(long)
+    monkeypatch.setitem(cycles._robots, "https://slow.example", (rp, long))
+    assert "more than 120 seconds" in cycles.off_limits("https://slow.example/a")
+
+
+def test_another_bots_crawl_delay_asks_nothing_of_us():
+    lines = ["User-agent: Bingbot", "Crawl-delay: 300", "", "User-agent: *", "Crawl-delay: 5"]
+    rp = cycles.robotparser.RobotFileParser()
+    rp.parse(lines)
+    assert cycles._asked_delay((rp, lines)) == 5

@@ -531,6 +531,18 @@ def robots_disallows(lines: list[str], token: str, path: str) -> bool:
     return not best[1]
 
 
+def _asked_delay(rules: tuple[robotparser.RobotFileParser, list[str]]) -> float:
+    """The Crawl-delay asked of us: our group's, or a line written before any User-agent line (Python's parser misses
+    those). Another bot's group asks nothing of us."""
+    asked = [float(rules[0].crawl_delay(AGENT) or 0)]
+    for line in rules[1]:
+        if re.match(r"\s*user-agent\s*:", line, re.I):
+            break
+        if m := re.match(r"\s*crawl-delay\s*:\s*(\d+(?:\.\d+)?)", line, re.I):
+            asked.append(float(m[1]))
+    return max(asked)
+
+
 def wait_turn(url: str) -> None:
     """Hold a request until its host's delay has passed since the last one to it, across threads: MIN_DELAY, or longer
     where CRAWL_DELAYS or a robots.txt already read asks. A host and its www. twin, over http or https, share one
@@ -538,7 +550,7 @@ def wait_turn(url: str) -> None:
     p = urlparse(url)
     host = (p.hostname or "").lower().removeprefix("www.")
     roots = [f"{p.scheme}://{p.netloc}"] + [f"{s}://{w}{host}" for s in ("http", "https") for w in ("", "www.")]
-    asked = [float(rules[0].crawl_delay(AGENT) or 0) for root in roots if (rules := _robots.get(root))]
+    asked = [_asked_delay(rules) for root in roots if (rules := _robots.get(root))]
     # Never over MAX_DELAY: a twin asking more is refused itself, and mustn't stall the other name.
     delay = min(MAX_DELAY, max(MIN_DELAY, CRAWL_DELAYS.get(host, 0), CRAWL_DELAYS.get("www." + host, 0), *asked))
     with _turn_lock:
@@ -625,7 +637,7 @@ def off_limits(url: str) -> str | None:
     path = (p.path or "/") + (f"?{p.query}" if p.query else "")
     if not rp.can_fetch(AGENT, url) or robots_disallows(lines, TOKEN, path):
         return "robots.txt asks automated visitors to stay out"
-    if float(rp.crawl_delay(AGENT) or 0) > MAX_DELAY:
+    if _asked_delay(rules) > MAX_DELAY:
         return f"robots.txt asks for more than {MAX_DELAY:.0f} seconds between requests"
     for agent in ANTHROPIC_AGENTS:
         if not rp.can_fetch(agent, url) or robots_disallows(lines, agent, path):
