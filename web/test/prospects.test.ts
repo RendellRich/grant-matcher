@@ -206,17 +206,17 @@ describe("how to approach", () => {
     expect(sent).not.toMatch(/@|555/);
     expect(JSON.stringify(approach(rec({ apply }), ""))).not.toMatch(/jane|donor|elm st|5551234567/i);
   });
-  it("shows a business mailbox, a PO box or suite, and a phone that goes with them", () => {
-    const a = approach(rec({ apply: { ...apply, contact: "ACME FOUNDATION OFFICE", email: "Grants@AcmeFoundation.org", address: "PO BOX 12 DAYTON OH 45402" } }), "");
-    expect(a.rows.map((r) => r.label)).toEqual(["Email", "Phone", "Mail", "What its return says to send", "Deadlines it lists"]);
-    expect(a.rows[0]).toMatchObject({ href: "mailto:grants@acmefoundation.org" });
-    expect(a.rows[1].text).toBe("(555) 123-4567");
-    expect(approach(rec({ apply: { ...apply, contact: "BANK OF AMERICA NA", address: "100 MAIN ST DAYTON OH" } }), "").rows.map((r) => r.label)).toContain("Mail");
+  it("shows no email, phone or mailing address, business or not (the privacy gate for this list)", () => {
+    for (const kind of ["Private foundation", "Community foundation"]) {
+      const a = approach(rec({ kind, apply: { ...apply, contact: "ACME FOUNDATION OFFICE", email: "Grants@AcmeFoundation.org", address: "PO BOX 12 DAYTON OH 45402" } }), "");
+      expect(a.rows.map((r) => r.label)).toEqual(["What its return says to send", "Deadlines it lists"]);
+      expect(JSON.stringify(a)).not.toMatch(/@|555|box 12|dayton/i);
+    }
   });
-  it("shows a community foundation's office address and phone", () => {
-    const a = approach(rec({ kind: "Community foundation", apply: { ...apply, contact: "GRANTS OFFICE" } }), "");
-    expect(a.rows.map((r) => r.label)).toEqual(["Phone", "Mail", "What its return says to send", "Deadlines it lists"]);
-    expect(a.rows.some((r) => r.label === "Email")).toBe(false); // a personal mailbox is never shown, whoever it is for
+  it("leaves out free text that holds a rare word, a name or a place, even a foundation's own name", () => {
+    const named = rec({ name: "PETE & MARGARET LEIGHTY TRUST", apply: { ...apply, materials: "Pete & margaret leighty trust application information: name, mission", deadlines: "" } });
+    expect(approach(named, "").rows).toEqual([]);
+    expect(approach(named, "").how).toBe("Check its website or write a letter of inquiry");
   });
   it("tells you to get an introduction when it says it takes no unsolicited requests", () => {
     expect(approach(rec({ preselected_only: true }), "https://example.org/").how).toMatch(/^Ask someone who knows the foundation for an introduction first/);
@@ -254,8 +254,8 @@ describe.skipIf(!existsSync(FL))("on the exported Florida foundations", () => {
   it("shows no personal contact: no free-mail or named-person email, and no email or phone number in free text", () => {
     for (const x of out()) {
       for (const row of x.approach.rows) {
-        if (row.label === "Email") expect(businessEmail(row.linkText)).toBe(row.linkText);
-        else if (row.label !== "Phone") expect(row.text ?? row.linkText ?? "").not.toMatch(/@|\d{3}[-. )]*\d{3}[-. ]?\d{4}/);
+        expect(["Email", "Phone", "Mail"]).not.toContain(row.label);
+        expect(row.text ?? row.linkText ?? "").not.toMatch(/@|\d{3}[-. )]*\d{3}[-. ]?\d{4}/);
       }
       const all = JSON.stringify([x.why, x.check, x.history, x.approach.how]);
       expect(all).not.toMatch(/—|@/);

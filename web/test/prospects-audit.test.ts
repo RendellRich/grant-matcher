@@ -71,11 +71,11 @@ describe("a private foundation's mailing address and phone", () => {
   it("shows a community foundation's office address", () => {
     expect(businessMail("100 Main St, Dayton, OH", "", "Community foundation")).toBe("100 Main St, Dayton, OH");
   });
-  it("shows a private foundation's phone only beside an office email or a business address, never for a website alone", () => {
+  it("shows no phone or mailing address on a card at all, whatever the filing holds", () => {
     const phone = { phone: "4806205514", contact: "GRANTS OFFICE" };
     expect(labels(rec({ apply: ap(phone) }), "https://example.org/")).toEqual(["Website"]);
-    expect(labels(rec({ apply: ap({ ...phone, email: "info@acme.org" }) }), "")).toEqual(["Email", "Phone"]);
-    expect(labels(rec({ apply: ap({ ...phone, address: "PO Box 5, Dayton, OH" }) }), "")).toEqual(["Phone", "Mail"]);
+    expect(labels(rec({ apply: ap({ ...phone, email: "info@acme.org" }) }), "")).toEqual([]);
+    expect(labels(rec({ apply: ap({ ...phone, address: "PO Box 5, Dayton, OH" }) }), "")).toEqual([]);
   });
   it("hides the phone when the contact reads as a person, whatever the kind", () => {
     expect(looksLikePerson("Jane Shapiro")).toBe(true);
