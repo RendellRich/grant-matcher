@@ -1,6 +1,6 @@
 name: Deploy functions
 
-# Rebuilds and deploys the three bundled Supabase functions (search, weekly-email, deadline-reminders)
+# Rebuilds and deploys the four bundled Supabase functions (search, weekly-email, deadline-reminders, post-grant)
 # and the two billing functions (billing, stripe-webhook, deployed from source with _shared/) when their
 # code changes, so a change reaches visitors and paying accounts without anyone pasting files by hand.
 # ingest stays manual.
@@ -15,6 +15,7 @@ on:
       - "web/package.json"
       - "web/package-lock.json"
       - "supabase/functions/search/**"
+      - "supabase/functions/post-grant/**"
       - "supabase/functions/weekly-email/**"
       - "supabase/functions/deadline-reminders/**"
       - "supabase/functions/billing/**"
@@ -69,6 +70,7 @@ jobs:
           npm run build:fn
           npm run build:digest
           npm run build:reminders
+          npm run build:post
           ls -la ../supabase/functions/*/dist/index.js
       - uses: supabase/setup-cli@v1
         if: steps.token.outputs.ok == 'true'
@@ -79,7 +81,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          for fn in search weekly-email deadline-reminders billing stripe-webhook; do
+          for fn in search weekly-email deadline-reminders post-grant billing stripe-webhook; do
             supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --use-api --yes
           done
       - name: Check search answers a visitor

@@ -22,3 +22,4 @@ supabase/functions/*/dist/
 export/
 .count-accepting/
 .count-prospects/
+web/.review-posted/
