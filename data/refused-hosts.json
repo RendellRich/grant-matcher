@@ -70,6 +70,15 @@
   "hcky.org": "UNREAD 2026-11-29: a home address is off the seed's site: http://www.hardincountyky.gov",
   "hopkinscounty.ky.gov": "BAR 2026-11-29: https://www.hopkinscounty.ky.gov/index.php/legal-disclaimer: Hopkins County does not warrant or make any representations regarding the use or the results of the use of the materials on this web site i",
   "horizoncfnky.org": "BAR 2026-11-29: https://horizoncfnky.org/privacy-policy/: Horizon Community Foundation does not sell, rent, trade, or publicly disclose donor lists or donor-specific information.",
-  "jessamineco.com": "UNREAD 2026-11-29: a home address is off the seed's site: https://jessamineky.gov/"
+  "jessamineco.com": "UNREAD 2026-11-29: a home address is off the seed's site: https://jessamineky.gov/",
+  "barrowga.org": "UNREAD 2026-12-01: the policy page is script-only, near-empty or missing: https://www.barrowga.org/copyright",
+  "calaverascommunityfoundation.org": "REFUSED 2026-12-01: 403 from https://www.calaverascommunityfoundation.org/robots.txt",
+  "impact100sonoma.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://impact100sonoma.org/resources/Documents/Grants%20Documents/Application%20Forms%20and%20Documents/Fillable%20C_P%20Form%20%20FIN.docx",
+  "best-charities.org": "REFUSED 2026-12-01: 403 from https://www.best-charities.org/robots.txt",
+  "johnmuirchf.com": "UNREAD 2026-12-01: the home page could not be read (status 200, text/html;charset=utf-8): https://johnmuirchf.com/",
+  "lagunabeachcf.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "meriwestfoundation.org": "UNREAD 2026-12-01: it defers to another policy (https://www.meriwestfoundation.org/privacy-policy): Our service providers that deliver these advertisements are subject to their own privacy policies.",
+  "palmspringspathinders.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "savusavucommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read"
  }
 }
