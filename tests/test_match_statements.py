@@ -57,6 +57,8 @@ def test_a_programs_words_read_the_same_as_on_the_card(case):
 
 def test_the_florida_records_that_state_a_match_are_never_read_as_silent_or_none():
     path = ROOT / "data" / "florida.json.gz"
+    if not path.exists():  # removed from the repo 2026-12-01 while the catalog is held; restore it from the private backup to run this
+        pytest.skip("data/florida.json.gz is not in the repo while Florida's catalog is held")
     recs = {r["id"]: r for r in json.loads(gzip.decompress(path.read_bytes()))["programs"]}
     for rid in ("fl-87527", "fl-87345", "fl-88595", "fl-88611", "fl-88748", "fl-88798", "fl-90605"):
         if rid not in recs:  # the weekly catalog moved on; the cut sentences in the fixture still stand
