@@ -83,7 +83,7 @@ STATES: dict[str, dict] = {
            "paused": {"why": "because its terms bar copying and republishing; held while permission is decided",
                       "hosts": ["apps.fldfs.com", "myfloridacfo.com"]},
            # Held 2026-11-30 on Ren's decision ("Pull them now"): the catalog is off the live site until the Department
-           # gives written permission. Nothing from data/florida.json.gz or florida.npz is exported, shown, counted or
+           # gives written permission. Nothing from the catalog files is exported (they were removed from the repo 2026-12-01; restore them from the private backup first), shown, counted or
            # scored; the hand-entered local programs (data/local-FL.json) stay. To turn the catalog back on once
            # permission arrives, delete this "held" key (and the "paused" key above if reads may resume).
            "held": {"since": "2026-11-30",
