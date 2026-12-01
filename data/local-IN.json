@@ -114,10 +114,10 @@
     "application": "Create an account in the foundation's grant portal, send a letter of intent, and complete the application when it is approved.",
     "award": "$100,000 and above.",
     "opens": null,
-    "closes": "2026-12-21",
+    "closes": null,
     "deadlines": "Marked 'Now open'; the deadline is Monday, December 21 at 11:59 p.m.",
     "url": "https://bentoncf.org/grants/",
-    "source_note": "The page gives the deadline as 'Monday, December 21' without a year; December 21, 2026 is a Monday.",
+    "source_note": "The page gives the deadline as 'Monday, December 21' without a year, so no closing date is entered.",
     "checked": "2026-12-01"
   },
   {

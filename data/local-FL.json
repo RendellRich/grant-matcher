@@ -839,11 +839,14 @@
       "agency": "Community Foundation of Sarasota County",
       "level": "Community foundation",
       "counties": [
-        "Sarasota"
+        "Sarasota",
+        "Manatee",
+        "Charlotte",
+        "DeSoto"
       ],
       "objectives": "Nonprofits that help families, children and households reach lasting economic stability and mobility, grounded in the 2Gen philosophy.",
-      "who": "Nonprofits serving Sarasota County. The grants page does not say whether 501(c)(3) status is required.",
-      "requires_501c3": null,
+      "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
+      "requires_501c3": true,
       "application": "Apply through the foundation's grant portal when the cycle opens; the foundation holds an open Zoom call for questions.",
       "award": "The grants page gives no amount.",
       "opens": "2026-12-01",
@@ -859,11 +862,14 @@
       "agency": "Community Foundation of Sarasota County",
       "level": "Community foundation",
       "counties": [
-        "Sarasota"
+        "Sarasota",
+        "Manatee",
+        "Charlotte",
+        "DeSoto"
       ],
       "objectives": "Helping organizations build internal capacity, resilience and long-term sustainability.",
-      "who": "Nonprofits serving Sarasota County. The grants page does not say whether 501(c)(3) status is required.",
-      "requires_501c3": null,
+      "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
+      "requires_501c3": true,
       "application": "Apply through the foundation's grant portal when the cycle opens.",
       "award": "The grants page gives no amount.",
       "opens": "2027-04-01",
