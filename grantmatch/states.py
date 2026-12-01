@@ -31,7 +31,7 @@ skipped-report.yml downloads the state's skipped file, so the Friday report does
 and its sentence in the footer (web/src/app.tsx).
 
 A state read from web pages can use grantmatch/webpages.py (the crawling rule, record fields and dropped rows), as
-arkansas.py, kentucky.py, maryland.py, missouri.py, montana.py and wyoming.py do. A source
+arkansas.py, kentucky.py, maryland.py, missouri.py, montana.py, northcarolina.py, texas.py, wisconsin.py and wyoming.py do. A source
 that requires its own words wherever its listings show goes in web/src/disclaimers.json (Missouri).
 
 To pause a built state's reads, give its entry "paused": {"why": ..., "hosts": [...]}. Nothing then asks those hosts for
@@ -120,9 +120,13 @@ STATES: dict[str, dict] = {
     # (cycles.BLOCKED_HOSTS).
     "MA": {"status": "html",
            "source": "mass.gov call pages and Technology Collaborative pages (calls entered by hand; no list built)"},
-    "MI": {"status": "html",
-           "source": "MI Funding Hub (not practical: its search page has no grant rows without script, and its site map "
-                     "lists about 1,500 grant pages)"},
+    # Read page by page from the grant sitemap, never the search page (robots.txt Disallow: /*?); a capped number of
+    # pages a run, so the first weeks fill in gradually (grantmatch/michigan.py).
+    "MI": {"status": "built",
+           "source": "MI Funding Hub, state and other non-federal opportunities (read page by page, a capped number a week; "
+                     "not every Michigan call)",
+           "file": "michigan", "catalog": "MI Funding Hub", "module": "michigan", "report": "MI Funding Hub (Michigan)",
+           "refresh": "weekly", "in_skip_report": False, "pages": ["https://mifundinghub.org/find-funding/"]},
     "MN": {"status": "built",
            "source": "Minnesota Department of Health and Office of Justice Programs pages only (two agencies, not a statewide list)",
            "file": "minnesota", "catalog": "Minnesota, 2 agencies", "module": "minnesota",
@@ -156,7 +160,12 @@ STATES: dict[str, dict] = {
            "file": "newyork", "catalog": "NY SFS", "module": "newyork", "report": "New York SFS grant search",
            "refresh": None, "in_skip_report": False,
            "pages": ["https://esupplier.sfs.ny.gov/psp/fscm/SUPPLIER/ERP/c/NY_SUPPUB_FL.AUC_RESP_INQ_AUC.GBL"]},
-    "NC": {"status": "blocked", "source": "nc.gov terms allow copying for non-commercial use only"},
+    # Released 2026-11-30 (Ren's policy: a bar on commercial use alone does not hold a host; data/noncommercial-hosts.json).
+    "NC": {"status": "built",
+           "source": "NC.gov Grant Opportunities table (a catalog of programs, not dated calls)",
+           "file": "northcarolina", "catalog": "NC.gov grants", "module": "northcarolina", "report": "NC.gov Grant Opportunities (North Carolina)",
+           "refresh": "weekly", "in_skip_report": False, "who_listed": False,
+           "pages": ["https://www.nc.gov/your-government/all-nc-state-services/grant-opportunities"]},
     # Held 2026-11-29 (docs/policy-scan.md): the calls read before the hold are removed. northdakota.py is kept; only Ren
     # lifts the hold (cycles.BLOCKED_HOSTS).
     "ND": {"status": "html",
@@ -184,8 +193,13 @@ STATES: dict[str, dict] = {
     "TN": {"status": "html",
            "source": "Tennessee Arts Commission pages (held: the privacy statement its policy points to was never read, "
                      "docs/policy-scan.md; the calls read before are removed)"},
-    "TX": {"status": "blocked",
-           "source": "txsmartbuy.gov robots.txt disallows all crawlers; no usable terms were confirmed for the eGrants page"},
+    # txsmartbuy.gov (robots.txt disallows all crawlers) and the eGrants schedule (stale since 2023) stay unread.
+    "TX": {"status": "built",
+           "source": "Texas HHS Request for Applications table and the Texas Register's In Addition grant notices only "
+                     "(two lists, not a statewide list)",
+           "file": "texas", "catalog": "Texas HHS and Register", "module": "texas", "report": "Texas (HHS RFAs and Texas Register)",
+           "refresh": "weekly", "in_skip_report": False, "who_listed": False,
+           "pages": ["https://resources.hhs.texas.gov/rfa", "https://www.sos.texas.gov/texreg/archive/index.shtml"]},
     "UT": {"status": "html",
            "source": "Utah Funding Opportunities Portal (Looker Studio report); agency pages with no open call for nonprofits found"},
     "VT": {"status": "blocked", "source": "agriculture.vermont.gov (its robots.txt disallows ClaudeBot)"},
@@ -194,15 +208,21 @@ STATES: dict[str, dict] = {
     "VA": {"status": "html",
            "source": "Governor's Office Grants directory (doesn't say who may apply) and Criminal Justice Services grant "
                      "pages (every listed deadline has passed): no call entered"},
-    # Held 2026-11-29 (docs/policy-scan.md): washington.py asks nothing and writes an empty list while it is held.
-    "WA": {"status": "html",
-           "source": "FundHubWA (held: the Department of Commerce's conditions of use, which cover its websites, bar "
-                     "commercial use, docs/policy-scan.md; the calls read before are removed)"},
+    # Held 2026-11-29 for the Department of Commerce's bar on commercial use, released 2026-11-30 (Ren's policy; flagged
+    # noncommercial_only in data/noncommercial-hosts.json).
+    "WA": {"status": "built", "source": "FundHubWA (Washington Department of Commerce)", "file": "washington",
+           "catalog": "FundHubWA", "module": "washington", "report": "FundHubWA (Washington)", "refresh": "daily",
+           "pages": ["https://fundhub.wa.gov/funding/"]},
     "WV": {"status": "built", "source": "West Virginia grants.wv.gov list of available grants", "file": "westvirginia",
            "catalog": "grants.wv.gov", "module": "westvirginia", "report": "grants.wv.gov (West Virginia)",
            "refresh": "weekly", "in_skip_report": False,
            "pages": ["https://grants.wv.gov/"]},
-    "WI": {"status": "blocked", "source": "wisconsin.gov policy limits agency pages to noncommercial use"},
+    # Released 2026-11-30 (a bar on commercial use alone; data/noncommercial-hosts.json). One agency is read so far.
+    "WI": {"status": "built",
+           "source": "Wisconsin Department of Health Services list of current grant solicitations only (one agency, not a statewide list)",
+           "file": "wisconsin", "catalog": "Wisconsin, 1 agency", "module": "wisconsin", "report": "Wisconsin Department of Health Services",
+           "refresh": "weekly", "in_skip_report": False,
+           "pages": ["https://www.dhs.wisconsin.gov/business/solicitations-list.htm"]},
     "WY": {"status": "built", "source": "Wyoming Arts Council pages only (one agency, not a statewide list)",
            "file": "wyoming", "catalog": "Wyoming, 1 agency", "module": "wyoming",
            "report": "Wyoming Arts Council", "refresh": None, "in_skip_report": False,
