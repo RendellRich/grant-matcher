@@ -120,6 +120,12 @@ def clean(s: str | None) -> str:
     return re.sub(r"\s+", " ", (s or "").replace("\xa0", " ").replace("​", "").replace("﻿", "")).strip()
 
 
+def unstated(text: str) -> str:
+    """The page's words on who applies, led by "Not stated:" so the site reads them as unstated (web/src/score.ts
+    ELIGIBILITY_UNSTATED) and does not count the call as open to nonprofits."""
+    return text if re.match(r"Not stated", text) else f"Not stated: {text}"
+
+
 def open_to_nonprofits(who: str) -> bool:
     """Whether the page's words on who may apply leave a nonprofit in: nonprofits or organizations named, other than
     to say they can't apply. Blank words are kept (the card says to read the notice)."""

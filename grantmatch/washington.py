@@ -38,6 +38,8 @@ from .cycles import blocked_by_terms
 
 API = "https://fundhub.wa.gov/wp-json/wp/v2/"
 FIELDS = "id,link,title,modified,funding-type,funding-audience,funding-sector,funding-disbursement-method,acf"
+CAVEAT = ("The portal tags Nonprofits as eligible, but the listing's own eligibility text doesn't name them (it may describe "
+          "households, forest owners or building owners): read the program page before you start.")
 PAUSE = 3.0  # the project's floor between requests to one host
 NOTE = ("From FundHubWA, a Washington Department of Commerce site whose conditions of use bar commercial use of its "
         "information (https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/). Grant Matcher is free.")
@@ -114,9 +116,11 @@ def normalize(row: dict, tax: dict[str, dict[int, str]]) -> dict:
     kinds = names("funding-type")
     methods = names("funding-disbursement-method")
     eligibility = _clean(a.get("eligibility"))
+    tag_only = False
     if audience:  # the portal's own tags decide, like a state's applicant categories
         nonprofit = any(re.fullmatch(r"non-?profits?", t.strip(), re.I) for t in audience)
         # the page's own "Who is eligible" text counts too: a listing can name 501(c)(3) organizations without the tag
+        tag_only = nonprofit and not NONPROFIT.search(eligibility)
         nonprofit = nonprofit or (bool(NONPROFIT.search(eligibility)) and not NO_NONPROFIT.search(eligibility)
                               and not NOT_ELIGIBLE_AFTER.search(eligibility))
         who = ", ".join(audience)
@@ -152,7 +156,7 @@ def normalize(row: dict, tax: dict[str, dict[int, str]]) -> dict:
         "agency": agency or "Washington state agency (named on the program page)",
         "objectives": " ".join(t for t in (_clean(a.get("description")), _clean(a.get("requirements"))) if t)[:3000],
         "assistance": "; ".join(kinds) or "Grant",
-        "applicant_types": _clean(". ".join(t for t in (who, eligibility) if t))[:1200],
+        "applicant_types": _clean(". ".join(t for t in (who, eligibility, CAVEAT if tag_only else "") if t))[:1200],
         "nonprofit_eligible": nonprofit,
         "earmark": False,
         "restrictions": "",

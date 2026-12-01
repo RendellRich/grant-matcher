@@ -345,7 +345,7 @@ def test_nc_unknown_eligibility_is_marked_and_plainly_governmental_programs_are_
     # wastewater alone names an activity, not an applicant: that row is kept as unknown; boating infrastructure is dropped
     assert sorted(by) == ["Clean Water State Revolving Fund", "Fire and Rescue Grants", "NC Arts Council Grants"]
     assert by["Clean Water State Revolving Fund"]["eligibility_unknown"] is True
-    assert by["Fire and Rescue Grants"]["eligibility_unknown"] is True and "Eligibility unknown" in by["Fire and Rescue Grants"]["applicant_types"]
+    assert by["Fire and Rescue Grants"]["eligibility_unknown"] is True and by["Fire and Rescue Grants"]["applicant_types"].startswith("Not stated on the NC.gov table (eligibility unknown)")
     assert "eligibility_unknown" not in by["NC Arts Council Grants"]  # "volunteer", "museum", "library" alone no longer count as naming a nonprofit
 
 
@@ -388,3 +388,29 @@ def test_tx_and_wi_rows_that_name_no_applicant_are_marked_unknown_not_counted_as
     assert "eligibility_unknown" not in wi  # it names a nonprofit organization
     bare = WI_DETAIL.replace("Nonprofit organization providing services in Wisconsin", "Organizations located in Wisconsin")
     assert wisconsin.build_records(items, {i["url"]: bare for i in items}, today=TODAY)[0]["eligibility_unknown"] is True
+
+
+# web/src/score.ts ELIGIBILITY_UNSTATED: what the site reads as "Eligibility not listed" and leaves out of the open-to-nonprofits count
+ELIGIBILITY_UNSTATED = re.compile(r"^(?:Not stated|Who may apply isn't stated)\b|\bWhether nonprofits can apply isn't stated\b")
+
+
+def test_every_eligibility_unknown_record_in_the_snapshots_reads_as_unstated_on_the_site_and_no_other_does():
+    root = cycles.local.LOCAL
+    source = (root.parent / "web" / "src" / "score.ts").read_text(encoding="utf-8")
+    assert "export const ELIGIBILITY_UNSTATED = /^(?:Not stated|Who may apply isn't stated)" in source  # the pattern above is that one
+    seen = 0
+    for name in ("northcarolina", "wisconsin", "texas", "washington", "michigan"):
+        for rec in json.loads(gzip.decompress((root / f"{name}.json.gz").read_bytes()))["programs"]:
+            unknown = rec.get("eligibility_unknown") is True
+            assert bool(ELIGIBILITY_UNSTATED.search(rec["applicant_types"])) == unknown, (name, rec["id"], rec["applicant_types"][:60])
+            seen += unknown
+    assert seen == 47
+
+
+def test_wa_a_listing_counted_on_the_portals_tag_alone_carries_a_caveat():
+    from grantmatch import washington
+    from tests.test_washington import TAX, row
+    rec = washington.normalize(row(), TAX)  # tagged Nonprofits; its eligibility text names none
+    assert rec["nonprofit_eligible"] is True and "doesn't name them" in rec["applicant_types"]
+    named = row(eligibility="Non-profit 501(c)(3) organizations")
+    assert "doesn't name them" not in washington.normalize(named, TAX)["applicant_types"]
