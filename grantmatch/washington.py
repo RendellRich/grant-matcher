@@ -48,6 +48,7 @@ session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/gra
 
 NONPROFIT = re.compile(r"non-?\s?profit|not-for-profit|community[- ]based organi[sz]ation|501\s*\(c\)", re.I)
 NO_NONPROFIT = re.compile(r"\b(?:no|not|nor|ineligible|cannot)\b[^.]{0,50}(?:non-?\s?profit|not-for-profit)", re.I)
+NOT_ELIGIBLE_AFTER = re.compile(r"(?:non-?\s?profit|not-for-profit)[^.]{0,200}\bnot eligible", re.I)
 INVITATION = re.compile(r"\bby invitation only\b|\binvitation[- ]only\b", re.I)
 OPEN = {"active", "open", "upcoming", "forecasted"}
 
@@ -115,6 +116,9 @@ def normalize(row: dict, tax: dict[str, dict[int, str]]) -> dict:
     eligibility = _clean(a.get("eligibility"))
     if audience:  # the portal's own tags decide, like a state's applicant categories
         nonprofit = any(re.fullmatch(r"non-?profits?", t.strip(), re.I) for t in audience)
+        # the page's own "Who is eligible" text counts too: a listing can name 501(c)(3) organizations without the tag
+        nonprofit = nonprofit or (bool(NONPROFIT.search(eligibility)) and not NO_NONPROFIT.search(eligibility)
+                              and not NOT_ELIGIBLE_AFTER.search(eligibility))
         who = ", ".join(audience)
     else:
         nonprofit = bool(NONPROFIT.search(eligibility)) and not NO_NONPROFIT.search(eligibility)

@@ -56,7 +56,7 @@ DUE_WORDS = re.compile(r"\b(?:submit\w*|deadline|due|no later than|not later tha
 DATE_WORDS = re.compile(r"\b[A-Z][a-z]+\.? \d{1,2}, \d{4}\b")
 ASKING = re.compile(r"\b(?:questions?|inquir\w+|webinar|conference)\b", re.I)
 TRD = re.compile(r"TRD-\d{9,}")
-OTHERS = re.compile(r"\b(?:boards?|councils? of|cit(?:y|ies)|counties|county|school districts?|districts?|local governments?|municipalit\w+|universit\w+|colleges?|state agenc\w+)\b", re.I)
+OTHERS = re.compile(r"\b(?:networks?|accountable care|cooperatives?|CINs?|ACOs?|boards?|councils? of|cit(?:y|ies)|counties|county|school districts?|districts?|local governments?|municipalit\w+|universit\w+|colleges?|state agenc\w+)\b", re.I)
 URL = re.compile(r"https?://[^\s<>\"')]+[^\s<>\"').,;]")
 HHS_ROW = re.compile(r"(?is)<tr>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>"
                      r"\s*<td[^>]*>(.*?)</td>\s*</tr>")
@@ -95,9 +95,11 @@ def hhs_summary(page: str) -> str:
 def open_to_nonprofits(who: str) -> bool:
     """False only when the sentence on who applies names others and no organization: a board, a city, a district.
     A sentence that names nobody (\"interested applicants\") or says nothing leaves a nonprofit in."""
-    if not who or webpages.open_to_nonprofits(who):
+    if not who or webpages.NONPROFIT.search(who):
         return True
-    return not OTHERS.search(who)
+    if OTHERS.search(who):
+        return False  # "organizations" alone doesn't count when the sentence names networks, boards or cooperatives
+    return True
 
 
 def who_in(summary: str) -> str:
@@ -121,6 +123,8 @@ def hhs_records(rows: list[dict], pages: dict[str, str], read: str, today: str,
             deadline_words=row["due"], objectives=summary,
             application="Open the page and read its Request for Applications for the requirements and how to submit.",
             today=today)
+        if rec["nonprofit_eligible"] and not webpages.NONPROFIT.search(who):
+            rec["eligibility_unknown"] = True  # the summary names no kind of applicant: shown, not counted as open to nonprofits
         rec["opens"] = _us_date(row["released"])
         rec["number"] = row["number"]
         rec["noncommercial_only"] = True
@@ -212,6 +216,8 @@ def register_records(items: list[tuple[str, dict]], read: str, today: str, skips
             objectives=n["text"][:1200],
             application="Read the notice in the Texas Register; apply as it says" + (f" (it names {link})." if link else "."),
             today=today)
+        if rec["nonprofit_eligible"] and not webpages.NONPROFIT.search(who):
+            rec["eligibility_unknown"] = True
         rec["number"] = number
         rec["source_note"] = (f"From the Texas Register's In Addition section, issue {name}, published by the Texas "
                               f"Secretary of State; read {read}. The state's notice is the official text.")
