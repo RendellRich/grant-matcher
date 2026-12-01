@@ -172,6 +172,11 @@ NAMES_POLICY = re.compile(
 # A button or a link with no address that says this opens a policy only by script.
 SCRIPT_WORDS = re.compile(r"\b(?:privacy|terms|disclaimer|legal|user agreement|copyright (?:policy|notice)"
                           r"|cookie (?:policy|notice|statement))\b", re.I)
+# A policy named in a script block or JSON on a home page that links none (a cookie banner, a footer built by script)
+# may open a policy the program can't see. Separators are required, so a setting called termsOfService is not one.
+SCRIPT_BLOCK = re.compile(r"(?is)<script\b[^>]*>(.*?)</script>")
+SCRIPT_POLICY = re.compile(r"privacy[-_ /]+(?:polic|statement|notice)|terms[-_ /]+(?:of[-_ /]+(?:use|service)"
+                           r"|and[-_ /]+conditions)|user[-_ /]+agreement|acceptable[-_ /]+use|cookie[-_ /]+polic", re.I)
 NAMED = (("privacy policy", r"privacy (?:policy|statement|notice)", r"privacy|legal|polic"),
          ("terms", r"terms (?:of (?:use|service)|and conditions|& conditions)|conditions of use", r"terms|condition|legal|agreement"),
          ("disclaimer", r"\bdisclaimer\b", r"disclaimer|legal|polic|terms"))
@@ -469,6 +474,8 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
         if re.search(said, text, re.I) and not any(
                 re.search(linked, f"{u} {w}", re.I) for u, w in queue if not u or names_policy(u, w)):
             raise Stop("UNREAD", f"the home page names a {name} it doesn't link")
+    if not queue and (words := SCRIPT_POLICY.search(" ".join(SCRIPT_BLOCK.findall(raw)))):
+        raise Stop("UNREAD", f'the home page names a policy only in script or JSON text ("{words[0]}"), so its link was not seen')
     home_text = text
     shared = set(text.split(". "))
     links, read_keys, mentions = [], set(), {}  # mentions: (OWN_NAMED name, what covers it) -> the first page saying it
