@@ -22,7 +22,7 @@ The data files carried the contact details foundations put in their IRS returns,
 
 - Foundation how-to-apply section: contact name, phone, email, mailing address (including c/o, attn and PO box lines), and names or addresses inside its free text (what to send, deadlines, restrictions).
 - Community foundation records: the organization's phone.
-- The giving-history block's list of places: a few city values were attn or PO box lines (71 such place keys, counted as state-file entries, including any with digits or a box number).
+- The giving-history block's list of places: a few city values were attn or PO box lines (the scrub removes 71 entries, counted across state files, including any with digits or a box number).
 - Foundation grant lists: recipient names that read as people, and purpose text naming a person.
 - State grant lists: the contact field (name, email, phone).
 - Federal and state listing text: email addresses and phone numbers.
