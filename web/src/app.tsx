@@ -5,7 +5,7 @@ import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
 import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import {
-  loadCounties, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
+  loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
 } from "./data";
 import { embedMission } from "./embed";
@@ -17,6 +17,8 @@ import { summariesFile } from "./summary";
 import { exampleForm, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
+import { LocalProgramsView } from "./localprogramlist";
+import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
 import {
@@ -31,7 +33,7 @@ import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
 import { EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, TasteNote, type MarkAction, type TasteActions } from "./ui";
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
-import { readable } from "./funders";
+import { readable, type Funder } from "./funders";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {
@@ -47,7 +49,7 @@ import {
 const NOTICE = "This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.";
 // The state tab is named for the profile's state: "Florida programs", "California programs".
 // "District of Columbia" doesn't fit a phone's two-by-two tabs, so its short label is "DC".
-const shortName = (k: string, state: string) => (k === "fl" ? (state === "District of Columbia" ? "DC" : state) : { fdn: "Foundations", acc: "Accepting", fed: "Federal", shortlist: "Shortlist" }[k] ?? k);
+const shortName = (k: string, state: string) => (k === "fl" ? (state === "District of Columbia" ? "DC" : state) : { fdn: "Foundations", acc: "Accepting", fed: "Federal", shortlist: "Shortlist", loc: LOCAL_SHORT }[k] ?? k);
 // A state with no state catalog but hand-kept county and city programs says "local", never just "programs".
 const nouns = (state: string, localOnly = false): Record<SourceKey, [string, string, string]> => ({
   fl: localOnly ? [`${state} local programs`, `${state} local programs`, `${state} local program`]
@@ -471,6 +473,19 @@ export function App() {
     const id = setTimeout(run, 50);
     return () => clearTimeout(id);
   }, [vfdnSrc, profile, st, away, cityList, fdnKinds, blank, showProspects]);
+  // Recurring local government programs (src/localprograms.ts): the state's CDBG grantees, a tab of their own that no
+  // headline count, order, shortlist or ETO count reads.
+  const [localRows, setLocalRows] = useState<Funder[] | null>(null);
+  const hasLocal = !blank && Boolean(meta?.funders?.states.includes(st));
+  useEffect(() => {
+    setLocalRows(null);
+    if (!hasLocal) return;
+    let live = true;
+    loadFunders(st).then((r) => { if (live) setLocalRows(r); }).catch(() => { /* the tab simply doesn't appear */ });
+    return () => { live = false; };
+  }, [st, hasLocal]);
+  const localList = useMemo(() => (localRows ? rankLocalPrograms(localRows, applied, counties[st] ?? null) : null),
+    [localRows, applied, counties, st]);
   const vName = STATE_NAMES[vst] ?? vst;
   // Each funder's own county map (funderplaceview.tsx) reads the same county table and outline as the Foundations map.
   const mineCounties = useMemo(() => away ? new Set<string>() : profileCounties(applied.cities, counties[vst]), [away, applied.cities, counties, vst]);
@@ -517,7 +532,7 @@ export function App() {
     const same = order.length === keys.length && order.every((k) => keys.includes(k));
     if (!same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (k === "acc" || order[i] === "acc"))) setOrder(ranked);
   }, [ready, JSON.stringify(strong), JSON.stringify(possible), keys.join()]);
-  useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist"))) setTab(order[0]); }, [order]);
+  useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist" && tab !== "loc"))) setTab(order[0]); }, [order]);
 
   const total = keys.reduce((s, k) => s + strong[k], 0);
   // The saved order can still name a source the new state doesn't have (Florida programs after a switch to
@@ -782,11 +797,15 @@ export function App() {
   const viewCount = (k: SourceKey, tier: "Strong" | "Possible") => (away && k !== "fed"
     ? (awayList(k) ?? []).filter((e) => e.tier === tier).length : tier === "Strong" ? strong[k] : possible[k]);
   const counted = (k: SourceKey) => (away && k !== "fed" ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
-  useEffect(() => { if (tab && tab !== "shortlist" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
+  // The local tab goes away with its list (a new state, a blank profile, another state's view): leave it then.
+  useEffect(() => { if (order.length && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0]); }, [tab, away, Boolean(localList?.length)]);
+  useEffect(() => { if (tab && tab !== "shortlist" && tab !== "loc" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
   // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
   const tabs: [string, string, number | null, number | null][] = [
     ...tabKeys.map((k): [string, string, number | null, number | null] => [k, NOUN[k][0],
       counted(k) ? viewCount(k, "Strong") + viewCount(k, "Possible") : null, counted(k) ? viewCount(k, "Strong") : null]),
+    // After the open-call tabs, counted on its own: these are recurring programs, not calls.
+    ...(localList?.length && !away ? [["loc", LOCAL_TITLE, countTier(localList, "Strong") + countTier(localList, "Possible"), countTier(localList, "Strong")] as [string, string, number | null, number | null]] : []),
     ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length, null] as [string, string, number | null, number | null]]),
   ];
   // While the lists load no tab has been picked yet (the one with the most strong matches will be), so the first one
@@ -973,7 +992,7 @@ export function App() {
               </div>
               {tabs.map(([k]) => (
                 <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={onTab !== k} key={k} class="panel">
-                  {onTab !== k ? null : tab ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : "Opening your shortlist."} />}
+                  {onTab !== k ? null : tab ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : k === "loc" ? "Opening the local government list." : "Opening your shortlist."} />}
                 </section>
               ))}
             </>
@@ -996,7 +1015,7 @@ export function App() {
           <button type="button" class="btn" aria-expanded={phoneOpen} aria-controls="profile-panel" onClick={editProfile}>
             {phoneOpen ? "Close profile" : "Edit profile"}
           </button>
-          {!blank && !pv && tab && tab !== "shortlist" ? (
+          {!blank && !pv && tab && tab !== "shortlist" && tab !== "loc" ? (
             <button type="button" class="btn" onClick={openFilters}>
               Filters{filtersOn(tab as SourceKey) ? ` (${filtersOn(tab as SourceKey)} on)` : ""}
             </button>
@@ -1034,6 +1053,7 @@ export function App() {
 
   function panel(k: string) {
     if (k === "shortlist") return <ShortlistPanel list={shortlist} listed={listed} synced={synced} />;
+    if (k === "loc") return localList && meta?.funders ? <LocalProgramsView list={localList} info={meta.funders} state={st} stateName={stName} /> : null;
     if (pv) return previewPanel(k as SourceKey);
     const unavailable = "This data isn't available right now. Try again in a few minutes.";
     if (k === "fed" && missing(k)) return <p class="note">{unavailable}</p>;
