@@ -293,17 +293,19 @@ def address_shaped(value, website: bool = False) -> bool:
     return bool(STREET.search(text) or STATE_ZIP_TEXT.search(text))
 
 
-def clean_website(value):
+def clean_website(value, email: str = ""):
     """A return's website field holds whatever was typed: an address, a phone, an email. Kept only when a web address
     can be read from it (display.website_problem, the export's own rule) and nothing else in it gives a person away."""
     site = str(value or "")
     if site and (address_shaped(site, website=True) or EMAIL_IN_TEXT.search(site) or PHONE_IN_RETURN.search(site)
-                 or website_problem(site)):
+                 or website_problem(site, email)):
         return ""
     return value
 
 
 def scrub_foundation(rec: dict, orgs: set[str]) -> None:
+    # read before the how-to-apply section loses it: a website field can be that email with its "@" dropped
+    email = str((rec.get("apply") or {}).get("email") or "") if isinstance(rec.get("apply"), dict) else ""
     for k in ("apply", "_apply"):
         if isinstance(rec.get(k), dict) and rec[k]:
             rec[k] = scrub_apply(rec[k])
@@ -341,7 +343,7 @@ def scrub_foundation(rec: dict, orgs: set[str]) -> None:
     hist = rec.get("hist")
     if isinstance(hist, dict) and hist.get("pl"):  # the places it has funded are keys: a return's city field as typed
         rec["hist"] = {**hist, "pl": {city: year for city, year in hist["pl"].items() if _place(city)}}
-    if rec.get("website") and clean_website(rec["website"]) == "":
+    if rec.get("website") and clean_website(rec["website"], email) == "":
         rec["website"] = rec["_site"] = ""
 
 
