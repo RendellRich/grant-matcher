@@ -10,7 +10,7 @@ name: Refresh foundations
 
 on:
   schedule:
-    - cron: "23 10 3 * *"   # monthly; the IRS posts new 990 batches about once a month
+    - cron: "23 10 22 * *"   # monthly, on the 22nd: the IRS posted its last two batches on Oct 21 and Nov 18, so the 3rd read them up to two weeks late
   workflow_dispatch:
     inputs:
       years:
