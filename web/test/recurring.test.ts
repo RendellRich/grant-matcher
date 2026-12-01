@@ -2,7 +2,8 @@
 // says so and links it, one without says it is between rounds, nothing but the agency's website is kept as a contact,
 // and they never count toward the strong matches above the tabs.
 import { describe, expect, it } from "vitest";
-import { recurringEntry, scoreRecurring, NO_CALL, type RecurringRec } from "../src/recurring";
+import { readFileSync } from "node:fs";
+import { host, recurringEntry, scoreRecurring, NO_CALL, type RecurringRec } from "../src/recurring";
 import { profileNarrow } from "../src/entries";
 import { rankAll } from "../src/rank";
 import { preview } from "../src/server/preview";
@@ -90,5 +91,34 @@ describe("recurring federal programs", () => {
     expect(all).toHaveLength(2);
     const kept = profileNarrow(all, { ...form, timing: "open" }, now).entries!;
     expect(kept.map((e) => e.key)).toEqual(["rec:1"]);
+  });
+
+  it("says a general announcement covers the program rather than calling it open", () => {
+    const e = entry(rec({ open_calls: [{ id: "9", number: "PA-27-1", title: "NIH Parent R01", status: "posted", close_date: "2028-01-07", general: true, url: "https://www.grants.gov/search-results-detail/9" }] }));
+    expect(e.openNow).toBe(false);
+    expect(e.side).toBe("General announcement");
+    expect(e.notice).toMatch(/No open call of its own right now. A general announcement on Grants\.gov that covers many programs lists it: NIH Parent R01/);
+    expect(e.links?.[0].linkText).toBe("General announcement on Grants.gov");
+    // its own call wins over a general one
+    const own = entry(rec({ open_calls: [
+      { id: "8", number: "x", title: "Its own", status: "posted", close_date: "2027-03-01", url: "https://www.grants.gov/search-results-detail/8" },
+      { id: "9", number: "y", title: "General", status: "posted", close_date: "2028-01-07", general: true, url: "https://www.grants.gov/search-results-detail/9" }] }));
+    expect(own.openNow).toBe(true);
+    expect(own.notice).toMatch(/: Its own\./);
+  });
+
+  it("cuts a long agency address at a slash, never mid-word", () => {
+    expect(host("https://www.example.gov/a/b")).toBe("example.gov/a/b");
+    const long = host("https://www.example.gov/programs/community-development/grants/economic-adjustment-assistance-program-overview");
+    expect(long.length).toBeLessThanOrEqual(64);
+    expect(long.endsWith("/...")).toBe(true);
+    expect(long).not.toMatch(/overview|assistance-pr/);
+  });
+
+  it("shows the GSA notice beside the Grants.gov notice", () => {
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain("not endorsed by the U.S. General Services Administration (GSA)");
+    expect(app).toContain("This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.");
+    expect((app.match(/\{NOTICE_SAM\}/g) ?? []).length).toBe(2); // the header and the footer
   });
 });

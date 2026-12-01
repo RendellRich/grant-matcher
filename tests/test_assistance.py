@@ -172,3 +172,112 @@ def test_second_round_findings_stay_fixed():
     assert a.normalize(row(**{"Program Title": "Title: Multiple Approaches", "Objectives (050)": "• To help."}))["title"] == "Multiple Approaches"
     assert a.normalize(row(**{"Objectives (050)": "• To help."}))["objectives"] == "To help."
     assert a.agency_name("OFFICE OF CAREER, TECHNICAL, AND ADULT EDUCATION, EDUCATION, DEPARTMENT OF") == "Office of Career, Technical, and Adult Education, Department of Education"
+
+
+def test_audit_findings_stay_fixed():
+    # one eligible applicant, a single-source award, and one administering nonprofit (93.097, 93.341, 12.551, 12.552)
+    assert not a.nonprofit_eligible("The only eligible applicant for this award is the Public Health Accreditation Board (PHAB), a nonprofit with 501(c)3 status.")
+    assert not a.nonprofit_eligible("Eligibility is limited to the National Indian Health Board, a nonprofit, and this single source award was approved.")
+    assert not a.nonprofit_eligible("The contract for oversight is made to a nonprofit organization that administers this assistance program on behalf of DoD.")
+    assert not a.nonprofit_eligible("The award for this program is made to a nonprofit organization that administers this assistance program on behalf of DoD.")
+    # a nonprofit that may take part only as a partner of a government, and nonprofit colleges (15.514, 10.246)
+    assert not a.nonprofit_eligible("States, tribes and water districts, as well as Nonprofit conservation organizations if they are acting in partnership with and with the agreement of an entity described above.")
+    assert not a.nonprofit_eligible("Land-Grant Universities. All public or non-profit 2-year and 4-year accredited institutions of higher education may apply.")
+    assert a.nonprofit_eligible("Nonprofit organizations and institutions of higher education may apply.")
+    # a program whose only obligations are loans (10.415, 10.870) is out; one with a grant kind stays
+    assert a.only_loans("(Direct Loan) FY 24$1.00; FY 25$2.00; -")
+    assert a.only_loans("(Direct Loan) FY 25$1.00; - (Guaranteed Loan) FY 25$1.00;")
+    assert not a.only_loans("(Direct Loan) FY 25$1.00; - (Grant) FY 25$2.00;")
+    assert not a.only_loans("")
+    kept, _ = a.build_records([row(**{"Types of Assistance (060)": "PROJECT GRANTS;DIRECT LOANS", "Obligations (122)": "(Direct Loan) FY 25$1,000.00; FY 26$1,000.00;"})])
+    assert kept == []
+    # a Grants.gov search page is not the agency's page
+    assert a.website("https://www.grants.gov/search-results-detail/123") == ""
+    assert a.website("https://simpler.grants.gov/opportunity/1") == ""
+    assert a.website("https://www.ed.gov/x") == "https://www.ed.gov/x"
+
+
+def test_links_skip_notices_that_are_not_calls_and_mark_general_announcements():
+    programs = [{"number": "93.142"}, {"number": "93.866"}]
+    many = [f"93.{i}" for i in range(100, 130)] + ["93.866"]
+    opps = [
+        {"id": "1", "number": "A", "title": "Change of Recipient Organization (Type 7)", "status": "posted", "close_date": "2027-01-01", "url": "u1", "aln": ["93.142"]},
+        {"id": "2", "number": "B", "title": "Emergency Competitive Revision", "status": "posted", "close_date": "2027-01-01", "url": "u2", "aln": ["93.142"]},
+        {"id": "3", "number": "C", "title": "Administrative Supplements", "status": "posted", "close_date": "2027-01-01", "url": "u3", "aln": ["93.142"]},
+        {"id": "7", "number": "G", "title": "Successor-in-Interest (Type 6 Parent Clinical Trial Optional)", "status": "posted", "close_date": "2027-07-17", "url": "u7", "aln": ["93.142"]},
+        {"id": "4", "number": "D", "title": "Parent R01", "status": "posted", "close_date": "2099-01-01", "url": "u4", "aln": ["93.142"]},
+        {"id": "5", "number": "E", "title": "NIH Parent Announcement", "status": "posted", "close_date": "2027-05-05", "url": "u5", "aln": many},
+        {"id": "6", "number": "F", "title": "Its own call", "status": "posted", "close_date": "2027-06-06", "url": "u6", "aln": ["93.866", "93.867"]},
+    ]
+    assert a.link_open(programs, opps, today="2026-12-01") == 1
+    assert programs[0].get("open_calls") is None  # revisions, supplements, change of recipient and a 2099 placeholder: no call
+    assert [(c["id"], c.get("general", False)) for c in programs[1]["open_calls"]] == [("6", False), ("5", True)]  # its own call first
+
+
+def test_third_round_findings_stay_fixed():
+    # clip never ends at a citation, an abbreviation or a list number
+    assert not a.clip("Grants under the Act (Pub. L. 111-5) support work. " + "More words here. " * 30, 40).rstrip(".").endswith(("Pub", "Pub. L", "L"))
+    assert not a.clip("Improve care coordination; 2. Build capacity. " + "x " * 60, 44).endswith("2.")
+    assert not a.clip("Authority is in Sec. 5 of the law. " + "x " * 60, 12).endswith("Sec.")
+    # control characters and junk before the first word
+    assert a.scrub("transforma\x02tional stake\x02holder") == "transformational stakeholder"
+    assert a.scrub("?? The program") == "The program"
+    # websites: no trailing dot, a real host, never SAM.gov or Grants.gov
+    assert a.website("http://www.ed.gov/about/index.html.") == "http://www.ed.gov/about/index.html"
+    assert a.website("https://sam.gov") == ""
+    assert a.website("https://www.energy/oe.gov") == ""
+    assert a.website("www.dgm.ihs") == ""
+    assert a.website("http://www.neh.gov.") == "http://www.neh.gov"
+    # small-business-only, limited basis, village consortia, national AI/AN constituency, tribal definition
+    assert not a.nonprofit_eligible("Nonprofit organizations may be eligible on a limited/situational basis.")
+    assert not a.nonprofit_eligible("Non-profit village consortia and Alaska Native corporations.")
+    assert not a.nonprofit_eligible("A 501(c)(3) with a national AI/AN constituency that represents tribal governments.")
+    assert not a.nonprofit_eligible("Tribes and nonprofit organizations that fit the definition of an urban Indian organization.")
+    # "cannot use funds for lobbying" is not a bar on nonprofits applying
+    assert a.nonprofit_eligible("National nonprofit fire service organizations. Nonprofit organizations cannot use Federal funds for lobbying.")
+    assert not a.nonprofit_eligible("Nonprofit organizations cannot apply.")
+    kept, _ = a.build_records([row(**{"Program Title": "NHLBI Small Business Innovation Research"})])
+    assert kept == []
+    # calls: individual awards, notices of intent, continuations, far-off dates, NIH announcements shared by 4 institutes
+    programs = [{"number": "93.866"}]
+    base = {"status": "posted", "close_date": "2027-06-06", "url": "u", "aln": ["93.866"]}
+    opps = [{**base, "id": "1", "number": "X", "title": "Pathway to Independence Career Development (K99)"},
+            {**base, "id": "2", "number": "X", "title": "NSTGRO Graduate Student Fellowship"},
+            {**base, "id": "3", "number": "X", "title": "Notice of Intent to Issue NOFO"},
+            {**base, "id": "4", "number": "X", "title": "Competing Continuation (Year 6)"},
+            {**base, "id": "5", "number": "X", "title": "Far call", "close_date": "2043-05-10"},
+            {**base, "id": "6", "number": "PAR-27-1", "title": "Shared NIH call", "aln": ["93.866", "93.1", "93.2", "93.3"]},
+            {**base, "id": "7", "number": "DE-1", "title": "A real call"}]
+    assert a.link_open(programs, opps, today="2026-12-01") == 1
+    assert [(c["id"], c.get("general", False)) for c in programs[0]["open_calls"]] == [("7", False), ("6", True)]
+
+
+def test_fourth_round_findings_stay_fixed():
+    for i in ("20.219", "10.758", "10.854", "93.AG4", "10.228", "66.456"):
+        assert i in a.EXCLUDED
+        kept, _ = a.build_records([row(**{"Program Number": i})])
+        assert kept == [], i
+    assert a.award_range("$2,500 – $600,000 per award") == (2_500.0, 600_000.0)
+    assert a.award_range("The cumulative value between $51,000 and $150,000; initial awards will not exceed $50,000") == (None, None)
+    assert a.cost_sharing("Cost sharing of 1:1 is encouraged.") == (False, False)
+    assert a.cost_sharing("Most awards have no matching requirement.") == (False, False)
+    assert a.cost_sharing("Matching is voluntary.") == (False, False)
+    assert a.cost_sharing("A 25 percent match is required.") == (True, False)
+    assert not a.clip("The Act (42 U.S.C. 1234) and more words follow here. " * 10, 24).endswith("U.S.C.")
+    assert a.clip("Support work in the community and " + "x" * 50, 40) == "Support work in the community..."
+    # a listing of eligible applicants is not a single named one; a nonprofit college phrase does not hide other nonprofits
+    assert a.nonprofit_eligible("The only eligible applicants are institutions of higher education and nonprofit entities.")
+    assert a.nonprofit_eligible("Public or other nonprofit agencies engaged in research, and nonprofit institutions of higher learning.")
+    # calls: single source, limited competition, supplemental, scholar and investigator awards, old undated calls
+    programs = [{"number": "93.866"}]
+    base = {"status": "posted", "close_date": "2027-06-06", "url": "u", "aln": ["93.866"], "number": "X"}
+    opps = [{**base, "id": "1", "title": "Single Source: Continued Development of the Kids First"},
+            {**base, "id": "2", "title": "Limited Competition: Renewal of Existing Awards"},
+            {**base, "id": "3", "title": "Part D Supplemental Funding"},
+            {**base, "id": "4", "title": "Lasker Clinical Research Scholar's Program"},
+            {**base, "id": "5", "title": "Outstanding Investigator Award (R35)"},
+            {**base, "id": "6", "title": "FY 2021 - FY 2023 call", "close_date": None, "open_date": "2021-03-01"},
+            {**base, "id": "7", "title": "A real call"},
+            {**base, "id": "8", "title": "A recent undated call", "close_date": None, "open_date": "2026-09-01"}]
+    assert a.link_open(programs, opps, today="2026-12-01") == 1
+    assert [c["id"] for c in programs[0]["open_calls"]] == ["7", "8"]
