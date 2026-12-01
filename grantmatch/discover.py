@@ -598,7 +598,7 @@ def skip_reason(url: str, by_hand: set[str]) -> str | None:
 
 def seeds(state: str, gaps: set[str], places: funders.Places, units: list[dict], foundations: list[dict]) -> list[dict]:
     """One seed per website: county governments from the Census listing and community foundations from the release,
-    each with its gap counties. Websites are as reported, never guessed; only http is made https."""
+    each with its gap counties, those serving most gap counties first. Websites are as reported, never guessed; only http is made https."""
     out: dict[str, dict] = {}
 
     def add(web: str, counties, kind: str) -> None:
@@ -618,9 +618,11 @@ def seeds(state: str, gaps: set[str], places: funders.Places, units: list[dict],
     placed = county_sources.place_funders(foundations, state, places)[0]
     for rec in foundations:
         ein = str(rec.get("ein"))
+        united = rec.get("kind") == "United Way or federated fund"  # placed as "public", with public foundations
         add(cycles.site_url(rec.get("website")),
-            [c for c, kinds in placed.items() if ein in kinds.get("community", [])], "community foundation")
-    return [{**s, "counties": sorted(s["counties"]), "kinds": sorted(s["kinds"])} for _, s in sorted(out.items())]
+            [c for c, kinds in placed.items() if ein in kinds.get("public" if united else "community", [])],
+            "United Way" if united else "community foundation")
+    return [{**s, "counties": sorted(s["counties"]), "kinds": sorted(s["kinds"])} for _, s in sorted(out.items(), key=lambda kv: (-len(kv[1]["counties"]), kv[0]))]
 
 
 def run(found_seeds: list[dict], limit: int, out: Path, today: date, max_requests: int = MAX_REQUESTS,
