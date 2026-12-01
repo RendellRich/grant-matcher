@@ -9,7 +9,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { acceptingFor } from "../src/accepting";
+import { acceptingCheck, acceptingFor } from "../src/accepting";
 import { writeFileSync } from "node:fs";
 import { rankFoundationLists } from "../src/rank";
 import type { FoundationRec, Profile } from "../src/score";
@@ -49,6 +49,11 @@ for (const r of byEin.values()) {
   row[a.deadline.kind] += 1; tot[a.deadline.kind] += 1;
   tot[a.via] += 1;
 }
+const eins = arg("--ein"); // comma-separated EINs: why each is listed or left out
+if (eins) {
+  for (const e of eins.split(",")) { const r = byEin.get(e); const v = r && acceptingCheck(r, today); console.log(e, v === undefined || v === null ? "unknown" : typeof v === "string" ? v : "LISTED"); }
+  process.exit(0);
+}
 const left = arg("--excluded"); // N random private foundations with how-to-apply text that are not listed, with the filing
 if (left) {
   let seed = +(process.argv[process.argv.indexOf("--excluded") + 2] ?? 1) || 1;
@@ -59,7 +64,7 @@ if (left) {
   const out = [];
   for (let i = 0, want = Math.min(+left, pool.length); i < want; i++) {
     const [r] = pool.splice(Math.floor(rnd() * pool.length), 1);
-    out.push({ ein: r.ein, name: r._name ?? r.name, state: r.state, preselected_only: r.preselected_only, filing: r._apply ?? r.apply });
+    out.push({ ein: r.ein, state: r.state, preselected_only: r.preselected_only, why: acceptingCheck(r, today), filing: r._apply ?? r.apply });
   }
   console.log(JSON.stringify(out, null, 1));
   process.exit(0);
@@ -72,7 +77,7 @@ if (sample) {
   const out = [];
   for (let i = 0, want = Math.min(+sample, pool.length); i < want; i++) {
     const [x] = pool.splice(Math.floor(rnd() * pool.length), 1);
-    out.push({ ein: x.rec.ein, name: x.rec._name ?? x.rec.name, state: x.rec.state, taxYear: x.a.taxYear, via: x.a.via, deadline: x.a.deadline,
+    out.push({ ein: x.rec.ein, state: x.rec.state, taxYear: x.a.taxYear, via: x.a.via, deadline: x.a.deadline,
       filing: x.rec.apply, preselected_only: x.rec.preselected_only });
   }
   console.log(JSON.stringify(out, null, 1));
