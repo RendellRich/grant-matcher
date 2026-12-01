@@ -48,9 +48,9 @@
   "VT": 3,
   "WA": 10,
   "WI": 6,
-  "WV": 1
+  "WV": 3
  },
- "held_hosts": 3651,
+ "held_hosts": 3686,
  "requires_501c3_true": [
   "local-az-maricopa-cdbg-py27",
   "local-az-maricopa-esg-cdbg-ps-py27",
@@ -483,7 +483,9 @@
    "wh-spring-2027-grants"
   ],
   "WV": [
-   "tgkvf-discretionary"
+   "tgkvf-discretionary",
+   "tygart-valley-uw-2027-2028-funding",
+   "uw-monongalia-preston-funded-partner-2027-2028"
   ]
  }
 }
