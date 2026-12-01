@@ -113,6 +113,22 @@
   "liveunitedhc.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.liveunitedhc.org/sites/liveunitedhc/files/UWHC%20Uploads/UWHC%20Documents/2024-2026%20Policies%20and%20Procedures%20for%20Funded%2",
   "wwwthepeninsulacommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "cccti.edu": "REFUSED 2026-12-01: 403 from https://www.cccti.edu/robots.txt",
-  "granvillecountyunitedway.org": "REFUSED 2026-12-01: robots.txt could not be read"
+  "granvillecountyunitedway.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "bayfoundation.org": "REFUSED 2026-12-01: 403 from https://www.bayfoundation.org/robots.txt",
+  "cfofmc.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "gratiotfoundation.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.gratiotfoundation.org/wp-content/uploads/2021/07/GrantAppl.PoliciesandProcedures2021.pdf",
+  "keweenawcommunityfoundation.org": "UNREAD 2026-12-01: the home page could not be read (status 200, text/html;charset=utf-8): https://www.keweenawcommunityfoundation.org/",
+  "hamiltoncountycommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cf-cc.org": "REFUSED 2026-12-01: 403 from https://www.cf-cc.org/robots.txt",
+  "cfopc.org": "REFUSED 2026-12-01: 403 from https://www.cfopc.org/robots.txt",
+  "cfsouthernindiana.com": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://issuu.com/cfsouthernindiana/docs/amended_grant_program_guidelines_and_policies-clea?fr=sYjJmNTYyOTg0NjM",
+  "cfgfw.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cfpartner.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "jccf.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.jccf.org/grant-policies",
+  "blackfordcofoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "greencountyfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "legaciesoffaith.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "stoughtonfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "viroquaareafoundation.org": "UNREAD 2026-12-01: the home page could not be read (status 200, text/html;charset=utf-8): https://www.viroquaareafoundation.org/"
  }
 }

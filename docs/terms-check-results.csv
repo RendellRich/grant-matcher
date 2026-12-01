@@ -480,7 +480,7 @@ baumbergerendowment.org,UNREAD,program could not read
 bayareabarnsandtrails.com,UNREAD,site said no
 baycare.net,UNREAD,program could not read
 baycross.org,UNREAD,program could not read
-bayfoundation.org,PASS,
+bayfoundation.org,UNREAD,site said no
 bayportbluepointfoundation.org,PASS-NONE,
 bayportfoundation.org,TRANSPORT,
 bayrd.org,PASS-NONE,
@@ -1054,7 +1054,7 @@ cerescf.org,PASS-NONE,
 ceresgiving.org,PASS-NONCOMMERCIAL,
 cerfplus.org,PASS-NONE,
 cesfoundation.com,TRANSPORT,
-cf-cc.org,PASS,
+cf-cc.org,UNREAD,site said no
 cf-communityfoundation.org,PASS-NONE,
 cf-sc.org,UNREAD,program could not read
 cfaac.org,UNREAD,program could not read
@@ -1131,7 +1131,7 @@ cfnsv.org,PASS-NONE,
 cfnwf.org,PASS-NONE,
 cfofmc.org,PASS-NONE,
 cfoncw.org,PASS-NONE,
-cfopc.org,PASS-NONE,
+cfopc.org,UNREAD,site said no
 cfosj.org,UNREAD,program could not read
 cfosny.org,UNREAD,program could not read
 cfotsego.org,FAIL-BAR,terms bar
@@ -1149,7 +1149,7 @@ cfsjc.org,UNREAD,program could not read
 cfslc.org,UNREAD,program could not read
 cfsloco.org,UNREAD,program could not read
 cfsnm.org,UNREAD,program could not read
-cfsouthernindiana.com,PASS,
+cfsouthernindiana.com,UNREAD,program could not read
 cfsw.org,PASS,
 cftexas.org,UNREAD,program could not read
 cftompkins.org,UNREAD,site said no
@@ -2587,7 +2587,7 @@ granumfoundation.org,PASS,
 granvillecountyunitedway.org,TRANSPORT,
 gratefulgiving.org,PASS-NONE,
 gratefulnationmontana.com,PASS-NONE,
-gratiotfoundation.org,PASS-NONE,
+gratiotfoundation.org,UNREAD,program could not read
 gratiotlakeconservancy.org,PASS-NONE,
 graycliffcapital.com,UNREAD,program could not read
 grayladyfoundation.org,UNREAD,program could not read
@@ -3239,7 +3239,7 @@ jbpca.org,PASS-NONE,
 jbpf.org,UNREAD,program could not read
 jbsd.org,PASS-NONE,
 jbwhitehead.org,PASS,
-jccf.org,PASS-NONE,
+jccf.org,UNREAD,program could not read
 jccfund.org,UNREAD,program could not read
 jcckc.org,TRANSPORT,
 jcfamfd.org,PASS-NONE,
@@ -3564,6 +3564,7 @@ kesmithfoundation.org,UNREAD,program could not read
 ketfoundation.com,UNREAD,program could not read
 ketteringfamilyphilanthropies.org,TRANSPORT,
 kevinhannaford.org,PASS-NONE,
+keweenawcommunityfoundation.org,UNREAD,program could not read
 keybiscaynefoundation.org,TRANSPORT,
 keystonecdc.org,PASS-NONE,
 keystonecommunityfoundation.org,UNREAD,program could not read
@@ -7212,7 +7213,7 @@ virginiaagrootfoundation.org,PASS-NONE,
 virginiahobbscharitabletrust.org,PASS-NONE,
 virginunite.org,TRANSPORT,
 vironinstitute.com,PASS-NONE,
-viroquaareafoundation.org,PASS-NONE,
+viroquaareafoundation.org,UNREAD,program could not read
 virtsmillerfoundation.org,PASS-NONE,
 visionaryimpactfoundation.org,PASS-NONE,
 visionfund.education,PASS-NONE,

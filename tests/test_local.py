@@ -689,7 +689,7 @@ def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("AK", "AZ", "CO", "HI", "ID")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 6, "CO": 4, "HI": 1, "ID": 2}
+    assert all(len(by_state[st]) >= n for st, n in {"AK": 5, "AZ": 6, "CO": 4, "HI": 1, "ID": 2}.items())  # later batches add
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -712,7 +712,7 @@ def test_batch_seven_states_have_a_statewide_program_and_every_county_a_source_o
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("IN", "ME", "MI", "NE", "NV")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 3, "ME": 2, "MI": 13, "NE": 1, "NV": 2}
+    assert all(len(by_state[st]) >= n for st, n in {"IN": 3, "ME": 2, "MI": 13, "NE": 1, "NV": 2}.items())  # later batches add
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -736,7 +736,7 @@ def test_batch_eight_states_have_a_statewide_program_and_every_county_a_source_o
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("NH", "NM", "OR", "RI", "SD")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"NH": 2, "NM": 2, "OR": 4, "RI": 3, "SD": 8}
+    assert all(len(by_state[st]) >= n for st, n in {"NH": 2, "NM": 2, "OR": 4, "RI": 3, "SD": 8}.items())  # later batches add
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -761,8 +761,8 @@ def test_batch_nine_states_have_a_statewide_program_and_new_gaps_have_a_source_o
 
     states = ("CT", "NC", "ND", "TN", "UT", "VT", "VA", "WI")
     by_state = {st: local.load(state=st) for st in states}
-    assert {st: len(rows) for st, rows in by_state.items()} == {
-        "CT": 1, "NC": 3, "ND": 4, "TN": 6, "UT": 1, "VT": 3, "VA": 9, "WI": 1}
+    assert all(len(by_state[st]) >= n for st, n in {
+        "CT": 1, "NC": 3, "ND": 4, "TN": 6, "UT": 1, "VT": 3, "VA": 9, "WI": 1}.items())  # later batches add
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
