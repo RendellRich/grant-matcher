@@ -402,3 +402,36 @@ describe("filings that were wrongly left out", () => {
     expect(listed({ materials: "Letter" }, { preselected_only: true })).toBe(false);
   });
 });
+
+// Data's audit of the first version: self-description ("is a public charity") must not switch the people words off.
+describe("funds for individuals and students are not let back in", () => {
+  const listed = (a: Record<string, string>, extra: Partial<FoundationRec> = {}) => acceptingFor(withApply(a, extra), today) !== null;
+
+  it("does not take a self-description as organizations applying", () => {
+    expect(listed({ materials: "Applications mailed to the above address.", restrictions: "The foundation is a public charity that helps students needing financial assistance to attend college or participate in extra-curricular educational activities." })).toBe(false); // 271447571
+    expect(listed({ materials: "Application for energy assistance may be made via telephone.", restrictions: "Assistance is given to eligible individuals and selected charitable organizations." })).toBe(false); // 043340251
+    expect(listed({ materials: "Individual applicants should submit a brief resume of academic qualifications", restrictions: "Preference is given to residents of the area. any charitable organization is eligible." })).toBe(false); // 236417708
+    expect(listed({ materials: "Application should include brief description of charitable organization or why assistance is needed for individuals", deadlines: "Applications accepted anytime" })).toBe(false); // 222848669
+    expect(listed({ materials: "Letter Request", restrictions: "Recipient must be sick and wearied women or girls in need of a rest, change or vacation" })).toBe(false); // 046018936
+    expect(listed({ materials: "Email", restrictions: "Active duty veteran First Responder or family of such", deadlines: "Any" })).toBe(false); // 873814516
+    expect(listed({ materials: "Religious Organizations or letter of a recommendation from a religious organization" })).toBe(false); // 522375364
+  });
+
+  it("lists a fund that gives to both only when organizations clearly apply, and says it also gives to individuals", () => {
+    const a = acceptingFor(withApply({ materials: "A written proposal describing a research subject.", restrictions: "The foundation awards grants and fellowships principally to individuals and tax-exempt entities for education, research or publication." }), today); // 362969068
+    expect(a).toMatchObject({ alsoIndividuals: true });
+    const b = acceptingFor(withApply({ materials: "The primary activity is to make grants to existing charitable organizations, or to private individuals based on need. no formal procedures have been established for grant making to date. Send a letter." }), today); // 330933712
+    expect(b).toMatchObject({ alsoIndividuals: true });
+    expect(acceptingFor(withApply({ materials: "Application information is available online at www.example.org", restrictions: "Tax exempt charitable organizations, government entities and tribes; individuals who are alaska residents" }, { _site: "www.example.org" } as Partial<FoundationRec>), today)).toMatchObject({ alsoIndividuals: true }); // 916340739
+    expect(acceptingFor(withApply({ materials: "Letter of inquiry", restrictions: "Applications from individuals are not accepted." }), today)?.alsoIndividuals).toBeUndefined();
+    const e = rankFoundationLists([withApply({ materials: "Letter of inquiry", restrictions: "Grants to tax-exempt organizations and to individuals who are residents." })], profile, "OH", [], null).acc[0];
+    expect(e.facts).toContain("Also gives to individuals");
+  });
+
+  it("leaves out a foundation whose own website says it takes no unsolicited applications, and bare one-word methods", () => {
+    const hallett = withApply({ materials: "Grant applications are accepted on a rolling basis. please visit www.example.org for more information.", restrictions: "The trust awards grants to designated tax exempt entities." }, { _site: "www.example.org", _cycle: { s: "closed", q: "The trust does not accept unsolicited grant applications, as the vast majority of its dollars are designated in perpetuity." } } as Partial<FoundationRec>); // 416261160
+    expect(acceptingFor(hallett, today)).toBeNull();
+    for (const m of ["Pre-outlined form", "Narrative Form", "Direct email to", "OFFICIAL FORM IS NOT REQUIRED", "No predetermined form", "Grant request", "Email", "E-mail"]) expect(givesMethod(m), m).toBe(false);
+    expect(givesMethod("Letter")).toBe(true);
+  });
+});
