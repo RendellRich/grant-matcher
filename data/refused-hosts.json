@@ -129,6 +129,16 @@
   "greencountyfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "legaciesoffaith.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "stoughtonfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
-  "viroquaareafoundation.org": "UNREAD 2026-12-01: the home page could not be read (status 200, text/html;charset=utf-8): https://www.viroquaareafoundation.org/"
+  "viroquaareafoundation.org": "UNREAD 2026-12-01: the home page could not be read (status 200, text/html;charset=utf-8): https://www.viroquaareafoundation.org/",
+  "unitedwaycville.org": "REFUSED 2026-12-01: 403 from https://unitedwaycville.org/robots.txt",
+  "borealwaters.org": "UNREAD 2026-12-01: the policy page is script-only, near-empty or missing: https://www.borealwaters.org/cookie-policy",
+  "newulmareafoundation.org": "REFUSED 2026-12-01: 403 from https://newulmareafoundation.org/robots.txt",
+  "ricecountyunitedway.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.ricecountyunitedway.org/sites/ricecountyunitedway/files/Rice%20County%20Area%20United%20Way%202026%20Grant%20Agreement.pdf",
+  "uwbcmn.org": "REFUSED 2026-12-01: robots.txt asks automated visitors to stay out (https://www.uwbcmn.org/apps/member/login)",
+  "uwlakes.org": "REFUSED 2026-12-01: 403 from https://www.uwlakes.org/robots.txt",
+  "rentonfoundation.org": "REFUSED 2026-12-01: 403 from https://www.rentonfoundation.org/robots.txt",
+  "skagitcf.org": "REFUSED 2026-12-01: robots.txt asks automated visitors to stay out (https://www.skagitcf.org/opportunities.html)",
+  "whidbeyfoundation.org": "REFUSED 2026-12-01: 403 from https://www.whidbeyfoundation.org/robots.txt",
+  "cfncw.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://cfncw.org/grantguidelinesandpolicies/"
  }
 }
