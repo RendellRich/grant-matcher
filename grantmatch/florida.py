@@ -24,6 +24,7 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
 from .illinois import keep_published
 from .states import STATES
 
@@ -166,8 +167,7 @@ def build(out: Path, limit: int | None = None) -> int:
         "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     open_ones = sum(1 for r in records if r["nonprofit_eligible"] and not r["earmark"])
     print(f"wrote {len(records)} programs to {out}; {open_ones} open to nonprofits and not earmarked")
     return len(records)

@@ -30,6 +30,8 @@ from urllib.parse import urljoin
 
 import requests
 
+from .privacy import write_release
+
 BASE = "https://www.iowagrants.gov/"
 LIST = BASE + "storefrontFOList.do"
 MIN_ROWS = 5  # Iowa posts a dozen or two at a time; fewer than this means the page changed
@@ -233,8 +235,7 @@ def build(out: Path, skipped_out: Path | None = None) -> int:
         "state": "IA", "count": len(records), "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} open Iowa opportunities to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")
     if skipped_out is not None:
         from .fetch import write_skips

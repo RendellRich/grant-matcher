@@ -34,6 +34,7 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
 from .cycles import blocked_by_terms
 
 API = "https://fundhub.wa.gov/wp-json/wp/v2/"
@@ -237,8 +238,7 @@ def build(out: Path, skipped_out: Path | None = None) -> int:
         "state": "WA", "count": len(records), "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} open Washington state listings to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")
     if skipped_out is not None:
         from .fetch import write_skips

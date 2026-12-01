@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from .privacy import foundation_names, irs_names, write_release
 from .coverage import tally
 from .foundations import CURRENT_FILING_YEARS, XML_ROOT, _find, _local, _num, _text, current, note, session, write_left_out, year_batches
 from .history import History, default_years
@@ -171,10 +172,11 @@ def build(years: list[int], out_dir: Path) -> None:
             if re.fullmatch(r"[A-Z]{2}", st or ""):
                 by_state[st].append(hist.for_state(rec, st))
     stamp = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    # one read of the IRS master file for every state's recipients (privacy.py)
+    orgs = irs_names(foundation_names(r for recs in by_state.values() for r in recs))
     for st, recs in by_state.items():
         payload = {"fetched_at": stamp, "state": st, "years": years, "count": len(recs), "foundations": recs}
-        with gzip.open(out_dir / f"{st}.json.gz", "wt", encoding="utf-8") as fh:
-            json.dump(payload, fh, separators=(",", ":"))
+        write_release(out_dir / f"{st}.json.gz", payload, orgs)
     (out_dir / "parsed.json").write_text(json.dumps(tally(seen, set(latest), max(years), CURRENT_FILING_YEARS)), encoding="utf-8")
     write_left_out(out_dir / "skipped.jsonl.gz", seen, set(latest), max(years), "community")
     kinds = Counter(r["kind"] for r in latest.values())
