@@ -120,6 +120,8 @@ const DECLINES = new RegExp(
   + String.raw`|\bno longer (?:taking|making|awarding|giving|considering)\b|\bliquidat|\btermination\b|\bnot (?:at this time|currently open|open)\b|\bwill not be responded\b|\brarely\b`
   + String.raw`|\bonly\b[^.;]{0,30}\bemployees\b|\bemployees? (?:assistance|relief|only)\b|\bemployees? of\b|\bcompany employees\b|\bemployee (?:disaster|hardship|emergency)\b`
   + String.raw`|\bnot been (?:determined|established)\b|\bbound requests\b`
+  + String.raw`|\bemployees and retirees\b|\bretirees of\b|\blimited to (?:the )?(?:[a-z-]+ ){0,3}employees\b|\bemployees (?:will|may|can|must)\b|\bemployee dependents\b|\bdependents of\b|\bemployed by\b|\b(?:active )?team members\b`
+  + String.raw`|\bpersons? showing\b|\b(?:55|60|62|65) (?:years of age )?or (?:older|over)\b|\bpredetermined\b`
   + String.raw`|\bdissolv|\bwound[- ]down\b|\bceased\b|\bpre-?selected\b`
   + String.raw`|\bneedy\b|\bworthy\b|\b(?:persons?|people|families|individuals|residents) (?:who are |in |with )?(?:financial )?need\b|\bpersons? in (?:financial )?need\b`
   + String.raw`|\bchurches only\b|\b(?:only|solely|exclusively)\b[^.;]{0,30}\b(?:churches|church|synagogues?|congregations?)\b`, "i");
@@ -231,10 +233,26 @@ const fmt = (ms: number) => fmtDate(new Date(ms));
 /** A foundation's match entry (entries.ts foundationEntry) as an "accepting applications" card. Same score, tier and
  *  reasons. The card carries the filing notice and what the filing said about its deadline, shows no phone, email or street
  *  address (only the website and the foundation's city and state), and a date only when the filing gave a plain one. */
-export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_site" | "url">): Entry {
+/** A return's foundation name can end in "c/o <a person>" or "attn ..." (whoever the mail is for); everything from there on is dropped. */
+/** A name that ends in a trustee's role ("Sample Foundation Jordan Sample Trustee") is cut after its last foundation word. */
+const withoutTrusteeName = (t: string) => {
+  const role = t.match(/\s+(?:trustees?|ttees?|ttee|mgr|agent|executor|inv agy)\s*$/i);
+  if (!role) return t;
+  const head = t.slice(0, role.index);
+  const last = [...head.matchAll(/\b(?:foundation|fund|fdn|trust|charitable|inc|corp)\b/gi)].pop();
+  return last ? head.slice(0, last.index! + last[0].length) : head;
+};
+export const withoutCareOf = (title: string, ein = "") => withoutTrusteeName(title).replace(/\s*(?:[-,;]\s*)?\b(?:c\/o|attn\.?|attention|care of)\b.*$/i, "").replace(/\s+(?:CO|(?<=\b(?:Inc|Foundation|Fund|Fdn|Trust)\s)co)\b(?!\s+(?:Inc|Ltd|Char\w*|Tr|Trust|Agy)\b).*$/, "").replace(/\s+#?\d{6,}$/, "").trim() || (ein ? `Foundation, EIN ${ein.length === 9 ? ein.slice(0, 2) + "-" + ein.slice(2) : ein}` : "Foundation");
+// A mailing address is not a place: "PO Box", digits and "c/o" in a city field are not shown as the foundation's city.
+const NOT_A_CITY = /\bbox\b|\d|c\/o|\bp\.?\s?o\b/i;
+
+export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_site" | "url" | "_city" | "city" | "state">): Entry {
   const out = Object.create(Object.getPrototypeOf(e), Object.getOwnPropertyDescriptors(e)) as Entry; // keeps rows lazy
   const d = a.deadline;
   const web = e.sortClose ?? null; // a deadline its own website gave, checked more recently than the filing
+  out.title = withoutCareOf(e.title, e.key.slice(4)); // "fdn:" + EIN
+  const place = `${r._city || r.city}, ${r.state}`;
+  out.facts = e.facts.filter((f) => f !== place || !NOT_A_CITY.test(String(r._city || r.city)));
   out.notice = accepting(a.taxYear);
   const site = siteHref(r._site ?? "");
   const filing = /^https:\/\//i.test(r.url ?? "") ? r.url : "";
