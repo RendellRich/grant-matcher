@@ -1,7 +1,7 @@
 // "Foundations accepting applications" (src/accepting.ts): reading a filing's deadline text, who is listed, the scrub that keeps
 // a person's name, email, phone and street off the card, and that each foundation is on one list only.
 import { describe, expect, it } from "vitest";
-import { accepting, acceptingFor, givesMethod, namesSomeone, parseDeadline } from "../src/accepting";
+import { accepting, acceptingFor, givesMethod, namesSomeone, parseDeadline, withoutCareOf } from "../src/accepting";
 import { prospectFor } from "../src/prospects";
 import { rankFoundationLists } from "../src/rank";
 import { scoreFoundations, type FoundationRec, type Profile } from "../src/score";
@@ -163,6 +163,34 @@ describe("who is listed", () => {
     const send = e.rows!.find((r) => r.label === "What to send")!;
     expect(send.text).toMatch(/not shown here/);
     expect(JSON.stringify(e.rows)).not.toMatch(/jordan|example/i);
+  });
+  it("takes a c/o or attn person off the title and a PO box off the facts", () => {
+    expect(withoutCareOf("The Example Foundation c/o Ms Jordan Sample")).toBe("The Example Foundation");
+    expect(withoutCareOf("Sample Fund - c/o Jordan Sample")).toBe("Sample Fund");
+    expect(withoutCareOf("Sample Trust Attn: Jordan Sample")).toBe("Sample Trust");
+    expect(withoutCareOf("c/o Tr UA Sample Bank", "526020249")).toBe("Foundation, EIN 52-6020249");
+    expect(withoutCareOf("Sample Family Foundation CO Jordan J Sample")).toBe("Sample Family Foundation");
+    expect(withoutCareOf("Another Sample Foundation CO")).toBe("Another Sample Foundation");
+    expect(withoutCareOf("Sample Foundation Inc co Financial Advisory Group")).toBe("Sample Foundation Inc");
+    expect(withoutCareOf("Cone Automatic Machine Co Charitable")).toBe("Cone Automatic Machine Co Charitable");
+    expect(withoutCareOf("Heyrman Construction Co Inc Foundation")).toBe("Heyrman Construction Co Inc Foundation");
+    expect(withoutCareOf("Sample Trust 1015010096")).toBe("Sample Trust");
+    expect(withoutCareOf("The Sample Foundation Jordan Q Sample Trustee")).toBe("The Sample Foundation");
+    expect(withoutCareOf("Jordan Sample Trust TTEE")).toBe("Jordan Sample Trust");
+    expect(withoutCareOf("Plain Family Foundation")).toBe("Plain Family Foundation"); // a name after a person stays as its public name
+    const e = rankFoundationLists([withApply({ materials: "Letter" }, { _name: "The Example Foundation c/o Ms Jordan Sample", _city: "PO Box Chica", city: "PO BOX CHICA" } as Partial<FoundationRec>)], profile, "OH", [], null).acc[0];
+    expect(e.title).toBe("The Example Foundation");
+    expect(JSON.stringify([e.title, e.facts, e.side, e.notice, e.links, e.rows])).not.toMatch(/Sample|c\/o|PO Box/i);
+    expect(e.facts.some((f) => /Chica/.test(f))).toBe(false);
+  });
+  it("leaves out funds for employees, retirees, dependents, older people, persons in need and predetermined charities, as filed", () => {
+    for (const r of ["Provided to employees and retirees of the company who are in need", "The grants are limited to the full time regular employees in good standing",
+      "Awards made to company employee dependents", "Persons submitting applications should be employed by or be the dependents of persons employed in the trade",
+      "Grants are awarded to persons showing financial need", "recipients must be 55 years of age or older",
+      "A committee has discretion to issue funds to predetermined charities", "Active team members can access relief payment applications"]) {
+      expect(acceptingFor(withApply({ materials: "Letter", restrictions: r }), today), r).toBeNull();
+    }
+    expect(acceptingFor(withApply({ materials: "Employees will complete an application in full", restrictions: "" }), today)).toBeNull();
   });
   it("reads a date range as text, not as its start", () => {
     expect(parseDeadline("January 1 to june 15", today).kind).toBe("text");
