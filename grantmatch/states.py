@@ -78,16 +78,10 @@ STATES: dict[str, dict] = {
     "FL": {"status": "built", "source": "Florida Catalog of State Financial Assistance", "file": "florida",
            "catalog": "CSFA", "module": "florida", "report": "Florida state catalog", "refresh": "weekly",
            "pages": ["https://apps.fldfs.com/fsaa/catalog.aspx"],
-           # Paused 2026-11-29 (docs/policy-scan.md): the Department of Financial Services' Terms of Site Use bar
-           # copying and republishing. Remove this key to resume.
-           "paused": {"why": "because its terms bar copying and republishing; held while permission is decided",
-                      "hosts": ["apps.fldfs.com", "myfloridacfo.com"]},
-           # Held 2026-11-30 on Ren's decision ("Pull them now"): the catalog is off the live site until the Department
-           # gives written permission. Nothing from the catalog files is exported (they were removed from the repo 2026-12-01; restore them from the private backup first), shown, counted or
-           # scored; the hand-entered local programs (data/local-FL.json) stay. To turn the catalog back on once
-           # permission arrives, delete this "held" key (and the "paused" key above if reads may resume).
-           "held": {"since": "2026-11-30",
-                    "why": "off the site until the Florida Department of Financial Services gives written permission"}},
+           # Restored 2026-12-01: Ren reports the Department of Financial Services gave permission by phone; written
+           # confirmation pending. Held 2026-11-30 and paused 2026-11-29 before that (docs/policy-scan.md). To hold again,
+           # add "held": {"since", "why"} (nothing exported) and "paused": {"why", "hosts"} (no reads).
+           },
     "GA": {"status": "html",
            "source": "Georgia Grants Portal (no applications available) and Criminal Justice Coordinating Council pages "
                      "(no call ahead that a nonprofit can apply to); a Georgia Humanities program is entered by hand"},

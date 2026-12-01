@@ -3,8 +3,20 @@ import "./fonts.css";
 import "./styles.css";
 import { App } from "./app";
 import { reducedMotion } from "./live";
+import { PostGrantPage, RemovalPage, RulesPage, usePage } from "./post";
 
 // Motion is opt-in: the page is complete and still without it, and nothing waits on it (live.tsx).
 if (!reducedMotion()) document.documentElement.classList.add("motion");
 
-render(<App />, document.getElementById("app")!);
+// The matcher stays mounted (hidden) under the funder pages, so a visitor keeps their profile and results.
+function Root() {
+  const page = usePage();
+  return (
+    <>
+      <div hidden={Boolean(page)}><App /></div>
+      {page === "post-grant" ? <PostGrantPage /> : page === "posting-rules" ? <RulesPage /> : page === "remove-posting" ? <RemovalPage /> : null}
+    </>
+  );
+}
+
+render(<Root />, document.getElementById("app")!);

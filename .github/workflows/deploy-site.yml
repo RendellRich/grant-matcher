@@ -20,6 +20,7 @@ on:
       - "grantmatch/skipped.py"
       # Hand-kept lists the build reads: company programs, Florida local entries, review decisions
       - "data/corporate.json"
+      - "data/posted.json"
       - "data/local-*.json"
       - "data/skip-review.csv"
       - ".github/workflows/deploy-site.yml"
@@ -73,7 +74,10 @@ jobs:
             echo "::warning::GM_INGEST_URL or GM_INGEST_TOKEN is not set, so the bucket keeps its last upload."
           fi
       - name: Copy the public files into the site
-        run: python -m grantmatch.server_data public export web/public/data
+        run: |
+          python -m grantmatch.server_data public export web/public/data
+          # Postings approved by hand (npm run review-posted -- export in web/); without the file the tab does not appear.
+          if [ -f data/posted.json ]; then cp data/posted.json web/public/data/posted.json; fi
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

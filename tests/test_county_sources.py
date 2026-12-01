@@ -75,13 +75,14 @@ def test_open_today_needs_a_closing_date_ahead():
 
 
 def test_florida_counts_only_programs_nonprofits_can_apply_to(tmp_path, monkeypatch):
-    monkeypatch.delitem(cs.STATES["FL"], "held")  # the counting rule, with the catalog on (it is held; see test_florida_held.py)
     def program(i, nonprofit=True, earmark=False):
         return {"id": i, "nonprofit_eligible": nonprofit, "earmark": earmark}
 
     records = [program("1"), program("2", earmark=True), program("3", nonprofit=False), program("local-x")]
     (tmp_path / "florida.json.gz").write_bytes(gzip.compress(json.dumps({"records": records}).encode()))
     assert cs.catalog_count("FL", tmp_path) == 1
+    assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA)"
+    monkeypatch.setitem(cs.STATES["FL"], "paused", {"why": "x", "hosts": ["apps.fldfs.com"]})
     assert cs.state_cell("FL", 200, 0) == "present: 200 programs nonprofits can apply to (CSFA, reading paused)"
 
 

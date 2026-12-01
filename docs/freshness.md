@@ -25,7 +25,7 @@ The page watch writes its own report and readings first. If the freshness check 
 
 Illinois is paused (grantmatch/states.py, "paused"): its daily job keeps republishing the last files unchanged, so its date stops moving and it is flagged as old after 3 days. The report says the pause is why. See [state-coverage.md](state-coverage.md) section (f).
 
-Florida and Ohio are paused the same way ([state-coverage.md](state-coverage.md) section (q)): Ohio is flagged as old after 3 days and the Florida catalog after 10.
+Ohio is paused the same way ([state-coverage.md](state-coverage.md) section (q)) and is flagged as old after 3 days; Florida's pause was lifted on 2026-12-01, and its catalog is flagged as old after 10.
 
 A source with no readable date counts as old. A release file whose read failed, or was skipped because the 90 seconds for reading the release ran out, is reported as "could not read": it is not counted as old, and the older copy in `data/` is not read in its place. The built states and their limits come from the registry (`grantmatch/states.py`), so a new state joins with no change here.
 
@@ -48,7 +48,7 @@ Every request goes through the project's crawling rule (`off_limits` in `grantma
 ### Not link-checked
 
 - **Federal grant links.** No job opens them: the Grants.gov refresh reads the API, not the grant pages.
-- **Florida catalog links.** No link result is recorded. While Florida is paused, nothing reads the catalog pages at all.
+- **Florida catalog links.** No link result is recorded. The weekly Florida refresh reads the catalog pages (paused 2026-11-29, resumed 2026-12-01).
 - **Foundation websites.** The weekly website check reads them, but no link result is recorded.
 - **Local funder directory websites.** About 1,200 government sites. Nothing opens them: checking them every week would lengthen the paid weekly job. Only the directory's two source pages are checked, which adds 2 pages to a run.
 - **Off-limits hosts**, and pages that turn scripts away.

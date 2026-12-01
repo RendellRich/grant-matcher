@@ -1,0 +1,10 @@
+The review step is a command-line script (there is no admin role on the site), so there is no review page to photograph.
+Invented sample of `npm run review-posted -- list` (run from web/ with SUPABASE_SERVICE_ROLE_KEY in the environment):
+
+11111111-1111-4111-8111-111111111111  2026-12-01T09:00:00Z  CHECK: host_mismatch
+  Youth Reading Grants by Sample Community Fund (grant)
+  site https://fund.example.org
+  apply https://forms.thirdparty.example.com/youth
+  funds: Tutoring and literacy programs for children in grades K to 5 run by small nonprofits.
+  who: Small nonprofits with a budget under 1 million dollars. | types 501(c)(3) nonprofit | states FL Manatee, Sarasota
+  award 5000 to 25000 | deadline 2027-03-01 | contact (team only): team@fund.example.org
