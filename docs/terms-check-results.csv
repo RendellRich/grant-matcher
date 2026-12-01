@@ -379,6 +379,7 @@ athensfederalfoundation.com,PASS-NONE,
 atj.com,UNREAD,program could not read
 atkinsef.org,PASS-NONE,
 atkinsonfdn.org,PASS-NONE,
+atkinsonga.org,UNREAD,site error
 atlantatech.edu,PASS,
 atlantawomen.org,UNREAD,program could not read
 attolloprep.org,UNREAD,program could not read
@@ -461,6 +462,7 @@ barresavingscharitable.org,TRANSPORT,
 barringtonareacommunityfoundation.org,PASS,
 barronprize.org,FAIL-BAR,terms bar
 barrowcommunityfoundation.org,UNREAD,program could not read
+barrowga.org,UNREAD,program could not read
 barthsyndrome.org,FAIL-BAR,terms bar
 bartlesvillecf.org,PASS-NONE,
 bartlesvilleuw.org,UNREAD,program could not read
@@ -488,7 +490,7 @@ baysidefcfoundation.org,PASS-NONE,
 baystatebank.com,PASS-NONE,
 baystatecharitable.com,UNREAD,program could not read
 baystatefoundation.org,PASS-NONE,
-bbcf.org,PASS-NONE,
+bbcf.org,UNREAD,program could not read
 bbgfoundation.com,UNREAD,program could not read
 bbsu.org,PASS-NONE,
 bbxcapital.com,FAIL-BAR,terms bar
@@ -549,6 +551,7 @@ benedum.org,TRANSPORT,
 benetoinc.com,UNREAD,program could not read
 benevolentmlfd.wildapricot.org,PASS-NONE,
 bengierfoundation.org,PASS-NONE,
+benhillcounty.com,UNREAD,site error
 beniciarotary.org,PASS-NONE,
 bennettfoundation.org,UNREAD,program could not read
 benniebenjaminfoundation.org,UNREAD,program could not read
@@ -599,7 +602,7 @@ beyondthe11th.org,PASS-NONE,
 beyondtheburnfoundation.org,TRANSPORT,
 bf-foundation.org,UNREAD,program could not read
 bff.org,PASS-NONE,
-bgohcf.org,TRANSPORT,
+bgohcf.org,UNREAD,site error
 bhacf.org,UNREAD,program could not read
 bhcc.edu,TRANSPORT,
 bhefoundation.org,UNREAD,program could not read
@@ -637,7 +640,7 @@ bkkeefoundation.org,PASS-NONE,
 bkpagr.com,UNREAD,program could not read
 bl.foundation,PASS-NONE,
 blackangusfarm.com,PASS-NONE,
-blackfordcofoundation.org,TRANSPORT,
+blackfordcofoundation.org,UNREAD,site error
 blakegivesback.org,FAIL-BAR,terms bar
 blakemorefoundation.org,PASS-NONE,
 blanchardfoundation.org,TRANSPORT,
@@ -705,7 +708,7 @@ bonnellcove.org,PASS-NONE,
 bonner.org,PASS-NONE,
 bonneterrema.org,PASS-NONE,
 booboofoundation.org,PASS-NONE,
-boonecountycf.org,TRANSPORT,
+boonecountycf.org,UNREAD,site error
 boonecountyforce.org,UNREAD,program could not read
 booneelectric.coop,UNREAD,program could not read
 booneseniors.org,PASS-NONE,
@@ -927,7 +930,7 @@ capecodfive.com,UNREAD,program could not read
 capecoralcf.org,UNREAD,program could not read
 capezio.com,UNREAD,program could not read
 capillaryfoundation.org,PASS,
-capitalcf.org,TRANSPORT,
+capitalcf.org,UNREAD,site error
 capitalforgood.org,UNREAD,program could not read
 capitolhillcommunityfoundation.org,UNREAD,program could not read
 capperfoundation.org,UNREAD,program could not read
@@ -1008,7 +1011,7 @@ ccawesomefoundation.org,UNREAD,program could not read
 ccbg.com,UNREAD,program could not read
 cccat.org,PASS-NONE,
 cccbca.com,UNREAD,site said no
-cccfoundpa.org,PASS-NONE,
+cccfoundpa.org,UNREAD,program could not read
 cccharities.org,PASS-NONE,
 cccti.edu,UNREAD,site said no
 ccf-mn.org,PASS,
@@ -1090,10 +1093,10 @@ cffta.org,UNREAD,program could not read
 cfgaston.org,UNREAD,program could not read
 cfgcpa.org,UNREAD,site said no
 cfgf.org,PASS,
-cfgfw.org,TRANSPORT,
+cfgfw.org,UNREAD,site error
 cfgg.org,PASS-NONE,
 cfgnh.org,UNREAD,program could not read
-cfgreateratlanta.org,TRANSPORT,
+cfgreateratlanta.org,UNREAD,site error
 cfgreenville.org,PASS-NONE,
 cfgrundycounty.com,UNREAD,program could not read
 cfgv.org,UNREAD,program could not read
@@ -1130,7 +1133,7 @@ cfnorthstate.org,UNREAD,program could not read
 cfnrv.org,UNREAD,program could not read
 cfnsv.org,PASS-NONE,
 cfnwf.org,PASS-NONE,
-cfofmc.org,PASS-NONE,
+cfofmc.org,UNREAD,site said no
 cfoncw.org,PASS-NONE,
 cfopc.org,UNREAD,site said no
 cfosj.org,UNREAD,program could not read
@@ -1139,11 +1142,12 @@ cfotsego.org,FAIL-BAR,terms bar
 cfound.org,UNREAD,site error
 cfov.org,UNREAD,program could not read
 cfowc.org,PASS-NONE,
-cfpartner.org,TRANSPORT,
+cfpartner.org,UNREAD,site error
 cfsarasota.org,PASS,
 cfsaz.org,PASS,
 cfscc.org,UNREAD,program could not read
 cfsci.org,PASS-NONE,
+"cfscny.org,www.donorswhocare.org",UNREAD,site error
 cfscoop.com,PASS,
 cfsem.org,FAIL-BAR,terms bar
 cfsjc.org,UNREAD,program could not read
@@ -1472,7 +1476,7 @@ cornwallfoundation.org,UNREAD,program could not read
 corporate.voya.com,UNREAD,program could not read
 correiafamilyfoundation.org,TRANSPORT,
 cortemaderacommunityfoundation.org,PASS-NONE,
-cortlandcommunityfoundation.org,TRANSPORT,
+cortlandcommunityfoundation.org,UNREAD,site error
 cortlandunitedway.org,PASS-NONE,
 coserv.com,UNREAD,program could not read
 cosfoundation.org,FAIL-BAR,terms bar
@@ -2235,7 +2239,7 @@ formanscholars.org,FAIL-BAR,terms bar
 fornwil.org,PASS-NONE,
 forsytheducatorpartnership.org,UNREAD,program could not read
 fortbendisd.com,UNREAD,program could not read
-fortfoundation.org,PASS-NONE,
+fortfoundation.org,UNREAD,program could not read
 fortlauderdalenorthrotary.com,TRANSPORT,
 fortra.com,UNREAD,site said no
 fortsmithlibrary.org,UNREAD,site said no
@@ -2353,7 +2357,7 @@ fund2foundation.org,UNREAD,program could not read
 fundacaofaialense.org,TRANSPORT,
 fundforgreaterhartford.org,PASS-NONE,
 fundfornj.org,UNREAD,program could not read
-fundforsouth.org,PASS-NONE,
+fundforsouth.org,UNREAD,site said no
 fundhub.wa.gov,PASS-NONCOMMERCIAL,
 fundlove.org,UNREAD,program could not read
 furniturelibrary.com,PASS-NONE,
@@ -2585,7 +2589,7 @@ grantccf.org,PASS-NONE,
 granthealthcare.org,PASS-NONE,
 grantscrusade.org,UNREAD,program could not read
 granumfoundation.org,PASS,
-granvillecountyunitedway.org,TRANSPORT,
+granvillecountyunitedway.org,UNREAD,site error
 gratefulgiving.org,PASS-NONE,
 gratefulnationmontana.com,PASS-NONE,
 gratiotfoundation.org,UNREAD,program could not read
@@ -2611,7 +2615,7 @@ greaterworcester.org,UNREAD,program could not read
 greeheyfoundation.org,PASS-NONE,
 greekfestcharitygala.com,UNREAD,site error
 greenblatteducationfund.org,PASS-NONE,
-greencountyfoundation.org,TRANSPORT,
+greencountyfoundation.org,UNREAD,site error
 greenegiving.org,UNREAD,program could not read
 greenfdn.org,PASS-NONE,
 greenheckfoundation.org,PASS-NONE,
@@ -2680,8 +2684,8 @@ h2property.com,PASS-NONE,
 h3foundation.org,PASS-NONE,
 h4hintl.com,UNREAD,program could not read
 haassr.org,FAIL-BAR,terms bar
-habershamunitedway.org,TRANSPORT,
-hacf.org,PASS-NONE,
+habershamunitedway.org,UNREAD,site error
+hacf.org,UNREAD,program could not read
 hadarfoundation.org,PASS-NONE,
 hadassahfoundation.org,UNREAD,program could not read
 hafoundation.org,UNREAD,program could not read
@@ -2696,7 +2700,7 @@ halloffamefoundation.org,PASS-NONE,
 hallperrine.org,PASS-NONE,
 hamcharitablefoundation.org,PASS-NONE,
 hamiltoncom.net,UNREAD,program could not read
-hamiltoncountycommunityfoundation.org,TRANSPORT,
+hamiltoncountycommunityfoundation.org,UNREAD,site error
 hamiltonfoundation.org,UNREAD,site said no
 hammanfoundation.org,PASS-NONE,
 hammillfoundation.org,PASS-NONE,
@@ -2890,7 +2894,7 @@ highstakesfoundation.org,PASS-NONE,
 hightechhighfoundation.org,UNREAD,program could not read
 highwayhero.org,PASS-NONE,
 hildebrandfoundation.org,PASS-NONE,
-hillcountrycharityball.com,PASS-NONE,
+hillcountrycharityball.com,UNREAD,program could not read
 hillesfund.org,PASS-NONE,
 hillmanfamilyfoundations.org,UNREAD,program could not read
 hillmanfoundation.org,PASS,
@@ -3291,7 +3295,7 @@ jewishcincinnati.org,FAIL-BAR,terms bar
 jewishcleveland.org,UNREAD,site said no
 jewishcolorado.org,UNREAD,program could not read
 jewishcolumbia.org,UNREAD,site error
-jewishcolumbus.org,PASS-NONE,
+jewishcolumbus.org,UNREAD,program could not read
 jewishdallas.org,UNREAD,program could not read
 jewishdayton.org,UNREAD,site said no
 jewishdesmoines.org,PASS-NONE,
@@ -3465,7 +3469,7 @@ judithalexander.org,PASS-NONE,
 judsonsmartliving.org,UNREAD,program could not read
 judyjanefoundation.com,FAIL-BAR,terms bar
 judymaplefoundation.com,PASS-NONE,
-juf.org,PASS-NONE,
+juf.org,UNREAD,program could not read
 juliaburkefoundation.org,TRANSPORT,
 jumyfoundation.org,UNREAD,program could not read
 juneaucf.org,PASS-NONE,
@@ -3682,7 +3686,7 @@ laefonline.org,UNREAD,site said no
 lafayettelarc.org,UNREAD,program could not read
 lafd.org,UNREAD,program could not read
 lafollettemedicalfoundation.org,PASS-NONE,
-lagunabeachcf.org,TRANSPORT,
+lagunabeachcf.org,UNREAD,site error
 lakecountycf.org,UNREAD,site said no
 lakecountycommunityfund.org,UNREAD,program could not read
 lakefamilyfoundation.com,TRANSPORT,
@@ -3777,7 +3781,7 @@ leeparkfoundation.org,PASS-NONE,
 leevistacenter.com,PASS-NONE,
 leeway.org,UNREAD,program could not read
 lef-foundation.org,TRANSPORT,
-legaciesoffaith.org,TRANSPORT,
+legaciesoffaith.org,UNREAD,site error
 legacyalvisoyouth.org,TRANSPORT,
 legacyendowment.org,UNREAD,program could not read
 legacyf.com,UNREAD,program could not read
@@ -3911,7 +3915,7 @@ ljperryfoundation.com,PASS-NONE,
 lkflt.wordpress.com,TRANSPORT,
 lkjf.org,UNREAD,program could not read
 lksscholarship.org,PASS-NONE,
-llccfoundation.org,TRANSPORT,
+llccfoundation.org,UNREAD,site error
 llewellynfoundation.org,UNREAD,program could not read
 lloydmeyerfoundation.com,PASS-NONE,
 llpfoundations.org,UNREAD,site said no
@@ -4078,7 +4082,7 @@ marigoldcharitabletrust.org,PASS-NONE,
 marilynlichtmanfoundation.org,PASS-NONE,
 marincf.org,UNREAD,program could not read
 mariolemieux.org,UNREAD,program could not read
-marioncommunityfoundation.org,TRANSPORT,
+marioncommunityfoundation.org,UNREAD,site error
 marionohrotary.org,UNREAD,site said no
 mariposasrebeldes.org,UNREAD,program could not read
 mariuccifamilyfoundation.org,PASS-NONE,
@@ -4309,7 +4313,7 @@ micklambfoundation.org,UNREAD,program could not read
 middlesexbank.com,UNREAD,site said no
 middlesexcountycf.org,FAIL-BAR,terms bar
 midiowahealth.org,UNREAD,program could not read
-midlandfoundation.org,PASS-NONE,
+midlandfoundation.org,UNREAD,program could not read
 midlandgroup.com,FAIL-BAR,terms bar
 midnebraskafoundation.org,FAIL-BAR,terms bar
 midwayusafoundation.org,UNREAD,program could not read
@@ -4608,7 +4612,7 @@ nebankmn.com,UNREAD,program could not read
 nebf.org,PASS-NONE,
 nebraskablue.com,UNREAD,program could not read
 nebraskachildren.org,FAIL-BAR,terms bar
-necommunityfoundation.org,TRANSPORT,
+necommunityfoundation.org,UNREAD,site error
 nectarvolley.org,PASS-NONE,
 nectcharity.org,TRANSPORT,
 nedjaquithfoundation.org,PASS-NONE,
@@ -4713,7 +4717,7 @@ norrisfoundation.org,PASS-NONE,
 northaugustasertoma.org,UNREAD,site said no
 northeastagriculture.org,TRANSPORT,
 northeastonsavingsbank.com,UNREAD,program could not read
-northernalleghenies.org,PASS-NONE,
+northernalleghenies.org,UNREAD,program could not read
 northerncincinnati.foundation,UNREAD,program could not read
 northernplainsheritage.org,PASS-NONE,
 northfieldbankfoundation.org,UNREAD,program could not read
@@ -4938,14 +4942,14 @@ palmcoastsongwritersfestival.com,PASS-NONE,
 palmerhomefoundation.org,PASS-NONE,
 palmettomilitarysupportgroup.org,PASS-NONE,
 palmspringscrusinassociation.com,UNREAD,site error
-palmspringspathinders.org,TRANSPORT,
-paloaltocommfund.org,PASS-NONE,
+palmspringspathinders.org,UNREAD,site error
+paloaltocommfund.org,UNREAD,program could not read
 paloaltoinstitute.org,PASS-NONE,
 palominofest.com,UNREAD,program could not read
 palumbocharitabletrust.org,PASS-NONE,
 palumbofoundation.org,UNREAD,program could not read
 pamcmf.org,PASS-NONE,
-pampauw.org,TRANSPORT,
+pampauw.org,UNREAD,site error
 panchuraquasfamilyfoundation.com,UNREAD,program could not read
 panj.org,UNREAD,program could not read
 panjandrum.org,TRANSPORT,
@@ -5496,7 +5500,7 @@ rockettealumnae.org,PASS-NONE,
 rockfallfoundation.org,UNREAD,program could not read
 rockfordwoodlawn.com,UNREAD,program could not read
 rockfund.org,UNREAD,program could not read
-rocklandcommunityfoundation.org,TRANSPORT,
+rocklandcommunityfoundation.org,UNREAD,site error
 rocklandtrust.com,UNREAD,program could not read
 rockvillecf.org,PASS-NONE,
 rockwallwomensleague.org,FAIL-BAR,terms bar
@@ -5669,7 +5673,7 @@ saueyfoundation.org,FAIL-BAR,terms bar
 saveoftheday.org,PASS-NONE,
 saveourgreatsaltlake.org,UNREAD,program could not read
 savingtinyhearts.org,PASS-NONE,
-savusavucommunityfoundation.org,TRANSPORT,
+savusavucommunityfoundation.org,UNREAD,site error
 sawnee.coop,FAIL-BAR,terms bar
 saylor.org,UNREAD,program could not read
 sbcf.org,PASS-NONE,
@@ -5728,7 +5732,7 @@ scottrmackenziefoundation.com,UNREAD,program could not read
 scr-foundation.org,PASS-NONE,
 scribewinery.com,PASS-NONE,
 scripps.com,FAIL-BAR,terms bar
-scrlc.org,TRANSPORT,
+scrlc.org,UNREAD,site error
 scunitedway.com,TRANSPORT,
 scvfoundation.org,PASS-NONE,
 scvwf.org,PASS-NONE,
@@ -6080,7 +6084,7 @@ stonywold-herbertfund.com,TRANSPORT,
 stopheartdisease.org,UNREAD,program could not read
 stopsarcoidosis.org,UNREAD,site error
 stormsfamilyfoundation.org,PASS-NONE,
-stoughtonfoundation.org,TRANSPORT,
+stoughtonfoundation.org,UNREAD,site error
 stpaulpolicefoundation.com,PASS-NONE,
 stpetersburgsailingfoundation.org,PASS-NONE,
 strachanfoundation.org,PASS-NONE,
@@ -6316,7 +6320,7 @@ thecollectivegain.org,UNREAD,program could not read
 thecollegeclub.org,PASS-NONE,
 thecolumbiafoundation.org,TRANSPORT,
 thecommunitychestbc.org,TRANSPORT,
-thecommunitycoalition.org,TRANSPORT,
+thecommunitycoalition.org,UNREAD,site error
 thecommunityfoundation.com,PASS-NONE,
 thecommunityfoundation.org,PASS-NONE,
 theconsortiumforchristianunity.org,PASS-NONE,
@@ -6533,7 +6537,7 @@ thetodayfoundation.org,TRANSPORT,
 thetonyreyesfamilyfoundation.com,UNREAD,program could not read
 thetowerfoundation.org,PASS-NONE,
 thetransartfoundation.org,PASS-NONE,
-thetroyfoundation.com,TRANSPORT,
+thetroyfoundation.com,UNREAD,site error
 thetroygentryfoundation.org,PASS-NONE,
 thetuckerfoundation.org,UNREAD,site said no
 theturofoundation.org,UNREAD,program could not read
@@ -6735,7 +6739,7 @@ uif.org,PASS-NONE,
 ujafedny.org,FAIL-BAR,terms bar
 ujeni.com,PASS-NONE,
 ulsterunitedway.org,PASS-NONE,
-umcomal.org,TRANSPORT,
+umcomal.org,UNREAD,site error
 umf.org,UNREAD,program could not read
 umfne.org,UNREAD,program could not read
 umpquabank.com,UNREAD,site said no
@@ -6791,7 +6795,7 @@ unitedwaychampaign.org,PASS-NONE,
 unitedwaychestercounty.org,UNREAD,site said no
 unitedwaycleveland.org,UNREAD,program could not read
 unitedwaycoastalnc.org,UNREAD,program could not read
-unitedwaycolquittcounty.org,TRANSPORT,
+unitedwaycolquittcounty.org,UNREAD,site error
 unitedwaycolumbiacounty.org,PASS-NONE,
 unitedwaycolumbiagorge.org,PASS-NONE,
 unitedwaycrossroads.org,PASS-NONE,
@@ -6837,11 +6841,11 @@ unitedwayic.com,PASS-NONE,
 unitedwayinc.org,UNREAD,program could not read
 unitedwayincameronwillacy.org,UNREAD,program could not read
 unitedwayirc.org,UNREAD,program could not read
-unitedwayiv.com,TRANSPORT,
+unitedwayiv.com,UNREAD,site error
 unitedwayjaycounty.org,PASS-NONE,
 unitedwayjgc.org,PASS-NONE,
 unitedwayjwc.org,PASS-NONE,
-unitedwaykitsap.org,PASS-NONE,
+unitedwaykitsap.org,UNREAD,program could not read
 unitedwaykosciusko.org,UNREAD,program could not read
 unitedwayla.org,FAIL-BAR,terms bar
 unitedwaylakeshore.org,UNREAD,program could not read
@@ -7011,7 +7015,7 @@ utu.org,UNREAD,program could not read
 uvacreditunion.org,UNREAD,site said no
 uvmcfoundation.org,PASS-NONE,
 uw-fh.org,UNREAD,program could not read
-uwadams.org,PASS-NONE,
+uwadams.org,UNREAD,site said no
 uwasc.org,PASS-NONE,
 uwashlandoh.org,PASS-NONE,
 uway.org,UNREAD,program could not read
@@ -7021,7 +7025,7 @@ uwaykpt.org,UNREAD,program could not read
 uwaylc.org,PASS,
 uwaysc.org,PASS-NONE,
 uwayscc.org,UNREAD,program could not read
-uwaywestcc.org,TRANSPORT,
+uwaywestcc.org,UNREAD,site error
 uwba.org,UNREAD,site error
 uwbanews.org,UNREAD,program could not read
 uwbarthco.org,UNREAD,program could not read
@@ -7052,7 +7056,7 @@ uwcil.org,UNREAD,program could not read
 uwcj.org,UNREAD,program could not read
 uwcm.org,UNREAD,site said no
 uwcollier.orgwww.keysunited.org,TRANSPORT,
-uwconchovalley.org,TRANSPORT,
+uwconchovalley.org,UNREAD,site error
 uwcr.org,UNREAD,program could not read
 uwct.org,PASS-NONE,
 uwdavidson.org,PASS-NONE,
@@ -7066,7 +7070,7 @@ uweddyco.org,UNREAD,program could not read
 uwfcin.org,PASS-NONE,
 uwfcpa.org,PASS-NONE,
 uwfctn.org,PASS-NONE,
-uwfostoria.org,TRANSPORT,
+uwfostoria.org,UNREAD,site error
 uwgc.org,UNREAD,program could not read
 uwgcnj.org,PASS-NONE,
 uwgcv.org,UNREAD,program could not read
@@ -7139,7 +7143,7 @@ uwst.org,UNREAD,program could not read
 uwstark.org,UNREAD,program could not read
 uwstclair.org,PASS-NONE,
 uwstory.org,PASS,
-uwsummit.org,TRANSPORT,
+uwsummit.org,UNREAD,site error
 uwswa.org,PASS,
 uwswac.org,UNREAD,program could not read
 uwswok.org,PASS,
@@ -7558,7 +7562,7 @@ wvfirst.org,UNREAD,program could not read
 wwhassn.org,PASS-NONE,
 wwrightfoundation.org,PASS-NONE,
 wwsmithcharitabletrust.org,PASS-NONE,
-wwwthepeninsulacommunityfoundation.org,TRANSPORT,
+wwwthepeninsulacommunityfoundation.org,UNREAD,site error
 wwww.brucepearlfamilyfoundation.com,TRANSPORT,
 wwww.legacyglobal.org,TRANSPORT,
 wwww.thomasthompsontrust.org,PASS-NONE,

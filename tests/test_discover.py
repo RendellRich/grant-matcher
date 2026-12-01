@@ -616,3 +616,13 @@ def test_a_footer_naming_an_agreement_on_every_page_is_unread(web, tmp_path):
 def test_a_site_with_a_hand_kept_entry_is_not_visited():
     assert "hand-kept entry" in discover.skip_reason("https://cfbr.org/", set())
     assert discover.skip_reason("https://new-foundation.example/", set()) is None
+
+
+@pytest.mark.parametrize("script, verdict", [
+    ('var banner = {"link":"<a href=\\"#\\">Cookie Policy</a>"};', "UNREAD"),
+    ('document.write("<a href=/privacy-policy/>Privacy Policy</a>")', "UNREAD"),
+    ('var settings = {"termsOfService": true, "privacyPolicy": true};', "NO-POLICY")])
+def test_a_policy_named_only_in_script_on_a_home_with_no_policy_link_is_unread(web, tmp_path, script, verdict):
+    web.pages[HOME] = (200, home("<a href=\"/news\">News</a>") + f"<script>{script}</script>")
+    result, found = visit(tmp_path)
+    assert result["verdict"] == verdict, result["reason"]
