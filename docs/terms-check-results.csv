@@ -1908,7 +1908,7 @@ eemfgiving.org,PASS-NONE,
 eenj.org,PASS-NONE,
 eentneworleans.org,PASS-NONE,
 eeyp.org,PASS-NONE,
-ef.org,FAIL-BAR,terms bar
+ef.org,PASS-NONCOMMERCIAL,
 efayjonesconservancy.org,PASS-NONE,
 effinghamunitedway.org,UNREAD,site said no
 egbar.org,UNREAD,site said no
@@ -2357,7 +2357,7 @@ furthur.org,UNREAD,site error
 future-world.org,UNREAD,program could not read
 futuregoalsfoundation.org,TRANSPORT,
 fwa.org,FAIL-BAR,terms bar
-fwjf.org,FAIL-BAR,terms bar
+fwjf.org,PASS-NONCOMMERCIAL,
 fwwfoundation.org,PASS-NONE,
 g.co,UNREAD,site error
 gablesfoundation.org,PASS-NONE,
@@ -2539,7 +2539,7 @@ goldenvalley.bank,FAIL-BAR,terms bar
 goldmanprize.org,FAIL-BAR,terms bar
 goldmansachs.com,PASS-NONE,
 goldringfoundation.com,PASS-NONE,
-goldsekerfoundation.org,FAIL-BAR,terms bar
+goldsekerfoundation.org,PASS-NONCOMMERCIAL,
 goldsmithfamilyfoundation.org,TRANSPORT,
 golffightscancer.org,UNREAD,program could not read
 gomeznearfoundation.org,UNREAD,program could not read
@@ -7137,7 +7137,7 @@ uwswok.org,PASS,
 uwswpa.org,UNREAD,program could not read
 uwtc.org,PASS-NONE,
 uwtexas.org,PASS-NONE,
-uwvbr.org,FAIL-BAR,terms bar
+uwvbr.org,PASS-NONCOMMERCIAL,
 uwvp.org,UNREAD,program could not read
 uwwce.org,PASS-NONE,
 uwwec.org,PASS-NONE,
