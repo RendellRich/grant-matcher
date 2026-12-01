@@ -27,6 +27,10 @@ export const IconMark = (p: { on: boolean }) => (
   </svg>
 );
 export const IconDownload = () => <Svg d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />;
+export const IconMore = () => <Svg d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8v8M8 12h8" />;
+export const IconHide = () => <Svg d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM8.5 8.5l7 7M15.5 8.5l-7 7" />;
+export const IconSearch = () => <Svg d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.9-4.9" />;
+export const IconClear = () => <Svg size={16} d="M6 6l12 12M18 6L6 18" />;
 export const IconExternal = () => <Svg size={14} d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />;
 export const IconUser = () => <Svg d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />;
 export const IconChevron = () => <Svg size={16} d="M9 6l6 6-6 6" />;
@@ -83,8 +87,16 @@ export interface MarkAction {
   busy?: Set<string>; // keys waiting for an answer
 }
 
+/** "More like this" and "Not for us" on each card (taste.ts). */
+export interface TasteActions {
+  liked: Set<string>;
+  onLike: (e: Entry) => void;
+  onHide: (e: Entry) => void;
+}
+
 export function EntryView(p: {
   e: Entry; marked: boolean; onMark: (e: Entry) => void; id?: string; stage?: preact.ComponentChildren; action?: MarkAction;
+  taste?: TasteActions;
   /** Extra details for a card (a foundation's own county map), drawn inside its details. */
   place?: (e: Entry) => preact.ComponentChildren;
 }) {
@@ -138,6 +150,17 @@ export function EntryView(p: {
       </ul>
       {e.ready?.length ? <ReadyLine checks={e.ready} id={`r-${e.key}`} /> : null}
       {p.stage}
+      {p.taste ? (
+        <div class="taste-row" role="group" aria-label={`Tune your results: ${e.title}`}>
+          <button type="button" class={`taste-btn${p.taste.liked.has(e.key) ? " on" : ""}`} aria-pressed={p.taste.liked.has(e.key)}
+                  onClick={() => p.taste!.onLike(e)}>
+            <IconMore />More like this<span class="sr-only">: {e.title}</span>
+          </button>
+          <button type="button" class="taste-btn" onClick={() => p.taste!.onHide(e)}>
+            <IconHide />Not for us<span class="sr-only">: {e.title}. Hides it from your results.</span>
+          </button>
+        </div>
+      ) : null}
       <div class="entry-actions">
         {p.action ? (
           // Sending can't be undone from here, so this is a plain button that stops once the grant is in the pipeline.
@@ -308,6 +331,9 @@ export function RequiredNotice(p: { keys: string[] }) {
 /** Strong matches (up to 40) and the first 10 possible ones, then 40 more at a time; long shots behind a switch. */
 export function ResultList(p: {
   name: string; noun: string; entries: Entry[]; marked: Set<string>; onMark: (e: Entry) => void; action?: MarkAction;
+  taste?: TasteActions;
+  /** What the order of the list is built around when words are typed or entries are liked, said above the list. */
+  orderNote?: string;
   sorts?: [string, ((a: Entry, b: Entry) => number) | null][]; exports?: preact.ComponentChildren; narrowed?: boolean;
   /** A preview's few results: the lock below says what else there is, so the list doesn't count itself. */
   preview?: boolean;
@@ -376,9 +402,10 @@ export function ResultList(p: {
               </label>
             ) : null}
           </div>
+          {p.orderNote && sortIdx === 0 ? <p class="quiet order-note">{p.orderNote}</p> : null}
           <ol class="entries" ref={listRef}>
             {good.slice(0, n).map((e, i) => (
-              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} place={p.place} id={`${p.name}-r${i + 1}`} /></li>
+              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} taste={p.taste} place={p.place} id={`${p.name}-r${i + 1}`} /></li>
             ))}
           </ol>
           {p.preview ? null : <div class="list-end">
@@ -409,7 +436,7 @@ export function ResultList(p: {
           </button>
           {showLongs ? (
             <ol class="entries">
-              {longs.map((e) => <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} place={p.place} /></li>)}
+              {longs.map((e) => <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} taste={p.taste} place={p.place} /></li>)}
             </ol>
           ) : null}
         </section>
@@ -421,4 +448,49 @@ export function ResultList(p: {
 /** The one line that most held a possible match back from strong: its first "Check first" line, else its first caution. */
 export function heldBack(e: Entry): string {
   return e.fit?.check[0]?.text ?? e.cautions[0] ?? "Its words match your mission only in part";
+}
+
+/** The plain search box above a tab's results: instant, with a clear button. It reads and clears the typed words
+ *  only; the saved profile is never touched. */
+export function SearchBox(p: { id: string; value: string; onInput: (v: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const clear = () => { p.onInput(""); input.current?.focus(); };
+  return (
+    <div class="field grow search-box">
+      <label for={p.id}>Search these matches</label>
+      <div class="search-wrap">
+        <span class="search-icon"><IconSearch /></span>
+        <input id={p.id} ref={input} type="search" value={p.value} autocomplete="off" spellcheck={false}
+               placeholder="Title, funder, topic" aria-describedby={`${p.id}-count`}
+               onInput={(e) => p.onInput((e.target as HTMLInputElement).value)}
+               onKeyDown={(e) => { if (e.key === "Escape" && p.value) { e.preventDefault(); p.onInput(""); } }} />
+        {p.value ? (
+          <button type="button" class="search-clear" onClick={clear}>
+            <IconClear /><span class="sr-only">Clear the search</span>
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** How many matches the typed words found, said politely so a screen reader reads it once typing pauses. */
+export function SearchCount(p: { id: string; text: string }) {
+  return <p class="search-count quiet" id={`${p.id}-count`} role="status" aria-live="polite">{p.text}</p>;
+}
+
+/** "2 liked, 3 hidden", a way back for the last card hidden, and Reset. */
+export function TasteNote(p: {
+  note: string | null; undo: { text: string; run: () => void } | null; onReset: () => void; focusRef: preact.RefObject<HTMLParagraphElement | null>;
+}) {
+  if (!p.note && !p.undo) return null;
+  return (
+    <div class="taste-note">
+      <p class="quiet" ref={p.focusRef} tabIndex={-1} role="status">
+        {p.undo ? <span class="taste-undo">{p.undo.text}<button type="button" class="link-btn" onClick={p.undo.run}>Undo</button></span> : null}
+        {p.note ? <span class="taste-count">Your picks: {p.note}.</span> : null}
+      </p>
+      {p.note ? <button type="button" class="btn taste-reset" onClick={p.onReset}>Reset<span class="sr-only"> your picks and show everything again</span></button> : null}
+    </div>
+  );
 }
