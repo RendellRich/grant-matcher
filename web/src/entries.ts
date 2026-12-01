@@ -6,7 +6,7 @@ import {
 } from "./score";
 import { STATE_NAMES, SUPPORT_TYPES, splitList, type ProfileForm } from "./profile";
 import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
-import { federalReadiness, floridaReadiness, foundationReadiness, type ReadyCheck } from "./ready";
+import { federalReadiness, floridaReadiness, foundationReadiness, NAMES_DATES, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
 import type { EntryKind } from "./lanes";
 
@@ -77,6 +77,9 @@ export interface Entry {
   closes?: string; // a hand-kept program's closing day, yyyy-mm-dd
   factsOnly?: boolean; // a free account's facts card (lanes.ts)
 }
+
+/** The day it is in US Eastern time: the search server's clock is UTC, which is a day ahead each evening. */
+const easternDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
 const SUPPORT = SUPPORT_TYPES.map((t) => [t.id, new RegExp(t.pattern, "i")] as const);
 /** The kinds of support a grant's or funder's own words describe. */
@@ -386,7 +389,7 @@ export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile,
     key: `fl:${r.id}`, source: "fl", title: r._title || r.title, url: safeUrl(r.url),
     catalog: local ? `${r.level} program` : r._catalog || `CSFA ${r.csfa}`,
     facts: [r.agency, local ? r.area || "" : r._assist || ""].filter(Boolean),
-    side: due ? `Due ${fmtDate(new Date(due))}` : noDates ? "Dates not posted. See their site" : call && r.deadlines === "Ongoing" ? "Ongoing" : "", agency: r.agency,
+    side: due ? `Due ${fmtDate(new Date(due))}` : noDates ? (NAMES_DATES.test(r.deadlines ?? "") ? "See Deadlines" : "Dates not posted. See their site") : call && r.deadlines === "Ongoing" ? "Ongoing" : "", agency: r.agency,
     ...(noDates ? { sideQuiet: true } : {}),
     ...(r.entry_kind ? { entryKind: r.entry_kind, counties: r.counties ?? [] } : {}),
     ...(r.nc || r.noncommercial_only ? { nc: true } : {}),
@@ -518,7 +521,7 @@ export function profileNarrow(entries: Entry[] | null, f: ProfileForm, today: Da
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const days = f.timing && f.timing !== "open" ? +f.timing : null;
   const hides = f.hide.map((h) => HIDE_TEST[h]).filter(Boolean);
-  const isoToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const isoToday = easternDay(today);
   // A community foundation cycle comes off the list on its closing day. It isn't one of the person's filters,
   // so it isn't counted as hidden.
   const current = entries.filter((e) => !(e.entryKind === "cf_cycle" && e.closes && e.closes <= isoToday));

@@ -22,6 +22,10 @@ On a paid plan your profile and shortlist are saved to your account so they foll
 
 We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe.
 
+## If you sign in through Exceed the Odds
+
+Exceed the Odds sends us your email address to sign you in. We keep a one-time code for about an hour so the sign-in can't be reused, and a record that your account has full search access for 12 hours.
+
 ## If you post a grant or ask for a removal
 
 We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public.
@@ -37,11 +41,11 @@ We count how often things happen, such as searches or sign-ups, as one number pe
 - **Resend:** sends the weekly email and deadline reminders, so it receives your email address and the email's content.
 - **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
 
-We do not sell your data, or funders' data. If the copy of the matching model on our site is missing, your browser downloads it from Hugging Face. If you use Grant Matcher inside Exceed the Odds, your strong matches and anything you send to its pipeline go to that site.
+We do not sell your data, or funders' data. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches and anything you send to its pipeline go to that site.
 
 ## What stays on your device
 
-Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, and the downloaded data and matching model.
+Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, and the downloaded data and matching model. When printed reports arrive, any "Prepared by" name you type will stay on your device too (not built yet).
 
 To clear it: sign out, then use your browser's "clear site data" (sometimes called "cookies and site data") for this site. This also removes the downloaded model, which downloads again if you need it.
 

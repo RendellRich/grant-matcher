@@ -47,7 +47,7 @@ describe("funnel events", () => {
     expect(stripeFunnelEvent("customer.subscription.deleted", "free canceled")).toBe("cancelled");
   });
   it("lets the page count only its own events, never a payment", () => {
-    for (const e of ["paid", "cancelled", "search_run:model", "preview_shown", "checkout_started:lock"]) expect(PAGE_EVENTS).not.toContain(e);
+    for (const e of ["meter_full", "report_printed", "paid", "cancelled", "search_run:model", "preview_shown", "checkout_started:lock"]) expect(PAGE_EVENTS).not.toContain(e);
   });
 });
 

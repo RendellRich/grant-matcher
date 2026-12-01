@@ -209,6 +209,9 @@ export function floridaReadiness(r: FloridaRec, p: ReadyProfile, lines: string[]
   return { checks, covered: [...coveredBy(checks, lines), ...lines.filter((x) => startsAny(x, status))] };
 }
 
+/** A deadline line that names a day or says the funder takes requests any time. */
+export const NAMES_DATES = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\.? \d{1,2}\b|year[- ]round|\brolling\b/i;
+
 function windowCheck(r: FloridaRec, local: boolean, call: boolean, today: Date): ReadyCheck {
   const t0 = dayStart(today);
   const opens = ymd(r.opens), closes = ymd(r.closes);
@@ -228,7 +231,10 @@ function windowCheck(r: FloridaRec, local: boolean, call: boolean, today: Date):
     return { key: "open", state: "ok", label: "Open, due monthly", note: 'Taking applications every month; "How to apply" gives the day.' };
   }
   if ((call && r.deadlines === "Ongoing") || (local && r.rolling === true)) return { key: "open", state: "ok", label: "Open, no deadline", note: "Taking applications with no set deadline." };
-  if (r.entry_kind === "cf_cycle" && !opens && !closes) return { key: "open", state: "check", label: "Dates not posted", note: "Dates not posted. See their site." };
+  if (r.entry_kind === "cf_cycle" && !opens && !closes) {
+    return NAMES_DATES.test(r.deadlines ?? "") ? { key: "open", state: "check", label: "Check the dates", note: "Read the Deadlines line." }
+      : { key: "open", state: "check", label: "Dates not posted", note: "Dates not posted. See their site." };
+  }
   if (local) {
     return { key: "open", state: "check", label: "Between rounds", note: "No application window is open now; the Deadlines line says when the next round is expected." };
   }
