@@ -131,6 +131,8 @@ def catalog_count(state: str, export: Path | None) -> int:
     """How many calls a built state's own list holds, or for Florida's catalog how many programs nonprofits can apply
     to, leaving out legislative earmarks. Hand-kept ones are not counted."""
     file = STATES[state]["file"]
+    if STATES[state].get("held"):
+        return 0  # a held catalog is not exported or counted (grantmatch/states.py)
     if export:
         path = export / ("florida.json.gz" if state == "FL" else f"programs-{state}.json.gz")
         raw = path.read_bytes() if path.exists() else None
@@ -190,6 +192,8 @@ def held_line() -> str:
 
 def state_cell(state: str, listed: int | None, by_hand: int, check: bool = False) -> str:
     parts = []
+    if STATES[state].get("held") and not listed:
+        parts.append(f"state catalog ({STATES[state]['catalog']}) held pending written permission")
     if listed:
         paused = ", reading paused" if STATES[state].get("paused") else ""
         what = "programs nonprofits can apply to" if state == "FL" else "listed"

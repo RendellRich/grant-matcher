@@ -14,6 +14,7 @@ import streamlit as st
 import os
 
 from grantmatch import embed
+from grantmatch import states as registry
 from grantmatch.display import (STATE_NAMES, STATES, assistance_label, bracket_caps, format_address, plural,
                                 present, record_website_problem, shouting as _shouting, tidy_name, tidy_text)
 from grantmatch import ui_workspace as uiw
@@ -294,7 +295,7 @@ def load_foundations(state: str):
 
 @st.cache_data(ttl=24 * 3600, show_spinner="Loading Florida programs")
 def load_florida():
-    raw = _fetch("florida.json.gz")
+    raw = None if registry.STATES["FL"].get("held") else _fetch("florida.json.gz")  # held pending permission (grantmatch/states.py)
     if raw is None:
         return [], "", {}
     payload = json.loads(gzip.decompress(raw))
@@ -535,7 +536,7 @@ def long_shots(longs: pd.DataFrame, card, key: str) -> None:
 st.markdown(
     "<h1 class='gm-h1'>Grant Matcher</h1>"
     "<p class='gm-lead'>Grants a small nonprofit can realistically go after,<span class='gm-wide'> from federal "
-    "programs, private and community foundations, and Florida state programs,</span> ranked against your mission "
+    "programs, private and community foundations, and Florida county and city programs,</span> ranked against your mission "
     "with the reasons spelled out.</p>"
     f"<p class='gm-note'>There's a faster version of this search at <a href='{SITE_URL}'>rendellrich.github.io/grant-matcher</a>. "
     "It runs in your browser, so your mission never leaves your device. Sign in here if you use a saved workspace.</p>"
@@ -811,7 +812,7 @@ These registrations take weeks, so start early.
 - Look at who they funded last year. If they fund groups like yours near you, mention that connection.
 - Community foundations in your county are often the best first call, and many run small grant cycles for new nonprofits.
 
-### For Florida state programs
+### For Florida programs (the state catalog is off pending the Department of Financial Services' written permission)
 - The state pays grants and contracts to registered vendors. Register at [MyFloridaMarketPlace](https://www.myfloridamarketplace.com) and keep a Florida Substitute W-9 on file with the Department of Financial Services.
 - Each agency posts its own application windows. Use the agency link on each program to find the next one.
         """

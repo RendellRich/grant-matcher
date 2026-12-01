@@ -19,11 +19,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Stop while the catalog is held
+        # grantmatch/states.py holds Florida's catalog off the site (2026-11-30) until the Department of Financial
+        # Services gives written permission. While it is held, nothing below runs and nothing is published.
+        id: held
+        run: python -c "from grantmatch.states import held; print('held=' + str(bool(held('FL'))).lower())" >> "$GITHUB_OUTPUT"
       - name: Pull the Catalog of State Financial Assistance
+        if: steps.held.outputs.held != 'true'
         run: python -m grantmatch.florida --out build/florida.json.gz
       - name: Build semantic embeddings
+        if: steps.held.outputs.held != 'true'
         run: python -m grantmatch.embed florida build/florida.json.gz build/florida.npz
       - name: Publish as data-latest release assets
+        if: steps.held.outputs.held != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
