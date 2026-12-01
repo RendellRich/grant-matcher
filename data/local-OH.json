@@ -187,6 +187,74 @@
       "source_note": "The deadline table on the page was not in the text read, so the cycle dates are not known. Donor-advised funds make grants without applications.",
       "noncommercial_only": true,
       "checked": "2026-11-30"
-    }
+    },
+  {
+    "slug": "middletown-cf-annual-grant-cycles",
+    "title": "Annual Grant Cycles (arts, education, basic needs)",
+    "agency": "Middletown Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Butler",
+      "Warren"
+    ],
+    "area": "Franklin, Madison Township, Middletown, Monroe and Trenton",
+    "places": [
+      "Middletown",
+      "Monroe",
+      "Trenton",
+      "Franklin"
+    ],
+    "objectives": "Three annual cycles: cycle 1 arts, recreation, youth-serving programs and community event sponsorships; cycle 2 education and economic development; cycle 3 human need such as food, housing, health access and essential services.",
+    "who": "Registered 501(c)(3) nonprofits in good standing whose programs primarily benefit residents of Franklin, Madison Township, Middletown, Monroe or Trenton, Ohio, and that fit the focus areas of the cycle applied to.",
+    "requires_501c3": true,
+    "application": "Apply through the foundation's grant portal during the cycle's window; late applications are not accepted.",
+    "award": "The page gives no amount per grant.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Cycle 1 runs February 1 to March 1 (due March 1, 5 p.m.), cycle 2 May 1 to June 1, cycle 3 August 1 to September 1. The page gives no year.",
+    "url": "https://www.mcfoundation.org/grants",
+    "source_note": "The page states the windows without a year, so no opening or closing date is entered. Madison Township is not in the Census place list, so the places named are the others.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "darke-county-uw-community-fund",
+    "title": "Community Fund",
+    "agency": "Darke County United Way",
+    "level": "United Way",
+    "counties": [
+      "Darke"
+    ],
+    "objectives": "Grants of $5,000 or less and one-time projects. The page gives no focus areas for this fund.",
+    "who": "501(c)(3) organizations.",
+    "requires_501c3": null,
+    "application": "Complete the Community Fund application on the United Way's site; the Board of Directors reviews applications at its quarterly meetings.",
+    "award": "$5,000 or less.",
+    "opens": null,
+    "rolling": true,
+    "deadlines": "There is no set application deadline; applications are reviewed at the Board's quarterly meetings.",
+    "url": "https://www.darkecountyunitedway.org/apply-funding",
+    "source_note": "The page titles it the 2026 Community Fund Application and says the fund is appropriate for 501(c)(3) organizations; whether others may apply is not stated.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "chillicothe-ross-cf-fall-grant-cycle",
+    "title": "Fall Grant Cycle",
+    "agency": "Chillicothe-Ross Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Ross"
+    ],
+    "objectives": "Projects, programs or initiatives with broad community impact that meet pressing needs in Ross County. Requests should be for tangible items or specific project expenses tied to services for clients.",
+    "who": "Eligible 501(c)(3) charitable organizations that serve a public purpose, with a presence in Ross County. Religious organizations are funded only for non-sectarian projects that serve the whole community.",
+    "requires_501c3": true,
+    "application": "Apply through the foundation's grants page when the cycle is open.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "The fall grant cycle opens in mid-August and runs through the end of September. The page gives no year.",
+    "url": "https://crcf.net/grants/",
+    "source_note": "The page states the window without a year, so no opening or closing date is entered.",
+    "checked": "2026-12-01"
+  }
   ]
 }

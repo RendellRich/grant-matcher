@@ -98,6 +98,21 @@
   "boonecountycf.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "llccfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "othsendowmentfund.us": "BAR 2026-12-01: https://www.othsendowmentfund.us/grants: Arduino Alvik Robots for Science Dept - $840.",
-  "unitedwayiv.com": "REFUSED 2026-12-01: robots.txt could not be read"
+  "unitedwayiv.com": "REFUSED 2026-12-01: robots.txt could not be read",
+  "unitedwayofmpm.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.unitedwayofmpm.org/sites/unitedwayofmpm/files/2026%20Funding%20Agreement.docx",
+  "thetroyfoundation.com": "REFUSED 2026-12-01: robots.txt could not be read",
+  "marioncommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "uwfostoria.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "uwsummit.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "bgohcf.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "habershamunitedway.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cfgreateratlanta.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "unitedwaycolquittcounty.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "fundforsouth.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "capitalcf.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "liveunitedhc.org": "UNREAD 2026-12-01: a grant page links a policy the home page didn't lead to: https://www.liveunitedhc.org/sites/liveunitedhc/files/UWHC%20Uploads/UWHC%20Documents/2024-2026%20Policies%20and%20Procedures%20for%20Funded%2",
+  "wwwthepeninsulacommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "cccti.edu": "REFUSED 2026-12-01: 403 from https://www.cccti.edu/robots.txt",
+  "granvillecountyunitedway.org": "REFUSED 2026-12-01: robots.txt could not be read"
  }
 }
