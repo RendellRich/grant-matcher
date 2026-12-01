@@ -292,9 +292,9 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
     side: company.side ?? `Typical ${money(r.grant_median)}`, sideQuiet: true,
     score: s.score, tier: s.tier, ...why,
     get rows() { return (built ??= buildRows()); },
-    noApplyInfo: !(a.contact || a.materials || a.deadlines),
+    noApplyInfo: !(a.listed || a.contact || a.materials || a.deadlines),
     grants: grants.map((g) => ({
-      to: g._to || g.to, place: `${g._city || g.city}, ${g.state}`,
+      to: g._to || g.to || "Name not shown", place: `${g._city || g.city}, ${g.state}`,
       amount: `$${Math.round(Number(g.amount) || 0).toLocaleString("en-US")}`, purpose: g._purpose || "",
     })),
     grantsWhere: grants.length ? (local === grants.length ? `all in ${state}` : `${local} of ${grants.length} in ${state}`) : "",

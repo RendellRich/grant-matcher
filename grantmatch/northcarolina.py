@@ -14,8 +14,8 @@ program page.
 Terms (read 2026-11-30, docs/policy-scan.md): the Disclaimer & Terms of Use at nc.gov/disclaimer-terms-use says "the
 State of North Carolina grants permission to copy and distribute non-image files, documents, and information for
 non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the
-source." That bars commercial use only, so the source is flagged noncommercial_only (Grant Matcher is free; Ren,
-2026-11-30). To stay inside the clause the table's wording is copied as written, and every record names its source.
+source." That bars commercial use, so the source is flagged noncommercial_only and ships only as facts-only stubs
+(noncommercial.py), with the source named.
 robots.txt allows everything.
 
 Records use the same fields as Ohio's (grantmatch/ohio.py), so the same scorer reads them.
@@ -117,7 +117,7 @@ def normalize(row: dict, categories: list[str], read: str, today: str | None = N
     rec["noncommercial_only"] = True
     rec["source_note"] = (f"Listed on NC.gov's Grant Opportunities table ({LIST}), read {read}. The table lists programs, "
                           f"not dated calls. NC.gov's terms ({TERMS}) allow copying for non-commercial use, unaltered and "
-                          "with the source cited; Grant Matcher is free.")
+                          "with the source cited. Facts only. See the source for full details.")
     return rec
 
 

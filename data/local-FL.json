@@ -6,9 +6,7 @@
       "title": "Children's Services Investment",
       "agency": "Manatee County, Human Services Division, Children's Section",
       "level": "County",
-      "counties": [
-        "Manatee"
-      ],
+      "counties": ["Manatee"],
       "objectives": "Grants to agencies for programs that serve Manatee County children and families, paid from the county's dedicated children's services property tax. The Children's Services Advisory Board reviews applications and the Board of County Commissioners makes the final awards. Earlier cycles asked for programs serving children from before birth to age 17 who are at risk or economically disadvantaged; check the current guidance.",
       "who": "Agencies serving Manatee County residents that have 501(c)(3) status with the IRS. Under Resolution R-23-145, an agency may not be affiliated with an abortion service provider as defined in Florida law.",
       "requires_501c3": true,
@@ -16,7 +14,7 @@
       "award": "Award amounts are not stated. Funded programs run October 1 to September 30.",
       "opens": "2026-12-07",
       "closes": "2027-01-29",
-      "contact": "Manatee County Children's Services staff, listed on the county's page",
+      "contact": "Manatee County, Human Services Division, Children's Section: https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-children's-services-investment",
       "subjects": "Children; Youth; Families; Child welfare; Prevention; Early childhood",
       "url": "https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-children's-services-investment",
       "checked": "2026-11-18"
@@ -26,9 +24,7 @@
       "title": "Health and Human Services Investments",
       "agency": "Manatee County, Community and Veterans Services Department",
       "level": "County",
-      "counties": [
-        "Manatee"
-      ],
+      "counties": ["Manatee"],
       "objectives": "Funding for community services that improve the health, safety, stability and quality of life of Manatee County residents. Health priorities: dental care and access to care for indigent residents, emergency sheltering, mental and behavioral health services, co-occurring disorders, and care navigators or community health workers. Human services priorities: healthy aging, disability inclusion, food security and nutrition, criminal justice reentry, affordable housing and homelessness prevention, and career development and employment.",
       "who": "Agencies serving Manatee County residents that have 501(c)(3) status with the IRS and comply with Resolution R-23-145 on affiliations.",
       "requires_501c3": true,
@@ -36,7 +32,7 @@
       "award": "Award amounts are not stated. County staff score applications with input from the Health and Human Services Investment Review Committee, and the Board of County Commissioners decides. Funding starts October 1, 2027.",
       "opens": "2026-12-04",
       "closes": "2027-01-15",
-      "contact": "Manatee County Community and Veterans Services staff, listed on the county's page",
+      "contact": "Manatee County, Community and Veterans Services Department: https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-human-services-funding",
       "subjects": "Health; Mental health; Disabilities; Food security; Housing; Homelessness; Employment; Aging; Reentry",
       "url": "https://www.mymanatee.org/services-and-amenities/service-listing/service-details/apply-for-human-services-funding",
       "checked": "2026-11-18"
@@ -46,9 +42,7 @@
       "title": "Cultural Development Grants",
       "agency": "Arts Council of Hillsborough County (Hillsborough County)",
       "level": "County",
-      "counties": [
-        "Hillsborough"
-      ],
+      "counties": ["Hillsborough"],
       "objectives": "General program support for local cultural organizations whose programs serve diverse audiences in different parts of the county. The program aims to build both cultural and administrative operations and help groups reach new audiences and other funding. Disciplines include architecture, crafts, creative writing, dance, history, literature, media arts, music, photography, theatre, traditional arts and visual arts.",
       "who": "Organizations whose primary mission is delivering cultural programs. Earlier guidelines required a Florida 501(c)(3) nonprofit with a principal address in Hillsborough County and excluded municipalities, government agencies, educational institutions and fiscal agents. Confirm in the FY28 guidelines.",
       "requires_501c3": true,
@@ -56,7 +50,7 @@
       "award": "Up to $25,000 in general program support.",
       "opens": "2027-01-11",
       "closes": "2027-01-29",
-      "contact": "",
+      "contact": "Arts Council of Hillsborough County (Hillsborough County): https://www.hillsborougharts.org/organizational-grants",
       "subjects": "Arts; Culture; History; Music; Theatre; Dance; Visual arts; Literature",
       "url": "https://www.hillsborougharts.org/organizational-grants",
       "checked": "2026-11-19"
@@ -66,9 +60,7 @@
       "title": "Community Arts Impact Grants",
       "agency": "Arts Council of Hillsborough County (Hillsborough County)",
       "level": "County",
-      "counties": [
-        "Hillsborough"
-      ],
+      "counties": ["Hillsborough"],
       "objectives": "Grants for arts programs that reach underserved populations in Hillsborough County. The program is also meant as a first step for small organizations that are new to grant writing.",
       "who": "Nonprofit organizations offering arts programs in Hillsborough County. See the current guidelines for the full rules.",
       "requires_501c3": true,
@@ -76,7 +68,7 @@
       "award": "Up to $5,000 for nonprofit organizations.",
       "opens": "2027-03-29",
       "closes": "2027-04-16",
-      "contact": "",
+      "contact": "Arts Council of Hillsborough County (Hillsborough County): https://www.hillsborougharts.org/organizational-grants",
       "subjects": "Arts; Culture; Underserved communities; Capacity building",
       "url": "https://www.hillsborougharts.org/organizational-grants",
       "checked": "2026-11-19"
@@ -86,9 +78,7 @@
       "title": "Special Event Partnership Grants",
       "agency": "Arts Council of Hillsborough County (Hillsborough County)",
       "level": "County",
-      "counties": [
-        "Hillsborough"
-      ],
+      "counties": ["Hillsborough"],
       "objectives": "Support for cultural special events in Hillsborough County. Fundraising events are not eligible.",
       "who": "Organizations producing cultural special events in Hillsborough County. See the current guidelines for eligibility.",
       "requires_501c3": false,
@@ -96,7 +86,7 @@
       "award": "Up to $100,000.",
       "opens": "2027-04-05",
       "closes": "2027-04-30",
-      "contact": "",
+      "contact": "Arts Council of Hillsborough County (Hillsborough County): https://www.hillsborougharts.org/organizational-grants",
       "subjects": "Arts; Culture; Events; Festivals; Tourism",
       "url": "https://www.hillsborougharts.org/organizational-grants",
       "checked": "2026-11-19"
@@ -106,9 +96,7 @@
       "title": "CDBG Public Services Request for Applications",
       "agency": "City of Tampa",
       "level": "City",
-      "counties": [
-        "Hillsborough"
-      ],
+      "counties": ["Hillsborough"],
       "objectives": "Federal Community Development Block Grant money the City of Tampa awards to public service programs for low- and moderate-income Tampa residents.",
       "who": "Nonprofit organizations running public service programs that meet HUD CDBG rules and serve Tampa residents.",
       "requires_501c3": true,
@@ -126,9 +114,7 @@
       "title": "TPD C.A.R.E.S. Grants",
       "agency": "City of Tampa, Tampa Police Department",
       "level": "City",
-      "counties": [
-        "Hillsborough"
-      ],
+      "counties": ["Hillsborough"],
       "objectives": "Tampa Police Department grants from Law Enforcement Trust Funds for community projects that benefit Tampa residents, such as crime prevention, mentorship, drug or domestic abuse prevention and treatment, and mental health. Salaries, overtime, general operating costs, training, travel, food, gifts, infrastructure and video surveillance are not covered.",
       "who": "Community groups, associations, agencies or nonprofits with 501(c)(3) or 501(c)(4) status that serve Tampa residents.",
       "requires_501c3": false,
@@ -140,16 +126,14 @@
       "subjects": "Public safety; Crime prevention; Mentoring; Substance use; Domestic violence; Mental health",
       "url": "https://www.tampa.gov/TPDcares",
       "checked": "2026-11-20",
-      "contact": "Jamel Michini,,"
+      "contact": "City of Tampa, Tampa Police Department: https://www.tampa.gov/TPDcares"
     },
     {
       "slug": "pinellas-arts-tourism",
       "title": "Arts Tourism Funding Program",
       "agency": "Creative Pinellas for Pinellas County, funded by Visit St. Pete-Clearwater",
       "level": "County",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "Competitive awards for arts experiences that draw visitors to Pinellas County during a month-long arts celebration (Art Everywhere). The County Commission approved $500,000 for the first year in March 2026.",
       "who": "Arts and culture nonprofits, for-profit arts organizations and individual artists creating arts experiences in Pinellas County.",
       "requires_501c3": false,
@@ -167,9 +151,7 @@
       "title": "City of the Arts Grant",
       "agency": "City of St. Petersburg",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "City grants for arts and culture nonprofits whose programs take place in St. Petersburg.",
       "who": "Nonprofit arts and culture organizations with yearly budgets over $50,001, located in St. Petersburg, with more than half of their programming in the city.",
       "requires_501c3": true,
@@ -187,9 +169,7 @@
       "title": "Level Up Arts Grant",
       "agency": "City of St. Petersburg",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "Small city grants for St. Petersburg's smaller arts nonprofits.",
       "who": "Nonprofit arts organizations with yearly budgets of $50,000 or less. See the program page for location rules.",
       "requires_501c3": true,
@@ -207,9 +187,7 @@
       "title": "Social Action Funding",
       "agency": "City of St. Petersburg",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "City funding for programs that serve people experiencing homelessness in St. Petersburg.",
       "who": "Nonprofits providing homelessness services in St. Petersburg. See the guidelines.",
       "requires_501c3": true,
@@ -227,9 +205,7 @@
       "title": "MLK Communities in Action Mini-Grant",
       "agency": "City of St. Petersburg",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "Mini-grants for projects that promote unity, health and volunteerism in honor of Dr. Martin Luther King Jr. Projects must fit one of four areas: arts and culture events, community support services, environmental activities, or health and wellness activities.",
       "who": "Nonprofits, faith-based organizations, educational institutions, community-based organizations, civic groups and small businesses registered in Florida and located within St. Petersburg city limits.",
       "requires_501c3": false,
@@ -247,9 +223,7 @@
       "title": "Youth Opportunity Grants for College and Career Readiness",
       "agency": "City of St. Petersburg",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "Grants for educational and enrichment programs for at-risk, disengaged and nearly disengaged youth ages 3 to 24: goal-setting and planning for high school and beyond, exposure to careers and post-secondary options, and community service.",
       "who": "Qualified local nonprofits whose services match the program goals.",
       "requires_501c3": true,
@@ -267,9 +241,7 @@
       "title": "Public Service Provider Funding (CDBG)",
       "agency": "City of Clearwater, Affordable Housing and Community Development",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "Federal CDBG funding for public service programs serving low- and moderate-income Clearwater residents, set through the city's Annual Action Plan.",
       "who": "Nonprofit public service providers serving Clearwater residents.",
       "requires_501c3": true,
@@ -287,9 +259,7 @@
       "title": "CDBG, HOME and ESG Grant Applications",
       "agency": "Manatee County, Community and Veterans Services Department",
       "level": "County",
-      "counties": [
-        "Manatee"
-      ],
+      "counties": ["Manatee"],
       "objectives": "Federal HUD funds (Community Development Block Grant, HOME and Emergency Solutions Grant) for housing, public services and community development serving low- and moderate-income residents and people experiencing homelessness in Manatee County.",
       "who": "Nonprofit agencies serving Manatee County residents, plus county departments.",
       "requires_501c3": true,
@@ -298,7 +268,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. The program year 2026 window was March 2 to 31, 2026; expect the next window in March 2027.",
-      "contact": "",
+      "contact": "Manatee County, Community and Veterans Services Department: https://mymanatee.org/departments/neighborhood_services/community_development/cdbg/application",
       "subjects": "Housing; Homelessness; Community development; Low income; Public services",
       "url": "https://mymanatee.org/departments/neighborhood_services/community_development/cdbg/application",
       "checked": "2026-11-19"
@@ -308,9 +278,7 @@
       "title": "Public Service Grants (CDBG)",
       "agency": "City of Lakeland, Community and Economic Development",
       "level": "City",
-      "counties": [
-        "Polk"
-      ],
+      "counties": ["Polk"],
       "objectives": "The City of Lakeland gives about $160,000 a year to nonprofit public service programs serving low- and moderate-income clients, in categories such as child care.",
       "who": "Nonprofit public service agencies and local government programs serving low- and moderate-income Lakeland clients. Public school programs are not eligible.",
       "requires_501c3": true,
@@ -328,9 +296,7 @@
       "title": "Mayor's Council on the Arts Grant",
       "agency": "City of Lakeland, Mayor's Council on the Arts",
       "level": "City",
-      "counties": [
-        "Polk"
-      ],
+      "counties": ["Polk"],
       "objectives": "General program support for arts organizations carrying out their mission in Lakeland.",
       "who": "Arts organizations. To ask for more than $25,000, a group needs at least 3 years of programming and at least one paid full-time manager.",
       "requires_501c3": false,
@@ -339,7 +305,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. The 2026-2027 deadline was September 15, 2026.",
-      "contact": ",",
+      "contact": "City of Lakeland, Mayor's Council on the Arts: https://www.lakelandgov.net/departments/city-clerk/municipal-boards-committees/lakeland-mayors-council-on-the-arts/",
       "subjects": "Arts; Culture",
       "url": "https://www.lakelandgov.net/departments/city-clerk/municipal-boards-committees/lakeland-mayors-council-on-the-arts/",
       "checked": "2026-11-19"
@@ -349,9 +315,7 @@
       "title": "Neighborhood Partnership Matching Grant",
       "agency": "City of Lakeland",
       "level": "City",
-      "counties": [
-        "Polk"
-      ],
+      "counties": ["Polk"],
       "objectives": "Matching grants for neighborhood projects: physical improvements and beautification, better association operations, crime reduction, youth program costs and resource conservation.",
       "who": "Lakeland neighborhood associations with at least one strong project partner. The association must endorse the application.",
       "requires_501c3": false,
@@ -369,9 +333,7 @@
       "title": "CDBG Subrecipient Applications",
       "agency": "City of Largo, Housing Division",
       "level": "City",
-      "counties": [
-        "Pinellas"
-      ],
+      "counties": ["Pinellas"],
       "objectives": "The City of Largo funds local agencies with federal CDBG money to provide supportive services that help low- and moderate-income Largo residents. Recent cycles have focused on homeless shelter services, non-homeless special needs services and rental eviction prevention.",
       "who": "Agencies serving low- and moderate-income residents of Largo. Largo is outside Pinellas County's CDBG area, so Largo programs apply here.",
       "requires_501c3": true,
@@ -380,7 +342,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. See the page or contact the Housing Division for the next cycle.",
-      "contact": ",",
+      "contact": "City of Largo, Housing Division: https://www.largo.com/services/residents/housing_assistance/subrecipient_applications.php",
       "subjects": "Homelessness; Special needs; Eviction prevention; Housing; Low income; Public services",
       "url": "https://www.largo.com/services/residents/housing_assistance/subrecipient_applications.php",
       "checked": "2026-11-20"
@@ -390,9 +352,7 @@
       "title": "Citizens' Review Panel for Human Services Funding",
       "agency": "Orange County Citizens' Commission for Children",
       "level": "County",
-      "counties": [
-        "Orange"
-      ],
+      "counties": ["Orange"],
       "objectives": "Orange County's yearly fund distribution for human service programs for children, youth and families. Recent rounds covered children's services funding, traditional Citizens' Review Panel funding, Neighborhood Center for Families funding and Citizens Safety Task Force funding. A citizen advisory board reviews, scores and recommends awards.",
       "who": "Health and human services 501(c)(3) nonprofits located in Orange County that have been legally able to do business in Florida for at least one year.",
       "requires_501c3": true,
@@ -401,7 +361,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly, in spring. The 2026 round opened March 16, 2026 and has concluded; expect the next one around March 2027.",
-      "contact": ",",
+      "contact": "Orange County Citizens' Commission for Children: https://www.ocfl.net/CommunityFamilyServices/CitizensReviewPanelFundDistributionProcess.aspx",
       "subjects": "Children; Youth; Families; Human services; Public safety",
       "url": "https://www.ocfl.net/CommunityFamilyServices/CitizensReviewPanelFundDistributionProcess.aspx",
       "checked": "2026-11-20"
@@ -411,9 +371,7 @@
       "title": "Youth Violence Prevention Mini-Grants",
       "agency": "Orange County Citizens' Commission for Children",
       "level": "County",
-      "counties": [
-        "Orange"
-      ],
+      "counties": ["Orange"],
       "objectives": "Mini-grants for programs and activities that reduce youth violence in Orange County, including fighting, bullying, threats with weapons and gang-related violence, with youth as victims, offenders or witnesses.",
       "who": "501(c)(3) nonprofits in operation for at least one year that do not already receive Citizens' Commission for Children funding.",
       "requires_501c3": true,
@@ -422,7 +380,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly, in late spring. In 2026 the notice of intent was due May 25 and proposals June 24; the round has closed.",
-      "contact": ",",
+      "contact": "Orange County Citizens' Commission for Children: https://ocfl.net/familieshealthsocialsvcs/CitizensCommissionforChildren/grantfunding.aspx",
       "subjects": "Youth; Violence prevention; Public safety; Mentoring",
       "url": "https://ocfl.net/familieshealthsocialsvcs/CitizensCommissionforChildren/grantfunding.aspx",
       "checked": "2026-11-20"
@@ -432,9 +390,7 @@
       "title": "CDBG Public Services Applications",
       "agency": "Hernando County Housing and Supportive Services",
       "level": "County",
-      "counties": [
-        "Hernando"
-      ],
+      "counties": ["Hernando"],
       "objectives": "Federal CDBG funds for public service activities in Hernando County, such as job placement, child care, mental health services and tutoring. A HOME round for affordable housing runs at the same time.",
       "who": "Nonprofit community-based organizations, including faith-based organizations, which may not use CDBG funds for inherently religious activities.",
       "requires_501c3": false,
@@ -443,7 +399,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Yearly. The 2026 window was March 20 to April 24, 2026 at 5 p.m.; expect the next one in spring 2027.",
-      "contact": ",",
+      "contact": "Hernando County Housing and Supportive Services: https://www.hernandocounty.us/media/ppxmpni5/cdbg-home-open-applications-public-notice.pdf",
       "subjects": "Human services; Mental health; Child care; Employment; Tutoring; Low income",
       "url": "https://www.hernandocounty.us/media/ppxmpni5/cdbg-home-open-applications-public-notice.pdf",
       "checked": "2026-11-20"
@@ -453,9 +409,7 @@
       "title": "Opioid Settlement Program Request for Applications",
       "agency": "Hernando County Health and Human Services",
       "level": "County",
-      "counties": [
-        "Hernando"
-      ],
+      "counties": ["Hernando"],
       "objectives": "Hernando County's request for applications for programs paid from its opioid settlement money.",
       "who": "Organizations serving Hernando County; see the request for applications for eligibility.",
       "requires_501c3": false,
@@ -464,7 +418,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "The 2026 request was released March 20, 2026 and was due April 20, 2026 at 5 p.m. Watch for the next round in spring 2027.",
-      "contact": "",
+      "contact": "Hernando County Health and Human Services: https://www.hernandocounty.us/media/o2kdygmm/opioid-settlement-program-2026-request-for-applications.docx",
       "subjects": "Substance use; Opioids; Prevention; Treatment; Recovery",
       "url": "https://www.hernandocounty.us/media/o2kdygmm/opioid-settlement-program-2026-request-for-applications.docx",
       "checked": "2026-11-20"
@@ -474,9 +428,7 @@
       "title": "Community Arts Grants",
       "agency": "Hernando County Fine Arts Council",
       "level": "County",
-      "counties": [
-        "Hernando"
-      ],
+      "counties": ["Hernando"],
       "objectives": "Small grants for community art projects in Hernando County: art-focused events, performances and art instruction that involve residents in the arts.",
       "who": "Hernando County education, art, civic or cultural organizations recognized as a nonprofit or charitable group. Government entities, including schools, are not eligible (schools can use the separate Arts in Education grant).",
       "requires_501c3": false,
@@ -485,7 +437,7 @@
       "opens": null,
       "closes": "2026-12-06",
       "deadlines": "Applications for 2027 grants are due December 6, 2026. Grants are chosen January 14, 2027 and projects run January to December 2027.",
-      "contact": ",",
+      "contact": "Hernando County Fine Arts Council: https://www.hernandoarts.org/cag",
       "subjects": "Arts; Culture; Events; Arts education",
       "url": "https://www.hernandoarts.org/cag",
       "checked": "2026-11-20"
@@ -495,9 +447,7 @@
       "title": "Opioid Abatement Plan Request for Applications",
       "agency": "Lee County Human and Veteran Services",
       "level": "County",
-      "counties": [
-        "Lee"
-      ],
+      "counties": ["Lee"],
       "objectives": "Five-year grants for projects aligned with the 2025 Lee County Opioid Abatement Plan, including new programs or services that do not yet exist in the county, to improve outcomes for people and families affected by substance use.",
       "who": "Nonprofits with 501(c)(3) status or public agencies, authorized to do business in Florida, that have provided continuous direct services for at least 12 months before the deadline.",
       "requires_501c3": true,
@@ -506,7 +456,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "The 2026 request was released March 2, 2026, with pre-applications due March 13 and applications due May 11, 2026 at 5 p.m. Watch the funding page for the next round.",
-      "contact": "Tara Martinson,",
+      "contact": "Lee County Human and Veteran Services: https://www.leefl.gov/341/Funding-Opportunities",
       "subjects": "Substance use; Opioids; Behavioral health; Prevention; Treatment; Recovery",
       "url": "https://www.leefl.gov/DocumentCenter/View/1116/RFA-051126-OAP---Request-for-Applications-for-Projects-Aligned-with-the-Lee-County-Opioid-Abatement-Plan-PDF",
       "web": "https://www.leefl.gov/341/Funding-Opportunities",
@@ -517,13 +467,7 @@
       "title": "Annual Competitive Grants",
       "agency": "Community Foundation Tampa Bay",
       "level": "Community foundation",
-      "counties": [
-        "Hillsborough",
-        "Pinellas",
-        "Pasco",
-        "Hernando",
-        "Citrus"
-      ],
+      "counties": ["Hillsborough", "Pinellas", "Pasco", "Hernando", "Citrus"],
       "objectives": "Project grants in five focus areas: economic opportunity; environmental resiliency and sustainability; physical health and mental wellbeing; quality child and youth education (birth through high school, including career exploration, youth development and digital literacy); and vibrant, engaged communities. A grant can cover part of a project budget.",
       "who": "501(c)(3) organizations serving residents of Hillsborough, Pinellas, Pasco, Hernando or Citrus County (headquarters can be elsewhere), current on IRS Form 990 filings with at least one fiscal year filed, applying under their own EIN and current on reports for any earlier Community Foundation grant. Generally not for general operating costs, buildings or renovations, fundraising, research, political activity or religious programs.",
       "requires_501c3": true,
@@ -532,7 +476,7 @@
       "opens": "2026-11-30",
       "closes": "2027-01-08",
       "deadlines": "The cycle opens November 30, 2026 and applications are due January 8, 2027. Final notification June 11, 2027.",
-      "contact": "Community Foundation Tampa Bay grants staff, through the page",
+      "contact": "Community Foundation Tampa Bay: https://www.cftampabay.org/nonprofits",
       "subjects": "Economic opportunity; Environment; Health; Mental health; Education; Youth; Community",
       "url": "https://www.cftampabay.org/annual-competitive-grants",
       "web": "https://www.cftampabay.org/nonprofits",
@@ -543,9 +487,7 @@
       "title": "Public Humanities Program Grants",
       "agency": "Florida Humanities (the state's humanities council)",
       "level": "State",
-      "counties": [
-        "Statewide"
-      ],
+      "counties": ["Statewide"],
       "objectives": "Grants for public programs rooted in the humanities (history, literature, culture and personal stories) that engage Floridians in dialogue and discussion: talks, exhibits, discussion series, oral histories and similar programs open to the public.",
       "who": "Florida nonprofit organizations, state or local governments and their agencies, and federally recognized tribal governments, with a Unique Entity ID from SAM.gov and a federal EIN. Colleges and universities can't apply directly but can partner with an eligible nonprofit that applies. Individuals, for-profits, foreign organizations and organizations applying through a fiscal sponsor are not eligible.",
       "requires_501c3": false,
@@ -554,7 +496,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Two cycles a year, each starting with a required letter of interest. The fall 2026 cycle took letters until June 3, 2026 and final applications until August 5, 2026; the spring 2026 finals were due April 15, 2026. Watch the page for the next letter-of-interest date.",
-      "contact": ",",
+      "contact": "Florida Humanities (the state's humanities council): https://floridahumanities.org/funding-opportunities/",
       "subjects": "Humanities; History; Culture; Literature; Civic dialogue; Public programs",
       "url": "https://floridahumanities.org/funding-opportunities/public-humanities-program-grants/",
       "web": "https://floridahumanities.org/funding-opportunities/",
@@ -565,9 +507,7 @@
       "title": "AmeriCorps State Grants",
       "agency": "Volunteer Florida (the state's service commission)",
       "level": "State",
-      "counties": [
-        "Statewide"
-      ],
+      "counties": ["Statewide"],
       "objectives": "Federal AmeriCorps money that Volunteer Florida awards to run AmeriCorps programs in Florida: members serve a term on a community need, such as education, disaster services, economic opportunity or the environment, and receive a living stipend and education award. Priority goes to projects supporting workforce development, Florida's environment and natural resources, and community quality of life.",
       "who": "Organizations proposing an AmeriCorps program in Florida, such as nonprofits, schools, local governments and tribes; see the current funding opportunity for the full rules.",
       "requires_501c3": false,
@@ -576,7 +516,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "A competitive round each fall and a formula round each spring. The FY 2027 competitive applications were due October 28, 2026; the FY 2025 formula round closed March 28, 2025. Watch the page for the next formula round.",
-      "contact": "",
+      "contact": "Volunteer Florida (the state's service commission): https://www.volunteerflorida.org/",
       "subjects": "National service; Volunteers; Education; Disaster services; Environment; Workforce",
       "url": "https://www.volunteerflorida.org/americorps-grant-opportunities/",
       "web": "https://www.volunteerflorida.org/",
@@ -587,9 +527,7 @@
       "title": "Volunteer Generation Fund",
       "agency": "Volunteer Florida (the state's service commission)",
       "level": "State",
-      "counties": [
-        "Statewide"
-      ],
+      "counties": ["Statewide"],
       "objectives": "Grants to strengthen how organizations recruit, manage and keep volunteers. For 2026-2027 Volunteer Florida sought long-term recovery groups (or similar disaster-recovery organizations) and organizations engaging veteran and military-family volunteers.",
       "who": "Organizations that fit that year's focus; the 2026-2027 round named long-term recovery groups and organizations engaging veteran and military-family volunteers.",
       "requires_501c3": false,
@@ -598,7 +536,7 @@
       "opens": null,
       "closes": null,
       "deadlines": "Annual. The 2026-2027 applications were due September 8, 2026, with a technical assistance call on August 14, 2026. Watch Volunteer Florida for the next round.",
-      "contact": "Volunteer Florida, through its website",
+      "contact": "Volunteer Florida (the state's service commission): https://www.volunteerflorida.org/",
       "subjects": "Volunteers; Disaster recovery; Veterans; Military families; Capacity building",
       "url": "https://www.volunteerflorida.org/volunteer-florida-announces-2026-2027-volunteer-generation-fund-grant-opportunity/",
       "web": "https://www.volunteerflorida.org/",
@@ -609,13 +547,11 @@
       "title": "Cinotti Health Care Screening and Services Grant Program",
       "agency": "Florida Department of Health",
       "level": "State",
-      "counties": [
-        "Statewide"
-      ],
+      "counties": ["Statewide"],
       "objectives": "State grants to expand free health care screenings and services for the public run by nonprofits, in these categories: autism, cancer, COPD, dental, diabetes, hearing, heart disease, hypertension, kidney disease, scoliosis, stroke and vision. A program must be new for the organization, or an existing one brought to new locations, a mobile health unit, or more staff.",
       "who": "Nonprofit organizations (hospitals, universities, charities and foundations count), applying under their own federal employer ID number, to start screening or service programs they have not offered before or to expand existing ones to new places. Individuals cannot apply.",
       "requires_501c3": false,
-      "application": "Read RFA 26-005 and apply through the Department of Health's online upload system linked from the Cinotti Grant Program page. Email questions with the subject \"RFA 26-005 Questions\" to by December 2, 2026. A pre-application webinar was held November 17, 2026.",
+      "application": "Read RFA 26-005 and apply through the Department of Health's online upload system linked from the Cinotti Grant Program page. Email questions with the subject \"RFA 26-005 Questions\" to the address on the program page by December 2, 2026. A pre-application webinar was held November 17, 2026.",
       "award": "$250,000 to $750,000 per award from about $10,000,000, for a 12-month budget period from July 1, 2027 to June 30, 2028. Fixed-price contract paid as deliverables are completed.",
       "opens": "2026-11-03",
       "closes": "2027-01-06",
@@ -624,16 +560,14 @@
       "url": "https://www.floridahealth.gov/funding-grants/cinotti-grant-program/",
       "web": "https://www.floridahealth.gov/wp-content/uploads/2026/11/FINAL-RFA-26-005-Cinotti-Grant-Program-11-2-26.pdf",
       "checked": "2026-11-23",
-      "contact": ""
+      "contact": "Florida Department of Health: https://www.floridahealth.gov/wp-content/uploads/2026/11/FINAL-RFA-26-005-Cinotti-Grant-Program-11-2-26.pdf"
     },
     {
       "slug": "doh-florida-cancer-innovation-fund",
       "title": "Florida Cancer Innovation Fund",
       "agency": "Florida Department of Health, Casey DeSantis Cancer Research Program",
       "level": "State",
-      "counties": [
-        "Statewide"
-      ],
+      "counties": ["Statewide"],
       "objectives": "One-year state grants for innovative cancer research and treatment models with immediate, measurable impact on cancer care in Florida, overseen by the Cancer Connect Collaborative. This year's round adds dedicated support for clinical trials, nutrition-based prevention research and generic drug repurposing. For prevention projects, priority goes to nutrition, lifestyle changes or making treatment more accessible. Categories include rapid translation, consortium and clinical trial grants.",
       "who": "Florida-based licensed or certified health care providers, facilities or entities that meet at least one of the criteria in section 381.915(9)(b), Florida Statutes. These include licensed clinics or facilities that give cancer screening at no or minimal cost, clinics or facilities with a licensed physician who gives chemotherapy or radiation therapy, rural, critical access and certain other hospitals, and organizations doing cancer biomedical research or training cancer care practitioners. The principal investigator must be an employee of the applicant. All work must take place in Florida.",
       "requires_501c3": false,
@@ -646,7 +580,7 @@
       "url": "https://www.floridahealth.gov/funding-grants/casey-desantis-cancer-research-programs/florida-cancer-connect-innovation-fund-foa/",
       "web": "https://www.floridahealth.gov/wp-content/uploads/2026/08/FY-26-27-Florida-Cancer-Innovation-Fund-FOA.pdf",
       "checked": "2026-11-24",
-      "contact": ""
+      "contact": "Florida Department of Health, Casey DeSantis Cancer Research Program: https://www.floridahealth.gov/wp-content/uploads/2026/08/FY-26-27-Florida-Cancer-Innovation-Fund-FOA.pdf"
     },
     {
       "slug": "miami-dade-community-grants",
@@ -781,12 +715,7 @@
       "title": "United Way of Suwannee Valley Community Investment",
       "agency": "United Way of Suwannee Valley",
       "level": "United Way",
-      "counties": [
-        "Columbia",
-        "Hamilton",
-        "Lafayette",
-        "Suwannee"
-      ],
+      "counties": ["Columbia", "Hamilton", "Lafayette", "Suwannee"],
       "objectives": "Funding for local agencies whose services measurably improve critical community needs: education, financial stability and health.",
       "who": "Local agencies. Volunteers score each agency's funding application.",
       "requires_501c3": null,
@@ -804,23 +733,7 @@
       "title": "Clay Electric Foundation Operation Round Up grants",
       "agency": "Clay Electric Foundation",
       "level": "Regional funder",
-      "counties": [
-        "Alachua",
-        "Baker",
-        "Bradford",
-        "Clay",
-        "Columbia",
-        "Duval",
-        "Flagler",
-        "Gilchrist",
-        "Lake",
-        "Levy",
-        "Marion",
-        "Putnam",
-        "Suwannee",
-        "Union",
-        "Volusia"
-      ],
+      "counties": ["Alachua", "Baker", "Bradford", "Clay", "Columbia", "Duval", "Flagler", "Gilchrist", "Lake", "Levy", "Marion", "Putnam", "Suwannee", "Union", "Volusia"],
       "objectives": "Community service, education and youth, and disaster relief in the area the cooperative serves.",
       "who": "Organizations in the counties Clay Electric serves, such as nonprofits, community and volunteer organizations, civic and educational organizations, shelters and hospitals. Not schools directly, individuals or political groups.",
       "requires_501c3": null,
@@ -833,51 +746,45 @@
       "web": "https://www.clayelectric.com/operation-round",
       "checked": "2026-11-28"
     },
-    {
-      "slug": "cf-sarasota-community-impact-grants",
-      "title": "Community Impact Grants",
-      "agency": "Community Foundation of Sarasota County",
-      "level": "Community foundation",
-      "counties": [
-        "Sarasota",
-        "Manatee",
-        "Charlotte",
-        "DeSoto"
-      ],
-      "objectives": "Nonprofits that help families, children and households reach lasting economic stability and mobility, grounded in the 2Gen philosophy.",
-      "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
-      "requires_501c3": true,
-      "application": "Apply through the foundation's grant portal when the cycle opens; the foundation holds an open Zoom call for questions.",
-      "award": "The grants page gives no amount.",
-      "opens": "2026-12-01",
-      "closes": null,
-      "deadlines": "The grant cycle opens December 1, 2026; the grants page gives no closing date.",
-      "url": "https://www.cfsarasota.org/nonprofits/grants",
-      "source_note": "The closing date is on the program's own page, which was not read.",
-      "checked": "2026-12-01"
-    },
-    {
-      "slug": "cf-sarasota-capacity-building-grants",
-      "title": "Capacity Building Grants",
-      "agency": "Community Foundation of Sarasota County",
-      "level": "Community foundation",
-      "counties": [
-        "Sarasota",
-        "Manatee",
-        "Charlotte",
-        "DeSoto"
-      ],
-      "objectives": "Helping organizations build internal capacity, resilience and long-term sustainability.",
-      "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
-      "requires_501c3": true,
-      "application": "Apply through the foundation's grant portal when the cycle opens.",
-      "award": "The grants page gives no amount.",
-      "opens": "2027-04-01",
-      "closes": null,
-      "deadlines": "The grant cycle opens April 1, 2027; the grants page gives no closing date.",
-      "url": "https://www.cfsarasota.org/nonprofits/grants",
-      "source_note": "The closing date is on the program's own page, which was not read.",
-      "checked": "2026-12-01"
-    }
+  {
+    "slug": "cf-sarasota-community-impact-grants",
+    "title": "Community Impact Grants",
+    "agency": "Community Foundation of Sarasota County",
+    "level": "Community foundation",
+    "counties": [
+      "Sarasota", "Manatee", "Charlotte", "DeSoto"
+    ],
+    "objectives": "Nonprofits that help families, children and households reach lasting economic stability and mobility, grounded in the 2Gen philosophy.",
+    "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
+    "requires_501c3": true,
+    "application": "Apply through the foundation's grant portal when the cycle opens; the foundation holds an open Zoom call for questions.",
+    "award": "The grants page gives no amount.",
+    "opens": "2026-12-01",
+    "closes": null,
+    "deadlines": "The grant cycle opens December 1, 2026; the grants page gives no closing date.",
+    "url": "https://www.cfsarasota.org/nonprofits/grants",
+    "source_note": "The closing date is on the program's own page, which was not read.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "cf-sarasota-capacity-building-grants",
+    "title": "Capacity Building Grants",
+    "agency": "Community Foundation of Sarasota County",
+    "level": "Community foundation",
+    "counties": [
+      "Sarasota", "Manatee", "Charlotte", "DeSoto"
+    ],
+    "objectives": "Helping organizations build internal capacity, resilience and long-term sustainability.",
+    "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
+    "requires_501c3": true,
+    "application": "Apply through the foundation's grant portal when the cycle opens.",
+    "award": "The grants page gives no amount.",
+    "opens": "2027-04-01",
+    "closes": null,
+    "deadlines": "The grant cycle opens April 1, 2027; the grants page gives no closing date.",
+    "url": "https://www.cfsarasota.org/nonprofits/grants",
+    "source_note": "The closing date is on the program's own page, which was not read.",
+    "checked": "2026-12-01"
+  }
   ]
 }

@@ -18,6 +18,7 @@ import { exampleForm, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
+import { NcStubs } from "./ncstubs";
 import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
@@ -1073,6 +1074,11 @@ export function App() {
   }
 
   function panel(k: string) {
+    const body = scoredPanel(k);
+    return k === "fl" && meta?.nc?.[vst] ? <>{body}<NcStubs state={vst} stateName={vName} /></> : body;
+  }
+
+  function scoredPanel(k: string) {
     if (k === "shortlist") return <ShortlistPanel list={shortlist} listed={listed} synced={synced} />;
     if (k === "posted") return postedList ? <PostedView list={postedList} /> : null;
     if (k === "loc") return localList && meta?.funders ? <LocalProgramsView list={localList} info={meta.funders} state={st} stateName={stName} /> : null;
@@ -1576,7 +1582,7 @@ export function App() {
     const picks = shown.filter((e) => e.tier !== "Long shot");
     return (
       <>
-        {tally("fl", vLocalOnly ? localTally(vName, all.length, Boolean(info?.local)) : callsTally(vst, vName, all, info, updated), shown)}
+        {tally("fl", vLocalOnly ? localTally(vName, all.length, Boolean(info?.local)) : callsTally(vst, vName, all, info, updated, meta?.nc?.[vst]), shown)}
         {null}
         {narrowBar("fl", shownFl, shown, "programs")}
         <details class="filters">
@@ -1984,9 +1990,8 @@ function Checklist({ state, local, floridaHeld }: { state: string; local: boolea
         <>
           <h3>For North Carolina state grants</h3>
           <ul>
-            <li>These come from the NC.gov Grant Opportunities table. It lists standing programs, not dated calls, so a card has no deadline: open the agency's program page for the current round, its dates and who may apply.</li>
-            <li>The table doesn't say who may apply. A program whose description names only local governments, businesses, farmers or schools is left out; the rest say to read the program page.</li>
-            <li>NC.gov's terms allow copying for non-commercial use with the source cited. Grant Matcher is free, and each card names its source.</li>
+            <li>Listings from the NC.gov Grant Opportunities table are below your matches. It lists standing programs, not dated calls: open the agency's page for the current round, its dates and who may apply.</li>
+                        <li>Facts only. See the source for full details.</li>
           </ul>
         </>
       ) : null}
@@ -1994,9 +1999,9 @@ function Checklist({ state, local, floridaHeld }: { state: string; local: boolea
         <>
           <h3>For Washington state grants</h3>
           <ul>
-            <li>These are the state-funded listings on FundHubWA, the Department of Commerce's funding portal. Its federal listings are on the federal list, so they aren't repeated here.</li>
-            <li>A listing with no closing date is rolling or open until the money is spent; open the program page for the current window.</li>
-            <li>The Department's conditions of use bar commercial use of its information. Grant Matcher is free, and each card names its source.</li>
+            <li>These are the state-funded listings on FundHubWA, the Department of Commerce's funding portal, shown below your matches as facts only. Its federal listings are on the federal list.</li>
+            <li>A listing with no closing date is rolling or open until the money is spent; open the source page for the current window.</li>
+            <li>Facts only. See the source for full details.</li>
           </ul>
         </>
       ) : null}
@@ -2005,7 +2010,7 @@ function Checklist({ state, local, floridaHeld }: { state: string; local: boolea
           <h3>For Wisconsin state grants</h3>
           <ul>
             <li>This isn't a statewide list. Only the Department of Health Services' list of current grant solicitations is read, one agency; other Wisconsin agencies post calls on their own pages.</li>
-            <li>Wisconsin.gov's policy limits its material to noncommercial use. Grant Matcher is free, and each card links the Department's page.</li>
+            <li>Facts only. See the source for full details.</li>
           </ul>
         </>
       ) : null}

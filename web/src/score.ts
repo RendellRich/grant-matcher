@@ -507,6 +507,8 @@ export interface SampleGrant {
   _to?: string; _city?: string; _city_title?: string; _purpose?: string;
   /** 1 when the export vouches that the recipient is an organization (grantmatch/peerorgs.py); without it nothing about the row is shown. */
   o?: number;
+  /** 1 when the export took out a name that reads as a person's (export_web.py scrub_grant). */
+  p?: number;
 }
 
 export interface FoundationRec extends Stamps {
@@ -634,7 +636,7 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     if (NO_UNSOLICITED.test(restrictions)) {
       points -= 30; cautions.push("Says it does not accept unsolicited requests");
     }
-    if (Object.keys(apply).length && (apply.materials || apply.contact)) reasons.push("Publishes how to apply");
+    if (Object.keys(apply).length && (apply.materials || apply.contact || apply.listed)) reasons.push("Publishes how to apply");
     if (p.has501c3 !== "Yes" && asks501c3(r)) {
       if (p.fiscalSponsor) cautions.push(ASKS_501C3_SPONSOR);
       else { points -= ASKS_501C3_PENALTY[p.has501c3]; cautions.push(ASKS_501C3_CAUTION[p.has501c3]); }

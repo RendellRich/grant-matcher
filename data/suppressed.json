@@ -1,0 +1,5 @@
+{
+ "about": "EINs and record ids only, never a name. eins: the funder's peer names and how-to-apply text are not shipped. rows: the record is not shipped. grantmatch/export_web.py reads it.",
+ "eins": [],
+ "rows": []
+}

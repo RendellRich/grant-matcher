@@ -44,7 +44,7 @@ AGENT = "grant-matcher/1.0 (+https://github.com/RendellRich/grant-matcher; weekl
 TOKEN = "grant-matcher"  # the name robots.txt rules would use for this crawler
 # A site that keeps any of these out is treated as keeping this project out.
 ANTHROPIC_AGENTS = ("ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai")
-# Hosts whose terms forbid automated reading or copying (a bar on commercial use alone does not hold a host: Grant Matcher is free, data/noncommercial-hosts.json), or whose terms
+# Hosts whose terms forbid automated reading or copying (for a bar on commercial use alone see data/noncommercial-hosts.json and noncommercial.py), or whose terms
 # can't be read to find out. robots.txt doesn't say this, so the list is kept by hand: add a host with its reason
 # when a terms page says so. A host covers its subdomains. Last reviewed November 29, 2026.
 BLOCKED_HOSTS = {

@@ -319,7 +319,7 @@ export function ProfileFormView(p: FormProps) {
         </fieldset>
       ) : <fieldset class="group keep">
         <legend>Keep this profile</legend>
-        <p class="hint">Nothing is saved on a server. Download your profile, then load it here next time.</p>
+        <p class="hint">Download your profile, then load it here next time. Searching sends it to our search server, which doesn't save it.</p>
         <div class="keep-actions">
           <button type="button" class="btn" onClick={() => download("grant-profile.json", JSON.stringify(p.applied, null, 2), "application/json")}>
             Download this profile
