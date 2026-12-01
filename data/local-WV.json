@@ -27,6 +27,50 @@
       "web": "https://tgkvf.org/how-to-start-the-grant-inquiry-process/",
       "source_note": "The page's Responsive Grants link answered 404, and the Applicant Guide wasn't opened.",
       "checked": "2026-11-28"
-    }
+    },
+  {
+    "slug": "tygart-valley-uw-2027-2028-funding",
+    "title": "2027-2028 Funding Application (letter of intent first)",
+    "agency": "Tygart Valley United Way",
+    "level": "United Way",
+    "counties": [
+      "Marion",
+      "Taylor",
+      "Randolph",
+      "Barbour",
+      "Tucker"
+    ],
+    "objectives": "Programs of local nonprofit agencies in the Tygart Valley region, funded for the year starting July 1, 2027. A volunteer committee reviews applications and recommends agencies to the board.",
+    "who": "Agencies that serve the Tygart Valley region of Marion, Taylor, Randolph, Barbour and Tucker Counties, have a volunteer board and meet the United Way's other eligibility requirements, which the page lists; the agency signs a grant agreement. The page excerpt read does not state whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Send a letter of intent, then submit the full application when it opens; an information webinar is held December 1.",
+    "award": "The page gives no amount.",
+    "opens": "2026-12-01",
+    "closes": "2026-12-18",
+    "deadlines": "Letter of intent opens December 1, 2026 and is due December 18, 2026 at 5 p.m. The full application opens January 4, 2027 and is due February 26, 2027 at 5 p.m.; the grant agreement is due June 25, 2027 and funding begins July 1, 2027.",
+    "url": "https://www.tvunitedway.org/application",
+    "source_note": "The dates entered are the letter of intent's; the full application's are in the text.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "uw-monongalia-preston-funded-partner-2027-2028",
+    "title": "Funded Partner Applications 2027-2028",
+    "agency": "United Way of Monongalia and Preston Counties",
+    "level": "United Way",
+    "counties": [
+      "Monongalia",
+      "Preston"
+    ],
+    "objectives": "Funded partners whose programs align with the focus areas of youth opportunity, healthy community, financial security and community resiliency, and who serve Monongalia and/or Preston County.",
+    "who": "Nonprofits that maintain 501(c)(3) status in good standing and commit to the funded partner expectations on the page (reporting, quarterly meetings, joint events).",
+    "requires_501c3": true,
+    "application": "Apply on the United Way's agency application page when it opens; an application overview session is held January 13, 2027.",
+    "award": "The page gives no amount.",
+    "opens": "2027-01-11",
+    "closes": "2027-03-05",
+    "deadlines": "Applications for 2027-2028 open January 11, 2027 and close March 5, 2027 at 11 a.m.",
+    "url": "https://www.unitedwaympc.org/agency-application",
+    "checked": "2026-12-01"
+  }
   ]
 }
