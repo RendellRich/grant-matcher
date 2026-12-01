@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import peerorgs
-from .display import present
+from .display import present, website_problem
 
 # ---------------- personal data: nothing shipped names a person or gives a way to reach one ----------------
 # web/src/contact.ts's rules (looksLikePerson, namesAPerson, withoutContacts, withoutCareOf) applied here, so the files
@@ -28,6 +28,7 @@ STREET = re.compile(r"(?<![\d,$.:])\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Za-z0-9.'-
                     r"boulevard|ct|court|way|pl|place|pkwy|parkway|hwy|highway|cir|circle|trl|trail|ter|terrace)\b", re.I)
 STATE_ZIP = re.compile(r"\b(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|"
                        r"V[AT]|W[AIVY])\s+\d{5}(?:-\d{4})?\b", re.I)
+STATE_ZIP_TEXT = re.compile(STATE_ZIP.pattern)
 SPELLED_EMAIL = re.compile(r"\b\w+\s+at\s+\w+\s+dot\s+(?:org|com|net|edu|us)\b", re.I)
 BUSINESS = re.compile(r"\b(?:p\.?\s?o\.?\s*(?:box|drawer)|post office (?:box|drawer)|box\s+\d+|suite\s+#?\w+|ste\.?\s*#?\d+\w*|"
                       r"\d+(?:st|nd|rd|th)\s+floor|floor\s+\d+|llp|llc|cpa|law (?:office|firm)|attorneys?)\b|\bn\.a\.|& co\b|"
@@ -162,7 +163,7 @@ def return_text(value, contact: str = "") -> str:
 
 
 def _reaches_a_person(text: str) -> bool:
-    return bool(MAILING.search(text) or STREET.search(text) or HONORIFIC.search(text) or REACH.search(text)
+    return bool(MAILING.search(text) or STREET.search(text) or STATE_ZIP_TEXT.search(text) or HONORIFIC.search(text) or REACH.search(text)
                 or any(m.group(1).lower() not in NOT_NAME for m in NAMED_CONTACT.finditer(text)))
 
 
@@ -245,7 +246,8 @@ def org_name(name: str, orgs: set[str]) -> str:
 # at the end or before a unit word, so "St Petersburg", "East St Louis" and "Ste Genevieve" stay; so does Ave Maria.
 STREET_FRAGMENT = re.compile(r"\b(?:suite|blvd|avenue)\b|\bave\b(?! mari[ae]\b)"
                              r"|(?<=\w )(?:rd|road|drive|lane|street)\b(?![-\w])|\b(?:rd|road|drive|lane|street)\b(?= \w)"
-                             r"|(?<=\w )(?:st|ste)\b\.?(?=$|,|\s+(?:unit|apt|bldg|ste|th|n|s|e|w|ne|nw|se|sw)\b)", re.I)
+                             r"|(?<=\w )(?:st|ste)\b\.?(?=$|,|\s+(?:unit|apt|bldg|ste|th|n|s|e|w|ne|nw|se|sw)\b)"
+                             r"|(?<=\w )(?:dr|ct)\.?$|^ste\.? (?!gen|marie|anne|agathe|rose)\w", re.I)
 
 
 @lru_cache(maxsize=100_000)
@@ -279,6 +281,24 @@ def scrub_grant(g: dict, orgs: set[str]) -> None:
     for k in ("city", "_city", "_city_title"):
         if k in g:
             g[k] = _place(g[k])
+
+
+def address_shaped(value, website: bool = False) -> bool:
+    """A number and a street word, or a state and ZIP. In a website field any case counts, and so does a PO box."""
+    text = str(value or "")
+    if website:
+        return bool(STREET.search(text) or STATE_ZIP.search(text) or MAILING.search(text))
+    return bool(STREET.search(text) or STATE_ZIP_TEXT.search(text))
+
+
+def clean_website(value):
+    """A return's website field holds whatever was typed: an address, a phone, an email. Kept only when a web address
+    can be read from it (display.website_problem, the export's own rule) and nothing else in it gives a person away."""
+    site = str(value or "")
+    if site and (address_shaped(site, website=True) or EMAIL_IN_TEXT.search(site) or PHONE_IN_RETURN.search(site)
+                 or website_problem(site)):
+        return ""
+    return value
 
 
 def scrub_foundation(rec: dict, orgs: set[str]) -> None:
@@ -319,8 +339,7 @@ def scrub_foundation(rec: dict, orgs: set[str]) -> None:
     hist = rec.get("hist")
     if isinstance(hist, dict) and hist.get("pl"):  # the places it has funded are keys: a return's city field as typed
         rec["hist"] = {**hist, "pl": {city: year for city, year in hist["pl"].items() if _place(city)}}
-    site = str(rec.get("website") or "")
-    if EMAIL_IN_TEXT.search(site) or PHONE_IN_RETURN.search(site):  # a return's website field can hold either
+    if rec.get("website") and clean_website(rec["website"]) == "":
         rec["website"] = rec["_site"] = ""
 
 
@@ -362,7 +381,7 @@ def scrub_row(row: dict) -> dict:
         elif k == "city":
             row[k] = _place(v)
         elif k == "website":
-            row[k] = "" if EMAIL_IN_TEXT.search(v) or PHONE_IN_RETURN.search(v) else v
+            row[k] = clean_website(v)
         else:
             row[k] = long_text(v)
     return row
@@ -442,3 +461,40 @@ def republish(path: Path, raw: bytes) -> None:
         path.write_bytes(raw)
     else:
         write_release(path, payload)
+
+
+# ---------------- python -m grantmatch.privacy <folder>: address-shaped values in data files ----------------
+
+def address_scan(folder: Path) -> dict[str, int]:
+    """"file group: field" -> how many address-shaped values it holds, over every free-text and website field of the
+    .json and .json.gz files in a folder. Ids and links are not read. It counts; it never prints a value."""
+    found: dict[str, int] = {}
+
+    def walk(v, group: str, field: str) -> None:
+        if isinstance(v, dict):
+            for k, x in v.items():
+                if k not in ("url", "u", "id", "ein", "vec_ids", "web"):
+                    walk(x, group, k if len(k) <= 24 and " " not in k and not k.isdigit() else field)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x, group, field)
+        elif isinstance(v, str) and address_shaped(v, website=field in ("website", "_site")):
+            key = f"{group}: {field}"
+            found[key] = found.get(key, 0) + 1
+
+    for path in sorted(Path(folder).rglob("*.json*")):
+        raw = path.read_bytes()
+        if path.name.endswith(".gz"):
+            raw = gzip.decompress(raw)
+        rows = [json.loads(line) for line in raw.splitlines()] if ".jsonl" in path.name else json.loads(raw)
+        walk(rows, re.sub(r"-[A-Z]{2}(?=\.)", "-XX", path.name), "(value)")
+    return found
+
+
+if __name__ == "__main__":
+    import sys
+
+    hits = address_scan(Path(sys.argv[1]))
+    for key, n in sorted(hits.items()):
+        print(f"{n}  {key}")
+    print("address-shaped values:", sum(hits.values()))

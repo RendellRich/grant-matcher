@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from grantmatch import export_web, local, server_data
+from grantmatch import export_web, local, privacy, server_data
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "pii-scrubbed.json"  # web/test/pii.test.ts feeds it to every TypeScript builder
@@ -121,6 +121,7 @@ def test_care_of_written_without_the_slash_comes_off_a_name(name):
 @pytest.mark.parametrize("city", [
     "suite buford", "baker st", "bemble beach rd unit", "oak ave", "mill road", "sample blvd ste", "harbor drive", "elm lane",
     "ste 4 tampa", "po box 7", "blvd venice", "ave fresno", "drive tallahassee",
+    "oak dr", "elm ct", "main rd", "ste atlanta",
 ])
 def test_a_street_fragment_is_not_a_place(city):
     rec = export_web.scrub({"ein": "1", "name": "A", "hist": {"pl": {city: 2025, "tampa": 2025}}}, ORGS)
@@ -129,9 +130,32 @@ def test_a_street_fragment_is_not_a_place(city):
 
 def test_towns_that_look_like_a_street_word_stay():
     towns = ["st petersburg", "ste genevieve", "port st lucie", "st. louis", "mount st helens", "lane", "drive-in creek", "avenel",
-             "ave maria", "east st louis", "bay st louis", "glen st mary", "hampton roads", "cross lanes"]
+             "ave maria", "east st louis", "bay st louis", "glen st mary", "hampton roads", "cross lanes",
+             "sault ste marie", "dr. phillips"]
     rec = export_web.scrub({"ein": "1", "name": "A", "hist": {"pl": dict.fromkeys(towns, 2025)}}, ORGS)
     assert sorted(rec["hist"]["pl"]) == sorted(towns)
+
+
+@pytest.mark.parametrize("site", [
+    "1408 Palisades Lane", "8 River Ter Apt 14R", "12 SAMPLE ST TAMPA FL 33601", "Tampa FL 33601", "PO Box 12",
+    "100 Sample Loop # 4",  # no street word the rule knows, and no web host either
+])
+def test_a_street_address_typed_as_the_website_goes(site):
+    foundation = {"ein": "1", "name": "A", "website": site}
+    community = {"ein": "2", "name": "B", "kind": "Community foundation", "website": site, "phone": "8135550147"}
+    for rec in (foundation, community):
+        assert export_web.scrub(rec, ORGS)["website"] == ""
+
+
+def test_a_page_footer_address_leaves_listing_text_and_numbers_stay():
+    assert export_web.long_text("Grants for reading. Visit us at Sample City, NV 89101.") == "Grants for reading."
+    assert export_web.long_text("Awards of 10000 or 25000 are made.") == "Awards of 10000 or 25000 are made."
+
+
+def test_the_address_scan_reads_free_text_and_website_fields(tmp_path):
+    rows = {"foundations": [{"ein": "1", "website": "8 River Ter Apt 14R", "mission": "Reading help in Tampa", "url": "https://x/1 Main St"}]}
+    (tmp_path / "foundations-FL.json.gz").write_bytes(gzip.compress(json.dumps(rows).encode()))
+    assert privacy.address_scan(tmp_path) == {"foundations-XX.json.gz: website": 1}
 
 
 def test_a_company_name_keeps_its_co():
