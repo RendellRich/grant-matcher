@@ -180,6 +180,8 @@ def long_text(value: str) -> str:
     parts = re.split(r"((?<=[.!?;])(?<!Mr\.)(?<!Mrs\.)(?<!Ms\.)(?<!Dr\.)(?<!\b[A-Z]\.)\s+|\n+)", clean)
     # parts alternate text and the space or line break after it; a dropped sentence takes its break with it
     kept = "".join(parts[i] + "".join(parts[i + 1:i + 2]) for i in range(0, len(parts), 2) if not _reaches_a_person(parts[i])).strip()
+    # an address with an abbreviation inside ("1 Mt. Hope Avenue") was read as two sentences: take what is left of it out
+    kept = STATE_ZIP_TEXT.sub("", STREET.sub("", kept)).strip()
     return _no_empty_brackets(kept, value)
 
 
