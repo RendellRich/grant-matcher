@@ -57,8 +57,8 @@ State lists (repository snapshot): California 158 records with a contact, Washin
 | Place | State on December 1 |
 |---|---|
 | Private `data` bucket (downloadable by paying accounts since Nov 19) | Not read directly; it holds the last export. Needs overwriting. |
-| `data-latest` release assets (public) | Replaced December 1 with scrubbed copies. The scheduled refresh jobs still write unscrubbed files until they scrub too, so this lasts only until each job next runs. |
-| Repository `main`, `data/` snapshots (public) | Until this change merges, the Florida foundation snapshot holds 4,461 contact fields, 4,335 phones and 1,235 emails. Local contacts are trimmed in this change. Other state and federal snapshots still hold contacts. |
+| `data-latest` release assets (public) | Replaced December 1 with scrubbed copies. Until this change merges, each scheduled refresh uploads unscrubbed files again; after it, every writer scrubs. |
+| Repository `main`, `data/` snapshots (public) | Until this change merges, the Florida foundation snapshot holds 4,461 contact fields, 4,335 phones and 1,235 emails. This change scrubs every committed snapshot and trims local contacts. |
 | Git history of `main` (public) | Holds all earlier versions. |
 | GitHub Pages | The live site serves only the small public files; four data file names checked return 404. No `gh-pages` branch exists. Pages carried the data files from Nov 14 to Nov 19. |
 
@@ -72,7 +72,5 @@ Copies that anyone already downloaded cannot be recalled.
 
 ## Open
 
-- Scrub in the refresh writers, so the release assets stay clean (Ren chose this on December 1).
-- Scrub the other committed snapshots (`data/california.json.gz`, `florida`, `opportunities`, `washington`, `westvirginia`, `missouri`).
 - History rewrite (first council, D5), now to include these files.
 - The Streamlit app reads the release files; the deployed app may hold an older copy until it restarts.
