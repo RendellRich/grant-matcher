@@ -212,6 +212,7 @@ def test_the_freshness_check_flags_the_old_data_says_it_is_paused_and_asks_illin
 
 
 def test_the_export_marks_the_paused_state_and_keeps_its_data_date(tmp_path, monkeypatch):
+    monkeypatch.setitem(export_web.STATES["FL"], "held", {"since": "2026-11-30", "why": "x"})  # no Florida file here; this is about Illinois
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(export_web, "fetch", lambda name, local=None: DATA if name == "illinois.json.gz" else None)
     monkeypatch.setattr(export_web, "foundation_states", lambda: [])

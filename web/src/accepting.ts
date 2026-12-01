@@ -145,7 +145,8 @@ const ORG_CLEAR = new RegExp([
 ].join("|"), "i");
 // A foundation that says it also gives to individuals, though organizations can clearly apply: listed, with a line saying so.
 const ALSO_INDIVIDUALS = /\b(?:to|and|or|for)\s+(?:private |qualifying |eligible |needy )?individuals\b|\bindividuals\s+(?:and|or|who)\b|\bprincipally to individuals\b/i;
-const strip = (f: string) => f.replace(ONLY_A_KIND, " ");
+const MAYBE_NEGATED = /\b(?:not|no|never|cannot|unable|needy)\b|n't/i; // a field with none of these has nothing for ONLY_A_KIND to take out
+const strip = (f: string) => (MAYBE_NEGATED.test(f) ? f.replace(ONLY_A_KIND, " ") : f);
 
 // What a filing says when no one applies: the shared pattern (score.ts) and wording it doesn't cover. Each field of the filing is
 // read on its own, so one field's "only" never joins another field's "specified".
@@ -191,13 +192,20 @@ const STARTS = new Set(("as one financial a an the all any applications applicat
   + "grantees recipients gifts donations contributions their its these those non-profit nonprofit deadline deadlines quarterly annually annual monthly rolling ongoing varies various yearly twice open continuous continuously anytime year biannually semi-annually before after until").split(" "));
 const ADDRESS = /\bp\.?\s?o\.?\s*box\b|\bpost office box\b|\bbox\s+\d+|\bc\/o\b|\bcare of\b|\battn\b|\battention\s*:/i;
 
+const OWN = new Map<string, Set<string>>(); // a foundation's name words, worked out once per name
+const ownWords = (own: string) => {
+  let w = OWN.get(own);
+  if (!w) { w = new Set(own.toLowerCase().match(/[a-z]{3,}/g) ?? []); if (OWN.size > 5000) OWN.clear(); OWN.set(own, w); }
+  return w;
+};
+
 /** The first word of free text from a return that may be a name, a place or part of a mailing address ("" when none), so the text
  *  stays off an accepting card. `own` is the foundation's own name: it is public on the card's title, so its words are not private. */
 export function nameBlock(text: string | undefined, own = ""): string {
   const t = clean(text);
   if (!t) return "";
   if (ADDRESS.test(t) || t.includes("@")) return "address or email"; // a mailing address, or an email address even one written "name@mail. com"
-  const mine = new Set(own.toLowerCase().match(/[a-z]{3,}/g) ?? []);
+  const mine = ownWords(own);
   const words = t.split(" ");
   // Lower case and shouting are not safe either: every word must be an ordinary word of a filing (vocabulary.ts), a month, a state,
   // a number or a web address. "direct inquiries to jordan example at" is dropped; so is any rare word.
@@ -260,6 +268,26 @@ export function acceptingFor(r: FoundationRec, today: Date): Accepting | null {
 
 /** acceptingFor, or the reason a foundation is left out ("DECLINES:not accepting", "no method", ...), for audits of the rules. */
 export function acceptingCheck(r: FoundationRec, today: Date): Accepting | string {
+  const b = settled(r);
+  if (typeof b === "string") return b;
+  const day = today.getFullYear() * 400 + today.getMonth() * 32 + today.getDate();
+  if (b.day !== day || !b.deadline) { b.deadline = parseDeadline(b.deadlineText, today); b.day = day; } // read once per record per day
+  const deadline = b.deadline;
+  const dated = deadline.kind === "date" || deadline.kind === "rolling";
+  if (!b.method && !dated) return b.noMethod();
+  return { deadline, via: b.method && dated ? "both" : b.method ? "method" : "deadline", taxYear: b.taxYear, ...(b.alsoIndividuals ? { alsoIndividuals: true } : {}) };
+}
+
+// Everything about a filing that does not depend on today's date, worked out once per record (the rules read the same text every time
+// a list is ranked, and ranking happens on every search and every refinement).
+interface Settled { deadlineText: string; method: boolean; noMethod: () => string; taxYear: string; alsoIndividuals: boolean; day?: number; deadline?: Deadline }
+const SETTLED = new WeakMap<object, Settled | string>();
+function settled(r: FoundationRec): Settled | string {
+  let v = SETTLED.get(r);
+  if (v === undefined) { v = settle(r); SETTLED.set(r, v); }
+  return v;
+}
+function settle(r: FoundationRec): Settled | string {
   if ((r.kind ?? "Private foundation") !== "Private foundation") return "kind";
   if (r.preselected_only || (r.grant_count ?? 0) < 1) return r.preselected_only ? "preselected flag" : "no grants";
   if (/\bemployees?\b/i.test(`${r.name ?? ""} ${r._name ?? ""}`)) return "employee name"; // a fund for a company's own staff
@@ -268,7 +296,8 @@ export function acceptingCheck(r: FoundationRec, today: Date): Accepting | strin
   if (!fields.length) return "no text";
   if (scholarshipFund({ ...r, apply: {}, _apply: {} }) || PEOPLE_EXTRA.test(String(r.name ?? ""))) return "scholarship fund (grants or name)";
   const text = fields.map(strip);
-  const orgClear = ORG_CLEAR.test(fields.join(". "));
+  let clear: boolean | undefined; // ORG_CLEAR is only read when a people word turns up
+  const orgClear = () => (clear ??= ORG_CLEAR.test(fields.join(". ")));
   const cycle = r._cycle?.q ?? ""; // what its own website said when last read: "does not accept unsolicited grant applications"
   if (cycle && NO_UNSOLICITED.test(cycle)) return `website says no:${cycle.slice(0, 40)}`;
   let alsoIndividuals = false;
@@ -277,25 +306,19 @@ export function acceptingCheck(r: FoundationRec, today: Date): Accepting | strin
       const m = f.match(re);
       if (m) return `${why}:${m[0]}`;
     }
-    if (!orgClear) {
-      const m = f.match(PEOPLE_SOFT) ?? (forPeople(f) ? f.match(/student|individuals?/i) : null);
-      if (m) return `PEOPLE_SOFT:${m[0]}`;
-    } else if (ALSO_INDIVIDUALS.test(f)) alsoIndividuals = true;
+    const m = f.match(PEOPLE_SOFT) ?? (forPeople(f) ? f.match(/student|individuals?/i) : null);
+    if (m && !orgClear()) return `PEOPLE_SOFT:${m[0]}`;
+    if (ALSO_INDIVIDUALS.test(f) && orgClear()) alsoIndividuals = true;
   }
   // Judged on what the card will show: the scrubbed text, or a website to confirm on, or a date or "no set deadline" that was read.
   const c = applyContacts(r);
   const own = withoutCareOf(String(r._name ?? r.name ?? ""));
-  const deadline = parseDeadline(free(c.deadlines, own), today);
-  const dated = deadline.kind === "date" || deadline.kind === "rolling";
   const site = Boolean(siteHref(r._site ?? ""));
   const shown = givesMethod(free(c.materials, own)) && (site || !SITE_ONLY.test(clean(c.materials))); // "see website" with no website to link says nothing
   const viaSite = givesMethod(a.materials) && site;
-  if (!shown && !viaSite && !dated) {
-    const m = clean(c.materials);
-    return !m ? "no method (empty)" : namesSomeone(m, own) ? `no method (vocab gate:${nameBlock(m, own)})` : "no method (not a method)";
-  }
-  const method = shown || viaSite;
-  return { deadline, via: method && dated ? "both" : method ? "method" : "deadline", taxYear: String(r.tax_year ?? ""), ...(alsoIndividuals ? { alsoIndividuals: true } : {}) };
+  const m = clean(c.materials);
+  const noMethod = () => (!m ? "no method (empty)" : namesSomeone(m, own) ? `no method (vocab gate:${nameBlock(m, own)})` : "no method (not a method)");
+  return { deadlineText: free(c.deadlines, own), method: shown || viaSite, noMethod, taxYear: String(r.tax_year ?? ""), alsoIndividuals };
 }
 
 export const isAccepting = (r: FoundationRec, today: Date) => acceptingFor(r, today) !== null;
@@ -318,7 +341,14 @@ const withoutTrusteeName = (t: string) => {
   const last = [...head.matchAll(/\b(?:foundation|fund|fdn|trust|charitable|inc|corp)\b/gi)].pop();
   return last ? head.slice(0, last.index! + last[0].length) : head;
 };
-export const withoutCareOf = (title: string, ein = "") => withoutTrusteeName(title).replace(/\s*(?:[-,;]\s*)?\b(?:c\/o|attn\.?|attention|care of)\b.*$/i, "").replace(/\s+(?:CO|(?<=\b(?:Inc|Foundation|Fund|Fdn|Trust)\s)co)\b(?!\s+(?:Inc|Ltd|Char\w*|Tr|Trust|Agy)\b).*$/, "").replace(/\s+#?\d{6,}$/, "").trim() || (ein ? `Foundation, EIN ${ein.length === 9 ? ein.slice(0, 2) + "-" + ein.slice(2) : ein}` : "Foundation");
+const careOf = (title: string, ein = "") => withoutTrusteeName(title).replace(/\s*(?:[-,;]\s*)?\b(?:c\/o|attn\.?|attention|care of)\b.*$/i, "").replace(/\s+(?:CO|(?<=\b(?:Inc|Foundation|Fund|Fdn|Trust)\s)co)\b(?!\s+(?:Inc|Ltd|Char\w*|Tr|Trust|Agy)\b).*$/, "").replace(/\s+#?\d{6,}$/, "").trim() || (ein ? `Foundation, EIN ${ein.length === 9 ? ein.slice(0, 2) + "-" + ein.slice(2) : ein}` : "Foundation");
+const CARE_OF = new Map<string, string>(); // titles come back every time a list is ranked
+export const withoutCareOf = (title: string, ein = ""): string => {
+  const k = `${ein}|${title}`;
+  let v = CARE_OF.get(k);
+  if (v === undefined) { v = careOf(title, ein); if (CARE_OF.size > 20000) CARE_OF.clear(); CARE_OF.set(k, v); }
+  return v;
+};
 // A mailing address is not a place: "PO Box", digits and "c/o" in a city field are not shown as the foundation's city.
 const NOT_A_CITY = /\bbox\b|\d|c\/o|\bp\.?\s?o\b/i;
 
@@ -348,9 +378,10 @@ export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_
     out.sideQuiet = d.kind !== "date";
   }
   const inner = Object.getOwnPropertyDescriptor(e, "rows")?.get;
+  let cached: DetailRow[] | undefined; // worked out the first time a card is opened or compared, not on every read
   Object.defineProperty(out, "rows", {
     enumerable: true, configurable: true,
-    get: () => {
+    get: () => cached ??= (() => {
       const all: DetailRow[] = (inner ? inner.call(e) : e.rows ?? []).filter((r: DetailRow) => !NO_CONTACT_ROWS.has(r.label));
       const held = new Set<string>();
       const rows = all.filter((r) => {
@@ -375,7 +406,7 @@ export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_
       const cut = rows.findIndex((r) => r.label === "Restrictions");
       rows.splice(cut >= 0 ? cut : rows.length, 0, ...note);
       return rows;
-    },
+    })(),
   });
   return out;
 }

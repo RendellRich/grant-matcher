@@ -234,6 +234,8 @@ Of the Florida, California and Ohio hosts, the adapters asked apps.fldfs.com, da
 
 **Paused, November 29.** Florida's and Ohio's reads are paused with the `"paused"` key in `grantmatch/states.py`, as Illinois' are ([state-coverage.md](state-coverage.md) section (q)). No job asks apps.fldfs.com, myfloridacfo.com, api.obm.ohio.gov, grants.ohio.gov or grantsportal.ohio.gov for anything, robots.txt included. The refresh jobs republish the last published files unchanged, with their old date. Nothing was removed.
 
+**Restored, December 1: Florida's catalog is back on the site.** Ren reports that the Department of Financial Services gave permission by phone; written confirmation is pending. The `"held"` and `"paused"` keys were deleted from `grantmatch/states.py` ([state-coverage.md](state-coverage.md) section (q)). What follows is the November 30 decision, kept as history.
+
 **Decided, November 30: Florida's catalog is off the site.** Ren: "Pull them now." The roughly 1,294 programs of `data/florida.json.gz` (removed from the repo 2026-12-01) are not exported or shown until the Department of Financial Services gives written permission; the `"held"` key in `grantmatch/states.py` is the switch, and the hand-entered Florida programs stay ([state-coverage.md](state-coverage.md) section (q)). Ren is sending the request in [permission-requests.md](permission-requests.md).
 
 **Open, for Ren.**

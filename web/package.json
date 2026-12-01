@@ -15,6 +15,8 @@
     "dump-prospect-cards": "vite build --ssr scripts/dump-prospect-cards.ts --outDir .dump --emptyOutDir --logLevel warn && node .dump/dump-prospect-cards.js",
     "count-accepting": "vite build --ssr scripts/count-accepting.ts --outDir .count-accepting --emptyOutDir --logLevel warn && node .count-accepting/count-accepting.js",
     "score-eto": "vite build --ssr scripts/score-eto.ts --outDir .score-eto --emptyOutDir --logLevel warn && node .score-eto/score-eto.js",
+    "build:post": "vite build --ssr ../supabase/functions/post-grant/index.ts --outDir ../supabase/functions/post-grant/dist --emptyOutDir --logLevel warn",
+    "review-posted": "vite build --ssr scripts/review-submissions.ts --outDir .review-posted --emptyOutDir --logLevel warn && node .review-posted/review-submissions.js",
     "build:digest": "vite build --ssr ../supabase/functions/weekly-email/index.ts --outDir ../supabase/functions/weekly-email/dist --emptyOutDir --logLevel warn",
     "build:reminders": "vite build --ssr ../supabase/functions/deadline-reminders/index.ts --outDir ../supabase/functions/deadline-reminders/dist --emptyOutDir --logLevel warn"
   },

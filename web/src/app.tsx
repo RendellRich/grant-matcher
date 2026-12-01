@@ -22,10 +22,12 @@ import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, rankLocalPrograms } 
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
 import {
-  closeDate, fmtDate, scoreFederal,
+  closeDate, fmtDate, scoreFederal, scoreFlorida,
   type FederalRec, type FloridaRec, type FoundationRec, type Profile,
 } from "./score";
 import { SignIn } from "./signin";
+import { PostLinks, PostedView } from "./post";
+import { postedFor, POSTED_TITLE, toScorerRec, type PostedRec } from "./posting";
 import { EmailOff, WeeklyEmail } from "./weekly";
 import { ProspectSection } from "./prospectlist";
 import { FunderPlaces } from "./funderplaceview";
@@ -486,6 +488,23 @@ export function App() {
   }, [st, hasLocal]);
   const localList = useMemo(() => (localRows ? rankLocalPrograms(localRows, applied, counties[st] ?? null) : null),
     [localRows, applied, counties, st]);
+  // Posted by funders (src/posting.ts): approved postings from data/posted.json, open ones for the state, scored by the
+  // open-call scorer on words alone (no embedding yet). A tab of its own that no headline count, order or shortlist reads.
+  const [postedRows, setPostedRows] = useState<PostedRec[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}data/posted.json`).then((r) => (r.ok ? r.json() : null))
+      .then((j: { records?: PostedRec[] } | null) => { if (live && Array.isArray(j?.records)) setPostedRows(j.records); })
+      .catch(() => { /* the tab simply doesn't appear */ });
+    return () => { live = false; };
+  }, []);
+  const postedList = useMemo(() => {
+    if (!postedRows || blank) return null;
+    const open = postedFor(postedRows, st);
+    const byId = new Map(open.map((r) => [`posted-${r.id}`, r]));
+    const scored = scoreFlorida(open.map(toScorerRec), profile, null, false, cityList).map((x) => ({ rec: byId.get(x.rec.id)!, scored: x }));
+    return scored.length ? scored : null;
+  }, [postedRows, blank, st, profile, cityList]);
   const vName = STATE_NAMES[vst] ?? vst;
   // Each funder's own county map (funderplaceview.tsx) reads the same county table and outline as the Foundations map.
   const mineCounties = useMemo(() => away ? new Set<string>() : profileCounties(applied.cities, counties[vst]), [away, applied.cities, counties, vst]);
@@ -532,7 +551,7 @@ export function App() {
     const same = order.length === keys.length && order.every((k) => keys.includes(k));
     if (!same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (k === "acc" || order[i] === "acc"))) setOrder(ranked);
   }, [ready, JSON.stringify(strong), JSON.stringify(possible), keys.join()]);
-  useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist" && tab !== "loc"))) setTab(order[0]); }, [order]);
+  useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist" && tab !== "loc" && tab !== "posted"))) setTab(order[0]); }, [order]);
 
   const total = keys.reduce((s, k) => s + strong[k], 0);
   // The saved order can still name a source the new state doesn't have (Florida programs after a switch to
@@ -799,13 +818,15 @@ export function App() {
   const counted = (k: SourceKey) => (away && k !== "fed" ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
   // The local tab goes away with its list (a new state, a blank profile, another state's view): leave it then.
   useEffect(() => { if (order.length && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0]); }, [tab, away, Boolean(localList?.length)]);
-  useEffect(() => { if (tab && tab !== "shortlist" && tab !== "loc" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
+  useEffect(() => { if (order.length && tab === "posted" && (away || !postedList)) setTab(order[0]); }, [tab, away, Boolean(postedList)]);
+  useEffect(() => { if (tab && tab !== "shortlist" && tab !== "loc" && tab !== "posted" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
   // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
   const tabs: [string, string, number | null, number | null][] = [
     ...tabKeys.map((k): [string, string, number | null, number | null] => [k, NOUN[k][0],
       counted(k) ? viewCount(k, "Strong") + viewCount(k, "Possible") : null, counted(k) ? viewCount(k, "Strong") : null]),
     // After the open-call tabs, counted on its own: these are recurring programs, not calls.
     ...(localList?.length && !away ? [["loc", LOCAL_TITLE, countTier(localList, "Strong") + countTier(localList, "Possible"), countTier(localList, "Strong")] as [string, string, number | null, number | null]] : []),
+    ...(postedList && !away ? [["posted", POSTED_TITLE, postedList.filter((x) => x.scored.tier !== "Long shot").length, postedList.filter((x) => x.scored.tier === "Strong").length] as [string, string, number | null, number | null]] : []),
     ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length, null] as [string, string, number | null, number | null]]),
   ];
   // While the lists load no tab has been picked yet (the one with the most strong matches will be), so the first one
@@ -1015,7 +1036,7 @@ export function App() {
           <button type="button" class="btn" aria-expanded={phoneOpen} aria-controls="profile-panel" onClick={editProfile}>
             {phoneOpen ? "Close profile" : "Edit profile"}
           </button>
-          {!blank && !pv && tab && tab !== "shortlist" && tab !== "loc" ? (
+          {!blank && !pv && tab && tab !== "shortlist" && tab !== "loc" && tab !== "posted" ? (
             <button type="button" class="btn" onClick={openFilters}>
               Filters{filtersOn(tab as SourceKey) ? ` (${filtersOn(tab as SourceKey)} on)` : ""}
             </button>
@@ -1053,6 +1074,7 @@ export function App() {
 
   function panel(k: string) {
     if (k === "shortlist") return <ShortlistPanel list={shortlist} listed={listed} synced={synced} />;
+    if (k === "posted") return postedList ? <PostedView list={postedList} /> : null;
     if (k === "loc") return localList && meta?.funders ? <LocalProgramsView list={localList} info={meta.funders} state={st} stateName={stName} /> : null;
     if (pv) return previewPanel(k as SourceKey);
     const unavailable = "This data isn't available right now. Try again in a few minutes.";
@@ -2031,6 +2053,7 @@ function Footer({ meta, state }: { meta: Meta | null; state: string }) {
       <CoverageNote meta={meta} state={state} />
       <p>{NOTICE}</p>
       <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you have Pro and save your profile and shortlist to your account.</p>
+      <PostLinks />
       <p>Source code: <a href="https://github.com/RendellRich/grant-matcher">github.com/RendellRich/grant-matcher</a></p>
     </footer>
   );
