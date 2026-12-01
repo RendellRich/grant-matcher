@@ -449,28 +449,6 @@
       "closes": "2027-04-15",
       "url": "https://cfnil.org/nonprofits/apply-for-a-grant",
       "checked": "2026-12-01"
-    },
-    {
-      "slug": "cfnil-neighborhood-grants-2027",
-      "title": "Neighborhood Grants Program",
-      "agency": "Community Foundation of Northern Illinois",
-      "level": "Community foundation",
-      "counties": [
-        "Boone",
-        "Ogle",
-        "Stephenson",
-        "Winnebago"
-      ],
-      "objectives": "Resident participation and leadership in neighborhood groups that work to keep and improve local quality of life.",
-      "who": "Organized neighborhood groups carrying out a charitable purpose for the common good.",
-      "requires_501c3": null,
-      "application": "Apply online through the foundation's grant page.",
-      "award": "Not stated on the page.",
-      "opens": "2027-03-01",
-      "closes": "2027-04-01",
-      "url": "https://cfnil.org/nonprofits/apply-for-a-grant",
-      "source_note": "The page does not name counties for this program; the foundation's other grants name these four.",
-      "checked": "2026-12-01"
     }
   ]
 }

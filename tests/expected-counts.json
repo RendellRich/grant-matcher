@@ -14,7 +14,7 @@
   "HI": 1,
   "IA": 5,
   "ID": 2,
-  "IL": 21,
+  "IL": 20,
   "IN": 8,
   "KS": 6,
   "KY": 7,
@@ -50,7 +50,7 @@
   "WI": 6,
   "WV": 3
  },
- "held_hosts": 3619,
+ "held_hosts": 3621,
  "requires_501c3_true": [
   "local-az-maricopa-cdbg-py27",
   "local-az-maricopa-esg-cdbg-ps-py27",
@@ -64,7 +64,7 @@
   "local-wa-bainbridge-cf-community-grants-cycle-2027"
  ],
  "hand_kept_local": {
-  "IL": 12,
+  "IL": 11,
   "CA": 13,
   "NY": 7,
   "WA": 9
@@ -209,7 +209,6 @@
    "cfci-emergency-grants",
    "cfnil-community-opportunities",
    "cfnil-kjellstrom-challenge-2027",
-   "cfnil-neighborhood-grants-2027",
    "cook-cdbg-2026",
    "cook-esg-2026",
    "cook-jac-cvi-2026",
