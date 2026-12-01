@@ -5,7 +5,7 @@ import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
 import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import {
-  loadCounties, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
+  loadCounties, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
 } from "./data";
 import { embedMission } from "./embed";
@@ -832,7 +832,7 @@ export function App() {
                   ))}
                 </ul>
               ) : null}
-              <p class="lede">Federal grants, private and community foundations{st === "FL" ? " and Florida state and county programs" : handState ? ` and ${stName} ${meta?.programs?.[st]?.mixed ? "" : "state "}programs entered by hand` : localOnly ? ` and some county and city programs in ${stName}` : hasProgs ? ` and ${grantsPhrase(st, stName)}` : ""}, ranked against your mission with the reasons spelled out.</p>
+              <p class="lede">Federal grants, private and community foundations{st === "FL" ? (meta?.florida_held ? " and Florida county, city and agency programs" : " and Florida state and county programs") : handState ? ` and ${stName} ${meta?.programs?.[st]?.mixed ? "" : "state "}programs entered by hand` : localOnly ? ` and some county and city programs in ${stName}` : hasProgs ? ` and ${grantsPhrase(st, stName)}` : ""}, ranked against your mission with the reasons spelled out.</p>
             </>
           )}
           <p class="notice">{NOTICE}</p>
@@ -913,7 +913,7 @@ export function App() {
           {blank || !ready ? null : (
             <details class="ready">
               <summary><h2>Getting ready to apply</h2></summary>
-              <Checklist state={st} local={Boolean(meta?.programs?.[st]?.local)} />
+              <Checklist state={st} local={Boolean(meta?.programs?.[st]?.local)} floridaHeld={Boolean(meta?.florida_held)} />
             </details>
           )}
           <Footer meta={meta} state={st} />
@@ -1468,7 +1468,7 @@ export function App() {
     const picks = shown.filter((e) => e.tier !== "Long shot");
     return (
       <>
-        {tally("fl", `${open.toLocaleString("en-US")} of ${stateAll.length.toLocaleString("en-US")} Florida state programs (fiscal year ${vfl.data.fiscalYear}) are open to nonprofits${county ? `, plus ${county} program${county === 1 ? "" : "s"} with their own application windows (state agency calls, county and city grants, and community foundation cycles)` : ""}. Catalog programs are not open calls: check each agency's site for the next window.${meta?.florida_paused ? pausedNote("Florida", meta.florida_paused, vfl.data.fetchedAt ? fmtStamp(vfl.data.fetchedAt) : "", "program") : ""}`, shown)}
+        {tally("fl", meta?.florida_held ? floridaHeldTally(all.length, meta.florida_held) : `${open.toLocaleString("en-US")} of ${stateAll.length.toLocaleString("en-US")} Florida state programs (fiscal year ${vfl.data.fiscalYear}) are open to nonprofits${county ? `, plus ${county} program${county === 1 ? "" : "s"} with their own application windows (state agency calls, county and city grants, and community foundation cycles)` : ""}. Catalog programs are not open calls: check each agency's site for the next window.${meta?.florida_paused ? pausedNote("Florida", meta.florida_paused, vfl.data.fetchedAt ? fmtStamp(vfl.data.fetchedAt) : "", "program") : ""}`, shown)}
         {null}
         {narrowBar("fl", shownFl, shown, "programs")}
         <details class="filters">
@@ -1664,7 +1664,7 @@ function AnswerCount({ n }: { n: number }) {
   return <span class="answer-n"><span aria-hidden="true">{shown.toLocaleString("en-US")}</span><span class="sr-only">{n.toLocaleString("en-US")}</span></span>;
 }
 
-function Checklist({ state, local }: { state: string; local: boolean }) {
+function Checklist({ state, local, floridaHeld }: { state: string; local: boolean; floridaHeld: boolean }) {
   return (
     <div class="checklist">
       <h2>Getting ready to apply</h2>
@@ -1884,8 +1884,9 @@ function Checklist({ state, local }: { state: string; local: boolean }) {
           </ul>
         </>
       ) : null}
-      {state === "FL" ? <h3>For Florida state programs</h3> : null}
+      {state === "FL" ? <h3>{floridaHeld ? "For Florida programs" : "For Florida state programs"}</h3> : null}
       {state === "FL" ? <ul>
+        {floridaHeld ? <li>The Florida state catalog is off this site until the Department of Financial Services gives written permission. The programs here are entered by hand.</li> : null}
         <li>The state pays grants and contracts to registered vendors. Register at <a href="https://www.myfloridamarketplace.com" target="_blank" rel="noopener">MyFloridaMarketPlace</a> and keep a Florida Substitute W-9 on file with the Department of Financial Services.</li>
         <li>Each agency posts its own application windows. Use the agency link on each program to find the next one.</li>
         <li>County programs are entered by hand from each county's own page, with the date they were checked. Confirm the dates and rules there before you apply.</li>
