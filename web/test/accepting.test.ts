@@ -202,6 +202,12 @@ describe("who is listed", () => {
     expect(acceptingFor(withApply({ materials: "Letter" }, { kind: "Community foundation" }), today)).toBeNull();
     expect(acceptingFor(withApply({ materials: "Letter" }, { kind: "Public foundation" }), today)).toBeNull();
   });
+  it("reads a newer tax year, whether the file holds it as text or a number", () => {
+    const rec = withApply({ materials: "Letter of inquiry" });
+    expect(acceptingFor({ ...rec, tax_year: "2026" }, today)?.taxYear).toBe("2026");
+    expect(acceptingFor({ ...rec, tax_year: 2026 as unknown as string }, today)?.taxYear).toBe("2026");
+    expect(accepting("2026")).toContain("tax year 2026.");
+  });
   it("carries the filing's tax year in the notice, word for word", () => {
     expect(accepting("2025")).toBe("From the foundation's IRS filing for tax year 2025. Confirm on their website before applying.");
   });
