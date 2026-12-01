@@ -24,10 +24,16 @@ describe("label rules for how to get in the door", () => {
   it("closed on its website is its own label, not invitation only", () => {
     expect(doorFor(rec({ _cycle: { s: "closed", at: "2026-11-01" } }), today)).toMatchObject({ kind: "closed", label: "Not taking requests right now: check its website for when it reopens" });
   });
+  it("serving residents of a place, or organizations like a congregation, is not a funder of people", () => {
+    const orgs = [g("Anshei Emuna Congregation"), g("Dor Achva Yeshiva"), g("Ariel Yaniv Payne")];
+    expect(doorFor(rec({ preselected_only: true, sample_grants: orgs, apply: { restrictions: "Invests in organizations serving residents of Greater Williamsburg" } }), today).kind).toBe("invitation");
+    const two = ["Canticle Productions", "Dakota Pro Musica", "Agl Landscape Architects", "Amy Nelson", "Aubrey Roemmich"].map((n) => g(n));
+    expect(doorFor(rec({ preselected_only: true, sample_grants: two }), today).kind).toBe("invitation"); // 1 of 5 is a person by name
+  });
   it("a funder of people or of a defined group is unclear even when preselected", () => {
     const people = ["Lisa Thomas", "Leslie Clifford", "Amy Nelson"].map((n) => g(n));
     expect(doorFor(rec({ preselected_only: true, sample_grants: people }), today).kind).toBe("unclear");
-    for (const t of ["Graduates of Lee High School", "Members of the church", "Residents of Dade County who are in need", "Employees of the company"]) {
+    for (const t of ["Graduates of Lee High School", "Members of the church", "Grants are limited to residents of Dade County", "Employees of the company"]) {
       expect(doorFor(rec({ preselected_only: true, apply: { restrictions: t } }), today).kind, t).toBe("unclear");
     }
   });
@@ -108,7 +114,7 @@ describe("themes match whole words", () => {
 
 describe("a funder whose listed grants went to people", () => {
   it("is not called open to new organizations", () => {
-    const people = ["Lisa Thomas", "Leslie Clifford", "Amy Nelson", "Aubrey Roemmich"].map((n) => g(n));
+    const people = ["Lisa Thomas", "Karen Clifford", "Amy Nelson", "Susan Roemmich"].map((n) => g(n));
     expect(doorFor(rec({ sample_grants: [...people, g("Bradenton Literacy Council Inc")], hist: hist({ new: 0.5 }) }), today).kind).toBe("unclear");
     expect(doorFor(rec({ sample_grants: [g("Bradenton Literacy Council Inc"), g("Bay Area Youth Center"), g("Palmetto Food Pantry")], hist: hist({ new: 0.5 }) }), today).kind).toBe("new-names");
   });
