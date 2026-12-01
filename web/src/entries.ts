@@ -1,5 +1,6 @@
 // Turns scored records from each source into one shape the result list draws.
 import { applyContacts } from "./contact";
+import { searchWords } from "./search";
 import {
   asks501c3, fmtDate, money, type CompanyGiving, type FederalExtra, type GivingHistory, type FederalRec, type FloridaRec, type FoundationOut, type Scored, type Stamps, type Tier, type WebsiteCycle,
 } from "./score";
@@ -435,7 +436,7 @@ export function isNarrowed(n: Narrow): boolean {
 /** Entries that pass every filter that applies to their source. Every word typed must appear. */
 export function narrow(entries: Entry[], n: Narrow): Entry[] {
   if (!isNarrowed(n)) return entries;
-  const words = n.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(n.q);
   const band = SIZE_BANDS[n.size];
   const before = n.before ? new Date(`${n.before}T23:59:59`).getTime() : null;
   return entries.filter((e) => {

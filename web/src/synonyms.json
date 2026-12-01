@@ -1,0 +1,1149 @@
+{
+ "about": "Words nonprofits use for the same thing. A key word that a record does not contain exactly earns half credit when the record contains another word from its group. Read by grantmatch/synonyms.py and web/src/score.ts.",
+ "groups": [
+  {
+   "topic": "Reading and dyslexia",
+   "terms": [
+    "dyslexia",
+    "literacy",
+    "reading",
+    "structured literacy",
+    "reading intervention"
+   ]
+  },
+  {
+   "topic": "After-school programs",
+   "terms": [
+    "after-school",
+    "after school",
+    "afterschool",
+    "out-of-school time",
+    "expanded learning",
+    "youth development"
+   ]
+  },
+  {
+   "topic": "Summer programs",
+   "terms": [
+    "summer camp",
+    "summer learning",
+    "summer program",
+    "summer enrichment"
+   ]
+  },
+  {
+   "topic": "Tutoring",
+   "terms": [
+    "tutoring",
+    "academic support",
+    "homework help",
+    "academic enrichment"
+   ]
+  },
+  {
+   "topic": "Early childhood",
+   "terms": [
+    "early childhood",
+    "preschool",
+    "pre-k",
+    "early learning",
+    "school readiness"
+   ]
+  },
+  {
+   "topic": "Child care",
+   "terms": [
+    "child care",
+    "childcare",
+    "day care",
+    "daycare"
+   ]
+  },
+  {
+   "topic": "STEM education",
+   "terms": [
+    "STEM",
+    "STEAM",
+    "science education",
+    "STEM education",
+    "science and math education"
+   ]
+  },
+  {
+   "topic": "College access",
+   "terms": [
+    "college access",
+    "college readiness",
+    "college and career readiness",
+    "postsecondary success",
+    "first-generation college"
+   ]
+  },
+  {
+   "topic": "Staying in school",
+   "terms": [
+    "dropout prevention",
+    "high school completion",
+    "graduation rate",
+    "graduation support"
+   ]
+  },
+  {
+   "topic": "Youth at risk",
+   "terms": [
+    "at-risk youth",
+    "youth at risk",
+    "opportunity youth",
+    "disconnected youth",
+    "vulnerable youth"
+   ]
+  },
+  {
+   "topic": "Juvenile justice",
+   "terms": [
+    "juvenile justice",
+    "delinquency prevention",
+    "youth justice",
+    "diversion program"
+   ]
+  },
+  {
+   "topic": "Mentoring",
+   "terms": [
+    "mentoring",
+    "mentorship",
+    "youth mentoring",
+    "mentors"
+   ]
+  },
+  {
+   "topic": "Adult education",
+   "terms": [
+    "adult education",
+    "adult basic education",
+    "adult literacy",
+    "GED",
+    "high school equivalency"
+   ]
+  },
+  {
+   "topic": "English language learning",
+   "terms": [
+    "ESL",
+    "English language learners",
+    "English as a second language",
+    "English language acquisition"
+   ]
+  },
+  {
+   "topic": "Job training",
+   "terms": [
+    "workforce development",
+    "job training",
+    "employment training",
+    "vocational training",
+    "career training",
+    "job readiness",
+    "workforce training"
+   ]
+  },
+  {
+   "topic": "Skilled trades",
+   "terms": [
+    "apprenticeship",
+    "career and technical education",
+    "vocational education"
+   ]
+  },
+  {
+   "topic": "Financial literacy",
+   "terms": [
+    "financial literacy",
+    "financial education",
+    "financial capability",
+    "money management"
+   ]
+  },
+  {
+   "topic": "Digital access",
+   "terms": [
+    "digital literacy",
+    "digital inclusion",
+    "digital divide",
+    "broadband access",
+    "technology access"
+   ]
+  },
+  {
+   "topic": "Autism and special needs",
+   "terms": [
+    "autism",
+    "autism spectrum",
+    "developmental disabilities",
+    "special needs",
+    "neurodiversity",
+    "neurodivergent"
+   ]
+  },
+  {
+   "topic": "Disability services",
+   "terms": [
+    "disability services",
+    "people with disabilities",
+    "persons with disabilities",
+    "disability inclusion",
+    "adaptive programs"
+   ]
+  },
+  {
+   "topic": "ADHD and learning differences",
+   "terms": [
+    "ADHD",
+    "attention deficit",
+    "learning disabilities",
+    "learning differences",
+    "learning disorders"
+   ]
+  },
+  {
+   "topic": "Intellectual disabilities",
+   "terms": [
+    "intellectual disabilities",
+    "cognitive disabilities",
+    "Down syndrome"
+   ]
+  },
+  {
+   "topic": "Speech and language",
+   "terms": [
+    "speech therapy",
+    "speech and language",
+    "language therapy",
+    "speech-language pathology"
+   ]
+  },
+  {
+   "topic": "Deaf and hard of hearing",
+   "terms": [
+    "deaf",
+    "hard of hearing",
+    "hearing loss",
+    "hearing impaired"
+   ]
+  },
+  {
+   "topic": "Blind and low vision",
+   "terms": [
+    "blindness",
+    "blind and visually impaired",
+    "visually impaired",
+    "vision loss",
+    "low vision"
+   ]
+  },
+  {
+   "topic": "Supported employment",
+   "terms": [
+    "supported employment",
+    "job coaching",
+    "vocational rehabilitation",
+    "employment for people with disabilities"
+   ]
+  },
+  {
+   "topic": "Mental health",
+   "terms": [
+    "mental health",
+    "behavioral health",
+    "mental wellness",
+    "emotional well-being",
+    "psychological well-being"
+   ]
+  },
+  {
+   "topic": "Suicide prevention",
+   "terms": [
+    "suicide prevention",
+    "crisis intervention",
+    "crisis line",
+    "crisis hotline"
+   ]
+  },
+  {
+   "topic": "Addiction",
+   "terms": [
+    "substance abuse",
+    "substance use",
+    "addiction",
+    "substance use disorder",
+    "drug treatment",
+    "addiction recovery"
+   ]
+  },
+  {
+   "topic": "Opioids",
+   "terms": [
+    "opioid",
+    "overdose prevention",
+    "harm reduction",
+    "naloxone"
+   ]
+  },
+  {
+   "topic": "Peer support",
+   "terms": [
+    "peer support",
+    "peer recovery",
+    "peer specialists",
+    "support groups"
+   ]
+  },
+  {
+   "topic": "Trauma",
+   "terms": [
+    "trauma-informed",
+    "trauma-informed care",
+    "trauma recovery",
+    "adverse childhood experiences"
+   ]
+  },
+  {
+   "topic": "Domestic violence",
+   "terms": [
+    "domestic violence",
+    "intimate partner violence",
+    "family violence",
+    "domestic abuse"
+   ]
+  },
+  {
+   "topic": "Sexual assault",
+   "terms": [
+    "sexual assault",
+    "sexual violence",
+    "rape crisis"
+   ]
+  },
+  {
+   "topic": "Child welfare",
+   "terms": [
+    "child abuse",
+    "child maltreatment",
+    "child welfare",
+    "child protection"
+   ]
+  },
+  {
+   "topic": "Foster care",
+   "terms": [
+    "foster care",
+    "foster youth",
+    "foster children",
+    "kinship care",
+    "out-of-home care"
+   ]
+  },
+  {
+   "topic": "Human trafficking",
+   "terms": [
+    "human trafficking",
+    "trafficking survivors",
+    "sex trafficking"
+   ]
+  },
+  {
+   "topic": "Food pantries and hunger",
+   "terms": [
+    "food pantry",
+    "food pantries",
+    "food bank",
+    "food insecurity",
+    "hunger",
+    "food security",
+    "food assistance"
+   ]
+  },
+  {
+   "topic": "Home-delivered meals",
+   "terms": [
+    "home-delivered meals",
+    "meals on wheels",
+    "senior nutrition",
+    "congregate meals"
+   ]
+  },
+  {
+   "topic": "Nutrition",
+   "terms": [
+    "nutrition education",
+    "healthy eating",
+    "healthy food access",
+    "nutrition assistance"
+   ]
+  },
+  {
+   "topic": "Community gardens",
+   "terms": [
+    "community garden",
+    "school garden",
+    "urban agriculture",
+    "urban farming",
+    "farm to school"
+   ]
+  },
+  {
+   "topic": "Affordable housing",
+   "terms": [
+    "affordable housing",
+    "low-income housing",
+    "housing affordability",
+    "workforce housing"
+   ]
+  },
+  {
+   "topic": "Homelessness",
+   "terms": [
+    "homelessness",
+    "homeless",
+    "unhoused",
+    "houseless"
+   ]
+  },
+  {
+   "topic": "Housing instability",
+   "terms": [
+    "housing insecurity",
+    "housing instability",
+    "eviction prevention",
+    "rental assistance"
+   ]
+  },
+  {
+   "topic": "Supportive housing",
+   "terms": [
+    "transitional housing",
+    "supportive housing",
+    "permanent supportive housing",
+    "rapid rehousing"
+   ]
+  },
+  {
+   "topic": "Homeownership",
+   "terms": [
+    "homeownership",
+    "home ownership",
+    "first-time homebuyers",
+    "homebuyer education"
+   ]
+  },
+  {
+   "topic": "Home repair",
+   "terms": [
+    "home repair",
+    "home rehabilitation",
+    "housing rehabilitation",
+    "weatherization"
+   ]
+  },
+  {
+   "topic": "Older adults",
+   "terms": [
+    "seniors",
+    "older adults",
+    "aging",
+    "elderly",
+    "senior citizens",
+    "aging services"
+   ]
+  },
+  {
+   "topic": "Caregivers",
+   "terms": [
+    "caregiver support",
+    "family caregivers",
+    "respite care",
+    "caregiving"
+   ]
+  },
+  {
+   "topic": "Dementia",
+   "terms": [
+    "dementia",
+    "Alzheimer's",
+    "memory care",
+    "cognitive decline"
+   ]
+  },
+  {
+   "topic": "Social isolation",
+   "terms": [
+    "social isolation",
+    "loneliness",
+    "senior companionship",
+    "social connection"
+   ]
+  },
+  {
+   "topic": "Aging at home",
+   "terms": [
+    "independent living",
+    "aging in place",
+    "home care",
+    "in-home care",
+    "home health"
+   ]
+  },
+  {
+   "topic": "Veterans",
+   "terms": [
+    "veterans",
+    "military families",
+    "service members",
+    "military and veterans"
+   ]
+  },
+  {
+   "topic": "Access to care",
+   "terms": [
+    "health care access",
+    "access to health care",
+    "healthcare access",
+    "uninsured",
+    "safety net clinic",
+    "community health centers",
+    "free clinic"
+   ]
+  },
+  {
+   "topic": "Health equity",
+   "terms": [
+    "health equity",
+    "health disparities",
+    "health inequities"
+   ]
+  },
+  {
+   "topic": "Maternal health",
+   "terms": [
+    "maternal health",
+    "prenatal care",
+    "perinatal",
+    "maternal and child health",
+    "doula"
+   ]
+  },
+  {
+   "topic": "Parenting support",
+   "terms": [
+    "home visiting",
+    "parent education",
+    "parenting education",
+    "parenting support"
+   ]
+  },
+  {
+   "topic": "Family strengthening",
+   "terms": [
+    "family strengthening",
+    "family stability",
+    "family services",
+    "whole family"
+   ]
+  },
+  {
+   "topic": "Fatherhood",
+   "terms": [
+    "fatherhood",
+    "responsible fatherhood",
+    "father involvement"
+   ]
+  },
+  {
+   "topic": "Sexual and reproductive health",
+   "terms": [
+    "sexual health",
+    "reproductive health",
+    "teen pregnancy",
+    "adolescent pregnancy"
+   ]
+  },
+  {
+   "topic": "Physical activity",
+   "terms": [
+    "physical activity",
+    "youth fitness",
+    "active living",
+    "obesity prevention",
+    "childhood obesity"
+   ]
+  },
+  {
+   "topic": "Youth sports",
+   "terms": [
+    "youth sports",
+    "sports programs",
+    "athletic programs",
+    "recreational sports"
+   ]
+  },
+  {
+   "topic": "Dental care",
+   "terms": [
+    "dental care",
+    "oral health",
+    "dental services"
+   ]
+  },
+  {
+   "topic": "Chronic disease",
+   "terms": [
+    "chronic disease",
+    "chronic conditions",
+    "diabetes",
+    "hypertension"
+   ]
+  },
+  {
+   "topic": "Cancer",
+   "terms": [
+    "cancer",
+    "oncology",
+    "cancer support",
+    "cancer survivors"
+   ]
+  },
+  {
+   "topic": "HIV",
+   "terms": [
+    "HIV",
+    "HIV/AIDS",
+    "sexually transmitted infections"
+   ]
+  },
+  {
+   "topic": "Hospice",
+   "terms": [
+    "hospice",
+    "palliative care",
+    "end-of-life care"
+   ]
+  },
+  {
+   "topic": "Community health workers",
+   "terms": [
+    "community health workers",
+    "promotoras",
+    "patient navigation",
+    "health navigators"
+   ]
+  },
+  {
+   "topic": "Telehealth",
+   "terms": [
+    "telehealth",
+    "telemedicine",
+    "remote care"
+   ]
+  },
+  {
+   "topic": "School-based health",
+   "terms": [
+    "school-based health",
+    "school nurse",
+    "school health services"
+   ]
+  },
+  {
+   "topic": "Immigrants",
+   "terms": [
+    "immigrants",
+    "newcomers",
+    "immigrant integration",
+    "immigrant services"
+   ]
+  },
+  {
+   "topic": "Refugees",
+   "terms": [
+    "refugees",
+    "refugee resettlement",
+    "asylum seekers"
+   ]
+  },
+  {
+   "topic": "Language access",
+   "terms": [
+    "language access",
+    "interpretation",
+    "translation services",
+    "multilingual services"
+   ]
+  },
+  {
+   "topic": "Legal aid",
+   "terms": [
+    "legal aid",
+    "legal services",
+    "legal assistance",
+    "access to justice",
+    "pro bono"
+   ]
+  },
+  {
+   "topic": "Reentry",
+   "terms": [
+    "reentry",
+    "re-entry",
+    "returning citizens",
+    "formerly incarcerated",
+    "prisoner reentry"
+   ]
+  },
+  {
+   "topic": "Violence prevention",
+   "terms": [
+    "violence prevention",
+    "gun violence",
+    "community violence",
+    "youth violence",
+    "community safety"
+   ]
+  },
+  {
+   "topic": "Civic engagement",
+   "terms": [
+    "civic engagement",
+    "civic participation",
+    "voter education",
+    "voter registration"
+   ]
+  },
+  {
+   "topic": "Advocacy",
+   "terms": [
+    "advocacy",
+    "policy advocacy",
+    "systems change"
+   ]
+  },
+  {
+   "topic": "Capacity building",
+   "terms": [
+    "capacity building",
+    "organizational development",
+    "nonprofit capacity",
+    "technical assistance",
+    "organizational capacity"
+   ]
+  },
+  {
+   "topic": "General operating support",
+   "terms": [
+    "general operating support",
+    "unrestricted funding",
+    "core support",
+    "operating support"
+   ]
+  },
+  {
+   "topic": "Racial equity",
+   "terms": [
+    "racial equity",
+    "racial justice",
+    "social justice"
+   ]
+  },
+  {
+   "topic": "LGBTQ",
+   "terms": [
+    "LGBTQ",
+    "LGBT",
+    "LGBTQIA",
+    "gender identity"
+   ]
+  },
+  {
+   "topic": "Women and girls",
+   "terms": [
+    "women and girls",
+    "women's empowerment",
+    "gender equity",
+    "girls' programs"
+   ]
+  },
+  {
+   "topic": "Rural communities",
+   "terms": [
+    "rural communities",
+    "rural areas",
+    "rural development"
+   ]
+  },
+  {
+   "topic": "Underserved",
+   "terms": [
+    "underserved",
+    "under-served",
+    "under-resourced",
+    "disadvantaged communities",
+    "low-income communities",
+    "high-need"
+   ]
+  },
+  {
+   "topic": "Poverty",
+   "terms": [
+    "poverty alleviation",
+    "poverty reduction",
+    "economic mobility",
+    "economic security",
+    "self-sufficiency",
+    "economic empowerment"
+   ]
+  },
+  {
+   "topic": "Small business",
+   "terms": [
+    "small business",
+    "microenterprise",
+    "entrepreneurship",
+    "small business development",
+    "microlending"
+   ]
+  },
+  {
+   "topic": "Tax help",
+   "terms": [
+    "free tax preparation",
+    "tax assistance",
+    "earned income tax credit"
+   ]
+  },
+  {
+   "topic": "Asset building",
+   "terms": [
+    "asset building",
+    "savings accounts",
+    "individual development accounts",
+    "financial coaching"
+   ]
+  },
+  {
+   "topic": "Credit and debt",
+   "terms": [
+    "credit counseling",
+    "debt relief",
+    "financial counseling"
+   ]
+  },
+  {
+   "topic": "Public benefits",
+   "terms": [
+    "Supplemental Nutrition Assistance Program",
+    "food stamps",
+    "benefits enrollment",
+    "benefits access",
+    "public benefits"
+   ]
+  },
+  {
+   "topic": "Basic needs",
+   "terms": [
+    "basic needs",
+    "essential items",
+    "diaper bank",
+    "clothing assistance"
+   ]
+  },
+  {
+   "topic": "Emergency assistance",
+   "terms": [
+    "emergency assistance",
+    "crisis assistance",
+    "emergency financial assistance",
+    "utility assistance"
+   ]
+  },
+  {
+   "topic": "Transportation",
+   "terms": [
+    "transportation assistance",
+    "transit access",
+    "public transportation",
+    "mobility"
+   ]
+  },
+  {
+   "topic": "Community development",
+   "terms": [
+    "community development",
+    "neighborhood revitalization",
+    "neighborhood development",
+    "community revitalization"
+   ]
+  },
+  {
+   "topic": "Economic development",
+   "terms": [
+    "economic development",
+    "job creation",
+    "local economy"
+   ]
+  },
+  {
+   "topic": "Youth employment",
+   "terms": [
+    "youth employment",
+    "summer youth employment",
+    "summer jobs",
+    "teen jobs"
+   ]
+  },
+  {
+   "topic": "Volunteers",
+   "terms": [
+    "volunteerism",
+    "volunteers",
+    "volunteer engagement",
+    "service learning"
+   ]
+  },
+  {
+   "topic": "Faith communities",
+   "terms": [
+    "faith-based",
+    "faith communities",
+    "religious organizations",
+    "congregations"
+   ]
+  },
+  {
+   "topic": "Disaster relief",
+   "terms": [
+    "disaster relief",
+    "disaster recovery",
+    "disaster response"
+   ]
+  },
+  {
+   "topic": "Disaster preparedness",
+   "terms": [
+    "disaster preparedness",
+    "emergency preparedness",
+    "emergency management",
+    "community resilience"
+   ]
+  },
+  {
+   "topic": "Youth leadership",
+   "terms": [
+    "youth leadership",
+    "leadership development",
+    "youth empowerment",
+    "youth engagement",
+    "youth voice"
+   ]
+  },
+  {
+   "topic": "Social-emotional learning",
+   "terms": [
+    "social-emotional learning",
+    "social emotional",
+    "character education",
+    "life skills"
+   ]
+  },
+  {
+   "topic": "Bullying and school climate",
+   "terms": [
+    "bullying prevention",
+    "school climate",
+    "school safety",
+    "conflict resolution"
+   ]
+  },
+  {
+   "topic": "Early intervention",
+   "terms": [
+    "early intervention",
+    "developmental screening",
+    "early childhood intervention"
+   ]
+  },
+  {
+   "topic": "Coding and computer science",
+   "terms": [
+    "coding",
+    "computer programming",
+    "computer science",
+    "tech training"
+   ]
+  },
+  {
+   "topic": "Arts education",
+   "terms": [
+    "arts education",
+    "art education",
+    "arts instruction",
+    "arts integration",
+    "arts enrichment"
+   ]
+  },
+  {
+   "topic": "Music education",
+   "terms": [
+    "music education",
+    "music instruction",
+    "music programs",
+    "music lessons"
+   ]
+  },
+  {
+   "topic": "Visual arts",
+   "terms": [
+    "visual arts",
+    "fine arts",
+    "art classes"
+   ]
+  },
+  {
+   "topic": "Performing arts",
+   "terms": [
+    "performing arts",
+    "theatre",
+    "theater",
+    "dance",
+    "drama"
+   ]
+  },
+  {
+   "topic": "Arts and culture",
+   "terms": [
+    "arts and culture",
+    "cultural arts",
+    "cultural programming",
+    "cultural enrichment",
+    "creative arts"
+   ]
+  },
+  {
+   "topic": "Historic preservation",
+   "terms": [
+    "historic preservation",
+    "cultural heritage",
+    "heritage preservation",
+    "historic sites"
+   ]
+  },
+  {
+   "topic": "Humanities",
+   "terms": [
+    "humanities",
+    "oral history",
+    "local history",
+    "history education"
+   ]
+  },
+  {
+   "topic": "Libraries",
+   "terms": [
+    "library",
+    "libraries",
+    "public libraries"
+   ]
+  },
+  {
+   "topic": "Public media",
+   "terms": [
+    "public media",
+    "community radio",
+    "public broadcasting",
+    "local news"
+   ]
+  },
+  {
+   "topic": "Public art",
+   "terms": [
+    "public art",
+    "murals",
+    "creative placemaking"
+   ]
+  },
+  {
+   "topic": "Wildlife conservation",
+   "terms": [
+    "wildlife conservation",
+    "habitat restoration",
+    "habitat protection",
+    "biodiversity",
+    "species protection"
+   ]
+  },
+  {
+   "topic": "Water",
+   "terms": [
+    "water quality",
+    "clean water",
+    "watershed",
+    "drinking water",
+    "stormwater"
+   ]
+  },
+  {
+   "topic": "Climate",
+   "terms": [
+    "climate change",
+    "climate resilience",
+    "climate adaptation",
+    "sea level rise",
+    "climate action"
+   ]
+  },
+  {
+   "topic": "Clean energy",
+   "terms": [
+    "renewable energy",
+    "clean energy",
+    "energy efficiency",
+    "sustainable energy"
+   ]
+  },
+  {
+   "topic": "Environmental education",
+   "terms": [
+    "environmental education",
+    "outdoor education",
+    "nature education",
+    "conservation education",
+    "outdoor learning"
+   ]
+  },
+  {
+   "topic": "Waste and recycling",
+   "terms": [
+    "recycling",
+    "waste reduction",
+    "composting",
+    "zero waste"
+   ]
+  },
+  {
+   "topic": "Parks and green space",
+   "terms": [
+    "parks and recreation",
+    "green space",
+    "urban green space",
+    "open space"
+   ]
+  },
+  {
+   "topic": "Animal welfare",
+   "terms": [
+    "animal welfare",
+    "animal rescue",
+    "animal shelters",
+    "spay and neuter"
+   ]
+  }
+ ]
+}

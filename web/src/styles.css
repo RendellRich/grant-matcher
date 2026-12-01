@@ -361,6 +361,28 @@ input[type="search"], input[type="date"] {
 }
 input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-offset: 0; border-color: var(--accent); }
 .narrow-toggle { display: none; }
+
+/* the plain search box above the results, and "More like this" / "Not for us" on each card */
+.search-wrap { position: relative; }
+.search-wrap input[type="search"] { padding-left: 2.5rem; padding-right: 2.75rem; }
+.search-wrap input[type="search"]::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
+.search-icon { position: absolute; left: .75rem; top: 50%; translate: 0 -50%; display: flex; color: var(--muted); pointer-events: none; }
+.search-clear { position: absolute; right: 0; top: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink); background: none; border: 0; border-radius: var(--r); cursor: pointer; }
+.search-clear:hover { background: var(--hover); }
+.search-count { margin: 0; min-height: 1.5rem; font-size: .9375rem; }
+.taste-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.taste-btn { display: inline-flex; align-items: center; gap: .375rem; min-height: 44px; padding: 0 .75rem; font: 600 .875rem/1.2 var(--sans);
+  color: var(--ink); background: var(--ground); border: 1px solid var(--edge); border-radius: var(--r); cursor: pointer;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease); }
+.taste-btn .icon { color: var(--accent); }
+.taste-btn:hover { background: var(--hover); border-color: var(--ink); }
+.taste-btn.on { color: var(--accent); background: var(--tint); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.taste-note { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; }
+.taste-note p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin: 0; font-size: .9375rem; }
+.taste-undo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
+.taste-note p:focus { outline: none; }
+.order-note { margin: .25rem 0 .5rem; font-size: .9375rem; }
 .focus-more { margin: -.5rem 0 .75rem; padding-left: 0; }
 .link-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .25rem; font: inherit; font-weight: 600;
   color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

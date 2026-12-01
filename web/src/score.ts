@@ -1,6 +1,7 @@
 // Scoring for federal grants, foundations and Florida programs. A line-by-line port of
 // grantmatch/match.py and grantmatch/rank_more.py; tests/parity.test.ts checks it against Python.
 // Python rounds halves to even and formats with its own rules, so those are copied too.
+import SYNONYMS from "./synonyms.json";
 
 export const BUDGET_BANDS: Record<string, number> = {
   "Under $10k": 10_000,
@@ -206,6 +207,12 @@ function escapeRe(s: string): string {
 
 const hitCache = new Map<string, RegExp | null>();
 
+/** The word as the matcher looks for it: lower case, a plural s taken off a long word (grantmatch/synonyms.py stem). */
+export function stemOf(word: string): string {
+  const k = word.trim().toLowerCase();
+  return k.endsWith("s") && k.length > 4 ? k.slice(0, -1) : k;
+}
+
 /** re.search(r"\b" + re.escape(stem), text) with Python's Unicode word boundary. */
 function stemPattern(kw: string): RegExp | null {
   let re = hitCache.get(kw);
@@ -213,7 +220,7 @@ function stemPattern(kw: string): RegExp | null {
   const k = kw.trim().toLowerCase();
   if (!k) re = null;
   else {
-    const stem = k.endsWith("s") && k.length > 4 ? k.slice(0, -1) : k;
+    const stem = stemOf(k);
     // \b before the stem: a word start if the stem starts with a word character, else right after one.
     const guard = WORD.test(stem[0]) ? "(?<![\\p{L}\\p{N}\\p{M}_])" : "(?<=[\\p{L}\\p{N}\\p{M}_])";
     re = new RegExp(guard + escapeRe(stem), "u");
@@ -230,6 +237,50 @@ export function keywordHits(keywords: string[], text: string): string[] {
     if (re && re.test(lower)) hits.push(kw.trim());
   }
   return hits;
+}
+
+// ---------- synonyms (grantmatch/synonyms.py) ----------
+
+/** A related word counts this much of an exact one, so a synonym can help a match but never swamp it. */
+export const SYNONYM_WEIGHT = 0.5;
+
+let synonymIndex: Map<string, string[]> | null = null;
+
+/** Each term's stem mapped to the other terms in its groups. */
+function synonymTable(): Map<string, string[]> {
+  if (synonymIndex) return synonymIndex;
+  const out = new Map<string, string[]>();
+  for (const g of SYNONYMS.groups) {
+    const terms = g.terms.map((t) => t.trim().toLowerCase()).filter(Boolean);
+    for (const t of terms) {
+      const bucket = out.get(stemOf(t)) ?? [];
+      for (const other of terms) if (stemOf(other) !== stemOf(t) && !bucket.includes(other)) bucket.push(other);
+      out.set(stemOf(t), bucket);
+    }
+  }
+  return (synonymIndex = out);
+}
+
+/** The other words that mean what the key word means, or none. */
+export function synonymsOf(keyword: string): string[] {
+  return synonymTable().get(stemOf(keyword)) ?? [];
+}
+
+/** The key words the text has (exact), and the ones it lacks but says in a synonym's words (related). A word
+ *  whose group already has an exact hit among the key words is not counted again. match.py _keyword_matches. */
+export function keywordMatches(keywords: string[], text: string): { exact: string[]; related: string[] } {
+  const exact = keywordHits(keywords, text);
+  const exactStems = new Set(exact.map(stemOf));
+  const lower = text.toLowerCase();
+  const related: string[] = [];
+  for (const kw of keywords) {
+    const k = kw.trim();
+    if (!k || exact.includes(k)) continue;
+    const syn = synonymsOf(k);
+    if (!syn.length || syn.some((s) => exactStems.has(stemOf(s)))) continue;
+    if (syn.some((s) => stemPattern(s)?.test(lower))) related.push(k);
+  }
+  return { exact, related };
 }
 
 function missing(n: unknown): boolean {
@@ -264,8 +315,9 @@ function keywordWeights(keywords: string[], texts: string[], minor: string[] = [
   return [weights, best3];
 }
 
-function coverageOf(matched: string[], weights: Map<string, number>, best3: number): number {
-  return Math.min(1.0, matched.reduce((s, m) => s + (weights.get(m) ?? 0.15), 0) / best3);
+function coverageOf(matched: string[], related: string[], weights: Map<string, number>, best3: number): number {
+  const w = (m: string) => weights.get(m) ?? 0.15;
+  return Math.min(1.0, (matched.reduce((s, m) => s + w(m), 0) + SYNONYM_WEIGHT * related.reduce((s, m) => s + w(m), 0)) / best3);
 }
 
 function tierOf(shown: number): Tier {
@@ -344,11 +396,12 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
   const out: Scored<FederalRec & FederalExtra>[] = [];
 
   work.forEach((r, idx) => {
-    const matched = keywordHits(p.keywords, r.title + " " + r.description);
-    let points = 100 * (0.70 * sims[idx] + 0.30 * coverageOf(matched, weights, best3));
+    const { exact: matched, related } = keywordMatches(p.keywords, r.title + " " + r.description);
+    let points = 100 * (0.70 * sims[idx] + 0.30 * coverageOf(matched, related, weights, best3));
     const reasons: string[] = [];
     const cautions: string[] = [];
     if (matched.length) reasons.push("Mentions " + matched.slice(0, 5).join(", "));
+    if (related.length) reasons.push("Uses related words for " + related.slice(0, 3).join(", "));
     const cats = r.categories.map((c) => CATEGORY_NAMES[c] ?? c);
     if (p.categories.length && r.categories.some((c) => p.categories.includes(c))) {
       reasons.push("In your categories: " + cats.join(", "));
@@ -500,9 +553,10 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     const restrictions = apply.restrictions ?? "";
     const reasons: string[] = [];
     const cautions: string[] = [];
-    const matched = keywordHits(p.keywords, purposeText[i]);
-    let points = 60 * fit(r.ein) + 15 * coverageOf(matched, weights, best3);
+    const { exact: matched, related } = keywordMatches(p.keywords, purposeText[i]);
+    let points = 60 * fit(r.ein) + 15 * coverageOf(matched, related, weights, best3);
     if (matched.length) reasons.push("Past grants mention " + matched.slice(0, 5).join(", "));
+    if (related.length) reasons.push("Past grants use related words for " + related.slice(0, 3).join(", "));
 
     const n = r.grant_count || 0;
     const inState = r.recipient_states?.[state] ?? 0;
@@ -686,10 +740,11 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
   const fit = scaler(semantic, semantic ? new Map([...semantic].filter(([k]) => !isLocal(k))) : null);
   const citySet = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
   const out = recs.map((r, i): Scored<FloridaRec> => {
-    const matched = keywordHits(p.keywords, text[i]);
-    let points = 75 * fit(r.id) + 25 * coverageOf(matched, weights, best3);
+    const { exact: matched, related } = keywordMatches(p.keywords, text[i]);
+    let points = 75 * fit(r.id) + 25 * coverageOf(matched, related, weights, best3);
     const reasons = [ELIGIBILITY_UNSTATED.test(r.applicant_types ?? "") ? UNSTATED_REASON : "Open to nonprofits"];
     const cautions: string[] = [];
+    if (related.length) reasons.unshift("Uses related words for " + related.slice(0, 3).join(", "));
     if (matched.length) reasons.unshift("Mentions " + matched.slice(0, 5).join(", "));
     if (COMPETITIVE.test(r.award + " " + r.application)) reasons.push("Awarded through a competitive application");
     if (SCHOLARSHIP.test(r.title) || STUDENT_GRANT.test(r.title)) {
