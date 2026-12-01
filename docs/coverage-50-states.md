@@ -364,7 +364,7 @@ Counted as present but partial, not a statewide list (42): Alabama (1 by hand), 
 
 Pages this project may not or could not read automatically (data/check-by-hand.json). A person opens them in a browser; nothing here comes from them.
 
-The terms-only check of foundation websites holds 3,548 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
+The terms-only check of foundation websites holds 3,556 more hosts from automated reading (data/held-hosts.json, [policy-scan.md](policy-scan.md)). They are counted here, not listed.
 
 - Alabama, statewide or regional: [Alabama Department of Economic and Community Affairs](https://adeca.alabama.gov/). Its robots.txt disallows ClaudeBot.
 - Alabama, Bibb County: [United Way of West Alabama](https://uwwa.org/). Its terms prohibit unauthorized reproduction of its content.
