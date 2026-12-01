@@ -15,6 +15,7 @@ The data files carried the contact details foundations put in their IRS returns,
 | Nov 19 | Data files moved to the private bucket. Paid plans went live: paying accounts can download a state's files. |
 | Dec 1 | Found by the planning council. Scrub written (this change). |
 | Dec 1 | With Ren's approval, 128 of the 292 `data-latest` assets replaced with scrubbed copies; all 292 downloaded again and checked, no hits. Florida snapshots scrubbed on the PR branch. |
+| Dec 1 | An audit found street addresses typed into the website field (13 foundations, and 9 more entries that were no web address) still in the public release and the Florida snapshot, and address lines in the page-watch state. Fixed; with Ren's approval 32 release assets replaced and all 292 checked again. |
 | Pending | Scrub merged. |
 | Pending | Private bucket overwritten, bundles rebuilt, Pages redeployed. |
 | Pending | Grep of the bucket, bundles and Pages comes back clean. |
@@ -23,6 +24,7 @@ The data files carried the contact details foundations put in their IRS returns,
 
 - Foundation how-to-apply section: contact name, phone, email, mailing address (including c/o, attn and PO box lines), and names or addresses inside its free text (what to send, deadlines, restrictions).
 - Community foundation records: the organization's phone.
+- Foundation website field: a street address typed in place of a web address.
 - The giving-history block's list of places: a few city values were attn or PO box lines (the scrub removes 71 entries, counted across state files, including any with digits or a box number).
 - Foundation grant lists: recipient names that read as people, and purpose text naming a person.
 - State grant lists: the contact field (name, email, phone).
