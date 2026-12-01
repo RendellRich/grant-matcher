@@ -348,6 +348,46 @@
     "url": "https://gacfmi.org/grant-cycles/",
     "source_note": "The page does not name the panhandle's towns, so no places are listed.",
     "checked": "2026-12-01"
+  },
+  {
+    "slug": "south-haven-area-cf-2027-grants",
+    "title": "2027 Grants (Tier One and Tier Two)",
+    "agency": "South Haven Area Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Van Buren", "Allegan"
+    ],
+    "area": "Casco, Lee and Pullman Townships in Allegan County and South Haven, Geneva, Columbia, Covert, Bangor and Arlington in Van Buren County",
+    "objectives": "Enhancing quality of life in the South Haven area. Tier One grants cover general operating or project costs; Tier Two grants cover project costs only.",
+    "who": "Organizations in the South Haven area, which the page lists as Casco, Lee and Pullman in Allegan County and South Haven, Geneva, Columbia, Covert, Bangor and Arlington in Van Buren County. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Download the application form, fill it out with the supporting materials and send it to the foundation by email; electronic submission is required.",
+    "award": "Tier One up to $1,500; Tier Two $1,501 to $10,000.",
+    "opens": "2027-01-01",
+    "closes": "2027-03-15",
+    "deadlines": "For 2027, applications are accepted from January 1 to March 15, 2027; awardees are notified in May.",
+    "url": "https://southhavencf.org/grant-application-procedures/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "mount-pleasant-area-cf-2027-community-grants",
+    "title": "2027 Community Grantmaking Cycles (spring and fall)",
+    "agency": "Mt. Pleasant Area Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Isabella"
+    ],
+    "objectives": "Four focus areas, including basic needs and economic development, community engagement, and early care and education. Examples include food security, housing, workforce development, placemaking and early learning.",
+    "who": "Eligible organizations across Isabella County: 501(c)(3) nonprofits, educational institutions, governmental entities and tribal organizations in good standing with the IRS.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's online grant portal; letters of intent are due before the application deadline. Late submissions are not accepted.",
+    "award": "The page gives no amount.",
+    "opens": "2027-04-01",
+    "closes": "2027-05-05",
+    "deadlines": "Spring 2027: application available April 1, letters of intent due April 28, application due May 5 at midnight, decisions June 24. Fall 2027: available August 1, letters of intent due August 25, due September 1, decisions October 28.",
+    "url": "https://mpacf.org/apply-for-a-grant/",
+    "source_note": "The opening and closing dates entered are the spring cycle's; the fall cycle's are in the text.",
+    "checked": "2026-12-01"
   }
  ]
 }
