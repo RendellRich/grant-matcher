@@ -18,7 +18,7 @@ import { exampleForm, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
-import { LOCAL_SHORT, LOCAL_TITLE, countTier, rankLocalPrograms } from "./localprograms";
+import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
 import {
@@ -798,7 +798,7 @@ export function App() {
     ? (awayList(k) ?? []).filter((e) => e.tier === tier).length : tier === "Strong" ? strong[k] : possible[k]);
   const counted = (k: SourceKey) => (away && k !== "fed" ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
   // The local tab goes away with its list (a new state, a blank profile, another state's view): leave it then.
-  useEffect(() => { if (tab === "loc" && order.length && (away || !localList?.length)) setTab(order[0]); }, [tab, away, Boolean(localList?.length)]);
+  useEffect(() => { if (order.length && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0]); }, [tab, away, Boolean(localList?.length)]);
   useEffect(() => { if (tab && tab !== "shortlist" && tab !== "loc" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
   // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
   const tabs: [string, string, number | null, number | null][] = [
