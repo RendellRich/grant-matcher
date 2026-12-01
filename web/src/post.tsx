@@ -27,6 +27,21 @@ export const PostLinks = () => (
   <p><a href="#/post-grant">Funders: post your grant</a> <span aria-hidden="true">·</span> <a href="#/posting-rules">Posting rules</a></p>
 );
 
+/** What a funder can count on, said on the form and on the rules page. */
+const Promises = () => (
+  <>
+    <h2>Our promises to funders</h2>
+    <ul class="rules">
+      <li>Posting is free.</li>
+      <li>Posted calls are free to every nonprofit, with or without an account.</li>
+      <li>No paid placement. Ranking is by fit only.</li>
+      <li>We never sell funder data.</li>
+      <li>No outreach: we will not contact you to sell you anything.</li>
+      <li>To remove a listing, use <a href="#/remove-posting">Request removal of a posting</a>. To correct one, ask for its removal, then post it again.</li>
+    </ul>
+  </>
+);
+
 export function RulesPage() {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
@@ -43,9 +58,10 @@ export function RulesPage() {
         <li><strong>Your own site.</strong> The apply link should be on your organization's website. If it is not, a person looks at it twice before it is listed.</li>
         <li><strong>We may edit or reject.</strong> We may shorten text for length, or reject a posting without a reason. A posting is not listed until a person approves it.</li>
         <li><strong>Posted by the funder.</strong> Each listing says so, and says Grant Matcher has not verified every detail. Listings drop off the site when their deadline passes. Rolling programs stay until we remove them.</li>
-        <li><strong>Your contact email stays private.</strong> It is for the Grant Matcher team only. It is never shown on the site, and this site sends no email: we do not send confirmations, and we will not email you. We also keep a one-way hash of your network address, only to limit how many postings one place can send. Both are kept while your posting is waiting or listed, and cleared 12 months after it is approved. Rejected postings are deleted, and so are ones nobody reviewed within 60 days.</li>
+        <li><strong>Your contact email stays private.</strong> It is for the Grant Matcher team only. It is never shown on the site, and this site sends no email: we do not send confirmations, and we will not email you. We also keep a one-way hash of your network address, only to limit how many postings one place can send. The hash is cleared 90 days after you send it, and your email 90 days after we approve or reject the posting. Rejected postings are deleted, and so are ones nobody reviewed within 60 days.</li>
         <li><strong>Taking a posting down.</strong> The funder can ask at any time with <a href="#/remove-posting">Request removal of a posting</a>. A person reads it and removes the posting. There is no email either way.</li>
       </ul>
+      <Promises />
       <p><a class="btn" href="#/post-grant">Post your grant</a> <a class="btn" href="#/remove-posting">Request removal of a posting</a></p>
     </main>
   );
@@ -124,6 +140,7 @@ export function PostGrantPage() {
       <Back />
       <h1 id="post-h" tabIndex={-1} ref={h1}>Funders: post your grant</h1>
       <p>Offer a grant, sponsorship or in-kind support to small nonprofits. Posting is free. Read the <a href="#/posting-rules">posting rules</a> first. Everything here except your contact email is public once a person approves it. To take a posting down, use <a href="#/remove-posting">Request removal of a posting</a>.</p>
+      <Promises />
       <form class="post-form" onSubmit={submit} noValidate>
         {list.length ? (
           <div class="error-summary" role="alert" tabIndex={-1} ref={summary}>
@@ -235,7 +252,7 @@ export function PostedItem({ rec, scored }: { rec: PostedRec; scored: Scored<Flo
       <p class="quiet">Who can apply: {rec.who_can_apply}</p>
       {scored.reasons.length ? <p class="quiet">Why it may fit: {scored.reasons.join(". ")}.</p> : null}
       {scored.cautions.length ? <p class="caution">Check: {scored.cautions.join(". ")}.</p> : null}
-      <p class="posted-label">{POSTED_LABEL}</p>
+      <p class="posted-label">{POSTED_LABEL} <strong>Free for everyone.</strong></p>
       <p>
         {apply ? <a class="funder-site" href={apply} target="_blank" rel="noopener noreferrer nofollow ugc">How to apply<span class="sr-only"> for {rec.program_name} (opens in a new tab)</span></a> : null}
         {site ? <> <a class="funder-site" href={site} target="_blank" rel="noopener noreferrer nofollow ugc">Funder website<span class="sr-only"> for {rec.org_name} (opens in a new tab)</span></a></> : null}

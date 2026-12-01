@@ -5,6 +5,7 @@
 // Secrets: STRIPE_SECRET_KEY (a restricted key), STRIPE_WEBHOOK_SECRET (this endpoint's signing secret).
 import Stripe from "npm:stripe@23";
 import { accountPatch, HANDLED_EVENTS, INVOICE_EVENTS, RISK_EVENTS, SUBSCRIPTION_EVENTS, type SubscriptionView } from "../_shared/billing-core.ts";
+import { bump, stripeFunnelEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -106,6 +107,9 @@ Deno.serve(async (req) => {
       console.warn(`billing: ${event.type} ${String(obj.id)}`);
     }
     await record(event, typeof obj.id === "string" ? obj.id : null, note);
+    const was = (event.data as { previous_attributes?: { status?: string } }).previous_attributes?.status;
+    const counted = event.livemode ? stripeFunnelEvent(event.type, note, was) : null;
+    if (counted) await bump(BASE, SERVICE, counted);
     return new Response("ok", { status: 200 });
   } catch (e) {
     // A 500 makes Stripe retry later; the event isn't recorded, so the retry is applied.

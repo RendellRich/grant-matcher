@@ -3,7 +3,8 @@ import { SyncNote, useAccountSync } from "./accountsync";
 import { PlanNote } from "./plannote";
 import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
-import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { FREE_SIZE } from "./server/preview";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
@@ -85,7 +86,7 @@ function useShortlist() {
   };
   return {
     items, keys, done,
-    toggle: (e: Entry) => save(toggleItem(items, e)),
+    toggle: (e: Entry) => { if (!items.length) track("save_first"); save(toggleItem(items, e)); },
     stage: (key: string, s: Stage) => save(setStage(items, key, s)),
     due: (key: string, d: string) => save(setDue(items, key, d)),
     clear: () => { setItems([]); try { localStorage.removeItem("gm-shortlist"); } catch { /* */ } },
@@ -164,10 +165,10 @@ export function App() {
   const upgraded = useRef(takeUpgradedParam());
   const [emailOffLink] = useState(takeEmailOffParam);
   const [signInProblem] = useState(takeSignInReturn);
-  async function upgrade(plan: "pro" | "consultant" = "pro", interval: Interval = "month") {
+  async function upgrade(plan: "pro" | "consultant" = "pro", interval: Interval = "month", from = "lock") {
     if (!email) { pendingUpgrade.current = { plan, interval }; saveUpgrade({ plan, interval }); setSignInOpen(true); return; }
     setBillBusy(true); setBillNote(null);
-    const problem = await billing("checkout", plan, interval);
+    const problem = await billing("checkout", plan, interval, from);
     if (problem) { setBillBusy(false); setBillNote({ ok: false, text: problem }); }
   }
   async function managePlan() {
@@ -182,7 +183,7 @@ export function App() {
     setSignInOpen(false);
     pendingUpgrade.current = null;
     clearUpgrade();
-    void upgrade(picked.plan, picked.interval);
+    void upgrade(picked.plan, picked.interval, "link");
   }, [email, sessionKnown]);
   useEffect(() => {
     if (upgraded.current) setBillNote({ ok: true, text: "Thanks for upgrading. Your full results will appear here in a few seconds." });
@@ -881,7 +882,7 @@ export function App() {
                   <span class="account-email">{email}</span>
                   {embedded ? null : isPaid(plan) || paidFor === email
                     ? <button type="button" class="band-btn" disabled={billBusy} onClick={() => void managePlan()}>Manage plan</button>
-                    : <button type="button" class="band-btn" disabled={billBusy} onClick={() => void upgrade("pro")}>Upgrade</button>}
+                    : <button type="button" class="band-btn" disabled={billBusy} onClick={() => void upgrade("pro", "month", "header")}>Upgrade</button>}
                   <button type="button" class="band-btn" onClick={() => void signOut()}>Sign out</button>
                 </span>
               ) : (
@@ -1325,7 +1326,8 @@ export function App() {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     const shown = pv!.lists[k] ?? [];
     const more = c.strong + c.possible - shown.length;
-    const caption = shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
+    const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
+      : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
       : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.` : "";
     return (
       <>
@@ -1339,6 +1341,7 @@ export function App() {
   function lockCard(k: SourceKey, more: number, someShown: boolean) {
     const what = someShown ? n(more, `more ${NOUN[k][2]}`, `more ${NOUN[k][1]}`) : n(more, NOUN[k][2], NOUN[k][1]);
     const shownN = pv!.lists[k]?.length ?? 0;
+    if (pv!.reason === "free") track("upgrade_shown:lock");
     const seeing = someShown
       ? `You're seeing ${shownN.toLocaleString("en-US")} of ${(shownN + more).toLocaleString("en-US")} ${NOUN[k][1]} that fit.`
       : `${what} ${more === 1 ? "fits" : "fit"} this profile.`;
@@ -1348,7 +1351,7 @@ export function App() {
           {pv!.reason === "visitor" ? (
             <>
               <h3 id={`lock-${k}`}>{seeing}</h3>
-              <p>A free account shows the top 10 in each list. No password: we email you a code.</p>
+              <p>A free account shows the top 10 in each list, plus community foundation cycles and your county's programs. No password: we email you a code.</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" onClick={() => setSignInOpen(true)}>Make a free account</button>
                 <button type="button" class="link-btn" onClick={() => setSignInOpen(true)}>I have an account</button>
@@ -1357,11 +1360,11 @@ export function App() {
           ) : (
             <>
               <h3 id={`lock-${k}`}>{seeing}</h3>
-              <p>Free accounts see the top 10 in each list. Pro shows every match, with the filters, the downloads and the deadline calendar, and emails you new strong matches each week.</p>
+              <p>Free accounts see the top 10 in each list, plus community foundation cycles and your county's programs. Pro shows every match, with the filters, the downloads and the deadline calendar, and emails you new strong matches each week.</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" disabled={billBusy} onClick={() => void upgrade("pro")}>{billBusy ? "Opening checkout" : "Get Pro, $39 a month"}</button>
                 <button type="button" class="link-btn" disabled={billBusy} onClick={() => void upgrade("pro", "year")}>Or $390 a year (2 months free)</button>
-                <a class="link-btn" href={PLANS_URL} target="_blank" rel="noopener">Compare plans<span class="sr-only"> (opens in a new tab)</span></a>
+                <a class="link-btn" href={PLANS_URL} target="_blank" rel="noopener" onClick={() => track("plans_view")}>Compare plans<span class="sr-only"> (opens in a new tab)</span></a>
               </div>
             </>
           )}

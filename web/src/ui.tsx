@@ -1,6 +1,7 @@
 import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { seen, SideFigure, Spark, useFlip } from "./live";
+import { track } from "./access";
 import { checkedLabel, DEAD_LINK, type Entry } from "./entries";
 import { fitView } from "./fit";
 import { readySummary, type ReadyCheck } from "./ready";
@@ -247,7 +248,7 @@ function ReadyLine({ checks, id }: { checks: ReadyCheck[]; id: string }) {
 function Details({ e, rest, place }: { e: Entry; rest: string[]; place?: (e: Entry) => preact.ComponentChildren }) {
   const label = e.source === "fdn" ? "How to apply and past grants" : e.source === "fed" ? "Summary" : "Details";
   return (
-    <details class="more">
+    <details class="more" onToggle={(ev) => { if ((ev.currentTarget as HTMLDetailsElement).open) track("card_opened", `card:${e.key}`); }}>
       <summary>{label}<span class="sr-only"> for {e.title}</span></summary>
       <div class="more-body">
         {e.ready?.length ? (

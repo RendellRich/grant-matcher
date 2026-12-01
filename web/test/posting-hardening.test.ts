@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PostedView } from "../src/post";
-import { DECISIONS, exportApproved, ipKey, KEEP_PRIVATE_MONTHS, POSTED_LABEL, RATE, validateRemoval, validateSubmission, type SubmissionRow } from "../src/posting";
+import { DECISIONS, exportApproved, ipKey, POSTED_LABEL, RATE, validateRemoval, validateSubmission, type SubmissionRow } from "../src/posting";
 
 const NOW = new Date("2026-12-01T12:00:00");
 const good = () => ({
@@ -32,10 +32,12 @@ describe("taking an approved posting down", () => {
   it("drops a removed posting from the next export", () => {
     expect(exportApproved([row({ id: "a" }), row({ id: "b", status: "rejected" })], NOW).map((r) => r.id)).toEqual(["a"]);
   });
-  it("keeps contact emails and caller hashes 12 months, and the rules page says so", () => {
-    expect(KEEP_PRIVATE_MONTHS).toBe(12);
+  it("clears contact emails and caller hashes at 90 days, and the rules page says so", () => {
+    const sql = readFileSync(new URL("../../supabase/migrations/20261202120000_funnel_retention.sql", import.meta.url), "utf8");
+    expect(sql).toContain("set contact_email = null where contact_email is not null and reviewed_at < now() - interval '90 days'");
+    expect(sql).toContain("set ip_hash = '' where ip_hash <> '' and created_at < now() - interval '90 days'");
     const page = readFileSync(new URL("../src/post.tsx", import.meta.url), "utf8");
-    expect(page).toContain("cleared 12 months after it is approved");
+    expect(page).toContain("The hash is cleared 90 days after you send it");
     expect(page).toContain("Request removal of a posting");
     expect(page).not.toMatch(/GitHub page/);
   });

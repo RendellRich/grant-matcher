@@ -6,8 +6,9 @@ import {
 } from "./score";
 import { STATE_NAMES, SUPPORT_TYPES, splitList, type ProfileForm } from "./profile";
 import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
-import { federalReadiness, floridaReadiness, foundationReadiness, type ReadyCheck } from "./ready";
+import { federalReadiness, floridaReadiness, foundationReadiness, NAMES_DATES, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
+import type { EntryKind } from "./lanes";
 
 /** The result lists. "acc" is the foundations accepting applications (accepting.ts): its entries have source "fdn", like any foundation's. */
 export type SourceKey = "fl" | "fdn" | "fed" | "acc";
@@ -70,7 +71,16 @@ export interface Entry {
   notice?: string; // "accepting applications" cards only: where the facts come from and to confirm them (accepting.ts)
   acceptsBy?: "method" | "deadline" | "both"; // what its filing gave: how to apply, a deadline, or both
   deadlineKind?: "date" | "rolling" | "text" | "none"; // what could be read from its deadline text
+  entryKind?: EntryKind; // which free lane a hand-kept or posted listing belongs to (lanes.ts)
+  counties?: string[]; // a hand-kept program's counties; empty when it is open statewide
+  nc?: boolean; // a facts-only stub of a noncommercial-only source
+  barType?: string; // its register row's bar: "terms" or "licence"
+  closes?: string; // a hand-kept program's closing day, yyyy-mm-dd
+  factsOnly?: boolean; // a free account's facts card (lanes.ts)
 }
+
+/** The day it is in US Eastern time: the search server's clock is UTC, which is a day ahead each evening. */
+const easternDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 
 const SUPPORT = SUPPORT_TYPES.map((t) => [t.id, new RegExp(t.pattern, "i")] as const);
 /** The kinds of support a grant's or funder's own words describe. */
@@ -122,7 +132,7 @@ const plural = (n: number, noun: string) => `${n.toLocaleString("en-US")} ${n ==
 export const DEAD_LINK = "Link didn't open when last checked";
 
 /** What the card's date is of. A foundation's is when its IRS return data was read, not its website. */
-export const checkedLabel = (e: Pick<Entry, "source">) => (e.source === "fdn" ? "IRS data last checked" : "Last checked");
+export const checkedLabel = (e: Pick<Entry, "source" | "entryKind">) => (e.source === "fdn" ? "IRS data last checked" : e.entryKind === "cf_cycle" ? "Checked on" : "Last checked");
 
 /** The card's "Last checked" date and dead-link flag, from the export's stamps. */
 export function lastChecked(r: Stamps): { checked?: string; dead?: boolean } {
@@ -356,6 +366,7 @@ export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile,
   if (site.line) why.status.push(site.line);
   if (site.caution) why.cautions.push(site.caution);
   const due = win.due ?? site.due;
+  const noDates = r.entry_kind === "cf_cycle" && !r.opens && !r.closes && !r.rolling && !due;
   const rows: DetailRow[] = [];
   for (const [label, key] of [[call ? "Purpose" : "Objectives", "objectives"], ["Who can apply", "applicant_types"], ["How to apply", "application"],
     [call ? "Funding" : "How awards are made", "award"], ["Deadlines", "deadlines"], [call ? "Where and conditions" : "Restrictions", "restrictions"], ["Contact", "contact"]] as const) {
@@ -379,7 +390,12 @@ export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile,
     key: `fl:${r.id}`, source: "fl", title: r._title || r.title, url: safeUrl(r.url),
     catalog: local ? `${r.level} program` : r._catalog || `CSFA ${r.csfa}`,
     facts: [r.agency, local ? r.area || "" : r._assist || ""].filter(Boolean),
-    side: due ? `Due ${fmtDate(new Date(due))}` : call && r.deadlines === "Ongoing" ? "Ongoing" : "", agency: r.agency,
+    side: due ? `Due ${fmtDate(new Date(due))}` : noDates ? (NAMES_DATES.test(r.deadlines ?? "") ? "See Deadlines" : "Dates not posted. See their site") : call && r.deadlines === "Ongoing" ? "Ongoing" : "", agency: r.agency,
+    ...(noDates ? { sideQuiet: true } : {}),
+    ...(r.entry_kind ? { entryKind: r.entry_kind, counties: r.counties ?? [] } : {}),
+    ...(r.nc || r.noncommercial_only ? { nc: true } : {}),
+    ...(r.bar_type ? { barType: r.bar_type } : {}),
+    ...(r.closes ? { closes: r.closes } : {}),
     sortClose: due,
     score: s.score, tier: s.tier, ...why, rows,
     support: supportIn(`${r.title} ${r.objectives}`),
@@ -507,7 +523,11 @@ export function profileNarrow(entries: Entry[] | null, f: ProfileForm, today: Da
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const days = f.timing && f.timing !== "open" ? +f.timing : null;
   const hides = f.hide.map((h) => HIDE_TEST[h]).filter(Boolean);
-  const kept = entries.filter((e) => {
+  const isoToday = easternDay(today);
+  // A community foundation cycle comes off the list on its closing day. It isn't one of the person's filters,
+  // so it isn't counted as hidden.
+  const current = entries.filter((e) => !(e.entryKind === "cf_cycle" && e.closes && e.closes <= isoToday));
+  const kept = current.filter((e) => {
     if (avoid.length && avoid.some((w) => haystack(e).includes(w))) return false;
     if (f.support_types.length && e.support?.length && !e.support.some((s) => f.support_types.includes(s))) return false;
     if (lo !== null || hi !== null) {
@@ -518,7 +538,8 @@ export function profileNarrow(entries: Entry[] | null, f: ProfileForm, today: Da
     if (e.source === "fdn" && e.kind && !f.funder_types.includes(e.kind)) return false;
     if (f.timing === "open") {
       const open = e.source === "fed" ? !e.forecast : e.cycle === "open" || e.cycle === "deadline";
-      if (!open && !(f.include_rolling && e.sortClose == null && e.source !== "fed")) return false;
+      // An undated CDBG program is never counted as open.
+      if (!open && !(f.include_rolling && e.sortClose == null && e.source !== "fed" && e.entryKind !== "cdbg")) return false;
     } else if (days !== null) {
       if (e.sortClose == null) { if (!f.include_rolling) return false; }
       else if (e.sortClose - t0 > days * 86_400_000) return false;
@@ -528,5 +549,5 @@ export function profileNarrow(entries: Entry[] | null, f: ProfileForm, today: Da
     if (p && ((inPipeline && !p.closed) || (declined && p.closed))) return false;
     return true;
   });
-  return { entries: kept, hidden: entries.length - kept.length };
+  return { entries: kept, hidden: current.length - kept.length };
 }

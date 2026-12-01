@@ -65,7 +65,11 @@ describe.skipIf(!have)("on the test data", () => {
       expect(free.counts).toEqual(pv.counts);
       for (const k of ["fed", "fdn", "fl"] as const) {
         const kept = (profileNarrow(full[k], f, now).entries ?? []).filter((e) => e.tier !== "Long shot");
-        if (kept.length) expect(free.lists[k]).toEqual(kept.slice(0, FREE_SIZE));
+        // Past the top ten, only free-lane listings follow (lanes.test.ts): hand-kept ones, in full or as facts.
+        if (kept.length) {
+          expect(free.lists[k]!.slice(0, FREE_SIZE)).toEqual(kept.slice(0, FREE_SIZE));
+          expect(free.lists[k]!.slice(FREE_SIZE).every((e) => e.entryKind)).toBe(true);
+        }
         else expect(free.lists[k]).toBeUndefined();
       }
     }
