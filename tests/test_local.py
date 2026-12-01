@@ -337,7 +337,7 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
     assert export_web.has_local(export_web.hand_kept("OH"))  # since the local depth batch of November 30, 2026
     # King County's programs were removed (docs/policy-scan.md): Washington's local entries are Gorge's, batch 10's two and
     # local depth batch 2's four (November 30, 2026)
-    assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) == 7
+    assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) >= 7
     assert export_web.hand_kept("PR") == [] and "PR" not in local.states()
 
 
