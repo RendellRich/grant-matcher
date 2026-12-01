@@ -9,23 +9,23 @@
   "CO": 4,
   "CT": 1,
   "DE": 5,
-  "FL": 39,
+  "FL": 41,
   "GA": 10,
   "HI": 1,
   "IA": 5,
   "ID": 2,
   "IL": 18,
-  "IN": 4,
-  "KS": 4,
+  "IN": 8,
+  "KS": 6,
   "KY": 7,
   "LA": 3,
   "MA": 15,
   "MD": 4,
   "ME": 2,
-  "MI": 16,
+  "MI": 18,
   "MN": 4,
   "MS": 8,
-  "MT": 4,
+  "MT": 5,
   "NC": 3,
   "ND": 4,
   "NE": 1,
@@ -34,7 +34,7 @@
   "NM": 2,
   "NV": 2,
   "NY": 7,
-  "OH": 13,
+  "OH": 15,
   "OK": 3,
   "OR": 4,
   "PA": 7,
@@ -47,10 +47,10 @@
   "VA": 10,
   "VT": 3,
   "WA": 10,
-  "WI": 4,
-  "WV": 1
+  "WI": 6,
+  "WV": 3
  },
- "held_hosts": 3617,
+ "held_hosts": 3686,
  "requires_501c3_true": [
   "local-az-maricopa-cdbg-py27",
   "local-az-maricopa-esg-cdbg-ps-py27",
@@ -127,6 +127,8 @@
    "sussex-human-service"
   ],
   "FL": [
+   "cf-sarasota-capacity-building-grants",
+   "cf-sarasota-community-impact-grants",
    "cftb-annual-competitive",
    "clay-electric-foundation-grants",
    "clearwater-public-services",
@@ -215,14 +217,20 @@
   ],
   "IN": [
    "ball-brothers-general",
+   "benton-community-foundation-small-grants",
+   "benton-community-foundation-support-grant",
    "cf-hancock-county-annual-grant-cycle",
    "cfwabash-good-deeds-grants",
-   "pccf-porter-county-community-fund"
+   "pccf-porter-county-community-fund",
+   "randolph-county-foundation-capital-grants",
+   "union-county-foundation-community-impact-grants"
   ],
   "KS": [
    "early-childhood-block-grant",
    "harper-ccf-grants",
+   "uw-harvey-marion-community-investment-grants",
    "western-coop-sharing-success",
+   "wichita-foundation-wagonmasters-fund",
    "wkcf-community-grant"
   ],
   "KY": [
@@ -281,8 +289,10 @@
    "manistee-cf-grant-program",
    "michigan-humanities-gathering",
    "montcalm-panhandle-community-fund-grants",
+   "mount-pleasant-area-cf-2027-community-grants",
    "ncmcf-community-impact",
-   "sacf-community-impact"
+   "sacf-community-impact",
+   "south-haven-area-cf-2027-grants"
   ],
   "MN": [
    "ifound-grants",
@@ -303,6 +313,7 @@
   "MT": [
    "mcf-anceney-gallatin-valley",
    "roosevelt-county-community-foundation",
+   "seeley-lake-cf-2027-community-grants",
    "treasured-community-foundation",
    "wibaux-endowment-foundation"
   ],
@@ -359,10 +370,12 @@
    "darke-county-uw-community-fund",
    "erie-ccf-community-grants",
    "fairfield-county-foundation-grants",
+   "huron-county-community-foundation-grants",
    "middletown-cf-annual-grant-cycles",
    "oneohio-regional-grants",
    "richland-county-foundation-competitive-grants",
-   "salem-cf-grants"
+   "salem-cf-grants",
+   "scioto-foundation-quarterly-grants"
   ],
   "OK": [
    "cotton-electric-operation-round-up",
@@ -462,13 +475,17 @@
    "whatcom-cf-youth-philanthropy-project"
   ],
   "WI": [
+   "cf-dunn-county-community-impact-grants",
+   "cf-north-central-wi-community-grants",
    "kenosha-cf-cbk-small-grants",
    "kenosha-cf-competitive-grants",
    "marshfield-area-cf-community-grants",
    "wh-spring-2027-grants"
   ],
   "WV": [
-   "tgkvf-discretionary"
+   "tgkvf-discretionary",
+   "tygart-valley-uw-2027-2028-funding",
+   "uw-monongalia-preston-funded-partner-2027-2028"
   ]
  }
 }

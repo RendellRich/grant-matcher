@@ -80,6 +80,84 @@
     "url": "https://celebratehancock.org/grant-opportunities/",
     "source_note": "The full application dates were not read; a separate mini grant cycle (requests of $1,500 or less) and the White Family Foundation cycle (closed for 2026) are also listed.",
     "checked": "2026-12-01"
+  },
+  {
+    "slug": "randolph-county-foundation-capital-grants",
+    "title": "Capital Expenditures Grant Cycle",
+    "agency": "Randolph County Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Randolph"
+    ],
+    "objectives": "Capital expenditures for organizations and projects in Randolph County, Indiana. The foundation asks applicants to talk with its staff or send a short letter of inquiry before submitting a proposal.",
+    "who": "Organizations and projects serving Randolph County. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Consult the foundation's staff or send a letter of inquiry, then submit the grant application from the grants page.",
+    "award": "The page gives no amount for this cycle.",
+    "opens": "2026-11-01",
+    "closes": "2026-12-11",
+    "deadlines": "The 2026 Capital Expenditures cycle runs November 1 to December 11, 2026; the deadline is 4:00 p.m. on Friday, December 11.",
+    "url": "https://www.randolphcountyfoundation.org/grants/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "benton-community-foundation-support-grant",
+    "title": "Community Support Grant",
+    "agency": "Benton Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Benton"
+    ],
+    "objectives": "Large community projects in Benton County, Indiana.",
+    "who": "Applicants through the foundation's online grant portal. The page does not say who is eligible or whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Create an account in the foundation's grant portal, send a letter of intent, and complete the application when it is approved.",
+    "award": "$100,000 and above.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Marked 'Now open'; the deadline is Monday, December 21 at 11:59 p.m.",
+    "url": "https://bentoncf.org/grants/",
+    "source_note": "The page gives the deadline as 'Monday, December 21' without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "benton-community-foundation-small-grants",
+    "title": "Small Community Grant",
+    "agency": "Benton Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Benton"
+    ],
+    "objectives": "Small community projects in Benton County, Indiana.",
+    "who": "Applicants through the foundation's online grant portal. The page does not say who is eligible or whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Create an account in the foundation's grant portal, send a letter of intent, and complete the application when it is approved.",
+    "award": "Up to $2,000.",
+    "opens": null,
+    "rolling": true,
+    "deadlines": "Requests up to $2,000 are due the 1st of each month; the foundation answers within 45 days.",
+    "url": "https://bentoncf.org/grants/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "union-county-foundation-community-impact-grants",
+    "title": "Community Impact Grants (quarterly)",
+    "agency": "Union County Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Union"
+    ],
+    "objectives": "Seed money and pilot projects with the greatest benefit per dollar and for the greatest number of people, rather than ongoing general operating support. Matching and challenge grants are encouraged.",
+    "who": "Applicants in Union County, Indiana whose projects fit the program guidelines. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Submit the grant application from the foundation's community grants page after reading its guidelines and policies.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Four cycles a year: applications are due March 31, June 30, September 30 and December 31, with decisions announced in the first week of May, August, November and February. The page gives no year.",
+    "url": "https://ucfoundationinc.org/community-grants/",
+    "source_note": "The page states the quarterly dates without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
   }
  ]
 }

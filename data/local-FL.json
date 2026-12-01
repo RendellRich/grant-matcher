@@ -832,6 +832,52 @@
       "url": "https://www.clayelectric.com/operation-round-faq",
       "web": "https://www.clayelectric.com/operation-round",
       "checked": "2026-11-28"
+    },
+    {
+      "slug": "cf-sarasota-community-impact-grants",
+      "title": "Community Impact Grants",
+      "agency": "Community Foundation of Sarasota County",
+      "level": "Community foundation",
+      "counties": [
+        "Sarasota",
+        "Manatee",
+        "Charlotte",
+        "DeSoto"
+      ],
+      "objectives": "Nonprofits that help families, children and households reach lasting economic stability and mobility, grounded in the 2Gen philosophy.",
+      "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
+      "requires_501c3": true,
+      "application": "Apply through the foundation's grant portal when the cycle opens; the foundation holds an open Zoom call for questions.",
+      "award": "The grants page gives no amount.",
+      "opens": "2026-12-01",
+      "closes": null,
+      "deadlines": "The grant cycle opens December 1, 2026; the grants page gives no closing date.",
+      "url": "https://www.cfsarasota.org/nonprofits/grants",
+      "source_note": "The closing date is on the program's own page, which was not read.",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "cf-sarasota-capacity-building-grants",
+      "title": "Capacity Building Grants",
+      "agency": "Community Foundation of Sarasota County",
+      "level": "Community foundation",
+      "counties": [
+        "Sarasota",
+        "Manatee",
+        "Charlotte",
+        "DeSoto"
+      ],
+      "objectives": "Helping organizations build internal capacity, resilience and long-term sustainability.",
+      "who": "Nonprofits with an IRS letter showing 501(c)(3) public charity status and a program with local impact in Sarasota, Manatee, Charlotte or DeSoto County, with an approved Giving Partner profile.",
+      "requires_501c3": true,
+      "application": "Apply through the foundation's grant portal when the cycle opens.",
+      "award": "The grants page gives no amount.",
+      "opens": "2027-04-01",
+      "closes": null,
+      "deadlines": "The grant cycle opens April 1, 2027; the grants page gives no closing date.",
+      "url": "https://www.cfsarasota.org/nonprofits/grants",
+      "source_note": "The closing date is on the program's own page, which was not read.",
+      "checked": "2026-12-01"
     }
   ]
 }
