@@ -13,7 +13,7 @@ What Grant Matcher holds about the people who use it, where, and for how long. T
 | `reminders` | Title, link, due date and stage of grants with deadline reminders on; client label on Consultant | The server | Until reminders are turned off, or one year after a paid plan ends |
 | `search_log` | Account id, time, a one-way hash of the search (not its text) | The owner; the server | 13 months |
 | `billing_events` | Stripe event ids, types, object ids and what the webhook did | The server | No cap yet |
-| `eto_jti` | A one-time sign-in token's id | The server | Deleted by the sign-in function after about an hour |
+| `eto_jti` | A one-time sign-in token's id | The server | Cleared at the next Exceed the Odds sign-in once it is an hour old, so it can stay longer |
 | `eto_access` | Which account has Exceed the Odds access, and until when | The server | Renewed each sign-in; access lasts 12 hours; the row stays until the account is deleted |
 | `submissions` (funder postings) | Contact email, a keyed hash of the sender's network address, the public posting | The server; the owner of the service through the review script | Hash 90 days. Contact email 90 days after approval or rejection. Rejected and unreviewed (60 days) rows are deleted when the review script's `prune` is run |
 | `removal_requests` | Contact email, keyed address hash, the program and reason | The server; the review script | Hash 90 days. Contact email 90 days after it is answered. Closed requests are deleted by `prune` after 60 days |

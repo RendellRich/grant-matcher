@@ -24,7 +24,7 @@ We email sign-in codes. The weekly email and deadline reminders are off until yo
 
 ## If you sign in through Exceed the Odds
 
-Exceed the Odds sends us your email address to sign you in. We keep a one-time code for about an hour so the sign-in can't be reused, and a record that your account has full search access for 12 hours.
+Exceed the Odds sends us your email address to sign you in. We keep a one-time code so the sign-in can't be reused, cleared at a later sign-in once it is an hour old. We also keep a record of your full search access, which lasts 12 hours; the record stays until your account is deleted.
 
 ## If you post a grant or ask for a removal
 
