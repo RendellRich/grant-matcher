@@ -1,5 +1,6 @@
-"""North Dakota's, Tennessee's and Washington's state sources are held (docs/policy-scan.md): the calls read before
-are removed, nothing asks the sites for anything, and Washington's daily job writes an empty list. No network:
+"""North Dakota's and Tennessee's state sources are held (docs/policy-scan.md): the calls read before are removed and
+nothing asks the sites for anything. (Washington's was held too until Ren's policy change of November 30, 2026, which
+lets a source whose terms bar only commercial use through, flagged; tests/test_state_catalogs.py.) No network:
 sessions are faked."""
 import gzip
 import json
@@ -11,8 +12,7 @@ from grantmatch import cycles, embed, export_web, refresh_states, skipped, state
 
 from test_illinois_pause import Session
 
-HELD = {"ND": ("northdakota", "arts.nd.gov"), "TN": ("tennessee", "tnartscommission.org"),
-        "WA": ("washington", "fundhub.wa.gov")}
+HELD = {"ND": ("northdakota", "arts.nd.gov"), "TN": ("tennessee", "tnartscommission.org")}
 
 
 @pytest.mark.parametrize("code", HELD)
@@ -32,21 +32,6 @@ def test_a_held_state_has_no_calls_to_publish_and_no_job_asks_its_site(monkeypat
     by_hand = (export_web.LOCAL / "check-by-hand.json").read_text(encoding="utf-8")
     assert [e for e in json.loads(by_hand)["links"] if e["state"] == code and host in e["url"]]
     assert host in (export_web.LOCAL.parent / "docs/permission-requests.md").read_text(encoding="utf-8")
-
-
-def test_the_washington_job_asks_nothing_and_writes_an_empty_list(tmp_path, monkeypatch):
-    web = Session()
-    monkeypatch.setattr(washington, "session", web)
-    out, skips = tmp_path / "washington.json.gz", tmp_path / "skipped-washington.json.gz"
-    assert washington.build(out, skips) == 0
-    assert web.asked == []
-    assert json.loads(gzip.decompress(out.read_bytes()))["programs"] == []
-    assert json.loads(gzip.decompress(skips.read_bytes()))["rows"] == []
-    # the workflow's next step embeds that file: an empty list must not fail it, or load a model
-    npz = tmp_path / "washington.npz"
-    monkeypatch.setattr(sys, "argv", ["embed", "programs", str(out), str(npz)])
-    embed.main()
-    assert embed.load(npz) == {}
 
 
 def test_the_friday_report_still_takes_a_held_states_options_and_leaves_its_calls_out(tmp_path, monkeypatch):

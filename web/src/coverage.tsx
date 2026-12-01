@@ -22,6 +22,11 @@ export const STATE_SOURCES: Record<string, string> = {
   MT: "Montana data from the Montana Arts Council's grant pages only.",
   MO: "Missouri data from the Department of Natural Resources' grant notices, the Arts Council's grant pages and ServMO's grant page only, reformatted.",
   KY: "Kentucky data from the Kentucky Arts Council's grant pages only.",
+  NC: "North Carolina data from the Grant Opportunities table on NC.gov, a catalog of programs and not dated calls.",
+  WA: "Washington data from the state-funded listings on FundHubWA, the Department of Commerce's funding portal.",
+  WI: "Wisconsin data from the Department of Health Services' list of current grant solicitations only.",
+  MI: "Michigan data from the MI Funding Hub's grant pages, read a few at a time each week; not every Michigan call.",
+  TX: "Texas data from the Health and Human Services Commission's Request for Applications table and the Texas Register's grant notices only.",
 };
 const OTHER_STATES = "County, city, community foundation and other programs, and some statewide ones, are entered by hand from each program's own page; these lists are partial.";
 
@@ -128,7 +133,7 @@ export function CoverageNote({ meta, state }: { meta: Meta | null; state: string
       <summary>What the data covers</summary>
       <div class="coverage-body">
         <SourcesTable meta={meta} state={state} />
-        <p>Federal grants cover the whole country. Foundations cover every state. State grants cover California, Illinois, Iowa, Ohio, West Virginia, New Jersey, New York, the District of Columbia, Minnesota (two agencies only), Arkansas (arts council only), Maryland (a short list), Montana (arts council only), Missouri (three agencies' pages), Kentucky (arts council only) and Wyoming (arts council only), plus partial lists entered by hand for the other states (state, county, city, community foundation and other local programs); Florida's state catalog is off the site pending written permission from the Department of Financial Services; county, city, community foundation and other local programs cover Florida, with partial hand-kept lists for some counties in Alabama, Alaska, Arizona, Arkansas, California, Colorado, Delaware, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Montana, Nevada, New Jersey, New Mexico, New York, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Vermont, Virginia, Washington and West Virginia.</p>
+        <p>Federal grants cover the whole country. Foundations cover every state. State grants cover California, Illinois, Iowa, Ohio, West Virginia, New Jersey, New York, the District of Columbia, Minnesota (two agencies only), Arkansas (arts council only), Maryland (a short list), Montana (arts council only), Missouri (three agencies' pages), Kentucky (arts council only), Wyoming (arts council only), North Carolina (a catalog of programs), Washington (state-funded listings), Wisconsin (one agency), Michigan (grant pages read a few at a time) and Texas (two lists), plus partial lists entered by hand for the other states (state, county, city, community foundation and other local programs); Florida's state catalog is off the site pending written permission from the Department of Financial Services; county, city, community foundation and other local programs cover Florida, with partial hand-kept lists for some counties in Alabama, Alaska, Arizona, Arkansas, California, Colorado, Delaware, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Montana, Nevada, New Jersey, New Mexico, New York, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Vermont, Virginia, Washington and West Virginia.</p>
         {data === "loading" ? <p>Loading the state-by-state counts.</p> : null}
         {data === "error" ? <p class="error">The state-by-state counts could not be loaded right now.</p> : null}
         {data && typeof data === "object" ? (

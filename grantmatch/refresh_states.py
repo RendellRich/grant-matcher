@@ -23,7 +23,7 @@ from .cycles import OffLimits, off_limits
 from .states import STATES
 
 MANIFEST = "refreshed.txt"
-ADDRESSES = ("LIST", "HEALTH", "JUSTICE")  # the names the adapters give the addresses they read
+ADDRESSES = ("LIST", "HEALTH", "JUSTICE", "REGISTER")  # the names the adapters give the addresses they read
 
 
 def weekly_states() -> list[str]:
