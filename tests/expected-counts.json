@@ -50,7 +50,7 @@
   "WI": 6,
   "WV": 3
  },
- "held_hosts": 3686,
+ "held_hosts": 3616,
  "requires_501c3_true": [
   "local-az-maricopa-cdbg-py27",
   "local-az-maricopa-esg-cdbg-ps-py27",
