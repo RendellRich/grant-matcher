@@ -33,9 +33,9 @@ export const MAX_PEERS = 5;
 // ---------- which listed grants may be used ----------
 
 // A purpose that is for a person, not an organization's program.
-export const PEOPLE_PURPOSE = new RegExp(`${SCHOLARSHIP.source}|\\bstudents?\\b|\\bfinancial aid\\b|\\bmedical\\b|\\bsurger\\w+|\\bfuneral|\\bhardship\\b|\\bindividual(?:s|'s)?\\b|\\bneedy\\b|\\bpersonal\\b|\\bliving expenses?\\b|\\bstipend\\b|\\bfellowship\\b|\\bgift to\\b|\\bin memory\\b|\\bin honor\\b|\\brelief for\\b|\\bassistance to\\b`, "i");
+export const PEOPLE_PURPOSE = new RegExp(`${SCHOLARSHIP.source}|\\bstudents?\\b|\\bfinancial aid\\b|\\bmedical\\b|\\bsurger\\w+|\\bfuneral|\\bhardship\\b|\\bindiv\\w*|\\bneedy\\b|\\bpersonal\\b|\\bliving expenses?\\b|\\bstipend\\b|\\bfellowship\\b|\\bgift to\\b|\\bin memory\\b|\\bin honor\\b|\\brelief for\\b|\\bassistance to\\b`, "i");
 // A name that carries a person's title or suffix, or a comma between a surname and a given name.
-const PERSON_MARK = /\b(?:mr|mrs|ms|miss|dr|rev|hon|jr|sr|ii|iii|iv|md|dds|dmd|esq|cpa|phd|trustee|estate of|in memory of|in honor of|scholarships?|tuition|student aid)\b\.?/i;
+const PERSON_MARK = /\b(?:archbishop|bishop|monsignor|msgr|father|rabbi|pastor|sister|brother|mr|mrs|ms|miss|dr|rev|hon|jr|sr|ii|iii|iv|md|dds|dmd|esq|cpa|phd|trustee|estate of|in memory of|in honor of|scholarships?|tuition|student aid)\b\.?/i;
 const FIRST_NAMES = new Set(("james john robert michael william david richard joseph thomas charles christopher daniel matthew anthony mark donald steven paul andrew joshua kenneth kevin brian george edward ronald timothy jason jeffrey ryan jacob gary nicholas eric jonathan stephen larry justin scott brandon benjamin samuel gregory frank alexander raymond patrick jack dennis jerry tyler aaron jose adam nathan henry zachary douglas peter kyle noah ethan jeremy walter christian keith roger terry austin sean gerald carl harold dylan arthur lawrence jordan jesse bryan billy bruce gabriel joe logan albert willie alan eugene russell vincent philip bobby johnny bradley "
   + "mary patricia jennifer linda elizabeth barbara susan jessica sarah karen lisa nancy betty margaret sandra ashley kimberly emily donna michelle carol amanda dorothy melissa deborah stephanie rebecca sharon laura cynthia kathleen amy shirley angela helen anna brenda pamela nicole emma samantha katherine christine debra rachel catherine carolyn janet ruth maria heather diane virginia julie joyce victoria olivia kelly christina lauren joan evelyn judith megan cheryl andrea hannah martha jacqueline frances gloria ann teresa kathryn sara janice jean alice madison doris abigail julia judy grace denise amber marilyn beverly danielle theresa sophia marie diana brittany natalie isabella charlotte rose alexis kayla "
   + "phillip patricia harry ray earl clarence leonard howard fred ralph lloyd herbert norman louis stanley leo carlos oscar ernest ruby lillian edna ethel florence mildred irene lois marion louise annie ida bernice vera"
@@ -49,9 +49,20 @@ const STRONG_ORG = /\b(?:centers?|centres?|societ(?:y|ies)|associations?|assn|co
 const FUNDISH = /\b(?:foundations?|funds?|trusts?|charit(?:y|ies|able)|memorial|endowment|fdn)\b/i;
 const TOPIC = /\b(?:community|education\w*|children'?s?|youth|health\w*|arts?|literacy|reading|animal|environment\w*|conservation|cancer|heart|science|research|library|schools?|families|family services|women'?s|seniors?|veterans|housing|hunger|disabilit\w*|wildlife|nature|humane|cultural|civic|public|united)\b/i;
 
+// Words that may lead an organization's name before its institution word without being a person's surname: generic, faith, place-lead
+// and state words. Any other leading word ("Reitz Memorial", "Phelps Mansion Museum", "Didi Hirsch Mental Health") could be a surname
+// and the name is dropped, unless the word is a place of the grant itself ("Sarasota Reading Center" for a grant in Sarasota).
+const COMMON = new Set(("american national united greater first second third new old north south east west central northern southern eastern western upper lower gulf bay coast coastal valley "
+  + "metro metropolitan big little junior international global local regional state city county boys girls children childrens youth family families friends friend habitat goodwill salvation red "
+  + "catholic jewish lutheran baptist methodist episcopal presbyterian christian hebrew islamic orthodox evangelical st saint san santa fort lake mount port the of and for in at a an to with on by "
+  + "community public free open safe healthy good great holy sacred blessed hope faith unity peace bright rising living special future vincent de paul big brothers sisters meals wheels "
+  + "area areas senior seniors women womens men mens adult adults early rural urban inner downtown tri multi pre post sun moon star river mountain ocean island beach park garden forest woods").split(" "));
+const STATE_WORDS = new Set(Object.values(STATE_NAMES).join(" ").toLowerCase().split(/[^a-z]+/).filter(Boolean));
+
 /** Whether a recipient name reads as an organization: an institution word, or a foundation word with a topical word, and no
- *  person's title, suffix, given name first, street or cue. When in doubt it is not an organization, so it is not shown. */
-export function orgName(raw: string | undefined): boolean {
+ *  person's title, suffix, given name, street or cue, and no leading word that could be a surname. `known` are lowercase words of
+ *  the grant's own place. When in doubt it is not an organization, so it is not shown. */
+export function orgName(raw: string | undefined, known: Set<string> = new Set()): boolean {
   let t = squash(String(raw ?? "")).replace(/,\s*(?:inc|incorporated|llc|corp|co|ltd)\.?$/i, "");
   if (t.length < 4 || /[,;@\d/()[\]]|\s[-–—]|[-–—]\s/.test(t.replace(/\b(?:19|20)\d{2}\b/g, "")) || PERSON_MARK.test(t) || namesAPerson(t)) return false;
   const words = t.toLowerCase().replace(/^the\s+/, "").split(/[^a-z']+/).filter(Boolean);
@@ -70,13 +81,31 @@ export function orgName(raw: string | undefined): boolean {
     if (PLACE_NAMES.has(w) && (STRONG_ORG.test(next) || TOPIC.test(next) || /^(?:county|city|high|island|arbor|hills?)$/i.test(next))) continue;
     return false;
   }
+  // The words before the first institution, foundation or topic word must be common words, states or the grant's own place.
+  for (const w of toks) {
+    const lw = w.toLowerCase().replace(/['’]s$/, "");
+    if (STRONG_ORG.test(lw) || FUNDISH.test(lw) || TOPIC.test(lw)) break;
+    if (!COMMON.has(lw) && !STATE_WORDS.has(lw) && !known.has(lw) && !THEMES.some(([, re]) => re.test(lw))) return false;
+  }
   if (STRONG_ORG.test(t)) return true;
   return FUNDISH.test(t) && TOPIC.test(t);
 }
 
+/** A listed grant that reads as going to a person: a purpose for a person, or a recipient shaped like a name (two or three plain words,
+ *  or one with an initial, and no institution, foundation or company word). An institution dropped only for a leading word that could be
+ *  a surname is not a person's row. */
+const personRow = (g: SampleGrant) => {
+  if (PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`)) return true;
+  const n = squash(g._to ?? g.to);
+  const toks = n.split(" ");
+  return /^[\p{L}.'-]+(?: [\p{L}.'-]+){1,2}$/u.test(n) && toks.length <= 3 && !STRONG_ORG.test(n) && !FUNDISH.test(n) && !TOPIC.test(n) && !/\b(?:inc|llc|corp|co|ltd)\b/i.test(n);
+};
+
+const placeWords = (g: SampleGrant) => new Set(String(g.city ?? "").toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2));
+
 /** A listed grant that may be counted and shown: to an organization, for a purpose that isn't a person's. */
 export function orgGrant(g: SampleGrant | null | undefined): g is SampleGrant {
-  return Boolean(g && typeof g === "object" && orgName(g._to ?? g.to) && !PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`));
+  return Boolean(g && typeof g === "object" && orgName(g._to ?? g.to, placeWords(g)) && !PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`));
 }
 
 /** The grants of a record that pass the people filter. */
@@ -92,13 +121,13 @@ export function placeName(g: Pick<SampleGrant, "city" | "_city_title">): string 
 
 /** Subject themes, first match wins. The plain phrase is what the card says ("youth and children"). */
 export const THEMES: [string, RegExp][] = [
-  ["literacy and reading", /literac|reading|\bread\b|librar|\bbooks?\b/i],
-  ["mental health and recovery", /mental|counsel|recover|addict|behavioral|suicide/i],
-  ["health", /health|clinic|hospital|medic|cancer|hospice|wellness|dental|disease|nurs/i],
+  ["literacy and reading", /literac|\breading\b|\bread\b|librar|\bbooks?\b/i],
+  ["mental health and recovery", /\bmental\b|\bcounsel|\brecovery\b|addict|behavioral|suicide/i],
+  ["health", /\bhealth|\bclinic|hospital|\bmedic|cancer|hospice|wellness|dental|disease|\bnurs/i],
   ["food and hunger", /\bfood|hunger|pantry|\bmeals?\b|nutrition|feeding/i],
-  ["housing and homelessness", /\bhous|homeless|shelter|habitat|\brent/i],
-  ["environment and animals", /environment|conserv|wildlife|animal|humane|\bparks?\b|garden|nature|marine|rescue|\bzoo|aquarium|sanctuary|botanic/i],
-  ["arts and culture", /\barts?\b|music|theat|museum|symphony|ballet|opera|cultur|orchestra|dance/i],
+  ["housing and homelessness", /\bhousing\b|homeless|shelter|habitat|\brent\b/i],
+  ["environment and animals", /\benvironment|\bconserv|wildlife|animal|humane|\bparks?\b|garden|\bnature\b|marine|rescue|\bzoo|aquarium|sanctuary|botanic/i],
+  ["arts and culture", /\barts?\b|music|theat|museum|symphony|ballet|\bopera\b|cultur|orchestra|\bdance\b/i],
   ["youth and children", /youth|child|\bkids?\b|\bboys\b|\bgirls\b|\bteens?\b|mentor|scout|\bymca\b|big brothers|big sisters/i],
   ["education", /school|educat|academy|tutor|learning|\bstem\b|college|universit|seminary/i],
   ["older adults", /senior|elder|aging|older adults/i],
@@ -106,7 +135,7 @@ export const THEMES: [string, RegExp][] = [
   ["veterans", /veteran|military/i],
   ["jobs and economic help", /workforce|\bjobs?\b|employ|career|economic|small business/i],
   ["family services", /famil|domestic|abuse|crisis|\bwomen|victim/i],
-  ["faith communities", /church|ministr|faith|christian|catholic|synagogue|temple|\bmission\b/i],
+  ["faith-based work", /church|ministr|faith|christian|catholic|synagogue|temple|\bmission\b/i],
   ["community and civic work", /communit|neighborhood|civic|united way|chamber/i],
 ];
 const themeOf = (g: SampleGrant) => {
@@ -165,14 +194,14 @@ export function proofFor(r: FoundationRec, keywords: string[], cities: string[],
   let sentence = "";
   if (both.length) {
     const m = typical(both);
-    sentence = `${of}${both.length} went to groups whose name or purpose mentions ${list(said)}, in ${placeOf(both)}${m ? `, typically ${money(m)}` : ""}.`;
+    sentence = `${of}${both.length} went to groups whose name or purpose mentions ${list(said)}, in ${placeOf(both)}${m ? `, typically ${money(m)} for those` : ""}.`;
   } else if (matched.length) {
     const m = typical(matched);
-    sentence = `${of}${matched.length} went to groups whose name or purpose mentions ${list(said)}${m ? `, typically ${money(m)}` : ""}.`;
+    sentence = `${of}${matched.length} went to groups whose name or purpose mentions ${list(said)}${m ? `, typically ${money(m)} for those` : ""}.`;
   } else if (themes.length && grants.length >= 3) {
     const top = themes[0];
     const m = typical(grants.filter((g) => themeOf(g) === top.theme));
-    sentence = `${of}${top.n} went to ${top.theme} groups${near.length ? `, ${near.length} of them in your area` : ""}${m ? `, typically ${money(m)}` : ""}.`;
+    sentence = `${of}${top.n} went to groups in ${top.theme}${near.length ? `, ${near.length} of them in your area` : ""}${m ? `, typically ${money(m)} for those` : ""}.`;
   }
   return {
     listed: (r.sample_grants ?? []).length, orgs: grants.length, themes, median: sized(r.grant_median) ? r.grant_median : null,
@@ -240,11 +269,14 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
  *     that year's grantees were new to it.
  *  4. Small and local: it gave at most SMALL_TOTAL ($250,000) and at least LOCAL_SHARE (80%) of its grants went to its own state.
  *  Otherwise "unclear". It is a reading of the filings, never a promise, so the card says "Based on their filings". */
-export function doorFor(r: Pick<FoundationRec, "preselected_only" | "apply" | "_apply" | "_cycle" | "hist" | "tax_year" | "grants_total" | "grant_count" | "recipient_states" | "state">, today: Date): Door {
+export function doorFor(r: Pick<FoundationRec, "preselected_only" | "apply" | "_apply" | "_cycle" | "hist" | "tax_year" | "grants_total" | "grant_count" | "recipient_states" | "state" | "sample_grants">, today: Date): Door {
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
   if (r.preselected_only) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it gives only to preselected organizations" };
   if (NO_UNSOLICITED.test(a.restrictions ?? "")) return { kind: "invitation", label: LABELS.invitation, basis: "its return says it takes no unsolicited requests" };
   if (r._cycle?.s === "closed") return { kind: "invitation", label: LABELS.invitation, basis: "its website says it isn't taking requests right now" };
+  // When most of its listed grants went to people, who it funds says nothing about new or repeat organizations.
+  const listed = (r.sample_grants ?? []).length;
+  if (listed >= 3 && (r.sample_grants ?? []).filter(personRow).length / listed >= 0.5) return { kind: "unclear", label: LABELS.unclear, basis: "most of its listed grants went to people, not organizations" };
   const year = Number(r.tax_year);
   const recent = Number.isInteger(year) && today.getFullYear() - year <= DOOR_MAX_AGE;
   const h = r.hist;
