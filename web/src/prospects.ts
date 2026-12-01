@@ -3,10 +3,11 @@
 // to reach it. Every rule reads fields the records and the profile already have (no outside lookups, no model), so the
 // same record and profile always give the same lines. Where the return is thin the line says "likely" or "check".
 // It never changes the match scores: it is a second list beside them.
-import { isAccepting } from "./accepting";
-import { applyContacts, phoneDigits } from "./contact";
+import { isAccepting, namesSomeone } from "./accepting";
+import { applyContacts } from "./contact";
 export { businessEmail, withoutContacts } from "./contact";
 import { budgetOf, type FitLine } from "./fit";
+import { doorFor, PEOPLE_PURPOSE, placeName, peersFor, proofFor, type Door, type Peer, type Proof } from "./prospectproof";
 import { keywordHits, money, NO_UNSOLICITED, SCHOLARSHIP, SCHOLARSHIP_SHARE, STATE_NAMES, asks501c3, type FoundationRec, type Profile } from "./score";
 
 const stateName = (code: string | undefined) => (code ? (STATE_NAMES as Record<string, string>)[code] ?? code : "");
@@ -76,13 +77,14 @@ export interface GivingFacts {
 
 const JUNK_KIND = /@|^\W*$|\b(n\/?a|none|see (attached|statement)|various|unrestricted)\b|\d{3,}/i;
 
-/** What a foundation's past grants were for, as up to three short phrases (its own words, tidied). */
+/** What a foundation's past grants were for, as up to three short phrases (its own words, tidied). A purpose for a person, or with
+ *  any word that is not an ordinary word of a filing (a name), is left out. */
 export function kindsFunded(purposes: string[] | undefined): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   for (const raw of purposes ?? []) {
     const p = String(raw ?? "").replace(/\s+/g, " ").trim().toLowerCase();
-    if (p.length < 3 || p.length > 60 || JUNK_KIND.test(p) || seen.has(p)) continue;
+    if (p.length < 3 || p.length > 60 || JUNK_KIND.test(p) || PEOPLE_PURPOSE.test(p) || namesSomeone(p) || seen.has(p)) continue;
     seen.add(p);
     out.push(p);
     if (out.length === 3) break;
@@ -95,7 +97,8 @@ export function givingFacts(r: FoundationRec): GivingFacts {
   const cityCount = new Map<string, number>();
   for (const g of r.sample_grants ?? []) {
     if (!g || typeof g !== "object" || !g.city) continue;
-    const name = g._city_title ?? g._city ?? g.city.toLowerCase().replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+    const name = placeName(g);
+    if (!name) continue;
     cityCount.set(name, (cityCount.get(name) ?? 0) + 1);
   }
   return {
@@ -138,24 +141,24 @@ export interface Approach {
 
 const MAX_WHAT = 280;
 
-/** How to reach the foundation, from its return, with business contacts only (src/contact.ts). A contact name, a personal
- *  email, a home address, a phone that goes with neither an office email nor a business address, and free text that names
- *  a person or gives a street are never shown. The website, an office mailbox, a PO box, suite or firm address, and what its
- *  return says to send are. When free text was left out, it says to check the website or write a letter. */
+/** How to reach the foundation, from its return. A card shows no email, phone, mailing address or contact name at all (Ren's
+ *  privacy rule: the "Funders to approach" list follows the stricter rule of the accepting cards), so what is left is its website
+ *  and what its return says to send. That free text must also pass the accepting cards' word check (vocabulary.ts, accepting.ts
+ *  namesSomeone): any rare word, name, place or "@" leaves it out. When text was left out, the card says to check the website or
+ *  write a letter. The return's own filing page (ProPublica) is linked by the card, and holds the address. */
 export function approach(r: FoundationRec, siteHref: string): Approach {
   const c = applyContacts(r, { materials: MAX_WHAT, deadlines: 160 });
+  const materials = c.materials && !namesSomeone(c.materials) ? c.materials : "";
+  const deadlines = c.deadlines && !namesSomeone(c.deadlines) ? c.deadlines : "";
+  const dropped = c.dropped || materials !== c.materials || deadlines !== c.deadlines;
   const rows: ApproachRow[] = [];
   if (siteHref) rows.push({ label: "Website", href: siteHref, linkText: siteHref.split("://")[1].replace(/\/$/, "").toLowerCase() });
-  if (c.email) rows.push({ label: "Email", href: `mailto:${c.email}`, linkText: c.email });
-  const d = phoneDigits(c.phone);
-  if (d) rows.push({ label: "Phone", text: `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` });
-  if (c.mail) rows.push({ label: "Mail", text: c.mail });
-  if (c.materials) rows.push({ label: "What its return says to send", text: c.materials });
-  if (c.deadlines) rows.push({ label: "Deadlines it lists", text: c.deadlines });
+  if (materials) rows.push({ label: "What its return says to send", text: materials });
+  if (deadlines) rows.push({ label: "Deadlines it lists", text: deadlines });
   const closed = r.preselected_only || NO_UNSOLICITED.test(c.restrictions) || r._cycle?.s === "closed";
   const how = closed
     ? "Ask someone who knows the foundation for an introduction first; a short letter of inquiry may still be read"
-    : c.dropped ? "Check its website or write a letter of inquiry"
+    : dropped ? "Check its website or write a letter of inquiry"
     : siteHref ? "Visit its website for how to apply, then send a short letter of inquiry if it doesn't say"
     : "Write a letter of inquiry";
   return { how, rows };
@@ -258,6 +261,10 @@ export interface Prospect {
   facts: GivingFacts;
   history: string[];
   approach: Approach;
+  /** Proof it funds work like yours, how to get in the door, and peer organizations (src/prospectproof.ts). Display only: no score reads them. */
+  proof: Proof;
+  door: Door;
+  peers: Peer[];
 }
 
 export type KindFilter = (kind: string) => boolean;
@@ -318,6 +325,7 @@ export function prospectFor(r: FoundationRec, p: Pick<Profile, "keywords" | "bud
     rec: r, score: Math.max(0, Math.min(100, Math.round(points))),
     label: placeOk && hits.length && !closed ? "Likely prospect" : "Possible prospect",
     why: lines.why, check: lines.check, facts, history: givingLines(facts), approach: approach(r, siteHref),
+    proof: proofFor(r, p.keywords, cities, state), door: doorFor(r, p.today), peers: peersFor(r, p.keywords, cities, state),
   };
 }
 
