@@ -7,7 +7,7 @@
 import { applyContacts } from "./contact";
 import type { DetailRow, Entry } from "./entries";
 import { STATE_NAMES } from "./profile";
-import { VOCABULARY } from "./vocabulary";
+import { SAFE_CAPS, VOCABULARY } from "./vocabulary";
 import { forPeople, scholarshipFund } from "./prospects";
 import { siteHref } from "./entries";
 import { fmtDate, NO_UNSOLICITED, type FoundationRec } from "./score";
@@ -37,7 +37,7 @@ const BENIGN = new Set(("applications application proposals proposal requests re
 
 const ROLLING = /\b(?:rolling|ongoing|on-?going|any ?time|at any time|year[- ]round|throughout the year|continuous(?:ly)?|open all year|no (?:set |specific |fixed |submission |application |formal )*deadlines?)\b/i;
 const CYCLE = /quarter|monthly|semi-?annual|bi-?annual|twice|cycle|round[s ]/i;
-const JUNK = /^(?:(?:none|n\/?a)[\s.-]*)+$|^(?:no|none|n\/?a|na|n a|not applicable|unknown|various|varies|nothing|any|open|see [\w .,]*|contact above|available (?:up)?on request|tbd|[-.\s]*)\.?$/i;
+const JUNK = /^(?:(?:none|n\/?a)[\s.-]*)+$|^(?:no|none|n\/?a|na|n a|not applicable|unknown|various|varies|nothing|any|open|see (?!(?:the |our |its |their |foundation'?s )*(?:web ?site|www|online|http))[\w .,]*|contact above|available (?:up)?on request|tbd|[-.\s]*)\.?$/i;
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const clean = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim();
@@ -75,7 +75,7 @@ function datesIn(text: string): { dates: [number, number, number | null][]; rest
  *  that has passed is not rolled forward). "Rolling", "any time" and "no deadlines" are rolling. Anything else with words
  *  in it is kept as text, with no countdown. */
 export function parseDeadline(raw: string | undefined, today: Date): Deadline {
-  const text = clean(raw);
+  const text = clean(raw).replace(/^(\d{1,2})[ .-](\d{1,2})[ .-](\d{4})$/, "$1/$2/$3"); // "9 30 2026" is month, day, year
   if (!text || JUNK.test(text)) return { kind: "none" };
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const { dates, rest } = datesIn(text.replace(TIME, " "));
@@ -109,49 +109,79 @@ export function parseDeadline(raw: string | undefined, today: Date): Deadline {
 
 // ---------- who accepts applications ----------
 
+// Wording that only rules out a kind of request, so it is taken out of a field before the field is judged: "does not consider requests on
+// behalf of individuals", "applications from individuals are not accepted", "telephone requests are not accepted", "does not accept
+// applications for: multi-year grants". Each is a limit on who or how, not a foundation that takes no applications. A negation that
+// reaches organizations too ("individuals or organizations") stays.
+const NOT = String.raw`(?:(?:do|does|will|would|can|could)\s*(?:not|n't)|cannot|not|never|no longer|unable to)`;
+const PEOPLE_NOUN = String.raw`(?:private\s+|any\s+|an\s+)?(?:individuals?|students?|persons?)\b(?!\s*(?:or|and|,|&|/)\s*(?:\w+\s+)?(?:organi[sz]ations?|charit\w+|groups|institutions|agencies|entities|non-?profits?|churches))`;
+const CHANNEL = String.raw`(?:telephone|phone|paper|mailed|faxed|e-?mailed|verbal|oral|walk-?in|in-person|hard[- ]copy|handwritten|late|incomplete)`;
+const ONLY_A_KIND = new RegExp([
+  String.raw`\b${NOT}\s+(?:currently\s+|generally\s+|normally\s+)?(?:accept\w*|consider\w*|make|made|award\w*|fund\w*|support\w*|review\w*|provide\w*|give\w*)\s+(?:[\w()/-]+\s+){0,5}?(?:to|from|for|of|on behalf of|by)\s+${PEOPLE_NOUN}`,
+  String.raw`\bno\s+(?:grants?|scholarships?|loans?|awards?|funding|funds|requests?|applications?|assistance|gifts?|contributions?)\s+(?:will be made |are made |is made |given |are given )?(?:to|from|for)\s+${PEOPLE_NOUN}`,
+  String.raw`\b(?:individuals?|students?)(?:\(s\))?\b[^.;]{0,40}?\b(?:will|would|are|is|can|cannot)\s*(?:not|n't)\s+(?:be\s+)?(?:accept|consider|eligible|fund|made|honou?r|reviewed|entertain)\w*`,
+  String.raw`\b${CHANNEL}\s+(?:grant\s+)?(?:requests?|applications?|proposals?|inquiries|submissions?|copies)\s+(?:are|is|will be)?\s*not\s+\w+`,
+  String.raw`\b${NOT}\s+accept\s+${CHANNEL}\s+(?:grant\s+)?(?:requests?|applications?|proposals?|inquiries)`,
+  String.raw`\b(?:paper|hard) cop(?:y|ies)\s+(?:are|is)\s+not\s+accepted|\bnot accepted in any other (?:means|way|form|format|manner)`,
+  String.raw`\b${NOT}\s+(?:accept|consider)\w*\s+(?:\w+\s+){0,2}(?:for\s*:[^.]*|on behalf of|from outside|from out-of)|\bnot\s+consider\s+anything\b`,
+  // "organizations that serve the needy" is a charity for people, but the foundation's applicants are the organizations
+  String.raw`\b(?:organi[sz]ations?|charit(?:y|ies)|agencies|institutions|programs?|non-?profits?|entities)\s+(?:that|which|who|to|serving|serve|serves|providing|provide|helping|help|assisting|assist|working|for|benefiting|benefit)\b[^.;]{0,50}\bneedy\b`,
+].join("|"), "gi");
+// Whether the filing itself says its applicants are organizations: it asks for IRS status or names the kind. Then "individuals",
+// "students" and the like name who the organizations serve, not who applies.
+const ORG_APPLICANTS = /\b501\s*\(?c\)?\s*\(?3\)?|\btax[- ]exempt\b|\bexempt (?:status|organi[sz]ations?)|\bpublic charit|\bcharitable organi[sz]ations?|\bnon-?profit organi[sz]ations?|\birs determination|\bdetermination letter/i;
+const strip = (f: string) => f.replace(ONLY_A_KIND, " ");
+
 // What a filing says when no one applies: the shared pattern (score.ts) and wording it doesn't cover. Each field of the filing is
 // read on its own, so one field's "only" never joins another field's "specified".
 const DECLINES = new RegExp(
   String.raw`\b(?:not|no longer|never)\s+(?:currently\s+|presently\s+|generally\s+)?(?:accept\w*\b(?!\s+(?:by|via|through)\s+(?:mail|phone|fax|e-?mail|telephone|post))|consider\w*|review\w*|solicit\w*|seek\w*|invit\w*)`
-  + String.raw`|\bno\s+(?:applications?|requests|proposals)\b(?!\s+(?:form|deadline|are required|required))`
+  + String.raw`|\bno\s+(?:applications?|requests|proposals)\b(?!\s*,?\s*(?:forms?|deadlines?|procedures?|process|(?:is|are) (?:needed|necessary|required)|needed|necessary|required|or proposals?|just|but|requests? (?:are |may |can |will be )?(?:accepted|welcome)))`
   + String.raw`|\bfunds? (?:are|is) (?:fully |all )?(?:committed|allocated)\b`
   + String.raw`|\b(?:only|solely|exclusively)\s+(?:to\s+)?(?:\w+\s+){0,4}(?:selected|chosen|designated|specified|pre-?approved)\b`
-  + String.raw`|\b(?:do|does)(?:n't| not) (?:solicit|accept|take)\b`
-  + String.raw`|\bno longer (?:taking|making|awarding|giving|considering)\b|\bliquidat|\btermination\b|\bnot (?:at this time|currently open|open)\b|\bwill not be responded\b|\brarely\b`
+  + String.raw`|\b(?:do|does)n't (?:solicit|accept|take)\b|\b(?:do|does) not (?:solicit|take)\b`
+  + String.raw`|\bno longer (?:taking|making|awarding|giving|considering)\b|\bliquidat|\btermination\b|\bnot (?:at this time|currently open|open)\b|\bwill not be responded\b|\brarely (?:fund|funds|funded|accepts?|considers?|makes?|made|given|awards?|awarded|supports?)\b[^.;]{0,40}\b(?:unsolicited|new|outside)\b|\bunsolicited\b[^.;]{0,30}\brarely\b`
   + String.raw`|\bonly\b[^.;]{0,30}\bemployees\b|\bemployees? (?:assistance|relief|only)\b|\bemployees? of\b|\bcompany employees\b|\bemployee (?:disaster|hardship|emergency)\b`
   + String.raw`|\bnot been (?:determined|established)\b|\bbound requests\b`
   + String.raw`|\bemployees and retirees\b|\bretirees of\b|\blimited to (?:the )?(?:[a-z-]+ ){0,3}employees\b|\bemployees (?:will|may|can|must)\b|\bemployee dependents\b|\bdependents of\b|\bemployed by\b|\b(?:active )?team members\b`
-  + String.raw`|\bpersons? showing\b|\b(?:55|60|62|65) (?:years of age )?or (?:older|over)\b|\bpredetermined\b`
+  + String.raw`|\bpersons? showing\b|\b(?:55|60|62|65) (?:years of age )?or (?:older|over)\b|\bpredetermined\b(?!\s+(?:formal\s+)?(?:forms?|formats?|applications?|deadlines?|guidelines?|procedures?))`
   + String.raw`|\bdissolv|\bwound[- ]down\b|\bceased\b|\bpre-?selected\b`
-  + String.raw`|\bneedy\b|\bworthy\b|\b(?:persons?|people|families|individuals|residents) (?:who are |in |with )?(?:financial )?need\b|\bpersons? in (?:financial )?need\b`
+  + String.raw`|\bneedy\b|\bworthy\s+(?:individuals?|persons?|students?|people|youth|children|families|needy|poor|recipients?|applicants?)\b|\b(?:persons?|people|families|individuals|residents) (?:who are |in |with )?(?:financial )?need\b|\bpersons? in (?:financial )?need\b`
   + String.raw`|\bchurches only\b|\b(?:only|solely|exclusively)\b[^.;]{0,30}\b(?:churches|church|synagogues?|congregations?)\b`, "i");
 // A foundation that picks its own grantees (requestsRule in prospects.ts), without "officers" ("a list of officers") or "invited"
 // ("invited to submit a full proposal").
 const PICKS_ITSELF = /selected by|chosen by|selected from|by invitation|invitation only|only (?:upon |by )?invit\w+|nominat|favorably known/i;
 // More wording that marks a fund for people, not organizations, beyond forPeople and the scorer's SCHOLARSHIP rule: "Schol FD"
-// in a name, graduates of a school, seniors.
-const PEOPLE_EXTRA = /\bschol\w*|\bgraduat\w+|\battend\w*|\bcollege|\benrolled|\bpatients?\b|\bteachers? who|\bindigent|\bcurriculum vitae|\bcv\b|\bletters? of recommendation|\bresearch proposal|\bhigh school (?:senior|student|grad)\w*|\bseniors?\b|\bundergraduates?\b/i;
+// in a name, graduates of a school, seniors. The hard words always do; the soft ones (the people an organization serves, or a school
+// it is a grantee of) only when the filing never says its applicants are organizations (ORG_APPLICANTS).
+const PEOPLE_HARD = /\bschol\w*|\b(?:educational|student) loans?\b|\bstudent (?:grants?|aid|assistance|awards?|financial)\b|\bpersonal information\b|\bpoor and distressed|\bdistressed (?:persons|individuals|situations)|\bacademic (?:and|&) financial|\bfinancial (?:and|&) academic|\bpatients?\b|\bteachers? who|\bindigent|\bcurriculum vitae|\bcv\b|\bletters? of recommendation|\bresearch proposal|\bhigh school (?:senior|student|grad)\w*/i;
+const PEOPLE_SOFT = /\bgraduat\w+|\battend\w*|\bcollege|\benrolled|\bundergraduates?\b|\b(?:high school|graduating|college|school|hs)\s+seniors?\b|\bseniors? (?:of|at|from)\b[^.;]{0,40}\b(?:high|school|academy|hs)\b|\bsenior (?:class|year)\b|\ba senior\b|\bseniors? (?:who|graduating|planning|attending)\b/i;
+const SITE_ONLY = /^(?:please\s+)?(?:see|visit|go to|refer to)\s+(?:the\s+|our\s+|its\s+|their\s+|foundation'?s\s+)*(?:web ?site|home ?page)\.?$/i;
+const PEOPLE_TEXT =/scholarship|tuition|financial aid|social security|date of birth|\bgpa\b|transcript/i; // forPeople's words that no organization context excuses
+const PEOPLE_EXTRA = new RegExp(`${PEOPLE_HARD.source}|${PEOPLE_SOFT.source}`, "i");
 // What a method reads like once the "nothing to send" phrases are taken out.
 const NOTHING_TO_SEND = /\bno (?:specific|particular|prescribed|special|set|formal|specified|required|standard)?\s*(?:application\s*)?(?:forms?|formats?|applications?)(?: required| necessary)?\b|\bsee (?:attached|footnotes?|attachment|statement|schedule)\b|\bavailable (?:up)?on request\b|\bcontact above\b|\bnone specified\b/gi;
-const METHOD = /\b(?:should (?:contain|include)|must (?:contain|include|state|be stated)|any written format|letters?|written|writing|applications?|apply|proposals?|inquir\w+|submit\w*|e-?mail|online|web ?site|forms?|resumes?|budgets?|brochure)\b|https?:|www\.|\.(?:org|com|net|edu)\b/i;
+const METHOD = /\b(?:should (?:contain|include)|must (?:contain|include|state|be stated)|any written format|letters?|written|writing|applications?|apply|proposals?|inquir\w+|submit\w*|e-?mail|online|web ?site|forms?|resumes?|budgets?|brochure|(?:a|an|the|your|each|any|all|formal|informal|brief|simple)\s+requests?|requests? (?:should|must|for (?:funding|a grant|funds?|support)|may be|are to be|letter)|proof of|ein|description of (?:the )?(?:project|organi[sz]ation|request|purpose|program|need|proposed)|name of (?:the )?(?:organi[sz]ation|applicant)|purpose of (?:the |this |their |our )?(?:charitable )?(?:grant|request|organi[sz]ation|contribution|gift))\b|https?:|www\.|\.(?:org|com|net|edu)\b/i;
 
 // A free-text field that holds a person's name or a mailing address is left off the card. Returns have been tidied to sentence case, so
 // a capitalised word that is not the first of a sentence is a name, a place or an organization; all are left off (this costs some usable
 // text and keeps the no-personal-data rule). The first word of a sentence passes when it is an ordinary word.
-const CAPS_OK = new Set(("i irs internal revenue service code section form inc llc us usa united states america treasury foundation trustees trustee board directors director "
+const CAPS_OK = new Set(("a i organization organizations program irs internal revenue service code section form inc llc us usa united states america treasury foundation trustees trustee board directors director "
   + "officers committee executive president letter loi pdf pf ein no yes january february march april may june july august september october november december monday tuesday wednesday "
   + "thursday friday saturday sunday " + Object.values(STATE_NAMES).join(" ").toLowerCase().replace(/[^a-z ]/g, "")).split(" "));
-const STARTS = new Set(("a an the all any applications application applicant applicants apply applying proposal proposals request requests requested letter letters written writing submit submitted send "
+const STARTS = new Set(("as one financial a an the all any applications application applicant applicants apply applying proposal proposals request requests requested letter letters written writing submit submitted send "
   + "please see none no not only there this that contact call email e-mail mail online grants grant funds funding foundation organizations organization preference priority must should by to for in on at if "
   + "with we our it each every per general charitable tax formal informal brief short complete completed detailed initial inquiries inquiry visit refer accepted upon unrestricted limited restricted "
   + "grantees recipients gifts donations contributions their its these those non-profit nonprofit deadline deadlines quarterly annually annual monthly rolling ongoing varies various yearly twice open continuous continuously anytime year biannually semi-annually before after until").split(" "));
-const ADDRESS = /\bp\.?\s?o\.?\s*box\b|\bpost office box\b|\bbox\s+\d+/i;
+const ADDRESS = /\bp\.?\s?o\.?\s*box\b|\bpost office box\b|\bbox\s+\d+|\bc\/o\b|\bcare of\b|\battn\b|\battention\s*:/i;
 
-/** Whether free text from a return holds a name, a place or a mailing address, and so stays off an accepting card. */
-export function namesSomeone(text: string | undefined): boolean {
+/** The first word of free text from a return that may be a name, a place or part of a mailing address ("" when none), so the text
+ *  stays off an accepting card. `own` is the foundation's own name: it is public on the card's title, so its words are not private. */
+export function nameBlock(text: string | undefined, own = ""): string {
   const t = clean(text);
-  if (!t) return false;
-  if (ADDRESS.test(t) || /\S@\S/.test(t)) return true; // a mailing address, or an email address even one written "name@mail. com"
+  if (!t) return "";
+  if (ADDRESS.test(t) || t.includes("@")) return "address or email"; // a mailing address, or an email address even one written "name@mail. com"
+  const mine = new Set(own.toLowerCase().match(/[a-z]{3,}/g) ?? []);
   const words = t.split(" ");
   // Lower case and shouting are not safe either: every word must be an ordinary word of a filing (vocabulary.ts), a month, a state,
   // a number or a web address. "direct inquiries to jordan example at" is dropped; so is any rare word.
@@ -159,25 +189,29 @@ export function namesSomeone(text: string | undefined): boolean {
     for (const part of raw.toLowerCase().replace(/['\u2019]s\b/g, "").split(/[-/]/)) {
       const w = part.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
       if (w.length < 2 || /[\d@.]/.test(w) || /^https?:|^www\./.test(w) || /\.(?:org|com|net|edu)/.test(raw.toLowerCase())) continue;
-      if (!VOCABULARY.has(w) && !CAPS_OK.has(w)) return true;
+      if (!VOCABULARY.has(w) && !CAPS_OK.has(w) && !mine.has(w)) return w;
     }
   }
   for (let i = 0; i < words.length; i++) {
     const w = words[i].replace(/^[("'“]+|[)"'.,;:!?”]+$/g, "").replace(/['’]s$/, "");
-    if (!/^[A-Z]/.test(w) || /\d/.test(w) || w.includes("@") || /^https?:/i.test(w)) continue;
+    if (!/^[A-Z]/.test(w) || /\d/.test(w) || w.includes("@") || /^(?:https?:|www\.)/i.test(w) || /\.(?:org|com|net|edu)/i.test(w)) continue;
     const lower = w.toLowerCase();
     const start = i === 0 || /[.!?:;]["')]*$/.test(words[i - 1]);
-    if (CAPS_OK.has(lower)) continue;
+    if (CAPS_OK.has(lower) || mine.has(lower)) continue;
     if (/^[A-Z]{2,4}$/.test(w) && !start) continue; // an acronym: LOI, EIN, PDF
     if (start && STARTS.has(lower)) continue;
-    return true;
+    // Title Case ("Should Include A Complete Description"): fine when every part is an ordinary word of a filing, never a name's.
+    if (lower.split(/[-/]/).every((x) => SAFE_CAPS.has(x) || mine.has(x))) continue;
+    return w;
   }
-  return false;
+  return "";
 }
+/** Whether free text from a return holds a name, a place or a mailing address, and so stays off an accepting card. */
+export const namesSomeone = (text: string | undefined, own = "") => nameBlock(text, own) !== "";
 /** Text with what a scrub left dangling at its end taken off ("... call the foundation at", "... or"). */
 const DANGLING = /(?:\s+(?:at|or|and|to|by|call|phone|email|e-mail|contact|attn|send|mail)|[,;:])+\s*\.?$/i;
 const undangle = (t: string) => clean(t).replace(DANGLING, "").replace(/\s+([.,;])/g, "$1");
-const free = (text: string | undefined) => (clean(text) && !namesSomeone(text) ? clean(text) : "");
+const free = (text: string | undefined, own = "") => (clean(text) && !namesSomeone(text, own) ? clean(text) : "");
 
 /** Whether the how-to-apply text says what to send: a letter, an application, a proposal, a website. "None", "N/A", "no
  *  specific form" and "see attached" say nothing. */
@@ -202,22 +236,43 @@ export const accepting = (taxYear: string | undefined) =>
  *  hold ones that do), not be a scholarship fund (the scorer's SCHOLARSHIP rule), not say it gives only to preselected
  *  groups or takes no unsolicited requests, and give how to apply or a deadline. */
 export function acceptingFor(r: FoundationRec, today: Date): Accepting | null {
-  if ((r.kind ?? "Private foundation") !== "Private foundation") return null;
-  if (r.preselected_only || (r.grant_count ?? 0) < 1) return null;
-  if (/\bemployees?\b/i.test(`${r.name ?? ""} ${r._name ?? ""}`)) return null; // a fund for a company's own staff
+  const v = acceptingCheck(r, today);
+  return typeof v === "string" ? null : v;
+}
+
+/** acceptingFor, or the reason a foundation is left out ("DECLINES:not accepting", "no method", ...), for audits of the rules. */
+export function acceptingCheck(r: FoundationRec, today: Date): Accepting | string {
+  if ((r.kind ?? "Private foundation") !== "Private foundation") return "kind";
+  if (r.preselected_only || (r.grant_count ?? 0) < 1) return r.preselected_only ? "preselected flag" : "no grants";
+  if (/\bemployees?\b/i.test(`${r.name ?? ""} ${r._name ?? ""}`)) return "employee name"; // a fund for a company's own staff
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
   const fields = [a.materials, a.restrictions, a.deadlines].map(clean).filter(Boolean);
-  if (!fields.length || scholarshipFund(r) || PEOPLE_EXTRA.test(String(r.name ?? ""))) return null;
-  for (const f of fields) {
-    if (NO_UNSOLICITED.test(f) || DECLINES.test(f) || PICKS_ITSELF.test(f) || forPeople(f) || PEOPLE_EXTRA.test(f)) return null;
+  if (!fields.length) return "no text";
+  if (scholarshipFund({ ...r, apply: {}, _apply: {} }) || PEOPLE_EXTRA.test(String(r.name ?? ""))) return "scholarship fund (grants or name)";
+  const text = fields.map(strip);
+  const orgApplicants = ORG_APPLICANTS.test(text.join(" "));
+  for (const f of text) {
+    for (const [why, re] of [["NO_UNSOLICITED", NO_UNSOLICITED], ["DECLINES", DECLINES], ["PICKS_ITSELF", PICKS_ITSELF], ["PEOPLE_HARD", PEOPLE_HARD], ["PEOPLE_HARD", PEOPLE_TEXT]] as const) {
+      const m = f.match(re);
+      if (m) return `${why}:${m[0]}`;
+    }
+    if (!orgApplicants) {
+      const m = f.match(PEOPLE_SOFT) ?? (forPeople(f) ? f.match(/student|individuals?/i) : null);
+      if (m) return `PEOPLE_SOFT:${m[0]}`;
+    }
   }
   // Judged on what the card will show: the scrubbed text, or a website to confirm on, or a date or "no set deadline" that was read.
   const c = applyContacts(r);
-  const deadline = parseDeadline(free(c.deadlines), today);
+  const own = withoutCareOf(String(r._name ?? r.name ?? ""));
+  const deadline = parseDeadline(free(c.deadlines, own), today);
   const dated = deadline.kind === "date" || deadline.kind === "rolling";
-  const shown = givesMethod(free(c.materials));
-  const viaSite = givesMethod(a.materials) && Boolean(siteHref(r._site ?? ""));
-  if (!shown && !viaSite && !dated) return null;
+  const site = Boolean(siteHref(r._site ?? ""));
+  const shown = givesMethod(free(c.materials, own)) && (site || !SITE_ONLY.test(clean(c.materials))); // "see website" with no website to link says nothing
+  const viaSite = givesMethod(a.materials) && site;
+  if (!shown && !viaSite && !dated) {
+    const m = clean(c.materials);
+    return !m ? "no method (empty)" : namesSomeone(m, own) ? `no method (vocab gate:${nameBlock(m, own)})` : "no method (not a method)";
+  }
   const method = shown || viaSite;
   return { deadline, via: method && dated ? "both" : method ? "method" : "deadline", taxYear: String(r.tax_year ?? "") };
 }
@@ -278,9 +333,9 @@ export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_
       const all: DetailRow[] = (inner ? inner.call(e) : e.rows ?? []).filter((r: DetailRow) => !NO_CONTACT_ROWS.has(r.label));
       const held = new Set<string>();
       const rows = all.filter((r) => {
-        if (/\S@\S/.test(r.text ?? "")) return false; // an email address in any row, even from its website
+        if ((r.text ?? "").includes("@")) return false; // an email address in any row, even from its website
         if (!FREE_TEXT_ROWS.has(r.label)) return true;
-        if (!namesSomeone(r.text)) return true;
+        if (!namesSomeone(r.text, out.title)) return true;
         held.add(r.label);
         return false;
       }).map((r) => (FREE_TEXT_ROWS.has(r.label) && r.text ? { ...r, text: undangle(r.text) } : r));
