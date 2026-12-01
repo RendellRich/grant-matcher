@@ -611,3 +611,8 @@ def test_a_footer_naming_an_agreement_on_every_page_is_unread(web, tmp_path):
     result, found = visit(tmp_path)
     assert result["verdict"] == "UNREAD" and not found
 
+
+
+def test_a_site_with_a_hand_kept_entry_is_not_visited():
+    assert "hand-kept entry" in discover.skip_reason("https://cfbr.org/", set())
+    assert discover.skip_reason("https://new-foundation.example/", set()) is None

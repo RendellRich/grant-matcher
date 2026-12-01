@@ -79,6 +79,10 @@
   "lagunabeachcf.org": "REFUSED 2026-12-01: robots.txt could not be read",
   "meriwestfoundation.org": "UNREAD 2026-12-01: it defers to another policy (https://www.meriwestfoundation.org/privacy-policy): Our service providers that deliver these advertisements are subject to their own privacy policies.",
   "palmspringspathinders.org": "REFUSED 2026-12-01: robots.txt could not be read",
-  "savusavucommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read"
+  "savusavucommunityfoundation.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "etcf.org": "BAR 2026-12-01: https://etcf.org/privacy-policy-2/: That information is only used on this site and is not distributed or sold to any other party or site..",
+  "umcomal.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "uwconchovalley.org": "REFUSED 2026-12-01: robots.txt could not be read",
+  "pampauw.org": "REFUSED 2026-12-01: robots.txt could not be read"
  }
 }

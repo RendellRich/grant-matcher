@@ -580,6 +580,15 @@ def check_by_hand() -> set[str]:
     return {site_of(r["url"]) for r in links}
 
 
+def entry_hosts() -> set[str]:
+    """Sites a hand-kept entry already points at: read by hand, so a crawl would only find them again."""
+    out = set()
+    for path in local.LOCAL.glob("local-*.json"):
+        for e in json.loads(path.read_text(encoding="utf-8")).get("programs", []):
+            out.add(site_of(e["url"]))
+    return out
+
+
 def skip_reason(url: str, by_hand: set[str]) -> str | None:
     """Why a seed is not visited at all."""
     host = site_of(url)
@@ -590,6 +599,8 @@ def skip_reason(url: str, by_hand: set[str]) -> str | None:
             return why
     if any(host == h or host.endswith("." + h) for h in by_hand):
         return "listed in data/check-by-hand.json"
+    if host in entry_hosts():
+        return "already has a hand-kept entry in data/local-*.json"
     for refused, why in json.loads(REFUSED_HOSTS.read_text(encoding="utf-8"))["hosts"].items():
         if host == refused or host.endswith("." + refused):
             return f"in data/refused-hosts.json: {why}"
