@@ -93,7 +93,8 @@ def build_records(items: list[dict], pages: dict[str, str], today: str | None = 
             objectives=short(d["overview"]), today=today,
             application="Open the Department's page for this request for applications and apply as it says.")
         if rec["nonprofit_eligible"] and not webpages.NONPROFIT.search(who):
-            rec["eligibility_unknown"] = True  # the page names no kind of applicant: shown, not counted as open to nonprofits
+            rec["eligibility_unknown"] = True
+            rec["applicant_types"] = webpages.unstated(rec["applicant_types"])  # the page names no kind of applicant: shown, not counted as open to nonprofits
         rec["noncommercial_only"] = True
         rec["source_note"] = NOTE
         rows.append({"record": rec, "closed": webpages.doubt([d["text"]], today)})

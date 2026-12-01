@@ -40,7 +40,7 @@ TERMS = "https://www.nc.gov/disclaimer-terms-use"
 SOURCE = "North Carolina NC.gov Grant Opportunities table (nc.gov), a catalog of programs and not dated calls"
 MIN_ROWS = 40  # the table holds about 85 rows; far fewer means the page changed shape
 CHANGED = "keeping the previous data file"
-WHO_UNKNOWN = "Eligibility unknown: the NC.gov table does not say who may apply; read the program page"
+WHO_UNKNOWN = "Not stated on the NC.gov table (eligibility unknown); read the program page"
 WHEN = "Not dated on the NC.gov table: open the program page for the current round and its deadline"
 AGENCIES = {
     "AGR": "NC Department of Agriculture and Consumer Services", "APNEP": "Albemarle-Pamlico National Estuary Partnership",

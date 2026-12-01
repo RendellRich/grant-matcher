@@ -34,7 +34,7 @@ def test_a_listing_becomes_an_open_call_record():
     assert rec["agency"] == "Washington State Department of Commerce"
     assert rec["objectives"] == "Grants to build systems that capture methane & cut emissions. $2 million set aside."
     assert rec["nonprofit_eligible"] is True
-    assert rec["applicant_types"] == "Nonprofits, Businesses. Project must be in Washington."
+    assert rec["applicant_types"].startswith("Nonprofits, Businesses. Project must be in Washington.")  # then the tag-only caveat
     assert "Award size: $50,000 to $500,000." in rec["award"] and "Total available: $10,544,325." in rec["award"]
     assert (rec["opens"], rec["closes"], rec["deadlines"]) == ("2026-10-12", "2026-12-01", "2026-12-01")
     assert rec["funding_method"] == "Reimbursement" and rec["subjects"] == "Climate; Resilience"

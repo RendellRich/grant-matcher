@@ -124,7 +124,8 @@ def hhs_records(rows: list[dict], pages: dict[str, str], read: str, today: str,
             application="Open the page and read its Request for Applications for the requirements and how to submit.",
             today=today)
         if rec["nonprofit_eligible"] and not webpages.NONPROFIT.search(who):
-            rec["eligibility_unknown"] = True  # the summary names no kind of applicant: shown, not counted as open to nonprofits
+            rec["eligibility_unknown"] = True
+            rec["applicant_types"] = webpages.unstated(rec["applicant_types"])  # the summary names no kind of applicant: shown, not counted as open to nonprofits
         rec["opens"] = _us_date(row["released"])
         rec["number"] = row["number"]
         rec["noncommercial_only"] = True
@@ -218,6 +219,7 @@ def register_records(items: list[tuple[str, dict]], read: str, today: str, skips
             today=today)
         if rec["nonprofit_eligible"] and not webpages.NONPROFIT.search(who):
             rec["eligibility_unknown"] = True
+            rec["applicant_types"] = webpages.unstated(rec["applicant_types"])
         rec["number"] = number
         rec["source_note"] = (f"From the Texas Register's In Addition section, issue {name}, published by the Texas "
                               f"Secretary of State; read {read}. The state's notice is the official text.")
