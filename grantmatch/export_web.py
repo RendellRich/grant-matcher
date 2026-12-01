@@ -515,6 +515,9 @@ def scrub_foundation(rec: dict, orgs: set[str]) -> None:
             if str(p).lower() not in lost_text and not any(a in said and b in said for a, b in lost_names) and return_text(p):
                 kept.append(return_text(p))
         rec["top_purposes"] = kept
+    hist = rec.get("hist")
+    if isinstance(hist, dict) and hist.get("pl"):  # the places it has funded are keys: a return's city field as typed
+        rec["hist"] = {**hist, "pl": {city: year for city, year in hist["pl"].items() if _place(city)}}
     if rec.get("website") and EMAIL_IN_TEXT.search(str(rec["website"])):
         rec["website"] = rec["_site"] = ""
 
