@@ -74,6 +74,49 @@
       "url": "https://westerncoop.com/sharing-success-community-grants",
       "source_note": "The cooperative serves only areas of these counties; organizations in its territory get priority. CoBank's matching funds are first come, first served. A next cycle is inferred: the page shows only a 2026 cycle.",
       "checked": "2026-11-29"
-    }
+    },
+  {
+    "slug": "wichita-foundation-wagonmasters-fund",
+    "title": "Wichita Wagonmasters Fund (Good Life Grants)",
+    "agency": "Wichita Community Foundation (Wichita Wagonmasters Fund)",
+    "level": "Community foundation",
+    "counties": [
+      "Sedgwick"
+    ],
+    "area": "the city of Wichita",
+    "places": [
+      "Wichita"
+    ],
+    "objectives": "Projects that improve quality of life in Wichita: programs that avoid duplicating existing services, bring nonprofits together, suggest creative and practical approaches to community problems, show measurable results and address prevention as well as remediation.",
+    "who": "Programs serving Wichita, Kansas, from organizations that show present and future sustainability and are fiscally sound. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's online grant portal.",
+    "award": "$500 to $2,000.",
+    "opens": "2026-10-29",
+    "closes": "2027-01-29",
+    "deadlines": "Applications open October 29, 2026 and close January 29, 2027 at noon.",
+    "url": "https://wichitafoundation.org/grants-and-scholarships/grant-opportunities",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "uw-harvey-marion-community-investment-grants",
+    "title": "Community Investment Grants",
+    "agency": "United Way of Harvey and Marion Counties",
+    "level": "United Way",
+    "counties": [
+      "Harvey",
+      "Marion"
+    ],
+    "objectives": "Programs in four areas: youth opportunity, healthy community, financial security and community resiliency, such as early childhood education, food security and affordable housing support.",
+    "who": "Local nonprofits and public agencies whose program serves Harvey or Marion County and fits the United Way's mission. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Apply through the United Way's online process; a technical assistance webinar is held at 10 a.m. on Wednesday, December 16.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": "2027-01-29",
+    "deadlines": "Applications are due January 29, 2027; a technical assistance webinar is at 10 a.m. on Wednesday, December 16.",
+    "url": "https://uwhmc.org/community-investment-grants",
+    "checked": "2026-12-01"
+  }
   ]
 }

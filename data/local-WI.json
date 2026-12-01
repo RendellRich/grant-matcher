@@ -80,6 +80,46 @@
     "url": "https://www.marshfield.foundation/grants/",
     "source_note": "The page says the service area covers several communities in and around Marshfield without naming them; Wood and Marathon Counties are the counties Marshfield sits in.",
     "checked": "2026-12-01"
+  },
+  {
+    "slug": "cf-north-central-wi-community-grants",
+    "title": "Community Grants (four deadlines a year)",
+    "agency": "Community Foundation of North Central Wisconsin",
+    "level": "Community foundation",
+    "counties": [
+      "Marathon"
+    ],
+    "objectives": "Projects that make a long-term, tangible difference in meeting a specific community need, or capacity-building that takes an organization to a higher level of service. Applicants must discuss the project with the foundation's program staff first.",
+    "who": "Organizations with projects for the community; the foundation's page does not define the area or say whether 501(c)(3) status is required. Its arts grants require a nonprofit that serves Marathon County.",
+    "requires_501c3": null,
+    "application": "Talk with the foundation's program director first, then apply online.",
+    "award": "$1,000 to $100,000 depending on the project.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Application deadlines are February 3, May 5, August 4 and October 27; notification comes by the end of the month the application is reviewed. The page gives no year.",
+    "url": "https://cfoncw.org/grants-scholarships/community-grants/",
+    "source_note": "The page does not name its counties; Marathon is taken from the foundation's Wausau office and its arts grants. The page states the dates without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "cf-dunn-county-community-impact-grants",
+    "title": "Community Impact Grants (February and August)",
+    "agency": "Community Foundation of Dunn County",
+    "level": "Community foundation",
+    "counties": [
+      "Dunn"
+    ],
+    "objectives": "Nonprofits and charitable groups supporting the arts, culture, heritage, the environment, recreation, education, health, humanitarian needs and other civic initiatives, through two competitive cycles a year.",
+    "who": "Nonprofit organizations and community groups in Dunn County. The page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's grants portal.",
+    "award": "Typically $500 to $5,000 or more.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Application deadlines are February 1 and August 1 each year. The page gives no year; a separate Women's Giving Circle fund has a June 1 deadline.",
+    "url": "https://cfdunncounty.org/receive/grants/",
+    "source_note": "The page states the dates without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
   }
   ]
 }
