@@ -255,6 +255,46 @@
     "url": "https://crcf.net/grants/",
     "source_note": "The page states the window without a year, so no opening or closing date is entered.",
     "checked": "2026-12-01"
+  },
+  {
+    "slug": "scioto-foundation-quarterly-grants",
+    "title": "Community Grants (quarterly)",
+    "agency": "Scioto Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Scioto"
+    ],
+    "objectives": "Projects that reach a broad part of the Scioto County area or help a part of it not served by other resources, typically in education, healthcare and community needs.",
+    "who": "Organizations with recognition under Section 501(c)(3) of the Internal Revenue Code.",
+    "requires_501c3": true,
+    "application": "Submit the grant request with the transmittal form, full proposal and the organization's IRS tax-exempt letter, as the grant guidelines page describes. Faxed or incomplete applications are not accepted.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Applications are taken quarterly: March 31, June 30, September 30 and December 31. The page gives no year.",
+    "url": "https://sciotofoundation.org/grants/grant-guidelines/",
+    "source_note": "The page states the quarterly dates without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "huron-county-community-foundation-grants",
+    "title": "Community Grants (February and August)",
+    "agency": "Huron County Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Huron"
+    ],
+    "objectives": "Purposes of the foundation in Huron County, Ohio, through grants to organizations, municipalities and school districts.",
+    "who": "Tax-exempt nonprofit organizations supporting the foundation's purposes, municipalities of Huron County and Huron County school districts.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's grants portal; every grant needs a final report to stay eligible for later grants.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": null,
+    "deadlines": "Application deadlines are February 15 and August 15. The page gives no year.",
+    "url": "https://www.huronccf.org/grants",
+    "source_note": "The page states the two dates without a year, so no closing date is entered.",
+    "checked": "2026-12-01"
   }
   ]
 }

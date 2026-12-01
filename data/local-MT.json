@@ -81,6 +81,26 @@
       "web": "https://mtcf.org/funding/apply-for-a-grant",
       "source_note": "Only the parts of these counties in the Gallatin Valley. The counties are named on the foundation's grants list. The fund guidelines were not opened.",
       "checked": "2026-11-29"
-    }
+    },
+  {
+    "slug": "seeley-lake-cf-2027-community-grants",
+    "title": "2027 Community Grants",
+    "agency": "Seeley Lake Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Missoula"
+    ],
+    "area": "the Seeley Lake area",
+    "objectives": "Projects that benefit Seeley Lake, Montana. Applicants are encouraged to talk through the project idea with the foundation before applying.",
+    "who": "Organizations tax-exempt under Section 501(c)(3) or qualifying as an exempt governmental entity, public institution, educational institution, hospital or similar organization, located in the Seeley Lake area or serving its community. Groups without their own tax-exempt status may apply with a written sponsorship agreement from an eligible organization.",
+    "requires_501c3": null,
+    "application": "Complete the 2027 application form (it differs from earlier years) and submit it to the foundation by email.",
+    "award": "Up to $3,000.",
+    "opens": null,
+    "closes": "2027-01-15",
+    "deadlines": "The 2027 application is open; the deadline is January 15, 2027, two weeks earlier than in previous years; awards are announced by early March.",
+    "url": "https://www.seeleylakecommunityfoundation.org/community-grants-program",
+    "checked": "2026-12-01"
+  }
   ]
 }
