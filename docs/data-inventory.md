@@ -6,7 +6,7 @@ What Grant Matcher holds about the people who use it, where, and for how long. T
 
 | Table | What it holds about a person | Who can read it | Kept |
 | --- | --- | --- | --- |
-| `auth.users` (Supabase sign-in) | Email address, sign-in times; for Google sign-in, also the name and picture address Google sends | The server; the person's own session | Until the account is deleted on request |
+| `auth.users` (Supabase sign-in) | Email address, sign-in times; for Google sign-in, also the Google account id and the name and picture address Google sends | The server; the person's own session | Until the account is deleted on request |
 | `accounts` | Name the person gave the account, plan, status, Stripe customer and subscription ids, founding and tester flags, email and saving switches, the weekly email's saved profile, mission vector and already-sent keys, unsubscribe token, when a plan ended | The owner (read; may rename); the server | Until deleted on request. The weekly email profile is deleted when that email is turned off, and one year after a paid plan ends |
 | `profiles` | Saved profiles (mission, key words, state, cities and the other form answers), mission vector, label. On Consultant, one per client, named by the consultant | The owner; the server | Until deleted by the owner, or one year after a paid plan ends |
 | `shortlist_items` | Saved grants: key, stage, the person's own deadline, a copy of the title, funder, deadline and link | The owner; the server | With its profile |

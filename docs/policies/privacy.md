@@ -16,7 +16,7 @@ Your shortlist and your choices stay in your browser.
 
 ## Signing in
 
-You sign in with a code we email you, or with Google. If you choose Google, Google handles the sign-in and gives Supabase, which runs our sign-in, your email address (and your name and profile picture address, if Google sends them). We never see your Google password.
+You sign in with a code we email you, or with Google. If you choose Google, Google handles the sign-in and gives Supabase, which runs our sign-in, your email address and your Google account's ID (and your name and profile picture address, if Google sends them). We never see your Google password.
 
 ## With an account
 
@@ -48,7 +48,7 @@ We count how often things happen, such as searches or sign-ups, as one number pe
 - **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
 - **Google:** only if you choose Sign in with Google; Google handles that sign-in.
 
-We do not sell your data, or funders' data. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches and anything you send to its pipeline go to that site.
+We do not sell your data, or funders' data. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches, anything you send to its pipeline and a profile you save there go to that site.
 
 ## What stays on your device
 
@@ -72,7 +72,7 @@ Email [CONTACT EMAIL] from the address on your account with the subject "Downloa
 
 ## Correct or remove a listing
 
-For a grant you posted, use "Request removal of a posting" at the bottom of the site. For anything else about your organization, email [CONTACT EMAIL].
+For a grant you posted, use "Request removal of a posting" on the Posting rules page (linked at the bottom of the site). For anything else about your organization, email [CONTACT EMAIL].
 
 > Note for PR-C and M6: once the "Is this your organization?" link ships (M6), name it here as the correction and removal route.
 
