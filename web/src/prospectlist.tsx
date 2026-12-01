@@ -4,6 +4,8 @@ import { useMemo, useState } from "preact/hooks";
 import { countyWord } from "./placefilter";
 import { siteHref } from "./entries";
 import { money } from "./score";
+import { withoutCareOf } from "./accepting";
+import { placeName } from "./prospectproof";
 import { FitBlock } from "./ui";
 import { Spark, type CountyShape } from "./live";
 import { FunderPlaces } from "./funderplaceview";
@@ -30,6 +32,43 @@ function GivingFigures({ x, state, cities }: { x: Prospect; state: string; citie
   return <p class="figs">{parts.map((part, i) => <span key={i}>{i ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}{part}</span>)}</p>;
 }
 
+/** Proof it funds work like yours: one sentence, then the kinds of groups, the typical grant and how many went to your area. */
+function Proof({ x, id, state }: { x: Prospect; id: string; state: string }) {
+  const p = x.proof;
+  if (!p.sentence && !p.themes.length) return null;
+  // "Work like yours" is claimed only when a key word of yours matched; otherwise it says what the funder funds.
+  const title = p.matched ? "Proof they fund work like yours" : "What it has funded";
+  return (
+    <section aria-labelledby={`${id}-p`}>
+      <h4 class="fit-head" id={`${id}-p`}>{title}</h4>
+      {p.sentence ? <p class="proof">{p.sentence}</p> : null}
+      <ul class="plain">
+        {p.themes.length ? <li>Kinds of groups in its listed grants: {p.themes.map((t) => `${t.theme} (${t.n})`).join(", ")}</li> : null}
+        {p.median ? <li>Median grant {money(p.median)} across all its grants{p.matchedMedian ? `; ${money(p.matchedMedian)} for groups like yours` : ""}</li> : null}
+        {state && p.stateTotal ? <li>{p.inState.toLocaleString("en-US")} of its {p.stateTotal.toLocaleString("en-US")} grants went to groups in {state}{p.here ? `; ${p.here} of its listed grants went to your cities` : ""}</li> : null}
+      </ul>
+    </section>
+  );
+}
+
+/** Peer organizations (never people) it funded that look most like yours. */
+function Peers({ x, id }: { x: Prospect; id: string }) {
+  if (!x.peers.length) return null;
+  return (
+    <section aria-labelledby={`${id}-r`}>
+      <h4 class="fit-head" id={`${id}-r`}>Organizations like yours it funded</h4>
+      <ul class="plain peers">
+        {x.peers.map((q) => (
+          <li key={q.name}>
+            {q.href ? <a href={q.href} target="_blank" rel="noopener">{q.name}<span class="sr-only"> on ProPublica (opens in a new tab)</span></a> : q.name}
+            <span class="quiet">, {q.place}{q.amount ? `, ${money(q.amount)}` : ""}{q.why ? ` (${q.why})` : ""}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** What a card needs to draw its funder's county map: the state's county table and outline, and the profile's counties. */
 export interface PlaceKit {
   stateName: string; counties: Record<string, string[]> | null | undefined; shape: CountyShape | null | undefined; mine: Set<string>;
@@ -39,7 +78,7 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
   const r = x.rec;
   const site = siteHref(r._site ?? "");
   const link = site || safe(r.url);
-  const name = r._name || r.name;
+  const name = withoutCareOf(r._name || r.name, r.ein);
   return (
     <article class="entry prospect" aria-labelledby={`${id}-t`}>
       <div class="entry-top">
@@ -53,10 +92,11 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
       </div>
       <p class="facts">
         <span class="catalog">{r.kind ?? "Private foundation"}</span>
-        <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{r._city || r.city}, {r.state}</span>
+        <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{[placeName({ city: r._city || r.city }), r.state].filter(Boolean).join(", ")}</span>
       </p>
       {state ? <GivingFigures x={x} state={state} cities={cities} /> : null}
       {state && kit ? <FunderPlaces rec={r} name={name} uid={`${id}-map`} state={state} {...kit} /> : null}
+      <Proof x={x} id={id} state={state} />
       <section aria-labelledby={`${id}-h`}>
         <h4 class="fit-head" id={`${id}-h`}>Giving history</h4>
         <ul class="plain">{x.history.map((l) => <li key={l}>{l}</li>)}</ul>
@@ -64,6 +104,8 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
       <FitBlock view={{ why: x.why, check: x.check }} id={id} />
       <section aria-labelledby={`${id}-a`}>
         <h4 class="fit-head" id={`${id}-a`}>How to approach</h4>
+        <p class={`door door-${x.door.kind}`}><strong>{x.door.label}</strong></p>
+        <p class="quiet door-basis">Based on their filings: {x.door.basis}. This is a reading of the filings, not a promise.</p>
         <p class="approach-how">{x.approach.how}</p>
         {x.approach.rows.length ? (
           <dl class="rows">
@@ -77,6 +119,7 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
         ) : null}
         {safe(r.url) ? <p class="quiet approach-src"><a href={r.url} target="_blank" rel="noopener">Its tax filings on ProPublica<span class="sr-only"> (opens in a new tab)</span></a></p> : null}
       </section>
+      <Peers x={x} id={id} />
     </article>
   );
 }
