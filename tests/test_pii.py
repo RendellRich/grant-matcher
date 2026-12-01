@@ -32,6 +32,7 @@ FOUNDATION = {
         {"to": "SALVATION ARMY", "city": "TAMPA", "state": "FL", "purpose": "FOOD", "amount": 5000},
         {"to": "TAYLOR EXAMPLE", "city": "PO BOX 7", "state": "FL", "purpose": "MEDICAL BILLS FOR MR. EXAMPLE", "amount": 9000},
     ],
+    "hist": {"y": [2025], "n": [3], "pl": {"tampa": 2025, "attn jordan sample": 2025, "po box 7": 2025}},
     "_cycle": {"s": "open", "at": "2026-11-30", "q": "Email jordan@example.org to apply by January 5."},
 }
 PROGRAM = {
@@ -49,8 +50,10 @@ def leaks(value, where="", out=None) -> list[str]:
     out = [] if out is None else out
     if isinstance(value, dict):
         for k, v in value.items():
+            if where.endswith(".pl"):  # a city is the key here
+                leaks(k, where, out)
             # an organization's, program's or city's own name can hold "Dr." or "Mrs."
-            if k not in ("url", "u", "ein", "id", "hist", "v", "vec_ids", "name", "_name", "title", "_title", "_city_title"):
+            if k not in ("url", "u", "ein", "id", "v", "vec_ids", "name", "_name", "title", "_title", "_city_title"):
                 leaks(v, f"{where}.{k}", out)
     elif isinstance(value, list):
         for v in value:
@@ -100,6 +103,7 @@ def test_the_scrub_keeps_what_is_not_personal(shipped):
     assert kept["to"] == "SALVATION ARMY" and kept["o"] == 1
     assert person["to"] == "" and "o" not in person and person["p"] == 1 and person["city"] == "" and person["purpose"] == ""
     assert f["top_recipients"] == ["Salvation Army"] and f["top_purposes"] == ["reading"]
+    assert f["hist"]["pl"] == {"tampa": 2025}
     p = shipped["programs-FL"]["records"][0]
     assert p["contact"] == "" and p["web"] == p["url"]
     assert p["application"] == "Apply online. Forms are on the page." and "Grants up to $5,000." in p["objectives"]
