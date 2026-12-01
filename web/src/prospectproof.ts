@@ -192,7 +192,7 @@ export function proofFor(r: FoundationRec, keywords: string[], cities: string[],
   const placeOf = (gs: SampleGrant[]) => list([...new Set(gs.map(placeName).filter(Boolean))].sort().slice(0, 3));
   const of = `Of its ${plural(grants.length, "listed grant")} to organizations, `;
   let sentence = "";
-  if (both.length) {
+  if (grants.length < 3) { /* too few organizations listed to say anything */ } else if (both.length) {
     const m = typical(both);
     sentence = `${of}${both.length} went to groups whose name or purpose mentions ${list(said)}, in ${placeOf(both)}${m ? `, typically ${money(m)} for those` : ""}.`;
   } else if (matched.length) {
