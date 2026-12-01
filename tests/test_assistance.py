@@ -281,3 +281,21 @@ def test_fourth_round_findings_stay_fixed():
             {**base, "id": "8", "title": "A recent undated call", "close_date": None, "open_date": "2026-09-01"}]
     assert a.link_open(programs, opps, today="2026-12-01") == 1
     assert [c["id"] for c in programs[0]["open_calls"]] == ["7", "8"]
+
+
+def test_only_programs_backed_by_grants_gov_eligibility_codes_are_verified():
+    opp = {"id": "1", "number": "A", "title": "Literacy Grants", "status": "posted", "open_date": "2026-09-01", "aln": ["84.001"], "applicant_types": ["06", "12"]}
+    programs = [{"number": "84.001"}, {"number": "10.5"}, {"number": "93.9"}, {"number": "15.1"}, {"number": "19.1"}, {"number": "20.1"}]
+    opps = [opp,
+            {**opp, "id": "2", "aln": ["10.5"], "applicant_types": ["06", "25"]},                      # "others" is not a nonprofit code
+            {**opp, "id": "3", "aln": ["93.9"], "open_date": "2023-01-01"},                          # older than 24 months
+            {**opp, "id": "4", "aln": ["15.1"], "title": "Administrative Supplements"},               # a notice, not evidence
+            {**opp, "id": "5", "aln": ["19.1"], "status": "forecasted", "open_date": "2026-10-01", "applicant_types": ["13"]},  # a recent forecast counts
+            {**opp, "id": "6", "aln": ["20.1"], "applicant_types": ["99"]}]                          # unrestricted counts
+    kept = a.verify(programs, opps, today="2026-12-01")
+    assert [p["number"] for p in kept] == ["84.001", "19.1", "20.1"]
+    assert kept[0]["applicant_types"] == ["12"] and kept[0]["basis"]["calls"] == 1  # the codes come from Grants.gov, not the prose
+    assert kept[1]["applicant_types"] == ["13"] and kept[2]["applicant_types"] == ["99"]
+    old_forecast = [{**opp, "id": "7", "aln": ["64.024"], "status": "forecasted", "open_date": "2024-10-03", "applicant_types": ["12"]}]
+    assert a.verify([{"number": "64.024"}], old_forecast, today="2026-12-01") == []  # a 26-month-old forecast is not recent
+    assert a.BASIS == "Recent Grants.gov calls for this program were open to nonprofits."

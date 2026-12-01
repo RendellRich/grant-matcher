@@ -23,8 +23,11 @@ export interface RecurringRec extends FederalRec {
   agency_site: string;
   /** Grants.gov opportunities under this Assistance Listing number, open ones first (grantmatch/assistance.py link_open). */
   open_calls?: OpenCall[];
+  /** Why nonprofits can apply: how many recent Grants.gov opportunities under this number list nonprofit codes (assistance.py verify). */
+  basis?: { calls: number; latest: string };
 }
 
+export const BASIS = "Recent Grants.gov calls for this program were open to nonprofits.";
 export const NO_CALL = "Recurring program. No open call right now. Check the agency page for the next round.";
 const NO_DATE = "No close date listed";
 
@@ -82,6 +85,9 @@ export function recurringEntry(s: Scored<RecurringRec & FederalExtra>, hasKw: bo
       ? { key: "open", state: "ok", label: "Open now", note: "An open call is posted on Grants.gov under this program." }
       : { key: "open", state: "check", label: "No open call", note: "No call is open right now. Check the agency page for the next round, and have your SAM.gov registration ready." },
   ];
+  const judgment = judged({ checks, covered: ready.covered }, federalFit(view, { ...p, categories: [] }), [...why.fits, ...why.also, ...why.cautions]);
+  // The basis for saying nonprofits can apply: Grants.gov's structured eligibility codes on recent calls, not the listing's prose.
+  if (r.basis) judgment.fit.why.unshift({ text: BASIS });
   return {
     key: `rec:${r.id}`, source: "rec", title: r._title || r.title, url: sam, catalog: r.number,
     facts: [r.agency, ...(hasRange ? [`Typical award ${r.award_range}`] : []), r.assistance].filter(Boolean),
@@ -101,6 +107,6 @@ export function recurringEntry(s: Scored<RecurringRec & FederalExtra>, hasKw: bo
     openNow: open,
     notice, links,
     ...lastChecked(r),
-    ...judged({ checks, covered: ready.covered }, federalFit(view, { ...p, categories: [] }), [...why.fits, ...why.also, ...why.cautions]),
+    ...judgment,
   };
 }
