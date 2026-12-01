@@ -13,7 +13,7 @@ export const SUPPORT_KINDS = { grant: "Grant", sponsorship: "Sponsorship", in_ki
 export type SupportKind = keyof typeof SUPPORT_KINDS;
 export const ORG_TYPES = ["501(c)(3) nonprofit", "Group with a fiscal sponsor", "Group waiting on IRS status", "School or school district", "Faith-based organization", "Local government", "Tribe"] as const;
 /** The rate limit, per keyed IP hash and for the whole site, counted from the submissions table. */
-export const RATE = { perIpHour: 2, perIpDay: 5, siteDay: 300 } as const;
+export const RATE = { perIpHour: 2, perIpDay: 5, siteDay: 300, removalSiteDay: 100 } as const;
 export const POSTED_LABEL = "Posted by the funder. Grant Matcher has not verified every detail.";
 export const POSTED_TITLE = "Posted by funders";
 
@@ -28,11 +28,13 @@ export type Verdict =
   | { ok: false; honeypot?: false; errors: Record<string, string> };
 
 const STATE_CODES = new Set(Object.keys(STATE_NAMES));
-const URL_IN_TEXT = /https?:\/\/|\bwww\.|\b[a-z0-9-]+\.(?:com|org|net|edu|gov|io|us|info|biz)\b/i;
+const URL_IN_TEXT = /https?:\/\/|\bwww\.|\b[a-z0-9-]+\.(?:com|org|net|edu|gov|io|us|info|biz|foundation|fund|charity|ngo|app|dev|co|me|xyz|online|site|church|community|cc|ly|to)\b/i;
 const EMAIL = /^[^\s@<>"'`,;]+@[^\s@<>"'`,;]+\.[A-Za-z]{2,}$/;
 const MONEY_CAP = 1_000_000_000;
 const SHARED_HOSTS = /(^|\.)(github\.io|githubusercontent\.com|blogspot\.com|wixsite\.com|herokuapp\.com|netlify\.app|vercel\.app|weebly\.com|wordpress\.com|squarespace\.com|pages\.dev|web\.app|firebaseapp\.com|azurewebsites\.net|(com|org|net|edu|gov)\.(au|uk|nz|br|mx|za)|co\.(uk|nz|za|jp|in))$/;
 // An address written out to dodge the scrub: "jane (at) acme (dot) org", "acme dot org".
+// Ten or more digits with only spaces, dots, dashes or brackets between them: a phone number spelled out ("5 5 5 1 2 3 ...").
+const SPACED_DIGITS = /(?:\d[\s.\-()]*){10,}/;
 const OBFUSCATED = /[\[({]\s*(?:at|dot)\s*[\])}]|\b\w+\s+dot\s+(?:org|com|net|edu|gov|us|io)\b/i;
 
 const tidy = (v: unknown): string =>
@@ -83,7 +85,7 @@ export function validateSubmission(raw: unknown, now: Date = new Date()): Verdic
   // Public free text: no email, phone, street address or named contact, and no links (the apply link has its own field).
   for (const [k, v] of Object.entries({ org_name, program_name, funds, who_can_apply, counties })) {
     if (errors[k] || !v) continue;
-    if (withoutContacts(v) !== v || OBFUSCATED.test(v)) errors[k] = "Remove email addresses and phone numbers. This text is public.";
+    if (withoutContacts(v) !== v || OBFUSCATED.test(v) || SPACED_DIGITS.test(v)) errors[k] = "Remove email addresses and phone numbers. This text is public.";
     else if (k !== "org_name" && namesAPerson(v)) errors[k] = "Remove names of people and street addresses. This text is public.";
     else if (URL_IN_TEXT.test(v)) errors[k] = "Remove web addresses here. Put the link in the apply link field.";
   }
@@ -124,8 +126,8 @@ export function validateSubmission(raw: unknown, now: Date = new Date()): Verdic
 }
 
 /** Whether another submission may be taken now, from the counts the function reads from the table. */
-export function rateVerdict(c: { ipHour: number; ipDay: number; siteDay: number }): "ok" | "ip" | "site" {
-  if (c.siteDay >= RATE.siteDay) return "site";
+export function rateVerdict(c: { ipHour: number; ipDay: number; siteDay: number }, siteCap: number = RATE.siteDay): "ok" | "ip" | "site" {
+  if (c.siteDay >= siteCap) return "site";
   return c.ipHour >= RATE.perIpHour || c.ipDay >= RATE.perIpDay ? "ip" : "ok";
 }
 
@@ -146,8 +148,14 @@ export interface PostedRec {
 /** Open to apply: rolling, or the deadline is today or later. */
 export const isLive = (r: { deadline: string | null; rolling: boolean }, now: Date = new Date()) => r.rolling || (r.deadline !== null && r.deadline >= isoDay(now));
 
+/** The second gate: an approved row must still pass the public-field rules (the private fields are stood in for), so a rule
+ *  added after approval, or a row edited by hand in the table, can't reach the site. */
+export function passesGate(r: SubmissionRow, now: Date = new Date()): boolean {
+  return validateSubmission({ ...r, contact_email: "gate@check.org", agree: true, url_confirm: "", award_min: r.award_min ?? "", award_max: r.award_max ?? "", deadline: r.deadline ?? "" }, now).ok;
+}
+
 export function exportApproved(rows: SubmissionRow[], now: Date = new Date()): PostedRec[] {
-  return rows.filter((r) => r.status === "approved" && isLive(r, now)).map((r) => ({
+  return rows.filter((r) => r.status === "approved" && isLive(r, now) && passesGate(r, now)).map((r) => ({
     id: r.id, org_name: r.org_name, org_website: r.org_website, program_name: r.program_name, funds: r.funds, who_can_apply: r.who_can_apply,
     org_types: r.org_types, states: r.states, counties: r.counties, award_min: r.award_min, award_max: r.award_max,
     deadline: r.deadline, rolling: r.rolling, apply_url: r.apply_url, support_kind: r.support_kind,
@@ -172,3 +180,51 @@ export function toScorerRec(r: PostedRec): FloridaRec {
 
 /** Postings for a state's nonprofits that are still open (the page also drops one whose deadline passes while it is open). */
 export const postedFor = (rows: PostedRec[], state: string, now: Date = new Date()) => rows.filter((r) => isLive(r, now) && r.states.includes(state));
+
+// ---------- asking for a posting to be taken down ----------
+
+export interface RemovalClean { program_name: string; org_website: string; apply_url: string; contact_email: string; reason: string }
+export type RemovalVerdict =
+  | { ok: true; clean: RemovalClean; honeypot?: undefined }
+  | { ok: false; honeypot: true }
+  | { ok: false; honeypot?: false; errors: Record<string, string> };
+
+/** A funder asking for its posting to be removed: which posting (name, apply link and site), a private contact address and a
+ *  private reason. It is read by a person; nothing is emailed. */
+export function validateRemoval(raw: unknown): RemovalVerdict {
+  const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  if (tidy(b.url_confirm)) return { ok: false, honeypot: true };
+  const errors: Record<string, string> = {};
+  const program_name = tidy(b.program_name), org_website = tidy(b.org_website), apply_url = tidy(b.apply_url), reason = tidy(b.reason);
+  const contact_email = tidy(b.contact_email).toLowerCase();
+  if (program_name.length < 3 || program_name.length > 140) errors.program_name = "Enter the program name exactly as it is posted.";
+  for (const [k, v] of Object.entries({ org_website, apply_url })) if (v.length < 10 || v.length > 400 || !httpsHost(v)) errors[k] = "Enter a full web address that starts with https://";
+  if (!EMAIL.test(contact_email) || contact_email.length > 254) errors.contact_email = "Enter an email address the Grant Matcher team can reach.";
+  if (reason.length > 300) errors.reason = "Keep this to 300 characters or fewer.";
+  if (!(b.agree === true || b.agree === "true" || b.agree === "on")) errors.agree = "Confirm that you represent this funder.";
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, clean: { program_name, org_website, apply_url, contact_email, reason } };
+}
+
+/** The key a caller is rate-limited under: an IPv4 address as is, an IPv6 address by its /64 (one household or one attacker
+ *  holds a whole /64, so per-address keys would let one range fill the site cap). null when it isn't an address. */
+export function ipKey(raw: string | null | undefined): string | null {
+  let ip = String(raw ?? "").trim().toLowerCase().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
+  const mapped = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) ip = mapped[1];
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return ip.split(".").every((n) => Number(n) <= 255) ? ip : null;
+  if (!/^[0-9a-f:]+$/.test(ip) || !ip.includes(":") || (ip.match(/::/g) ?? []).length > 1) return null;
+  const [head, tail] = ip.split("::");
+  const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...h, ...Array(8 - h.length - t.length).fill("0"), ...t] : h;
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.slice(0, 4).map((g) => g.padStart(4, "0")).join(":") + "::/64";
+}
+
+/** What the review commands do: the status a row must be in, the status it moves to. `remove` is the takedown path for an approved posting. */
+export const DECISIONS = {
+  approve: { from: "pending", to: "approved", done: "approved" },
+  reject: { from: "pending", to: "rejected", done: "rejected" },
+  remove: { from: "approved", to: "rejected", done: "removed (export again to take it off the site)" },
+} as const;
+/** How long an approved posting keeps its private contact email and caller hash before `prune` clears them. */
+export const KEEP_PRIVATE_MONTHS = 12;

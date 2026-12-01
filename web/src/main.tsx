@@ -3,7 +3,7 @@ import "./fonts.css";
 import "./styles.css";
 import { App } from "./app";
 import { reducedMotion } from "./live";
-import { PostGrantPage, RulesPage, usePage } from "./post";
+import { PostGrantPage, RemovalPage, RulesPage, usePage } from "./post";
 
 // Motion is opt-in: the page is complete and still without it, and nothing waits on it (live.tsx).
 if (!reducedMotion()) document.documentElement.classList.add("motion");
@@ -14,7 +14,7 @@ function Root() {
   return (
     <>
       <div hidden={Boolean(page)}><App /></div>
-      {page === "post-grant" ? <PostGrantPage /> : page === "posting-rules" ? <RulesPage /> : null}
+      {page === "post-grant" ? <PostGrantPage /> : page === "posting-rules" ? <RulesPage /> : page === "remove-posting" ? <RemovalPage /> : null}
     </>
   );
 }
