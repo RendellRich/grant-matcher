@@ -9,7 +9,8 @@ import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
 import { federalReadiness, floridaReadiness, foundationReadiness, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
 
-export type SourceKey = "fl" | "fdn" | "fed";
+/** The result lists. "acc" is the foundations accepting applications (accepting.ts): its entries have source "fdn", like any foundation's. */
+export type SourceKey = "fl" | "fdn" | "fed" | "acc";
 
 export interface DetailRow { label: string; text?: string; href?: string; linkText?: string }
 
@@ -17,7 +18,7 @@ export interface GrantRow { to: string; place: string; amount: string; purpose: 
 
 export interface Entry {
   key: string; // "fed:355824"; also the shortlist key
-  source: SourceKey;
+  source: Exclude<SourceKey, "acc">;
   title: string;
   url: string;
   catalog: string; // the record's own number, shown first in the facts line
@@ -37,6 +38,7 @@ export interface Entry {
   grants?: GrantRow[];
   grantsWhere?: string;
   sortClose?: number | null;
+  filingClose?: number | null; // "accepting applications" cards: a date read from the IRS filing; never the shortlist's due date
   sortAward?: number | null;
   sortInState?: number;
   sortMedian?: number | null;
@@ -64,6 +66,10 @@ export interface Entry {
   covered?: string[]; // cautions and status lines the checks already say, left off the card (still filtered on)
   fit?: Fit; // "Why it fits" and "Check first": eligibility, place, area, deadline and award size against the profile (fit.ts)
   spark?: { y: number[]; n: number[] }; // a foundation's grants per year (hist), drawn as a small bar chart beside the words
+  links?: DetailRow[]; // "accepting applications" cards: its website and its IRS filing page, shown on the card
+  notice?: string; // "accepting applications" cards only: where the facts come from and to confirm them (accepting.ts)
+  acceptsBy?: "method" | "deadline" | "both"; // what its filing gave: how to apply, a deadline, or both
+  deadlineKind?: "date" | "rolling" | "text" | "none"; // what could be read from its deadline text
 }
 
 const SUPPORT = SUPPORT_TYPES.map((t) => [t.id, new RegExp(t.pattern, "i")] as const);

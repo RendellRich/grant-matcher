@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "build:fn": "vite build --ssr ../supabase/functions/search/index.ts --outDir ../supabase/functions/search/dist --emptyOutDir --logLevel warn",
     "count-prospects": "vite build --ssr scripts/count-prospects.ts --outDir .count-prospects --emptyOutDir --logLevel warn && node .count-prospects/count-prospects.js",
+    "count-accepting": "vite build --ssr scripts/count-accepting.ts --outDir .count-accepting --emptyOutDir --logLevel warn && node .count-accepting/count-accepting.js",
     "score-eto": "vite build --ssr scripts/score-eto.ts --outDir .score-eto --emptyOutDir --logLevel warn && node .score-eto/score-eto.js",
     "build:digest": "vite build --ssr ../supabase/functions/weekly-email/index.ts --outDir ../supabase/functions/weekly-email/dist --emptyOutDir --logLevel warn",
     "build:reminders": "vite build --ssr ../supabase/functions/deadline-reminders/index.ts --outDir ../supabase/functions/deadline-reminders/dist --emptyOutDir --logLevel warn"
