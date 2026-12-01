@@ -147,6 +147,14 @@ def test_a_street_address_typed_as_the_website_goes(site):
         assert export_web.scrub(rec, ORGS)["website"] == ""
 
 
+def test_the_returns_own_email_typed_without_its_at_sign_goes():
+    rec = {"ein": "1", "name": "A", "website": "JSAMPLEHARBORFUND.ORG", "apply": {"email": "JSAMPLE@HARBORFUND.ORG"}}
+    shipped = export_web.scrub(export_web.tidy_foundation(rec), ORGS)
+    assert shipped["website"] == "" == shipped["_site"]
+    other = export_web.scrub({"ein": "1", "name": "A", "website": "harborfund.org", "apply": {"email": "JSAMPLE@HARBORFUND.ORG"}}, ORGS)
+    assert other["website"] == "harborfund.org"
+
+
 def test_a_page_footer_address_leaves_listing_text_and_numbers_stay():
     assert export_web.long_text("Grants for reading. Visit us at Sample City, NV 89101.") == "Grants for reading."
     assert export_web.long_text("Awards of 10000 or 25000 are made.") == "Awards of 10000 or 25000 are made."
