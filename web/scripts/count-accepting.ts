@@ -4,12 +4,15 @@
 // --sample is given.
 //
 //   node count-accepting.js <dir with the files> [--json] [--sample N [seed]]   (--sample prints N random listings as JSON)
+//   --cards file.json    also write every listing as its card shows it (rows, side, links), for a scan for personal details
 //   --today yyyy-mm-dd   count as of that day (default: today)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { acceptingFor } from "../src/accepting";
-import type { FoundationRec } from "../src/score";
+import { writeFileSync } from "node:fs";
+import { rankFoundationLists } from "../src/rank";
+import type { FoundationRec, Profile } from "../src/score";
 
 const arg = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
 const dir = process.argv[2];
@@ -46,13 +49,28 @@ for (const r of byEin.values()) {
   row[a.deadline.kind] += 1; tot[a.deadline.kind] += 1;
   tot[a.via] += 1;
 }
+const left = arg("--excluded"); // N random private foundations with how-to-apply text that are not listed, with the filing
+if (left) {
+  let seed = +(process.argv[process.argv.indexOf("--excluded") + 2] ?? 1) || 1;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  const ok = new Set(listed.map((x) => x.rec.ein));
+  const pool = [...byEin.values()].filter((r) => (r.kind ?? "Private foundation") === "Private foundation" && !ok.has(r.ein)
+    && Object.values((r._apply ?? r.apply ?? {}) as Record<string, string>).some((v) => /[a-z]{4}/i.test(String(v))));
+  const out = [];
+  for (let i = 0, want = Math.min(+left, pool.length); i < want; i++) {
+    const [r] = pool.splice(Math.floor(rnd() * pool.length), 1);
+    out.push({ ein: r.ein, name: r._name ?? r.name, state: r.state, preselected_only: r.preselected_only, filing: r._apply ?? r.apply });
+  }
+  console.log(JSON.stringify(out, null, 1));
+  process.exit(0);
+}
 const sample = arg("--sample");
 if (sample) {
   let seed = +(process.argv[process.argv.indexOf("--sample") + 2] ?? 1) || 1;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
   const pool = [...listed];
   const out = [];
-  for (let i = 0; i < Math.min(+sample, pool.length); i++) {
+  for (let i = 0, want = Math.min(+sample, pool.length); i < want; i++) {
     const [x] = pool.splice(Math.floor(rnd() * pool.length), 1);
     out.push({ ein: x.rec.ein, name: x.rec._name ?? x.rec.name, state: x.rec.state, taxYear: x.a.taxYear, via: x.a.via, deadline: x.a.deadline,
       filing: x.rec.apply, preselected_only: x.rec.preselected_only });
@@ -64,4 +82,13 @@ else {
   console.log("state private-foundations accepting date rolling text-only(text+none)");
   for (const r of [...rows.values()].sort((a, b) => b.accepting - a.accepting)) console.log(`${r.state} ${r.total} ${r.accepting} ${r.date} ${r.rolling} ${r.text + r.none}`);
   console.log(`ALL ${tot.total} ${tot.accepting} ${tot.date} ${tot.rolling} ${tot.text + tot.none} (text ${tot.text}, none ${tot.none}; method ${tot.method}, deadline-only ${tot.deadline}, both ${tot.both})`);
+}
+
+const cardsFile = arg("--cards");
+if (cardsFile) {
+  const p = { mission: "x", keywords: [], has501c3: "Yes", budgetBand: "$50k to $250k", canCostShare: true, categories: [], includeForecasted: true, minDaysLeft: 0, today } as Profile;
+  const cards = rankFoundationLists(listed.map((x) => x.rec), p, "OH", [], null).acc
+    .map((e) => ({ key: e.key, title: e.title, side: e.side, notice: e.notice, links: e.links, rows: e.rows, grants: e.grants, facts: e.facts, deadlineKind: e.deadlineKind }));
+  writeFileSync(cardsFile, JSON.stringify(cards));
+  console.error(`wrote ${cards.length} cards to ${cardsFile}`);
 }

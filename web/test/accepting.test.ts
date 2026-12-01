@@ -1,7 +1,7 @@
 // "Foundations accepting applications" (src/accepting.ts): reading a filing's deadline text, who is listed, the scrub that keeps
 // a person's name, email, phone and street off the card, and that each foundation is on one list only.
 import { describe, expect, it } from "vitest";
-import { accepting, acceptingFor, givesMethod, parseDeadline } from "../src/accepting";
+import { accepting, acceptingFor, givesMethod, namesSomeone, parseDeadline } from "../src/accepting";
 import { prospectFor } from "../src/prospects";
 import { rankFoundationLists } from "../src/rank";
 import { scoreFoundations, type FoundationRec, type Profile } from "../src/score";
@@ -140,6 +140,36 @@ describe("who is listed", () => {
     expect(acceptingFor(withApply({ materials: "Trustees may request documentation at their discretion" }), today)).toBeNull();
     expect(parseDeadline("NO", today).kind).toBe("none");
   });
+  it("handles the audit's cases", () => {
+    // "officers" in a list of officers is not a picked-grantee signal; "invited to submit a proposal" and "not accepted by mail" accept
+    expect(acceptingFor(withApply({ materials: "Letter with financials, list of officers and directors" }), today)).not.toBeNull();
+    expect(acceptingFor(withApply({ materials: "Organizations are invited to submit a full proposal after a letter of inquiry" }), today)).not.toBeNull();
+    expect(acceptingFor(withApply({ materials: "Applications are not accepted by mail, only online at www.example.org" }), today)).not.toBeNull();
+    // one field's "only" never joins another field's "specified"
+    expect(acceptingFor(withApply({ materials: "Letter of request", deadlines: "No specified date", restrictions: "Only for charitable purposes" }), today)).not.toBeNull();
+    // closed, dissolved, company staff, needy individuals, churches only, pre-selected
+    for (const r of ["Foundation dissolved", "Grants to needy families", "For persons in financial need", "Worthy and needy persons", "Churches only",
+      "Only to Baptist churches", "75% to pre-selected organizations", "Employees of the company affected by a disaster"]) {
+      expect(acceptingFor(withApply({ materials: "Letter", restrictions: r }), today), r).toBeNull();
+    }
+    expect(acceptingFor(withApply({ materials: "Letter" }, { name: "Acme Employees Relief Fund" }), today)).toBeNull();
+    expect(acceptingFor(withApply({ materials: "Letter", deadlines: "N/A - foundation dissolved" }), today)).toBeNull();
+  });
+  it("keeps lower-case names off a card too, and says the wording was held back", () => {
+    expect(namesSomeone("direct any inquiries to jordan example at or")).toBe(true);
+    expect(namesSomeone("longtime bank president leo w. seal, jr.")).toBe(true);
+    expect(namesSomeone("send a letter of inquiry to the foundation")).toBe(false);
+    const e = rankFoundationLists([withApply({ materials: "direct any inquiries to jordan example at", deadlines: "March 1", restrictions: "" })], profile, "OH", [], null).acc[0];
+    const send = e.rows!.find((r) => r.label === "What to send")!;
+    expect(send.text).toMatch(/not shown here/);
+    expect(JSON.stringify(e.rows)).not.toMatch(/jordan|example/i);
+  });
+  it("reads a date range as text, not as its start", () => {
+    expect(parseDeadline("January 1 to june 15", today).kind).toBe("text");
+    expect(parseDeadline("Between March 1 and April 1", today).kind).toBe("text");
+    expect(parseDeadline("March 1 - April 1", today).kind).toBe("text");
+    expect(parseDeadline("Through June 30", today)).toMatchObject({ kind: "text" });
+  });
   it("lists private foundations only", () => {
     expect(acceptingFor(withApply({ materials: "Letter" }, { kind: "Community foundation" }), today)).toBeNull();
     expect(acceptingFor(withApply({ materials: "Letter" }, { kind: "Public foundation" }), today)).toBeNull();
@@ -184,28 +214,35 @@ describe("no personal details on a card", () => {
     expect(rows.map((r) => r.label)).not.toEqual(expect.arrayContaining(["Phone", "Email", "Address"]));
     expect(JSON.stringify(rows)).not.toMatch(/grants@|PO BOX|614|555/);
   });
-  it("keeps a free-text field out when it names a person, and says what the filing gave for the deadline", () => {
-    const e = listed(withApply({ ...PERSON, deadlines: "CONTACT MARY SMITH BY MARCH 1" }));
-    const text = JSON.stringify(e.rows);
-    expect(text).not.toContain("SMITH");
-    expect(e.deadlineKind).not.toBe("date"); // a deadline field that names someone is dropped, so no date is read from it
+  it("drops free text that names someone, in mixed case too, and lists a foundation only on what the card shows", () => {
+    const named = (m: string, extra: Partial<FoundationRec> = {}) => withApply({ materials: m, deadlines: "", restrictions: "" }, { _site: "www.example.org", ...extra });
+    for (const m of ["Submit all applications to Jordan Example.", "Applications are submitted by email or written request to Taylor Sample.", "Send a letter to J Example"]) {
+      expect(namesSomeone(m), m).toBe(true);
+      const e = listed(named(m));
+      expect(JSON.stringify(e?.rows ?? []), m).not.toMatch(/Example|Sample/); // listed through its website, its text left off
+    }
+    expect(listed(withApply({ materials: "Submit all applications to Jordan Example.", deadlines: "", restrictions: "" }))).toBeUndefined(); // nothing left to show, no website
+    expect(namesSomeone("Letter of request with supporting documentation.")).toBe(false);
+    expect(namesSomeone("Send to P.O. Box 12")).toBe(true);
+    expect(namesSomeone("Apply by email. See www.example.org for the Internal Revenue Service letter")).toBe(false);
   });
   it("shows a date only when the deadline was plain, and says it was worked out from the filing", () => {
     const e = listed(withApply({ materials: "Letter", deadlines: "MARCH 1 OF EACH YEAR" }));
     expect(e.deadlineKind).toBe("date");
     expect(e.side).toBe("Next Mar 01, 2027");
-    expect(e.sortClose).toBe(new Date(2027, 2, 1).getTime());
+    expect(e.filingClose).toBe(new Date(2027, 2, 1).getTime());
+    expect(e.sortClose ?? null).toBeNull(); // the shortlist, reminders and ETO never count down to a date only read from a filing
     expect(e.rows!.find((r) => r.label === "Next deadline")!.text).toMatch(/Confirm the date with the foundation/);
     expect(e.notice).toBe("From the foundation's IRS filing for tax year 2025. Confirm on their website before applying.");
     const t = listed(withApply({ materials: "Letter", deadlines: "QUARTERLY" }));
     expect(t.deadlineKind).toBe("text");
-    expect(t.sortClose).toBeNull();
+    expect(t.filingClose).toBeNull();
     expect(t.rows!.find((r) => r.label === "Deadline as filed")!.text).toMatch(/no date could be read/);
     expect(t.side).not.toMatch(/Next/);
     const r = listed(withApply({ materials: "Letter", deadlines: "Rolling" }));
     expect(r.deadlineKind).toBe("rolling");
     expect(r.side).toBe("No set deadline");
-    expect(r.sortClose).toBeNull();
+    expect(r.filingClose).toBeNull();
   });
 });
 
