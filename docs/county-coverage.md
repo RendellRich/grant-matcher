@@ -254,6 +254,10 @@ Built November 25, 2026. "Local funders to ask" on the site lists the local gove
 - **Websites** are the ones governments reported to the Census Bureau, which says it does only limited quality control. None is guessed or searched for, and none was opened or checked. A government's listed website may be a department's or a library's site, or another page, as the Census file gives it (Waterloo, Iowa's is under a library domain); it is shown as it stands. Left blank: cells that aren't a web address (including email addresses), directory sites, and eighteen addresses that look misspelled or malformed (`MISTYPED` in `grantmatch/funders.py`), since such a domain can belong to anyone. No other address is put in their place. They belong to Arvada, Pompano Beach, Pembroke Pines, Lower Merion, Eau Claire, Neenah, Mobile County, Roanoke, Bristol (Virginia), Hopewell, Austin, Thousand Oaks, Grants Pass, Harlingen, Killeen, Taylorsville, Meriden and Bridgeton (New Jersey). This was judged by eye from the address beside the government's name; a good address may be among them and a bad one may have been missed.
 - **Names** are HUD's, with "Ft", "Hts" and "Twp" spelled out and county names spelled as `data/counties.json.gz` has them.
 
+### Recurring local government programs tab
+
+Added December 1, 2026 from this directory with no new data. It lists the 1,249 entries with a CDBG amount above zero (every CDBG entitlement grantee) and leaves out the 15 that get only HOME, since HOME mostly funds housing developers. HUD requires a CDBG grantee to run a yearly process for its funds; public services can take up to 15% of the grant, shown as an estimate. The site says "usually open a yearly application" and nothing about a given year's round, deadline or eligibility.
+
 ### How a government is matched
 
 - An urban county by HUD's code (state code, 9, county FIPS code), and only when the names agree too.
