@@ -32,6 +32,9 @@ export interface Meta {
   florida?: string;
   /** Why reading Florida's catalog is paused (grantmatch/states.py), while it is. */
   florida_paused?: string;
+  /** Florida's state catalog is off the site until the Department of Financial Services gives written permission
+   *  (grantmatch/states.py): the Florida file then holds only the programs entered by hand. */
+  florida_held?: { why: string; since: string };
   coverage?: boolean;
   /** States besides Florida with their own programs file: its name, its source and when it was fetched.
    *  who_listed is false when the state's list never says who may apply. local_only is true for a state with no
@@ -152,6 +155,10 @@ export const localTally = (name: string, count: number, local = true) =>
   `${count.toLocaleString("en-US")} ${local ? "" : "state "}${count === 1 ? "program" : "programs"} in ${name}, entered by hand from each program's own page. This is partial coverage, with no ${name} state catalog; each card shows when it was checked.`;
 /** "Ohio state grants", but "District of Columbia grants": the District isn't a state. */
 export const grantsPhrase = (state: string, name: string) => `${name} ${state === "DC" ? "" : "state "}grants`;
+
+/** The line above Florida's programs while its state catalog is held: say so plainly and count what remains. */
+export const floridaHeldTally = (count: number, held: { why: string; since: string }) =>
+  `Florida's state catalog is ${held.why} (held since ${held.since}), so no state catalog programs are shown. ${count.toLocaleString("en-US")} ${count === 1 ? "program remains" : "programs remain"}: state agency calls, county and city grants, and community foundation cycles entered by hand from each program's own page, with the date each was checked. Check each agency's site for its next window.`;
 
 /** A paused list (grantmatch/states.py) is old data: say so and why, with the date it was read. */
 export const pausedNote = (name: string, why: string, updated: string, what = "call") =>

@@ -81,7 +81,13 @@ STATES: dict[str, dict] = {
            # Paused 2026-11-29 (docs/policy-scan.md): the Department of Financial Services' Terms of Site Use bar
            # copying and republishing. Remove this key to resume.
            "paused": {"why": "because its terms bar copying and republishing; held while permission is decided",
-                      "hosts": ["apps.fldfs.com", "myfloridacfo.com"]}},
+                      "hosts": ["apps.fldfs.com", "myfloridacfo.com"]},
+           # Held 2026-11-30 on Ren's decision ("Pull them now"): the catalog is off the live site until the Department
+           # gives written permission. Nothing from data/florida.json.gz or florida.npz is exported, shown, counted or
+           # scored; the hand-entered local programs (data/local-FL.json) stay. To turn the catalog back on once
+           # permission arrives, delete this "held" key (and the "paused" key above if reads may resume).
+           "held": {"since": "2026-11-30",
+                    "why": "off the site until the Florida Department of Financial Services gives written permission"}},
     "GA": {"status": "html",
            "source": "Georgia Grants Portal (no applications available) and Criminal Justice Coordinating Council pages "
                      "(no call ahead that a nonprofit can apply to); a Georgia Humanities program is entered by hand"},
@@ -258,6 +264,12 @@ def paused_host(url: str) -> str | None:
     return None
 
 
+def held(code: str) -> dict | None:
+    """The hold on a state's whole catalog ({"since", "why"}), or None. A held catalog is not exported, shown, counted
+    or scored; only the state's hand-entered programs remain (export_web.py)."""
+    return STATES.get(code, {}).get("held")
+
+
 def catalogs() -> dict[str, dict]:
     """What meta.json carries for the site: each state's status and source, so a state with no catalog can say so."""
     return {code: {"status": s["status"], "source": s["source"]} for code, s in sorted(STATES.items())}
@@ -288,6 +300,10 @@ def check() -> list[str]:
             pause = s["paused"]
             if not (built and isinstance(pause, dict) and pause.get("why") and pause.get("hosts")):
                 problems.append(f"{code}: paused is why and hosts, for built states only")
+        if "held" in s:
+            hold = s["held"]
+            if not (built and isinstance(hold, dict) and hold.get("why") and hold.get("since")):
+                problems.append(f"{code}: held is since and why, for built states only")
         pages = s.get("pages")
         if built != bool(pages) or not all(str(u).startswith("https://") for u in pages or []):
             problems.append(f"{code}: pages is a list of https addresses, for built states only")

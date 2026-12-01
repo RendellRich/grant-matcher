@@ -331,6 +331,8 @@ def inventory(today: date, release=None, data_dir: Path = DATA) -> tuple[list[di
                                                                if past else ""))
             for r in records:
                 link(r.get("url"), f"{code} state call: {str(r.get('title', ''))[:80]}")
+        if s.get("held"):
+            notes.append(f"the catalog is held off the site: {s['held']['why']} (since {s['held']['since']})")
         if where == "repository copy":
             notes.append("read from the repository copy; the release has none")
         add(f"state:{code}", s["report"] if STATE_NAMES.get(code, code) in s["report"]

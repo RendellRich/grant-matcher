@@ -178,6 +178,7 @@ def test_the_skipped_report_reads_only_files_on_disk(tmp_path, monkeypatch):
 
 
 def test_the_export_marks_both_as_paused_and_keeps_their_data_date(tmp_path, monkeypatch):
+    monkeypatch.delitem(states.STATES["FL"], "held")  # the catalog on, as before the hold (test_florida_held.py has the held case)
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(export_web, "fetch", lambda name, local=None: FILES.get(name))
     monkeypatch.setattr(export_web, "foundation_states", lambda: [])
