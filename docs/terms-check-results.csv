@@ -503,7 +503,7 @@ bccf.org,PASS,
 bccfoundation.org,PASS-NONE,
 bcctrust.org,PASS,
 bccu2af.org,UNREAD,program could not read
-bcf.org,PASS,
+bcf.org,UNREAD,site said no
 bcfforoi.org,UNREAD,program could not read
 bcfmn.org,UNREAD,program could not read
 bch-foundation.com,TRANSPORT,
@@ -870,7 +870,7 @@ cabotcorp.com,UNREAD,program could not read
 cabotfamilytrust.org,UNREAD,site said no
 cabrinifoundation.org,PASS-NONE,
 cabrinihealth.org,UNREAD,program could not read
-cacfonline.org,PASS,
+cacfonline.org,UNREAD,site said no
 cachf.org,UNREAD,program could not read
 cacnews.org,UNREAD,site error
 cadenscalling.org,PASS-NONE,
@@ -1001,7 +1001,7 @@ cauw.org,PASS-NONE,
 cawli.org,TRANSPORT,
 cbac.com,FAIL-BAR,terms bar
 cbarealtors.com,UNREAD,program could not read
-cbcfoundation.org,PASS,
+cbcfoundation.org,UNREAD,site said no
 cbh.com,UNREAD,program could not read
 cbkeesee.com,UNREAD,program could not read
 cbsmf.org,PASS-NONE,

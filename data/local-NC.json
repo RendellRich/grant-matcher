@@ -52,6 +52,25 @@
       "deadlines": "The 2026 Small Project Grants closed September 10, 2026. Some grant categories are paused after a cut to its federal award, and no 2027 cycle is posted yet.",
       "url": "https://nchumanities.org/grants/",
       "checked": "2026-11-30"
+    },
+    {
+      "slug": "cfgaston-community-grants-2027",
+      "title": "2027 Community Grant Cycle",
+      "agency": "Community Foundation of Gaston County",
+      "level": "Community foundation",
+      "counties": [
+        "Gaston"
+      ],
+      "objectives": "Projects and programs that respond to community needs in Gaston County.",
+      "who": "Tax-exempt public agencies or 501(c)(3) charitable organizations operating in Gaston County or mainly for its residents.",
+      "requires_501c3": null,
+      "application": "New applicants must meet with foundation staff by June 1, 2027. Apply on the foundation's current form.",
+      "award": "Not stated on the page.",
+      "opens": "2027-06-01",
+      "closes": "2027-06-30",
+      "deadlines": "Applications are available June 1 to June 30, 2027. Decisions by October 10.",
+      "url": "https://www.cfgaston.org/grant-guidelines/",
+      "checked": "2026-12-01"
     }
   ]
 }

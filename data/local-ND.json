@@ -72,6 +72,26 @@
       "url": "https://kemelectric.com/operation-round",
       "source_note": "The counties are those of the cooperative's districts (https://kemelectric.com/service-area); only its service area within them is funded. The application forms were not opened.",
       "checked": "2026-11-29"
+    },
+    {
+      "slug": "fm-area-foundation-community-grants-2027",
+      "title": "Community Grant Round (2027)",
+      "agency": "FM Area Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Cass"
+      ],
+      "objectives": "General operating support in arts, culture and creativity; basic human needs; community building; education; and women and children.",
+      "who": "501(c)(3) nonprofits, churches, tax-exempt schools or government entities with an office in Cass County, North Dakota or Clay County, Minnesota, at least two years old. A fiscal sponsorship of two or more years is accepted.",
+      "requires_501c3": null,
+      "application": "One application a year, in one focus area, through the foundation's online application.",
+      "award": "$500 to $15,000.",
+      "opens": "2027-02-15",
+      "closes": "2027-03-19",
+      "deadlines": "2027: applications open February 15 and are due March 19. Awards are announced in late June.",
+      "url": "https://areafoundation.org/nonprofits/grant-rounds/",
+      "source_note": "The foundation also serves Clay County, Minnesota.",
+      "checked": "2026-12-01"
     }
   ]
 }

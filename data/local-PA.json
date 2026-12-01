@@ -146,6 +146,25 @@
     "url": "https://cfowc.org/grants/",
     "source_note": "The page's calendar is labelled 2026 and has a typo in its last row, so no single closing date is entered.",
     "checked": "2026-12-01"
+  },
+  {
+   "slug": "chester-county-cf-capacity-building",
+   "title": "Capacity Building Grants",
+   "agency": "Chester County Community Foundation",
+   "level": "Community foundation",
+   "counties": [
+    "Chester"
+   ],
+   "objectives": "Organizational infrastructure, leadership and systems for nonprofits. Not salaries, programs, rent or capital improvements.",
+   "who": "Nonprofits serving Chester County.",
+   "requires_501c3": null,
+   "application": "Send a capacity building proposal as the foundation's guidelines describe.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2026-12-31",
+   "deadlines": "Proposals are accepted through the end of 2026 and reviewed every other month. A new general operating grants portal is due in January 2027.",
+   "url": "https://chescocf.org/receive/apply-for-grants/",
+   "checked": "2026-12-01"
   }
  ]
 }
