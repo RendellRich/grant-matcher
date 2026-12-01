@@ -290,6 +290,64 @@
    "source_note": "The page names the whole Great Lakes basin, which reaches past Michigan, so it is entered as open statewide; it does not say where an applicant must be. The foundation's grant guidelines are a download that wasn't opened, so any further limits are not known. The foundation is in a planned spenddown, so its current priorities may narrow.",
    "noncommercial_only": true,
    "checked": "2026-11-30"
+  },
+  {
+    "slug": "gacf-youth-advisory-council-grants",
+    "title": "Greenville Youth Advisory Council Grant Cycle",
+    "agency": "Greenville Area Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Montcalm"
+    ],
+    "objectives": "Programs or projects that meet identified needs of area youth.",
+    "who": "Nonprofits in the greater Greenville area. The foundation takes applications from 501(c)(3) organizations, schools, municipalities and other government entities that serve a charitable purpose.",
+    "requires_501c3": null,
+    "application": "Register for and apply through the foundation's GOapply portal; staff can review a draft if you allow at least 10 days before the deadline.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": "2027-01-27",
+    "deadlines": "Application deadline January 27, 2027; decision in February 2027; funding available late March 2027.",
+    "url": "https://gacfmi.org/grant-cycles/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "gacf-education-grants",
+    "title": "GACF Education Grant Cycle",
+    "agency": "Greenville Area Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Montcalm"
+    ],
+    "objectives": "Programs with a strong education component.",
+    "who": "Nonprofits in the greater Greenville area. The foundation takes applications from 501(c)(3) organizations, schools, municipalities and other government entities that serve a charitable purpose.",
+    "requires_501c3": null,
+    "application": "Register for and apply through the foundation's GOapply portal.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": "2027-02-10",
+    "deadlines": "Application deadline February 10, 2027; decision in April 2027; funding available late April 2027.",
+    "url": "https://gacfmi.org/grant-cycles/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "montcalm-panhandle-community-fund-grants",
+    "title": "Montcalm Panhandle Community Fund Grant Cycle",
+    "agency": "Greenville Area Community Foundation (Montcalm Panhandle Community Fund)",
+    "level": "Community foundation",
+    "counties": [
+      "Montcalm"
+    ],
+    "objectives": "Programs or projects that address cultural, educational, social, health, environmental and recreational concerns in the Montcalm County panhandle.",
+    "who": "Area nonprofits in the Montcalm County panhandle. The foundation takes applications from 501(c)(3) organizations, schools, municipalities and other government entities that serve a charitable purpose.",
+    "requires_501c3": null,
+    "application": "Register for and apply through the foundation's GOapply portal.",
+    "award": "The page gives no amount.",
+    "opens": null,
+    "closes": "2027-02-10",
+    "deadlines": "Application deadline February 10, 2027; decision in February 2027; funding available March 2027.",
+    "url": "https://gacfmi.org/grant-cycles/",
+    "source_note": "The page does not name the panhandle's towns, so no places are listed.",
+    "checked": "2026-12-01"
   }
  ]
 }

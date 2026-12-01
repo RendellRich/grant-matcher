@@ -335,6 +335,26 @@
    "closes": "2027-07-15",
    "url": "https://cfbr.org/grants",
    "checked": "2026-11-30"
+  },
+  {
+    "slug": "uw-calhoun-county-community-grants",
+    "title": "Community Grants for 2027-2028",
+    "agency": "United Way of Calhoun County",
+    "level": "United Way",
+    "counties": [
+      "Calhoun"
+    ],
+    "objectives": "Funding for nonprofit organizations that provide programs and services to Calhoun County residents in the priority areas of health, education and financial stability.",
+    "who": "Organizations that meet the United Way's grant eligibility criteria (a separate page lists them); applicants must also present to the Allocations Committee. The application page does not say whether 501(c)(3) status is required.",
+    "requires_501c3": null,
+    "application": "Complete the United Way of Calhoun County online application and allocation request packet, with the annual financial report, IRS Form 990 and budget, then present to the Allocations Committee.",
+    "award": "The page gives no amount; the Board sets the total each year and the committee divides it.",
+    "opens": null,
+    "closes": "2026-12-02",
+    "deadlines": "Applications for the 2027-2028 grant are open and close at midnight on December 2, 2026. Award amounts are announced in March; partner agency status begins April 1.",
+    "url": "https://www.unitedwaybythebay.org/grantapplication",
+    "source_note": "The grant eligibility page was not opened. The page says applications open in October and close in mid-December each year.",
+    "checked": "2026-12-01"
   }
  ]
 }

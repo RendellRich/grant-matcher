@@ -4,9 +4,14 @@ import json
 
 import pytest
 
+from pathlib import Path
+
 from grantmatch import changes, local
 from grantmatch.match import Profile
 from grantmatch.rank_more import score_florida
+
+# Exact counts, edited with every batch that adds or removes an entry (tests/test_expected_counts.py)
+COUNTS = json.loads((Path(__file__).parent / "expected-counts.json").read_text(encoding="utf-8"))
 
 COUNTIES = {"Manatee": ["Bradenton", "Palmetto"], "Pinellas": ["Clearwater", "St. Petersburg"]}
 PROFILE = Profile(mission="Free literacy tutoring for children with dyslexia.", keywords=["literacy", "children"])
@@ -331,13 +336,15 @@ def test_a_built_states_hand_kept_programs_join_its_tab():
         socket.create_connection(("github.com", 443), timeout=5).close()
     except Exception:  # offline, or sockets blocked (a blocker may raise anything)
         pytest.skip("needs the network, and sockets are blocked or there is none")
-    for st, n in (("IL", 5), ("CA", 9), ("NY", 7)):  # CA 9: two Monterey County entries of the noncommercial release
+    for st, n in COUNTS["hand_kept_local"].items():
+        if st == "WA":
+            continue
         rows = export_web.hand_kept(st)
         assert export_web.has_local(rows) and sum(r["level"] != "State" for r in rows) == n, st
     assert export_web.has_local(export_web.hand_kept("OH"))  # since the local depth batch of November 30, 2026
     # King County's programs were removed (docs/policy-scan.md): Washington's local entries are Gorge's, batch 10's two and
     # local depth batch 2's four (November 30, 2026)
-    assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) == 7
+    assert sum(r["level"] != "State" for r in export_web.hand_kept("WA")) == COUNTS["hand_kept_local"]["WA"]
     assert export_web.hand_kept("PR") == [] and "PR" not in local.states()
 
 
@@ -377,9 +384,8 @@ def test_the_match_and_tax_status_rules_found_in_the_guidelines():
         "local-tx-htx-exhibition-grants": "1:1 cost share",
     }
     required = sorted(i for i, r in records.items() if r.get("level") not in (None, "State") and r["requires_501c3"] is True)
-    assert required == ["local-az-maricopa-cdbg-py27", "local-az-maricopa-esg-cdbg-ps-py27",
-                        "local-az-thunderbirds-charities-spring-2027",
-                        "local-il-cook-cdbg-2026", "local-il-cook-esg-2026", "local-tx-san-antonio-arts-operational-fy27"]
+    # tests/expected-counts.json: the first batches' guidelines, plus Merced County and Bainbridge (2026-12-01).
+    assert required == COUNTS["requires_501c3_true"]
     sb = records["local-ca-sbc-cdbg-py2027"]
     assert len(sb["places"]) == 14 and "surrounding communities" in sb["source_note"]
 
@@ -490,7 +496,7 @@ def test_delaware_to_new_york_entries_are_loaded_and_watched_and_refused_hosts_b
     from grantmatch import cycles, freshness
 
     by_state = {st: local.load(state=st) for st in ("DE", "MD", "NJ", "NY", "PA")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"DE": 5, "MD": 4, "NJ": 6, "NY": 7, "PA": 6}
+    assert all(len(by_state[st]) == COUNTS["local_entries"][st] for st in {"DE": 5, "MD": 4, "NJ": 6, "NY": 7, "PA": 6})
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     watched = {f"local-{row['list'][-2:].lower()}-{row['key']}" for row in freshness.hand_pages(local.LOCAL)}
@@ -687,7 +693,7 @@ def test_batch_six_states_have_a_statewide_program_and_every_county_a_source_or_
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("AK", "AZ", "CO", "HI", "ID")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"AK": 5, "AZ": 6, "CO": 4, "HI": 1, "ID": 2}
+    assert all(len(by_state[st]) == COUNTS["local_entries"][st] for st in {"AK": 5, "AZ": 6, "CO": 4, "HI": 1, "ID": 2})
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -710,7 +716,7 @@ def test_batch_seven_states_have_a_statewide_program_and_every_county_a_source_o
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("IN", "ME", "MI", "NE", "NV")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"IN": 3, "ME": 2, "MI": 13, "NE": 1, "NV": 2}
+    assert all(len(by_state[st]) == COUNTS["local_entries"][st] for st in {"IN": 3, "ME": 2, "MI": 13, "NE": 1, "NV": 2})
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -734,7 +740,7 @@ def test_batch_eight_states_have_a_statewide_program_and_every_county_a_source_o
     from grantmatch import cycles
 
     by_state = {st: local.load(state=st) for st in ("NH", "NM", "OR", "RI", "SD")}
-    assert {st: len(rows) for st, rows in by_state.items()} == {"NH": 2, "NM": 2, "OR": 4, "RI": 3, "SD": 8}
+    assert all(len(by_state[st]) == COUNTS["local_entries"][st] for st in {"NH": 2, "NM": 2, "OR": 4, "RI": 3, "SD": 8})
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -759,8 +765,8 @@ def test_batch_nine_states_have_a_statewide_program_and_new_gaps_have_a_source_o
 
     states = ("CT", "NC", "ND", "TN", "UT", "VT", "VA", "WI")
     by_state = {st: local.load(state=st) for st in states}
-    assert {st: len(rows) for st, rows in by_state.items()} == {
-        "CT": 1, "NC": 3, "ND": 4, "TN": 6, "UT": 1, "VT": 3, "VA": 9, "WI": 1}
+    assert all(len(by_state[st]) == COUNTS["local_entries"][st] for st in {
+        "CT": 1, "NC": 3, "ND": 4, "TN": 6, "UT": 1, "VT": 3, "VA": 9, "WI": 1})
     rows = [r for state_rows in by_state.values() for r in state_rows]
     assert {r["id"] for r in rows} <= set(local.site_targets())
     assert all(len(f"fl:{r['id']}") <= 63 for r in rows)
@@ -829,8 +835,8 @@ def test_local_depth_batch_one_counts_and_each_call_is_open_or_says_when_it_next
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
-        assert len(new) == n and len(entries) == total[st], st
-        assert len(local.load(state=st)) == total[st]
+        assert len(new) == n and len(entries) == COUNTS["local_entries"][st], st
+        assert len(local.load(state=st)) == COUNTS["local_entries"][st]
         for e in new:
             assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
             assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]
@@ -869,8 +875,8 @@ def test_local_depth_batch_two_counts_csv_and_each_call_is_open_or_says_when_it_
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30" and e["slug"] not in release]
-        assert len(new) == n and len(entries) == total[st], st
-        assert len(local.load(state=st)) == total[st]
+        assert len(new) == n and len(entries) == COUNTS["local_entries"][st], st
+        assert len(local.load(state=st)) == COUNTS["local_entries"][st]
         for e in new:
             assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
             assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]
@@ -934,8 +940,8 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
     for st, n in added.items():
         entries = json.loads(local.file_for(st).read_text(encoding="utf-8"))["programs"]
         new = [e for e in entries if e["checked"] == "2026-11-30"]
-        assert len(new) == n and len(entries) == total[st], st
-        assert len(local.load(state=st)) == total[st]
+        assert len(new) == n and len(entries) == COUNTS["local_entries"][st], st
+        assert len(local.load(state=st)) == COUNTS["local_entries"][st]
         for e in new:
             assert e["url"].startswith("https://") and e["agency"] and e["who"] and e["application"], e["slug"]
             assert e["closes"] or e.get("rolling") or e.get("deadlines"), e["slug"]

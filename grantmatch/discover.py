@@ -172,6 +172,11 @@ NAMES_POLICY = re.compile(
 # A button or a link with no address that says this opens a policy only by script.
 SCRIPT_WORDS = re.compile(r"\b(?:privacy|terms|disclaimer|legal|user agreement|copyright (?:policy|notice)"
                           r"|cookie (?:policy|notice|statement))\b", re.I)
+# A policy named in a script block or JSON on a home page that links none (a cookie banner, a footer built by script)
+# may open a policy the program can't see. Separators are required, so a setting called termsOfService is not one.
+SCRIPT_BLOCK = re.compile(r"(?is)<script\b[^>]*>(.*?)</script>")
+SCRIPT_POLICY = re.compile(r"privacy[-_ /]+(?:polic|statement|notice)|terms[-_ /]+(?:of[-_ /]+(?:use|service)"
+                           r"|and[-_ /]+conditions)|user[-_ /]+agreement|acceptable[-_ /]+use|cookie[-_ /]+polic", re.I)
 NAMED = (("privacy policy", r"privacy (?:policy|statement|notice)", r"privacy|legal|polic"),
          ("terms", r"terms (?:of (?:use|service)|and conditions|& conditions)|conditions of use", r"terms|condition|legal|agreement"),
          ("disclaimer", r"\bdisclaimer\b", r"disclaimer|legal|polic|terms"))
@@ -469,6 +474,8 @@ def policies(host: Host, url: str) -> tuple[str, str, list[str], set]:
         if re.search(said, text, re.I) and not any(
                 re.search(linked, f"{u} {w}", re.I) for u, w in queue if not u or names_policy(u, w)):
             raise Stop("UNREAD", f"the home page names a {name} it doesn't link")
+    if not queue and (words := SCRIPT_POLICY.search(" ".join(SCRIPT_BLOCK.findall(raw)))):
+        raise Stop("UNREAD", f'the home page names a policy only in script or JSON text ("{words[0]}"), so its link was not seen')
     home_text = text
     shared = set(text.split(". "))
     links, read_keys, mentions = [], set(), {}  # mentions: (OWN_NAMED name, what covers it) -> the first page saying it
@@ -580,6 +587,15 @@ def check_by_hand() -> set[str]:
     return {site_of(r["url"]) for r in links}
 
 
+def entry_hosts() -> set[str]:
+    """Sites a hand-kept entry already points at: read by hand, so a crawl would only find them again."""
+    out = set()
+    for path in local.LOCAL.glob("local-*.json"):
+        for e in json.loads(path.read_text(encoding="utf-8")).get("programs", []):
+            out.add(site_of(e["url"]))
+    return out
+
+
 def skip_reason(url: str, by_hand: set[str]) -> str | None:
     """Why a seed is not visited at all."""
     host = site_of(url)
@@ -590,6 +606,8 @@ def skip_reason(url: str, by_hand: set[str]) -> str | None:
             return why
     if any(host == h or host.endswith("." + h) for h in by_hand):
         return "listed in data/check-by-hand.json"
+    if host in entry_hosts():
+        return "already has a hand-kept entry in data/local-*.json"
     for refused, why in json.loads(REFUSED_HOSTS.read_text(encoding="utf-8"))["hosts"].items():
         if host == refused or host.endswith("." + refused):
             return f"in data/refused-hosts.json: {why}"
@@ -598,7 +616,7 @@ def skip_reason(url: str, by_hand: set[str]) -> str | None:
 
 def seeds(state: str, gaps: set[str], places: funders.Places, units: list[dict], foundations: list[dict]) -> list[dict]:
     """One seed per website: county governments from the Census listing and community foundations from the release,
-    each with its gap counties. Websites are as reported, never guessed; only http is made https."""
+    each with its gap counties, those serving most gap counties first. Websites are as reported, never guessed; only http is made https."""
     out: dict[str, dict] = {}
 
     def add(web: str, counties, kind: str) -> None:
@@ -618,9 +636,11 @@ def seeds(state: str, gaps: set[str], places: funders.Places, units: list[dict],
     placed = county_sources.place_funders(foundations, state, places)[0]
     for rec in foundations:
         ein = str(rec.get("ein"))
+        united = rec.get("kind") == "United Way or federated fund"  # placed as "public", with public foundations
         add(cycles.site_url(rec.get("website")),
-            [c for c, kinds in placed.items() if ein in kinds.get("community", [])], "community foundation")
-    return [{**s, "counties": sorted(s["counties"]), "kinds": sorted(s["kinds"])} for _, s in sorted(out.items())]
+            [c for c, kinds in placed.items() if ein in kinds.get("public" if united else "community", [])],
+            "United Way" if united else "community foundation")
+    return [{**s, "counties": sorted(s["counties"]), "kinds": sorted(s["kinds"])} for _, s in sorted(out.items(), key=lambda kv: (-len(kv[1]["counties"]), kv[0]))]
 
 
 def run(found_seeds: list[dict], limit: int, out: Path, today: date, max_requests: int = MAX_REQUESTS,

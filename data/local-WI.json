@@ -19,6 +19,67 @@
       "url": "https://wisconsinhumanities.org/grants/spring-2027/",
       "source_note": "At most two grants to an organization in 24 months. The grant instructions (PDF) were not opened.",
       "checked": "2026-11-29"
-    }
+    },
+  {
+    "slug": "kenosha-cf-cbk-small-grants",
+    "title": "Creativity by Kids (CBK) Small Grants",
+    "agency": "Kenosha Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Kenosha"
+    ],
+    "objectives": "Projects in the arts, culture, nature and the environment, with emphasis on cross-cultural and multi-generational programs. The grant can add to an existing project or start a new one.",
+    "who": "Not-for-profit organizations, government agencies and educational institutions in Kenosha County.",
+    "requires_501c3": null,
+    "application": "Apply on the foundation's grants page while the window is open.",
+    "award": "The page gives no amount.",
+    "opens": "2026-11-12",
+    "closes": "2027-01-15",
+    "deadlines": "The 2027 CBK Small Grants application is open from November 12, 2026 through January 15, 2027.",
+    "url": "https://kenoshafoundation.org/grants/",
+    "web": "https://kenoshafoundation.org/cbk-grant-program/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kenosha-cf-competitive-grants",
+    "title": "KCF Competitive Grant Cycle",
+    "agency": "Kenosha Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Kenosha"
+    ],
+    "objectives": "A broad range of areas: education, arts, youth development, health, human services, entrepreneurship and the natural environment. It combines the foundation's earlier unrestricted and field of interest grants.",
+    "who": "Nonprofit organizations serving Kenosha County.",
+    "requires_501c3": null,
+    "application": "Apply on the foundation's grants page when the window opens.",
+    "award": "The page gives no amount.",
+    "opens": "2027-05-27",
+    "closes": "2027-06-28",
+    "deadlines": "Applications open May 27, 2027 and close June 28, 2027.",
+    "url": "https://kenoshafoundation.org/grants/",
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "marshfield-area-cf-community-grants",
+    "title": "Community Grants (January and July cycles)",
+    "agency": "Marshfield Area Community Foundation",
+    "level": "Community foundation",
+    "counties": [
+      "Wood",
+      "Marathon"
+    ],
+    "area": "Marshfield and the communities around it",
+    "objectives": "Community projects in education, arts and culture, recreation, environmental protection, healthcare and social services in the foundation's service area. Funds must be used only for charitable purposes.",
+    "who": "501(c)(3) organizations and other IRS-approved entities such as government agencies, school districts and churches that serve the Marshfield area.",
+    "requires_501c3": null,
+    "application": "Apply through the foundation's online grant portal during a cycle's window.",
+    "award": "The page gives no amount.",
+    "opens": "2027-01-01",
+    "closes": "2027-01-17",
+    "deadlines": "The portal is open January 1 to January 17, 2027 and again July 1 to July 17, 2027.",
+    "url": "https://www.marshfield.foundation/grants/",
+    "source_note": "The page says the service area covers several communities in and around Marshfield without naming them; Wood and Marathon Counties are the counties Marshfield sits in.",
+    "checked": "2026-12-01"
+  }
   ]
 }
