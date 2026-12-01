@@ -301,24 +301,24 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
 
     monkeypatch.setattr(export_web, "LOCAL_ONLY", True)
     monkeypatch.setattr(embed, "embed_texts", lambda texts: np.ones((len(texts), 384), dtype=np.float32))
-    # CA, IL and NY have their own adapters
-    states = ["AK", "AL", "AZ", "CO", "CT", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MA", "ME", "MI", "MS", "NC", "ND",
-              "NE", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI"]
+    # CA, IL and NY have their own adapters, and since November 30 so do MI, NC, TX, WA and WI
+    states = ["AK", "AL", "AZ", "CO", "CT", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MA", "ME", "MS", "ND",
+              "NE", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "UT", "VA", "VT"]
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
-    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MA", "MI", "MS", "NC", "ND", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "VA", "VT", "WA")
+    mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MA", "MS", "ND", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "VA", "VT")
     assert all(meta["programs"][s]["local_only"] and meta["programs"][s]["local"] for s in mixed)
     assert all(meta["programs"][s]["mixed"] is True for s in mixed)
     assert not export_web.is_mixed([{"level": "County"}, {"level": "City"}])
     assert meta["programs"]["CT"]["source"] == "state programs entered by hand"
-    tx = meta["programs"]["TX"]
-    assert tx["local_only"] and tx["local"] and tx["file"] == "programs-TX" and tx["updated"] == "2026-11-30T12:00+00:00"
-    payload = json.loads(gzip.decompress((tmp_path / "programs-TX.json.gz").read_bytes()))
+    ga = meta["programs"]["GA"]
+    assert ga["local_only"] and ga["local"] and ga["file"] == "programs-GA" and ga["updated"] == "2026-11-30T12:00+00:00"
+    payload = json.loads(gzip.decompress((tmp_path / "programs-GA.json.gz").read_bytes()))
     assert payload["vec_ids"] == [r["id"] for r in payload["records"]]
-    assert [r["id"] for r in payload["records"] if r["level"] == "State"] == ["local-tx-htx-exhibition-grants"]
+    assert [r["id"] for r in payload["records"] if r["level"] == "State"] == ["local-ga-georgia-humanities-grants"]
     assert all(r["_title"] for r in payload["records"])
 
 
@@ -955,7 +955,8 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
         by.setdefault(r["decision"], []).append(r["host"])
     assert set(by["added"]) == hosts
     for host in by["held, awaiting Ren"]:
-        assert cycles.blocked_by_terms(f"https://www.{host}/"), host  # still held, and never read
+        # still held, and never read (only dhs.wisconsin.gov went with the November 30 release of wisconsin.gov)
+        assert cycles.blocked_by_terms(f"https://www.{host}/"), host
     # every host skipped for a bar, a robots.txt or an error is held in code, so no scan or watcher can read it
     assert set(by["skipped, held awaiting Ren"]) == {
         "hocoarts.org", "stmaryscountymd.gov", "bcyfund.org", "cfcmo.org", "cfboulder.org", "ccfgives.org", "charlestoncounty.gov",

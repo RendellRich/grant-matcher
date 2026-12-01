@@ -12,8 +12,6 @@
   "agriculture.vermont.gov": "robots.txt disallows ClaudeBot (docs/state-coverage.md)",
   "library.ca.gov": "robots.txt answered 403 (docs/policy-scan.md)",
   "in.gov": "terms bar putting its content into a retrieval system (docs/state-coverage.md)",
-  "nc.gov": "terms allow non-commercial copying only (grantmatch/cycles.py)",
-  "wisconsin.gov": "site policy limits the material to noncommercial use (grantmatch/cycles.py)",
   "nebraska.gov": "terms bar robots and scrapers without written permission (grantmatch/cycles.py)",
   "phila.gov": "terms prohibit commercial use without written permission (docs/county-coverage.md)",
   "colorado.gov": "agency hosts answer scripts with 403, robots.txt included (docs/state-coverage.md)",

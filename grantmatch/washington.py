@@ -10,8 +10,13 @@ and award range, cost share, eligibility text, and the portal's own audience tag
 Only state money is read here. The federal listings are federal notices that Grants.gov already carries,
 so the federal refresh has them. Records use the same fields as California's (grantmatch/california.py).
 
-While fundhub.wa.gov is on the blocklist (cycles.BLOCKED_HOSTS), nothing is asked of it and an empty list is written,
-so the daily job also clears the copy on the release.
+Terms (read 2026-11-30, docs/policy-scan.md): fundhub.wa.gov's robots.txt disallows nothing, and its privacy policy has no
+bar. The Department of Commerce's conditions of use, which cover its websites, bar only one thing that touches this
+use: "Post, transmit, or in any way exploit any information, software, or other material for commercial purposes or
+which contains advertising." That is a commercial-use bar, and Grant Matcher is free, so the source is flagged
+noncommercial_only (Ren, 2026-11-30; data/noncommercial-hosts.json). It was held from 2026-11-29 to 2026-11-30 for that
+bar alone. If the host is put back on the blocklist (cycles.BLOCKED_HOSTS), nothing is asked of it and an empty list is
+written, so the daily job also clears the copy on the release.
 
 Run:  python -m grantmatch.washington --out data/washington.json.gz [--skipped build/skipped-washington.json.gz]
 """
@@ -33,7 +38,11 @@ from .cycles import blocked_by_terms
 
 API = "https://fundhub.wa.gov/wp-json/wp/v2/"
 FIELDS = "id,link,title,modified,funding-type,funding-audience,funding-sector,funding-disbursement-method,acf"
-PAUSE = 0.5
+CAVEAT = ("The portal tags Nonprofits as eligible, but the listing's own eligibility text doesn't name them (it may describe "
+          "households, forest owners or building owners): read the program page before you start.")
+PAUSE = 3.0  # the project's floor between requests to one host
+NOTE = ("From FundHubWA, a Washington Department of Commerce site whose conditions of use bar commercial use of its "
+        "information (https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/). Grant Matcher is free.")
 MIN_ROWS = 100  # the portal holds several hundred listings, open and closed
 
 session = requests.Session()
@@ -41,6 +50,7 @@ session.headers.update({"User-Agent": "grant-matcher (github.com/RendellRich/gra
 
 NONPROFIT = re.compile(r"non-?\s?profit|not-for-profit|community[- ]based organi[sz]ation|501\s*\(c\)", re.I)
 NO_NONPROFIT = re.compile(r"\b(?:no|not|nor|ineligible|cannot)\b[^.]{0,50}(?:non-?\s?profit|not-for-profit)", re.I)
+NOT_ELIGIBLE_AFTER = re.compile(r"(?:non-?\s?profit|not-for-profit)[^.]{0,200}\bnot eligible", re.I)
 INVITATION = re.compile(r"\bby invitation only\b|\binvitation[- ]only\b", re.I)
 OPEN = {"active", "open", "upcoming", "forecasted"}
 
@@ -71,6 +81,7 @@ def _money(s) -> str:
 
 def terms(name: str) -> dict[int, str]:
     """A taxonomy's term ids and names, e.g. funding-audience: {8: "Nonprofits", ...}."""
+    time.sleep(PAUSE)
     r = session.get(API + name, params={"per_page": 100, "_fields": "id,name"}, timeout=60)
     r.raise_for_status()
     return {t["id"]: html.unescape(t["name"]) for t in r.json()}
@@ -105,8 +116,13 @@ def normalize(row: dict, tax: dict[str, dict[int, str]]) -> dict:
     kinds = names("funding-type")
     methods = names("funding-disbursement-method")
     eligibility = _clean(a.get("eligibility"))
+    tag_only = False
     if audience:  # the portal's own tags decide, like a state's applicant categories
         nonprofit = any(re.fullmatch(r"non-?profits?", t.strip(), re.I) for t in audience)
+        # the page's own "Who is eligible" text counts too: a listing can name 501(c)(3) organizations without the tag
+        tag_only = nonprofit and not NONPROFIT.search(eligibility)
+        nonprofit = nonprofit or (bool(NONPROFIT.search(eligibility)) and not NO_NONPROFIT.search(eligibility)
+                              and not NOT_ELIGIBLE_AFTER.search(eligibility))
         who = ", ".join(audience)
     else:
         nonprofit = bool(NONPROFIT.search(eligibility)) and not NO_NONPROFIT.search(eligibility)
@@ -140,14 +156,15 @@ def normalize(row: dict, tax: dict[str, dict[int, str]]) -> dict:
         "agency": agency or "Washington state agency (named on the program page)",
         "objectives": " ".join(t for t in (_clean(a.get("description")), _clean(a.get("requirements"))) if t)[:3000],
         "assistance": "; ".join(kinds) or "Grant",
-        "applicant_types": _clean(". ".join(t for t in (who, eligibility) if t))[:1200],
+        "applicant_types": _clean(". ".join(t for t in (who, eligibility, CAVEAT if tag_only else "") if t))[:1200],
         "nonprofit_eligible": nonprofit,
         "earmark": False,
         "restrictions": "",
         "application": (f"{how} Apply: {apply}" if apply else how) or "Apply as the program page says.",
         "award": " ".join(award)[:800],
         "deadlines": closes or "Ongoing",
-        "contact": _clean(a.get("contact"))[:600],
+        # The portal's contact lines name people and give their email addresses and phone numbers; none is kept.
+        "contact": "Contact details are on the program page." if _clean(a.get("contact")) else "",
         "web": apply,
         "subjects": "; ".join(names("funding-sector")),
         "fiscal_year": "",
@@ -161,6 +178,8 @@ def normalize(row: dict, tax: dict[str, dict[int, str]]) -> dict:
         "loi": str(a.get("pre_application") or "").strip().lower() == "yes",
         "updated": (row.get("modified") or "")[:10] or None,
         **({"match_none": True} if cost_share == "no" else {}),  # a blank says nothing
+        "noncommercial_only": True,
+        "source_note": NOTE,
     }
 
 

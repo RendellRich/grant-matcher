@@ -156,6 +156,25 @@ describe("the line above a state's open calls", () => {
     }
   });
 
+  it("has a note and a sources line for each state added on November 30, 2026, saying what kind of list it is", () => {
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    const about = readFileSync(new URL("../src/coverage.tsx", import.meta.url), "utf8");
+    const added: [string, string, string, string][] = [
+      ["NC", "North Carolina", "standing programs, not dated calls", "a catalog of programs and not dated calls"],
+      ["WA", "Washington", "state-funded listings on FundHubWA", "state-funded listings on FundHubWA"],
+      ["WI", "Wisconsin", "This isn't a statewide list. Only the Department of Health Services'", "list of current grant solicitations only"],
+      ["MI", "Michigan", "isn't every Michigan call", "not every Michigan call"],
+      ["TX", "Texas", "This isn't a statewide list. Only the Health and Human Services Commission's", "grant notices only"],
+    ];
+    for (const [code, name, note, footer] of added) {
+      const block = app.slice(app.indexOf(`{state === "${code}" ? (`));
+      expect(block.slice(0, 900), code).toContain(`<h3>For ${name} state grants</h3>`);
+      expect(block.slice(0, 1400), code).toContain(note);
+      expect(about, code).toContain(`  ${code}: "${name} data from`);
+      expect(about, code).toContain(footer);
+    }
+  });
+
   it("doesn't call the District a state or say its list names nonprofits", () => {
     const t = callsTally("DC", "District of Columbia", calls(0, 10), { source: "District Grants Clearinghouse (DC.gov, CC BY 3.0)", who_listed: false }, "Nov 25");
     expect(t).toBe("10 of 10 open District of Columbia grant calls are shown, from the District Grants Clearinghouse (DC.gov, CC BY 3.0), updated Nov 25. The list doesn't say who may apply, so read each notice.");

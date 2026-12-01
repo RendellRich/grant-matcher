@@ -111,3 +111,45 @@ def test_agency_notes_that_name_nonprofits_override_the_category_list():
     assert california.normalize(row(ApplicantType="Public Agency",
                                     ApplicantTypeNotes="Nonprofits are not eligible."))["nonprofit_eligible"] is False
     assert california.normalize(row(ApplicantType="Public Agency", ApplicantTypeNotes="Local public agencies"))["nonprofit_eligible"] is False
+
+
+# ---- the daily job stays out of /api/: data.ca.gov and publish.data.ca.gov both say "Disallow: /api/" in robots.txt ----
+
+DATA_CA_GOV_ROBOTS = ["User-agent: *", "Disallow: /search?", "Disallow: /api/", "Disallow: /datastore/", "Disallow: /user/", "Allow: /"]
+
+
+class _Reply:
+    def __init__(self, status=200, text="PortalID,GrantID,Status\n101,1,active\n"):
+        self.status_code, self.content = status, text.encode("utf-8-sig")
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise california.requests.HTTPError(str(self.status_code))
+
+
+def test_the_csv_is_read_from_its_pinned_address_and_no_api_address_is_asked_for(monkeypatch):
+    from urllib.parse import urlparse
+
+    from grantmatch import cycles
+    asked = []
+    monkeypatch.setattr(california.session, "get", lambda url, **kw: asked.append(url) or _Reply())
+    rows = california.fetch_rows()
+    assert rows == [{"PortalID": "101", "GrantID": "1", "Status": "active"}]
+    assert asked == [california.CSV]
+    for url in asked:
+        path = urlparse(url).path
+        assert "/api/" not in url and not cycles.robots_disallows(DATA_CA_GOV_ROBOTS, cycles.TOKEN, path)
+    # the address this replaced is the one robots.txt keeps out
+    assert cycles.robots_disallows(DATA_CA_GOV_ROBOTS, cycles.TOKEN, "/api/3/action/package_show?id=california-grants-portal")
+    assert not hasattr(california, "DATASET") and not hasattr(california, "csv_url")
+    import re
+    assert not re.findall(r"https?://[^\s\"']*/api/", open(california.__file__, encoding="utf-8").read())  # no API address is written in the adapter
+
+
+def test_a_moved_or_wrong_csv_stops_the_run_with_the_last_file_kept(monkeypatch):
+    monkeypatch.setattr(california.session, "get", lambda url, **kw: _Reply(404))
+    with pytest.raises(RuntimeError, match="moved"):
+        california.fetch_rows()
+    monkeypatch.setattr(california.session, "get", lambda url, **kw: _Reply(200, "<html>not the file</html>"))
+    with pytest.raises(RuntimeError, match="not the portal's file"):
+        california.fetch_rows()

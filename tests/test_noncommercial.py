@@ -42,7 +42,8 @@ def test_every_kept_host_has_a_quoted_clause_that_bars_only_commercial_use_and_i
     for host, rec in hosts.items():
         assert rec["noncommercial_only"] is True and rec["page"].startswith("https://") and rec["read"] == "2026-11-30", host
         assert rec["clause"] and "commercial" in rec["clause"].lower(), host
-        assert urlparse(rec["page"]).hostname.removeprefix("www.").endswith(host), host
+        # a host covered by another site's terms (fundhub.wa.gov by the Department of Commerce's) names that site
+        assert urlparse(rec["page"]).hostname.removeprefix("www.").endswith(rec.get("terms_host", host)), host
         assert not cycles.blocked_by_terms(f"https://{host}/") and not cycles.blocked_by_terms(f"https://www.{host}/"), host
         assert host not in cycles.HELD_HOSTS and host not in cycles.BLOCKED_HOSTS
 
@@ -61,7 +62,7 @@ def test_hosts_read_late_and_found_without_a_bar_are_released_and_the_rest_stay_
     for host in released:
         assert not cycles.blocked_by_terms(f"https://www.{host}/grants"), host
     stays = ["pbaf.org", "wfacf.org", "cfwtx.org", "cfsga.net", "lreci.coop", "collier.gov", "goldmanprize.org",
-             "merchantsfoundation.org", "philafound.org", "robinhood.org", "phila.gov", "nc.gov", "youngstownfoundation.org", "halletttrusts.org"]
+             "merchantsfoundation.org", "philafound.org", "robinhood.org", "phila.gov", "youngstownfoundation.org", "halletttrusts.org"]
     for host in stays:
         assert cycles.blocked_by_terms(f"https://{host}/"), host
 
@@ -189,7 +190,8 @@ def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
     for host in ("fwjf.org", "uwvbr.org", "goldsekerfoundation.org", "ef.org"):
         assert host in kept and host not in cycles.HELD_HOSTS and "Ren decided" in next(
             r for r in rows if r["host"] == host)["reason"], host
-    assert len(kept) == 19 and len(cycles.HELD_HOSTS) == 3535
+    # the 19 above, and the four sources of the state catalogs release (nc.gov, wisconsin.gov, fundhub.wa.gov, hhs.texas.gov)
+    assert len(kept) == 23 and len(cycles.HELD_HOSTS) == 3535
 
 
 def test_every_reason_in_the_scan_table_names_a_word_its_bar_sentence_says():

@@ -44,7 +44,7 @@ AGENT = "grant-matcher/1.0 (+https://github.com/RendellRich/grant-matcher; weekl
 TOKEN = "grant-matcher"  # the name robots.txt rules would use for this crawler
 # A site that keeps any of these out is treated as keeping this project out.
 ANTHROPIC_AGENTS = ("ClaudeBot", "Claude-User", "Claude-SearchBot", "Claude-Web", "anthropic-ai")
-# Hosts whose terms forbid automated reading or commercial reuse (Grant Matcher is a paid product), or whose terms
+# Hosts whose terms forbid automated reading or copying (a bar on commercial use alone does not hold a host: Grant Matcher is free, data/noncommercial-hosts.json), or whose terms
 # can't be read to find out. robots.txt doesn't say this, so the list is kept by hand: add a host with its reason
 # when a terms page says so. A host covers its subdomains. Last reviewed November 29, 2026.
 BLOCKED_HOSTS = {
@@ -54,8 +54,9 @@ BLOCKED_HOSTS = {
     "bonfirehub.com": "the Euna Supplier Network terms bar screen scraping without a license",
     "submittable.com": "its terms page sits behind a bot check, so permission can't be established; only Ren can lift the hold",
     "in.gov": "its terms bar putting its content into an information retrieval system",
-    "nc.gov": "its terms allow copying for non-commercial use only and ask permission to use content beyond fair use (re-read 2026-11-30: not a commercial-only bar)",
-    "wisconsin.gov": "its site policy limits the material to noncommercial use",
+    "artsboard.wisconsin.gov": "held: only the Department of Health Services' solicitations were released with wisconsin.gov; its robots.txt answers with an error page; only Ren can lift the hold",
+    "dnr.wisconsin.gov": "held: only the Department of Health Services' solicitations were released with wisconsin.gov; only Ren can lift the hold",
+    "dcf.wisconsin.gov": "held: only the Department of Health Services' solicitations were released with wisconsin.gov; only Ren can lift the hold",
     "nebraska.gov": "its terms bar robots and scrapers without written permission",
     "dhhs.ne.gov": "the Nebraska.gov terms, taken to cover it, bar robots and scrapers without written permission",
     "nmculture.dca.nm.gov": "its terms bar reproducing site content without permission",
@@ -176,7 +177,6 @@ BLOCKED_HOSTS = {
     "orlando.gov": "held: its robots.txt closes the legal notice, so the terms can't be read; only Ren can lift the hold",
     "arts.nd.gov": "held: a linked nd.gov policy page was read after the grant pages; only Ren can lift the hold",
     "tnartscommission.org": "held: the tn.gov privacy statement its policy points to was never read; only Ren can lift the hold",
-    "fundhub.wa.gov": "held: the Department of Commerce's conditions of use, which cover its websites, bar exploiting its information for commercial purposes; only Ren can lift the hold",
     "delcf.org": "its policies page bars using its content without written consent",
     "cfes.org": "its terms allow personal, non-commercial use only and bar reproducing its content",
     "adkcommunityfoundation.org": "its privacy policy limits use of its text to non-commercial or personal use",
@@ -454,7 +454,9 @@ CRAWL_DELAYS = {"arts.ms.gov": 10.0, "volunteermississippi.org": 10.0, "www.volu
                 # Released hosts of the noncommercial release (robots.txt read 2026-11-30), www twin included. Its
                 # Crawl-delay line stands before any User-agent line, where Python's parser misses it.
                 "mayersonfoundation.org": 10.0, "www.mayersonfoundation.org": 10.0,
-                "pcefonline.com": 10.0, "www.pcefonline.com": 10.0}
+                "pcefonline.com": 10.0, "www.pcefonline.com": 10.0,
+                # MI Funding Hub asks 3 seconds between requests (robots.txt read 2026-11-30).
+                "mifundinghub.org": 3.0, "www.mifundinghub.org": 3.0}
 MIN_DELAY = 3.0  # seconds between requests to any one host, whatever its robots.txt says or leaves out
 # A host asking more is skipped, not read faster: one such site could hold a job until its timeout.
 MAX_DELAY = 120.0
