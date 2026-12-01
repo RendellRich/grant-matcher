@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
+from . import assistance
 from . import embed
 from . import corporate
 from . import funders
@@ -384,6 +385,21 @@ def main() -> None:
         stamp(records, payload.get("fetched_at", ""))
         write(out, "federal", {"fetched_at": payload.get("fetched_at", ""), "records": records}, ids, vecs)
         meta["federal"] = payload.get("fetched_at", "")
+    else:
+        records = []
+
+    # Recurring federal programs (SAM.gov Assistance Listings, grantmatch/assistance.py): their own file and tab, kept
+    # apart from the open calls. Each is linked to the Grants.gov opportunities above by Assistance Listing number.
+    raw = fetch("assistance.json.gz")
+    if raw:
+        payload = json.loads(gzip.decompress(raw))
+        programs = payload["programs"]
+        linked = assistance.link_open(programs, records)
+        open_now = sum(any(c["status"] == "posted" for c in r.get("open_calls", [])) for r in programs)
+        ids, vecs = vectors(fetch("assistance.npz"))
+        stamp(programs, payload.get("fetched_at", ""))
+        write(out, "recurring", {"fetched_at": payload.get("fetched_at", ""), "records": programs}, ids, vecs)
+        meta["recurring"] = {"updated": payload.get("fetched_at", ""), "open": open_now, "linked": linked, **payload.get("counts", {})}
 
     # Florida's catalog is held (grantmatch/states.py): it is not even downloaded, nothing from it is written, and the
     # file keeps its name but holds only the hand-entered programs (data/local-FL.json), so the page, the search

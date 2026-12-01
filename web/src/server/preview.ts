@@ -4,7 +4,8 @@
 // counts and the matches shown are exactly what a Pro search shows first.
 import { federalEntry, floridaEntry, profileNarrow, type Entry, type SourceKey } from "../entries";
 import { expandCities, type ProfileForm } from "../profile";
-import { isBlank, KINDS, rankFoundationLists, simFor, toProfile, type RankSources } from "../rank";
+import { isBlank, KINDS, rankFoundationLists, rankRecurring, simFor, toProfile, type RankSources } from "../rank";
+import { recurringEntry, scoreRecurring } from "../recurring";
 import { scoreFederal, scoreFlorida } from "../score";
 
 export const PREVIEW_SIZE = 3;
@@ -26,7 +27,7 @@ const good = <T extends { tier: string }>(xs: T[]) => xs.filter((x) => x.tier !=
 /** Which sources the profile's funder choices show, the same rule as the page's tabs. */
 export function shownSources(f: ProfileForm, hasPrograms: boolean): SourceKey[] {
   const out: SourceKey[] = [];
-  if (f.funder_types.includes("federal")) out.push("fed");
+  if (f.funder_types.includes("federal")) out.push("fed", "rec");
   if (f.funder_types.some((t) => !["federal", "florida"].includes(t))) out.push("fdn", "acc");
   if (hasPrograms && f.funder_types.includes("florida")) out.push("fl");
   return out;
@@ -46,6 +47,8 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
     // Entries are built for strong and possible matches only: long shots are never part of a preview.
     if (k === "fed" && src.fed) {
       lists.fed = good(scoreFederal(src.fed.records, p, simFor(src.fed.vecs, vector))).map((s) => federalEntry(s, hasKw, p));
+    } else if (k === "rec" && src.rec) {
+      lists.rec = good(scoreRecurring(src.rec.records, p, simFor(src.rec.vecs, vector))).map((s) => recurringEntry(s, hasKw, p));
     } else if ((k === "fdn" || k === "acc") && src.fdn) {
       // One scoring splits into the foundations accepting applications and the rest (rank.ts).
       split ??= rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector), KINDS, false, true);
@@ -60,10 +63,11 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
     lists[k] = kept;
     counts[k] = { strong: kept.filter((e) => e.tier === "Strong").length, possible: kept.filter((e) => e.tier === "Possible").length };
   }
+  // The recurring programs are not open calls: they never lead a visitor's preview, but a free account sees them in full.
   const ranked = (Object.keys(counts) as SourceKey[])
     .filter((k) => counts[k]!.strong + counts[k]!.possible > 0)
     .sort((a, b) => counts[b]!.strong - counts[a]!.strong || counts[b]!.possible - counts[a]!.possible);
-  const source = ranked[0] ?? null;
+  const source = ranked.find((k) => k !== "rec") ?? null;
   const shown: Partial<Record<SourceKey, Entry[]>> = {};
   for (const k of every ? ranked : source ? [source] : []) shown[k] = lists[k]!.slice(0, take);
   return { counts, source, lists: shown };

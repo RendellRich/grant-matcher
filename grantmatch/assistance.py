@@ -1,0 +1,307 @@
+"""Recurring federal programs: the SAM.gov Assistance Listings (formerly the CFDA), public domain.
+
+SAM.gov publishes every listing as one weekly CSV on a public download (no login, no key). This keeps the
+programs a nonprofit can apply to (grants and cooperative agreements that name nonprofits as eligible, with money
+obligated in the last three years), shapes each like a federal opportunity so the existing federal scorer ranks it,
+and, at export time, links each to the Grants.gov opportunities already in the data by Assistance Listing number.
+
+Only program facts are kept. The listings' contact blocks (names, emails, phones) are never read; the agency's own
+website is the only contact kept (see CONTACT_FIELDS and the test that checks nothing personal gets through).
+
+Run:  python -m grantmatch.assistance --out data/assistance.json.gz [--previous data/assistance.json.gz]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import gzip
+import io
+import json
+import re
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+import requests
+
+SOURCE = ("https://s3.amazonaws.com/falextracts/Assistance%20Listings/datagov/"
+          "AssistanceListings_DataGov_PUBLIC_CURRENT.csv")
+PAGE = "https://sam.gov/data-services/Assistance%20Listings"
+AGENT = "grant-matcher (github.com/RendellRich/grant-matcher)"
+OBJECTIVE_CHARS = 300  # what the card shows
+DESCRIPTION_CHARS = 1500  # what the scorer reads
+ELIGIBILITY_CHARS = 500
+# The recent years a program must have money in. Obligations are listed as "FY 25$1,000.00; FY 26 est $2,000.00".
+# Fiscal years from this one on count as recent (FY26 is the latest actual year in the December 2026 file).
+FIRST_RECENT_FY = 25
+
+# The listing's contact columns. They hold individual names, emails and phones, so they are never read.
+CONTACT_FIELDS = ("Regional or Local Office (151)", "Headquarters Office (152)")
+
+NONPROFIT = re.compile(r"non-?\s?profit|\bNGOs?\b|non-?governmental|501\s*\(c\)|tax-exempt", re.I)
+# One named organization gets the award, or "nonprofit" means a government body, so nobody else can apply.
+ONE_ENTITY = re.compile(r"only (?:1|one) eligible (?:entity|applicant|organization)|noncompetitive(?:ly)? (?:basis )?to the |"
+                        r"non-?profit agency with authority|only (?:states|local governments)|"
+                        r"awarded to the [A-Z][\w&.' ]{2,60} (?:Foundation|Corporation|Association|Council|Society|Institute)\b", re.I)
+SUBAWARD = re.compile(r"sub-?recipients?|sub-?grant|sub-?award|in partnership with (?:a|the) (?:state|local|government|tribe)", re.I)
+DIRECT = re.compile(r"non-?\s?profit[^.]{0,60}(?:may|can|are eligible to) apply|apply[^.]{0,40}non-?\s?profit", re.I)
+BARRED = re.compile(r"non-?\s?profits?(?:\s+[\w-]+){0,3}\s+(?:cannot|can't|are not eligible|are ineligible|may not apply)|"
+                    r"not available (?:to|for)[^.]{0,60}(?:non-?governmental|non-?profit)", re.I)
+C3 = re.compile(r"501\s*\(c\)\s*\(?3\)?", re.I)
+NOT_A_GRANT = re.compile(r"\([^)]*loan|training, individual|individual (?:fellowship|training)", re.I)
+FORMULA_ONLY = re.compile(r"FORMULA GRANTS?", re.I)
+GRANTS = re.compile(r"GRANT|COOPERATIVE AGREEMENT", re.I)
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|mailto:\S+")
+PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)")
+MAX_AWARD = 5_000_000_000  # a larger figure is a misread
+SMALL = {"and", "of", "the", "for", "on", "in", "to", "a", "an"}
+
+
+def scrub(text: str | None) -> str:
+    """Plain one-line text with dashes made hyphens and any email or phone number taken out."""
+    t = (text or "").replace("—", " - ").replace("–", "-").replace("�", "-").replace("\xa0", " ")
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = EMAIL.sub("", t)
+    t = PHONE.sub("", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return re.sub(r"^(?:Title:\s*|[\u2022*-]+\s*)", "", t)
+
+
+def clip(text: str, n: int) -> str:
+    """At most about n characters, ending at a sentence or a word."""
+    if len(text) <= n:
+        return text
+    cut = text[:n]
+    stop = max((m.end() - 1 for m in re.finditer(r"(?<!\bU\.S)(?<!\bU\.S\.[A-Z])[.;](?= )", cut)), default=-1)
+    if stop >= n * 0.5:
+        return cut[:stop + 1].rstrip(";")
+    return cut[:cut.rfind(" ")].rstrip(",;: ") + "..."
+
+
+KEEP_UPPER = {"ONR", "HQ", "NAVSEA", "SPAWAR", "USAGM", "NIH", "NIST", "NOAA", "FEMA"}
+
+
+def _word(w: str, first: bool) -> str:
+    core = w.strip("()")
+    if w.startswith("(") or any(c.isdigit() for c in core) or core in KEEP_UPPER or ("." in w and w.isupper()):
+        return w
+    if "-" in core and all(len(x) <= 4 for x in core.split("-")):
+        return w
+    return w.lower() if not first and w.lower() in SMALL else w.capitalize()
+
+
+def agency_name(raw: str) -> str:
+    """"U.S. FISH AND WILDLIFE SERVICE, INTERIOR, DEPARTMENT OF THE" becomes
+    "U.S. Fish and Wildlife Service, Department of the Interior"; a name that already ends in the whole
+    department ("..., DEPT OF DEFENSE") keeps it, and repeated parts are said once."""
+    parts = [re.sub(r"\bDEPT\b", "DEPARTMENT", p.strip(), flags=re.I) for p in scrub(raw.replace("--", " - ")).split(",") if p.strip()]
+    half = len(parts) // 2
+    if len(parts) % 2 == 0 and [p.upper() for p in parts[:half]] == [p.upper() for p in parts[half:]]:
+        parts = parts[:half]  # some listings give the whole name twice
+    if len(parts) >= 2 and parts[-1].upper() in ("DEPARTMENT OF", "DEPARTMENT OF THE"):
+        parts = parts[:-2] + [f"{parts[-1]} {parts[-2]}"]
+    seen: list[str] = []
+    for p in parts:
+        if p.upper() not in (q.upper() for q in seen):
+            seen.append(p)
+    return " ".join(_word(w, i == 0) for i, w in enumerate(", ".join(seen).split()))
+
+
+def amount(token: str, suffix: str) -> float:
+    return float(token.replace(",", "")) * {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000}.get(suffix[:1].lower(), 1)
+
+
+_AMT = r"\$\s?(\d[\d,]*(?:\.\d+)?)\s?(million|thousand|billion|[KkMmBb](?![A-Za-z]))?"
+_PAIR = re.compile(_AMT + r"\s*(?:to|-|through|and)\s*" + _AMT.replace(r"\$", r"\$?"))
+_UPTO = re.compile(r"(?:up to|maximum of|not (?:to )?exceed|no more than|more than|as much as)\s*" + _AMT, re.I)
+
+
+def award_range(text: str) -> tuple[float | None, float | None]:
+    """(floor, ceiling) from "$15,000 to $1.5M. Average $200,000" or "up to $50,000"; (None, None) otherwise."""
+    t = text or ""
+    m = _PAIR.search(t)
+    if m:
+        lo, hi = sorted((amount(m.group(1), m.group(2) or ""), amount(m.group(3), m.group(4) or "")))
+        return (lo or None), (hi if 0 < hi <= MAX_AWARD else None)
+    m = _UPTO.search(t)
+    return (None, amount(m.group(1), m.group(2) or "") or None) if m else (None, None)
+
+
+def obligations(text: str) -> dict[str, float]:
+    """Dollars per fiscal year, summed over the listing's kinds of assistance: {"FY 25": 169198986.0}."""
+    out: dict[str, float] = {}
+    for yr, val in re.findall(r"FY\s*(\d{2,4})(?:\s*est)?\s*\$([\d,]+(?:\.\d+)?)", text or ""):
+        out[f"FY {yr[-2:]}"] = out.get(f"FY {yr[-2:]}", 0.0) + float(val.replace(",", ""))
+    return out
+
+
+def funded_recently(text: str) -> bool | None:
+    """True when any year from FY25 on (actual or the listing's own estimate) has money, False when none does,
+    None when the listing gives no figures (kept, but counted apart)."""
+    by_year = obligations(text)
+    if not by_year:
+        return None
+    return any(v > 0 for y, v in by_year.items() if int(y[3:]) >= FIRST_RECENT_FY)
+
+
+def nonprofit_eligible(text: str, objectives: str = "") -> bool:
+    """Nonprofits can apply directly: named in the eligibility prose outside any sentence about subrecipients, with
+    no bar, and no single named awardee."""
+    direct = " ".join(x for x in re.split(r"(?<=[.;])\s+", text) if not SUBAWARD.search(x))
+    return (bool(NONPROFIT.search(direct)) and not BARRED.search(text)
+            and not ONE_ENTITY.search(text) and not ONE_ENTITY.search(objectives))
+
+
+def website(value: str) -> str:
+    """The agency's own website, or "" when the field holds anything but a web address."""
+    v = (value or "").strip().split()[0] if (value or "").strip() else ""
+    p = urlparse(v)
+    return v if p.scheme in ("http", "https") and p.netloc and "@" not in v else ""
+
+
+_MATCH = re.compile(r"match|cost[- ]shar|non-?federal (?:share|funds)|federal share|local share|share of the cost|must contribute|"
+                    r"contribut\w+ to the cost|\d+ percent|1:1", re.I)
+_NO_MATCH = re.compile(r"not applicable|\bno (?:statutory )?(?:match|cost)|not (?:required|a requirement)|does not (?:require|have)|none\b", re.I)
+
+
+def cost_sharing(text: str) -> tuple[bool, bool]:
+    """(match required, unstated), from the sentences that talk about matching. A program whose listing says
+    matching is not applicable asks for none; one that never mentions it is "unstated" and asks for none either."""
+    text = re.sub(r"MOE requirements.*", "", scrub(text))  # maintenance of effort is not a match
+    sentences = [s for s in re.split(r"(?<=[.;])\s*(?=[A-Z])", text) if _MATCH.search(s)]
+    if any(not _NO_MATCH.search(s) for s in sentences):
+        return True, False
+    return False, not sentences
+
+
+def normalize(row: dict) -> dict:
+    types = [scrub(t).title() for t in re.split(r"[;\n]", row["Types of Assistance (060)"]) if t.strip()]
+    eligibility = scrub(row["Applicant Eligibility (081)"])
+    objectives = scrub(row["Objectives (050)"])
+    lo, hi = award_range(row["Range and Average of Financial Assistance (123)"])
+    # A formula program's range is what states get, and "ranged from $0" is the whole program's history.
+    if FORMULA_ONLY.fullmatch(row["Types of Assistance (060)"].strip()) or re.search(r"ranged from", row["Range and Average of Financial Assistance (123)"], re.I):
+        lo = hi = None
+    # Figures under $1,000 are per-person amounts ("$75 per student"), not what a program awards.
+    lo, hi = (lo if lo and lo >= 1_000 else None), (hi if hi and hi >= 1_000 else None)
+    shared, unstated = cost_sharing(row["Formula and Matching Requirements (101)"])
+    number = row["Program Number"].strip()
+    return {
+        "id": number, "number": number, "title": scrub(row["Program Title"]), "popular_name": scrub(row["Popular Name (020)"]),
+        "agency_code": "", "agency": agency_name(row["Federal Agency (030)"]), "status": "posted", "close_date": None,
+        "award_ceiling": hi, "award_floor": lo,
+        "cost_sharing": shared, **({"cost_sharing_unstated": True} if unstated else {}),
+        # SAM.gov gives eligibility as prose. A named 501(c)(3) is code 12; "nonprofits" alone is 12 and 13.
+        "applicant_types": ["12"] if C3.search(eligibility) else ["12", "13"],
+        "categories": [], "category_labels": [],
+        "description": clip(objectives, DESCRIPTION_CHARS), "objectives": clip(objectives, OBJECTIVE_CHARS),
+        "eligibility_text": clip(eligibility, ELIGIBILITY_CHARS),
+        "assistance": "; ".join(dict.fromkeys(types)),
+        "agency_site": website(row["Website Address (153)"]),
+        "url": row["URL"].strip(),
+        "published": scrub(row["Published Date"]),
+    }
+
+
+def build_records(rows: list[dict]) -> tuple[list[dict], dict]:
+    """The nonprofit-eligible programs and a count of what each step left out."""
+    counts = {"total": len(rows), "grants_or_agreements": 0, "nonprofit_eligible": 0, "no_recent_money": 0, "no_figures_kept": 0}
+    out: list[dict] = []
+    seen: set[str] = set()
+    for row in rows:
+        if not GRANTS.search(row["Types of Assistance (060)"]) or NOT_A_GRANT.search(row["Types of Assistance (060)"] + " " + row["Program Title"]):
+            continue
+        counts["grants_or_agreements"] += 1
+        if not nonprofit_eligible(row["Applicant Eligibility (081)"], row["Objectives (050)"]):
+            continue
+        # A formula program's money goes to states unless its text says nonprofits apply themselves.
+        if FORMULA_ONLY.fullmatch(row["Types of Assistance (060)"].strip()) and not DIRECT.search(row["Applicant Eligibility (081)"]):
+            continue
+        counts["nonprofit_eligible"] += 1
+        money = funded_recently(row["Obligations (122)"])
+        if money is False:
+            counts["no_recent_money"] += 1
+            continue
+        if money is None:
+            counts["no_figures_kept"] += 1
+        rec = normalize(row)
+        if not rec["url"].startswith("https://sam.gov/") or rec["id"] in seen or not rec["title"]:
+            continue
+        seen.add(rec["id"])
+        out.append(rec)
+    counts["kept"] = len(out)
+    return out, counts
+
+
+def read_csv(raw: bytes) -> list[dict]:
+    csv.field_size_limit(10 ** 9)
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252", errors="replace")  # the file is Windows-1252
+    return list(csv.DictReader(io.StringIO(text, newline="")))
+
+
+def link_open(programs: list[dict], opportunities: list[dict], today: str | None = None) -> int:
+    """Adds "open_calls" to each program: the Grants.gov opportunities (open or forecast) that list its Assistance
+    Listing number. Returns how many programs have one."""
+    by_aln: dict[str, list[dict]] = {}
+    for o in opportunities:
+        for aln in o.get("aln") or []:
+            by_aln.setdefault(str(aln).strip(), []).append(o)
+    linked = 0
+    today = today or date.today().isoformat()
+    for p in programs:
+        calls = sorted(({"id": str(o["id"]), "number": o.get("number", ""), "title": scrub(o.get("title")), "status": o.get("status", ""),
+                         "close_date": o.get("close_date"), "url": o.get("url", "")} for o in by_aln.get(p["number"], []) if not (o.get("close_date") and str(o["close_date"]) < today)),
+                       key=lambda c: (c["status"] != "posted", c["close_date"] or "9999", c["id"]))
+        if calls:
+            p["open_calls"] = calls
+            linked += 1
+        else:
+            p.pop("open_calls", None)
+    return linked
+
+
+def build(out: Path, previous: Path | None = None, session: requests.Session | None = None) -> bool:
+    """Downloads the listings and writes the data file. Returns False, writing nothing, when SAM.gov's file has not
+    changed since the previous data file was made (it updates weekly)."""
+    http = session or requests.Session()
+    http.headers["User-Agent"] = AGENT
+    head = http.head(SOURCE, timeout=60, allow_redirects=True)
+    head.raise_for_status()
+    modified = head.headers.get("Last-Modified", "")
+    if previous and previous.exists() and modified:
+        try:
+            if json.loads(gzip.decompress(previous.read_bytes())).get("source_modified") == modified:
+                print("SAM.gov's listings have not changed since the last run; nothing to do")
+                return False
+        except (OSError, ValueError):
+            pass
+    res = http.get(SOURCE, timeout=300)
+    res.raise_for_status()
+    rows = read_csv(res.content)
+    if len(rows) < 2000:  # the file has about 2,900 listings; a short one is a broken download
+        raise RuntimeError(f"Only {len(rows)} listings in the file; keeping the previous data")
+    records, counts = build_records(rows)
+    payload = {"fetched_at": datetime.now(timezone.utc).isoformat(timespec="minutes"), "source_modified": modified,
+               "source": "SAM.gov Assistance Listings (public data extract)", "page": PAGE, "counts": counts, "programs": records}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(out, "wt", encoding="utf-8") as f:
+        json.dump(payload, f, separators=(",", ":"), ensure_ascii=False)
+    print(f"wrote {len(records)} programs to {out}: {counts}")
+    return True
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", default="data/assistance.json.gz", type=Path)
+    ap.add_argument("--previous", type=Path, default=None, help="skip the work when SAM.gov's file is unchanged since this one")
+    args = ap.parse_args()
+    if not build(args.out, args.previous):
+        sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

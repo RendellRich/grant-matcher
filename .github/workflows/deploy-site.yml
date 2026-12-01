@@ -11,6 +11,7 @@ on:
     paths:
       - "web/**"
       - "grantmatch/export_web.py"
+      - "grantmatch/assistance.py"
       - "grantmatch/display.py"
       - "grantmatch/embed.py"
       - "grantmatch/changes.py"

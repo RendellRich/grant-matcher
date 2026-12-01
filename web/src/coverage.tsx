@@ -57,6 +57,7 @@ export function SourcesTable({ meta, state }: { meta: Meta | null; state: string
           </thead>
           <tbody>
             <tr><th scope="row">Grants.gov API</th><td>Federal grants and forecasts that list nonprofits as eligible</td><td>Twice a day</td><td class="num">{stamp(meta?.federal) || "Shown above each list"}</td></tr>
+            <tr><th scope="row">SAM.gov Assistance Listings</th><td>Recurring federal programs that give grants or cooperative agreements and list nonprofits as eligible: a plan-ahead list, apart from the open calls</td><td>Weekly, when SAM.gov posts a new file</td><td class="num">{stamp(meta?.recurring?.updated) || "Shown above the list"}</td></tr>
             <tr><th scope="row">IRS e-file returns</th><td>Private and community foundations, from Form 990-PF and Form 990 Schedule I</td><td>Monthly</td><td>Each card's "IRS data last checked"</td></tr>
             <tr><th scope="row">State catalogs and lists</th><td>Each state's own grant list, where one can be read (pick a state below)</td><td>{meta?.florida_held ? "Weekly; Florida's state catalog is off pending permission" : flPaused ? "Weekly; Florida's is paused" : "Weekly"}</td><td>Above each state's list</td></tr>
             <tr><th scope="row">Pages read by hand</th><td>County, city, community foundation and other local programs; partial lists</td><td>Checked by hand</td><td>On each card</td></tr>

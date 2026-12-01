@@ -64,7 +64,7 @@ export function payloadFor(e: Entry): SendPayload {
   const site = row(e, "Website")?.href ?? null;
   const quote = row(e, "On its website")?.text ?? null;
   const applyLink = row(e, "Application link")?.href ?? row(e, "Page checked")?.href ?? null;
-  const source = e.source === "fed" ? "federal" : e.source === "fdn" ? "foundation" : "florida";
+  const source = e.source === "fed" || e.source === "rec" ? "federal" : e.source === "fdn" ? "foundation" : "florida";
   const notice = noticeLines([e.key]).join(" ");
   return {
     key: e.key, source, title: e.title,

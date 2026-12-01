@@ -95,7 +95,7 @@ describe("the page", () => {
     expect(app.indexOf('role="tablist"', at)).toBeGreaterThan(at);
     // the state tab exists only when the state has a programs file
     expect(app).toContain('if (hasProgs && applied.funder_types.includes("florida")) lists.fl = flEntries;');
-    expect(app).toContain("const keys = shownSources(pv ? (Object.keys(pv.counts) as SourceKey[]) : (Object.keys(lists) as SourceKey[]), hasProgs);");
+    expect(app).toContain("const keys = shownSources(pv ? (Object.keys(pv.counts) as SourceKey[]) : (Object.keys(lists) as SourceKey[]), hasProgs).filter((k) => !(embedded && k === \"rec\"));");
   });
 
   it("names the state's source in the lede when there is one", () => {

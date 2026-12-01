@@ -31,6 +31,19 @@ jobs:
             gh release create data-latest --title "Latest grant data" \
               --notes "Refreshed twice a day from the Grants.gov API. The app reads opportunities.json.gz and embeddings.npz from here."
           gh release upload data-latest build/opportunities.json.gz build/embeddings.npz build/skipped-federal.json.gz --clobber
+      - name: Pull the SAM.gov Assistance Listings (recurring federal programs)
+        # A public weekly download, no key or account (grantmatch/assistance.py). Does nothing when SAM.gov's file has not
+        # changed since the published copy, and never stops the federal refresh above.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download data-latest --pattern assistance.json.gz --dir build/previous || true
+          python -m grantmatch.assistance --out build/assistance.json.gz --previous build/previous/assistance.json.gz
+          if [ -f build/assistance.json.gz ]; then
+            python -m grantmatch.embed assistance build/assistance.json.gz build/assistance.npz
+            gh release upload data-latest build/assistance.json.gz build/assistance.npz --clobber
+          fi
       - name: Keep this schedule from expiring
         if: always()
         env:
