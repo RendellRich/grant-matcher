@@ -20,7 +20,7 @@ def test_state_programs_come_from_the_registry_and_keep_the_existing_states_as_t
     assert progs["OH"] == {"file": "ohio", "source": "Ohio Grants Partnership", "catalog": "Ohio"}
     assert set(progs) == {"AR", "CA", "DC", "IL", "IA", "MD", "MN", "MT", "NJ", "NY", "OH", "WV", "WY", "KY", "MO",
                           "MI", "NC", "TX", "WA", "WI"}  # the last five joined on November 30, 2026
-    assert sorted(c for c, s in progs.items() if "who_listed" in s) == ["DC", "MD", "NC", "NJ", "TX"]   # lists with no eligibility field
+    assert sorted(c for c, s in progs.items() if "who_listed" in s) == ["DC", "MD", "NJ", "TX"]   # lists with no eligibility field
     assert progs["DC"]["who_listed"] is progs["MD"]["who_listed"] is progs["NJ"]["who_listed"] is False
     assert export_web.STATE_PROGRAMS is progs
 
