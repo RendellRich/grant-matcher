@@ -2,10 +2,10 @@
 // few. A visitor gets the top three from the source with the most; a free account gets the top ten in every
 // source. Runs in the search function (supabase/functions/search), on the same scoring code as the page, so the
 // counts and the matches shown are exactly what a Pro search shows first.
-import { federalEntry, floridaEntry, foundationEntry, profileNarrow, type Entry, type SourceKey } from "../entries";
+import { federalEntry, floridaEntry, profileNarrow, type Entry, type SourceKey } from "../entries";
 import { expandCities, type ProfileForm } from "../profile";
-import { isBlank, KINDS, simFor, toProfile, type RankSources } from "../rank";
-import { scoreFederal, scoreFlorida, scoreFoundations } from "../score";
+import { isBlank, KINDS, rankFoundationLists, simFor, toProfile, type RankSources } from "../rank";
+import { scoreFederal, scoreFlorida } from "../score";
 
 export const PREVIEW_SIZE = 3;
 /** What a free account sees in each source. */
@@ -27,7 +27,7 @@ const good = <T extends { tier: string }>(xs: T[]) => xs.filter((x) => x.tier !=
 export function shownSources(f: ProfileForm, hasPrograms: boolean): SourceKey[] {
   const out: SourceKey[] = [];
   if (f.funder_types.includes("federal")) out.push("fed");
-  if (f.funder_types.some((t) => !["federal", "florida"].includes(t))) out.push("fdn");
+  if (f.funder_types.some((t) => !["federal", "florida"].includes(t))) out.push("fdn", "acc");
   if (hasPrograms && f.funder_types.includes("florida")) out.push("fl");
   return out;
 }
@@ -41,14 +41,15 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
   const cities = expandCities(f.cities, src.counties);
   const hasPrograms = Boolean(src.fl) && f.state === (src.flState ?? "FL");
   const lists: Partial<Record<SourceKey, Entry[]>> = {};
+  let split: ReturnType<typeof rankFoundationLists> | undefined;
   for (const k of shownSources(f, hasPrograms)) {
     // Entries are built for strong and possible matches only: long shots are never part of a preview.
     if (k === "fed" && src.fed) {
       lists.fed = good(scoreFederal(src.fed.records, p, simFor(src.fed.vecs, vector))).map((s) => federalEntry(s, hasKw, p));
-    } else if (k === "fdn" && src.fdn) {
-      const recs = src.fdn.records.filter((r) => KINDS.includes(r.kind || "Private foundation"));
-      lists.fdn = good(scoreFoundations(recs, p, f.state, cities, simFor(src.fdn.vecs, vector), false))
-        .map((s) => foundationEntry(s, f.state, hasKw, cities, p));
+    } else if ((k === "fdn" || k === "acc") && src.fdn) {
+      // One scoring splits into the foundations accepting applications and the rest (rank.ts).
+      split ??= rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector), KINDS, false, true);
+      lists[k] = split[k];
     } else if (k === "fl" && src.fl) {
       lists.fl = good(scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)).map((s) => floridaEntry(s, hasKw, p, cities));
     }

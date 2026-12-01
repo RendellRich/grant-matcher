@@ -122,7 +122,9 @@ describe("scholarship funds and funds for people are left out", () => {
     expect(p(named("Some Fund", { restrictions: "Grants to individuals in need" }))).toBeNull();
   });
   it("keeps an ordinary foundation, and one that says it gives to nonprofits only", () => {
-    expect(p(named("Ordinary Family Foundation", { materials: "Letter of inquiry" }))).not.toBeNull();
+    expect(p(named("Ordinary Family Foundation", { materials: "Contact the foundation office" }))).not.toBeNull();
+    // one whose filing says what to send is in the "accepting applications" group instead (accepting.ts), never on both lists
+    expect(p(named("Letter Family Foundation", { materials: "Letter of inquiry" }))).toBeNull();
     expect(p(named("Nonprofit Fund", { restrictions: "We do not make grants to individuals." }))).not.toBeNull();
   });
 });

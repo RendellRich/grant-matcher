@@ -140,6 +140,11 @@ export function EntryView(p: {
         {e.checked ? <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{checkedLabel(e)} {e.checked}</span> : null}
       </p>
       <Figures e={e} typical={dated && e.source === "fdn"} />
+      {e.notice ? (
+        <p class="filing-note">{e.notice}
+          {e.links?.map((l) => <> <a href={l.href} target="_blank" rel="noopener" key={l.label}>{l.linkText}<span class="sr-only"> ({l.label}, opens in a new tab)</span></a></>)}
+        </p>
+      ) : null}
       {view ? <FitBlock view={view} id={`f-${e.key}`} /> : null}
       <ul class="why">
         {view ? null : fits.map((x) => <li class="good" key={x}><IconCheck /><span><span class="sr-only">Fits: </span>{x}</span></li>)}

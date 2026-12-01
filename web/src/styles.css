@@ -770,6 +770,9 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .prospect .plain { list-style: none; margin: 0; padding: 0; display: grid; gap: .1875rem; font-size: .9375rem; }
 .prospect section + section { margin-top: .25rem; }
 .approach-how { margin: 0 0 .375rem; }
+/* Where an "accepting applications" card's facts come from (accepting.ts), and its links, always on the card's face. */
+.filing-note { margin: .25rem 0 .5rem; padding-left: .625rem; border-left: 3px solid var(--accent); font-size: .875rem; line-height: 1.5; color: var(--muted); }
+.filing-note a { display: inline-flex; align-items: center; min-height: 24px; margin-left: .5rem; }
 .approach-src { margin: .25rem 0 0; font-size: .875rem; }
 .approach-src a { display: inline-flex; align-items: center; min-height: 44px; }
 .prospect .rows { margin-top: .25rem; }

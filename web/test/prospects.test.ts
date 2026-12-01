@@ -168,7 +168,7 @@ describe("label, score and ranking", () => {
     expect(out.map((x) => x.rec.ein)).toEqual(["9"]);
   });
   it("never says a size or a request is certain", () => {
-    const x = prospectFor(rec({ apply: { materials: "Letter" } }), profile, "OH", ["columbus"], "")!;
+    const x = prospectFor(rec({ apply: { materials: "Contact the foundation office" } }), profile, "OH", ["columbus"], "")!;
     expect(x.why.join(" ")).toMatch(/likely/);
     expect([...x.why, ...x.check].join(" ")).not.toMatch(/—|guarantee|will fund|best/i);
   });
