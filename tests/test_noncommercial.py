@@ -191,7 +191,7 @@ def test_the_release_scan_table_agrees_with_the_held_file_and_the_kept_list():
         assert host in kept and host not in cycles.HELD_HOSTS and "Ren decided" in next(
             r for r in rows if r["host"] == host)["reason"], host
     # the 19 above, and the four sources of the state catalogs release (nc.gov, wisconsin.gov, fundhub.wa.gov, hhs.texas.gov)
-    assert len(kept) == 23 and len(cycles.HELD_HOSTS) == 3535
+    assert len(kept) == 23 and len(cycles.HELD_HOSTS) >= 3535  # later crawls only add holds (docs/discover.md)
 
 
 def test_every_reason_in_the_scan_table_names_a_word_its_bar_sentence_says():
