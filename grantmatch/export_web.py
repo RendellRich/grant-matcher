@@ -22,7 +22,7 @@ import requests
 
 from . import embed
 from . import corporate
-from . import funders
+from . import funders, peerorgs
 from . import local as local_programs
 from .states import STATE_PROGRAMS, STATES, catalogs, held
 from .skipped import load_decisions
@@ -449,16 +449,28 @@ def main() -> None:
     cycles = website_cycles()
     corp = corporate.load()
     extra = national_programs(corp, cycles)
+    # Which recipients may be shown as peer organizations needs every state's grant lists (grantmatch/peerorgs.py), so read them all first.
+    raws: dict[tuple[str, str], bytes] = {}
+    peer_orgs = peerorgs.PeerOrgs()
+    for state in states:
+        for prefix in ("foundations", "community"):
+            raw = fetch(f"{prefix}-{state}.json.gz", f"{prefix}/{state}.json.gz")
+            if raw:
+                raws[(prefix, state)] = raw
+                for rec in json.loads(gzip.decompress(raw))["foundations"]:
+                    peer_orgs.add(rec.get("ein"), rec.get("sample_grants"))
+    peer_orgs.freeze()
     for state in states:
         records, all_ids, all_vecs, fetched = [], [], [], ""
         for prefix in ("foundations", "community"):
-            raw = fetch(f"{prefix}-{state}.json.gz", f"{prefix}/{state}.json.gz")
+            raw = raws.get((prefix, state))
             if not raw:
                 continue
             payload = json.loads(gzip.decompress(raw))
             for rec in payload["foundations"]:
                 rec.setdefault("kind", "Private foundation")
                 tidy_foundation(rec)
+                peer_orgs.mark(rec)
                 found = cycles.get(str(rec.get("ein")))
                 if found:
                     rec["_cycle"] = found

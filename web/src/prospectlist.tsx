@@ -36,9 +36,11 @@ function GivingFigures({ x, state, cities }: { x: Prospect; state: string; citie
 function Proof({ x, id, state }: { x: Prospect; id: string; state: string }) {
   const p = x.proof;
   if (!p.sentence && !p.themes.length) return null;
+  // "Work like yours" is claimed only when a key word of yours matched; otherwise it says what the funder funds.
+  const title = p.matched ? "Proof they fund work like yours" : "What it has funded";
   return (
     <section aria-labelledby={`${id}-p`}>
-      <h4 class="fit-head" id={`${id}-p`}>Proof they fund work like yours</h4>
+      <h4 class="fit-head" id={`${id}-p`}>{title}</h4>
       {p.sentence ? <p class="proof">{p.sentence}</p> : null}
       <ul class="plain">
         {p.themes.length ? <li>Kinds of groups in its listed grants: {p.themes.map((t) => `${t.theme} (${t.n})`).join(", ")}</li> : null}

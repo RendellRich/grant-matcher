@@ -6,7 +6,7 @@ import { prospectFor } from "../src/prospects";
 import type { FoundationRec, SampleGrant } from "../src/score";
 
 const today = new Date(2026, 11, 1);
-const g = (to: string, city = "BRADENTON", purpose = "general support", amount: number | null = 5000, state = "FL"): SampleGrant => ({ to, city, state, purpose, amount });
+const g = (to: string, city = "BRADENTON", purpose = "general support", amount: number | null = 5000, state = "FL"): SampleGrant => ({ to, city, state, purpose, amount, o: 1 });
 const rec = (extra: Partial<FoundationRec> = {}): FoundationRec => ({
   ein: "111111111", name: "TEST FOUNDATION", city: "TAMPA", state: "FL", tax_year: "2025", kind: "Private foundation",
   website: "", preselected_only: false, apply: null, grant_count: 40, grant_median: 5000, grants_total: 400_000,
@@ -20,7 +20,16 @@ describe("label rules for how to get in the door", () => {
     const want = "Invitation only: start with a short letter of inquiry";
     expect(doorFor(rec({ preselected_only: true }), today)).toMatchObject({ kind: "invitation", label: want });
     expect(doorFor(rec({ apply: { restrictions: "We do not accept unsolicited requests." } }), today).label).toBe(want);
-    expect(doorFor(rec({ _cycle: { s: "closed", at: "2026-11-01" } }), today).label).toBe(want);
+  });
+  it("closed on its website is its own label, not invitation only", () => {
+    expect(doorFor(rec({ _cycle: { s: "closed", at: "2026-11-01" } }), today)).toMatchObject({ kind: "closed", label: "Not taking requests right now: check its website for when it reopens" });
+  });
+  it("a funder of people or of a defined group is unclear even when preselected", () => {
+    const people = ["Lisa Thomas", "Leslie Clifford", "Amy Nelson"].map((n) => g(n));
+    expect(doorFor(rec({ preselected_only: true, sample_grants: people }), today).kind).toBe("unclear");
+    for (const t of ["Graduates of Lee High School", "Members of the church", "Residents of Dade County who are in need", "Employees of the company"]) {
+      expect(doorFor(rec({ preselected_only: true, apply: { restrictions: t } }), today).kind, t).toBe("unclear");
+    }
   });
   it("invitation wins over a history of new names", () => {
     expect(doorFor(rec({ preselected_only: true, hist: hist({ new: 0.9 }) }), today).kind).toBe("invitation");
@@ -74,6 +83,19 @@ describe("people rows are dropped before anything is counted or shown", () => {
   });
 });
 
+describe("the names the first audit found leaking (EINs 844160511, 416391573, 201240972, 541822359, 237024262, 261275074)", () => {
+  const leaks = ["Rita Welsh Adult Learning Center", "Wanda L Bass School of Music", "Camp Ben Franken", "Molly Jane Mission", "Jeffrey W Gabel Endowed Fund"];
+  it("is never shown without the export's vouch, whatever the name looks like", () => {
+    for (const n of leaks) expect(orgGrant({ ...g(n), o: undefined }), n).toBe(false);
+    expect(peersFor(rec({ sample_grants: leaks.map((n) => ({ ...g(n), o: undefined })) }), ["literacy"], [], "FL")).toEqual([]);
+  });
+  it("is dropped by the name rules too when it carries a middle initial", () => {
+    expect(orgName("Wanda L Bass School of Music", new Set(["bradenton"]))).toBe(false);
+    expect(orgName("Jeffrey W Gabel Endowed Fund")).toBe(false);
+    expect(orgName("The John Smith Center")).toBe(false); // "the" no longer excuses a given name
+  });
+});
+
 describe("themes match whole words", () => {
   it("does not read OPERATING as opera, Environmental as mental, or Safe House as housing", () => {
     const grants = [g("Bradenton Community Center", "BRADENTON", "GENERAL OPERATING"), g("Mt Environmental Information Center", "BRADENTON", "support"), g("Safe House Project Inc", "BRADENTON", "support")];
@@ -123,7 +145,7 @@ describe("the proof sentence", () => {
   ];
   it("counts its listed grants to organizations that mention your key words, in your places, with their typical size", () => {
     const p = proofFor(rec({ sample_grants: sample }), ["literacy", "reading"], ["bradenton", "sarasota"], "FL");
-    expect(p.sentence).toBe("Of its 4 listed grants to organizations, 2 went to groups whose name or purpose mentions literacy and reading, in Bradenton and Sarasota, typically $5k for those.");
+    expect(p.sentence).toBe("2 of its 5 listed grants went to groups whose name or purpose mentions literacy and reading, in Bradenton and Sarasota, typically $5k for those. Only 4 of the 5 could be confirmed as organizations, and only those are counted.");
     expect(p.orgs).toBe(4);
     expect(p.listed).toBe(5);
     expect(p.here).toBe(2);
@@ -132,9 +154,9 @@ describe("the proof sentence", () => {
     expect(p.sentence).not.toMatch(/jane|smith|99/i);
   });
   it("says the place only when it matched, and falls back to the kinds it funds", () => {
-    expect(proofFor(rec({ sample_grants: sample }), ["literacy"], ["naples"], "FL").sentence).toBe("Of its 4 listed grants to organizations, 1 went to groups whose name or purpose mentions literacy, typically $5k for those.");
+    expect(proofFor(rec({ sample_grants: sample }), ["literacy"], ["naples"], "FL").sentence).toBe("1 of its 5 listed grants went to groups whose name or purpose mentions literacy, typically $5k for those. Only 4 of the 5 could be confirmed as organizations, and only those are counted.");
     const kinds = proofFor(rec({ sample_grants: sample }), ["opera"], [], "FL");
-    expect(kinds.sentence).toMatch(/^Of its 4 listed grants to organizations, \d went to groups in [a-z -]+/);
+    expect(kinds.sentence).toMatch(/^\d of its 5 listed grants went to groups in [a-z -]+/);
     expect(kinds.themes.length).toBeGreaterThan(0);
   });
   it("says nothing when too few organizations are listed", () => {
