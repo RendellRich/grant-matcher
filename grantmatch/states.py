@@ -164,7 +164,7 @@ STATES: dict[str, dict] = {
     "NC": {"status": "built",
            "source": "NC.gov Grant Opportunities table (a catalog of programs, not dated calls)",
            "file": "northcarolina", "catalog": "NC.gov grants", "module": "northcarolina", "report": "NC.gov Grant Opportunities (North Carolina)",
-           "refresh": "weekly", "in_skip_report": False, "who_listed": False,
+           "refresh": "weekly", "in_skip_report": False,
            "pages": ["https://www.nc.gov/your-government/all-nc-state-services/grant-opportunities"]},
     # Held 2026-11-29 (docs/policy-scan.md): the calls read before the hold are removed. northdakota.py is kept; only Ren
     # lifts the hold (cycles.BLOCKED_HOSTS).

@@ -108,7 +108,7 @@ def normalize(row: dict, categories: list[str], read: str, today: str | None = N
     agency = AGENCIES.get(row["agency"], row["agency"])
     rec = webpages.record(
         "NC", key, title, agency, row["url"], row["url"],
-        WHO_UNKNOWN if who is None else f"Per the NC.gov table's description: {row['description']}",
+        f"{WHO_UNKNOWN}. The table's description: {row['description']}" if who is None else f"Per the NC.gov table's description: {row['description']}",
         who is not False, deadline_words=WHEN, objectives=row["description"],
         application="Open the program page for the current round, its deadline and how to apply.", today=today)
     rec["subjects"] = "; ".join(categories)
