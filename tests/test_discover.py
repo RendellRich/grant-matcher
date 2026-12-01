@@ -284,10 +284,13 @@ def test_seeds_are_gap_counties_one_per_website():
     fund = {"ein": "1", "kind": "Community foundation", "state": "GA", "city": "Macon", "website": "WWW.CF.EXAMPLE/GRANTS",
             "recipient_states": {"GA": 3}, "grant_count": 3, "sample_grants": []}
     got = discover.seeds("GA", {"Bibb"}, places, units, [fund, {**fund, "ein": "2", "kind": "Public foundation",
-                                                               "website": "public.example"}])
+                                                               "website": "public.example"},
+                                                        {**fund, "ein": "3", "kind": "United Way or federated fund",
+                                                         "website": "uw.example"}])
     assert [(s["url"], s["counties"], s["kinds"]) for s in got] == [
         ("https://www.bibb.example/", ["Bibb"], ["county government"]),
-        ("https://www.cf.example/", ["Bibb"], ["community foundation"])]
+        ("https://www.cf.example/", ["Bibb"], ["community foundation"]),
+        ("https://uw.example/", ["Bibb"], ["United Way"])]
 
 
 SEED = {"state": "GA", "site": "county.example", "url": HOME, "counties": ["Bibb"], "kinds": []}
@@ -608,3 +611,18 @@ def test_a_footer_naming_an_agreement_on_every_page_is_unread(web, tmp_path):
     result, found = visit(tmp_path)
     assert result["verdict"] == "UNREAD" and not found
 
+
+
+def test_a_site_with_a_hand_kept_entry_is_not_visited():
+    assert "hand-kept entry" in discover.skip_reason("https://cfbr.org/", set())
+    assert discover.skip_reason("https://new-foundation.example/", set()) is None
+
+
+@pytest.mark.parametrize("script, verdict", [
+    ('var banner = {"link":"<a href=\\"#\\">Cookie Policy</a>"};', "UNREAD"),
+    ('document.write("<a href=/privacy-policy/>Privacy Policy</a>")', "UNREAD"),
+    ('var settings = {"termsOfService": true, "privacyPolicy": true};', "NO-POLICY")])
+def test_a_policy_named_only_in_script_on_a_home_with_no_policy_link_is_unread(web, tmp_path, script, verdict):
+    web.pages[HOME] = (200, home("<a href=\"/news\">News</a>") + f"<script>{script}</script>")
+    result, found = visit(tmp_path)
+    assert result["verdict"] == verdict, result["reason"]

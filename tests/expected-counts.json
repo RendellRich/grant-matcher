@@ -1,0 +1,474 @@
+{
+ "about": "Exact counts the data tests pin. A batch that adds or removes an entry or holds a host edits this file in the same change; test_expected_counts.py also fails if any slug listed here disappears.",
+ "local_entries": {
+  "AK": 5,
+  "AL": 5,
+  "AR": 3,
+  "AZ": 6,
+  "CA": 13,
+  "CO": 4,
+  "CT": 1,
+  "DE": 5,
+  "FL": 39,
+  "GA": 10,
+  "HI": 1,
+  "IA": 5,
+  "ID": 2,
+  "IL": 18,
+  "IN": 4,
+  "KS": 4,
+  "KY": 7,
+  "LA": 3,
+  "MA": 15,
+  "MD": 4,
+  "ME": 2,
+  "MI": 16,
+  "MN": 4,
+  "MS": 8,
+  "MT": 4,
+  "NC": 3,
+  "ND": 4,
+  "NE": 1,
+  "NH": 2,
+  "NJ": 6,
+  "NM": 2,
+  "NV": 2,
+  "NY": 7,
+  "OH": 13,
+  "OK": 3,
+  "OR": 4,
+  "PA": 7,
+  "RI": 3,
+  "SC": 4,
+  "SD": 8,
+  "TN": 6,
+  "TX": 14,
+  "UT": 1,
+  "VA": 10,
+  "VT": 3,
+  "WA": 10,
+  "WI": 4,
+  "WV": 1
+ },
+ "held_hosts": 3617,
+ "requires_501c3_true": [
+  "local-az-maricopa-cdbg-py27",
+  "local-az-maricopa-esg-cdbg-ps-py27",
+  "local-az-thunderbirds-charities-spring-2027",
+  "local-ca-community-foundation-merced-county-grants",
+  "local-il-cook-cdbg-2026",
+  "local-il-cook-esg-2026",
+  "local-tx-san-antonio-arts-operational-fy27",
+  "local-wa-bainbridge-cf-community-grants-cycle-2027"
+ ],
+ "hand_kept_local": {
+  "IL": 9,
+  "CA": 13,
+  "NY": 7,
+  "WA": 9
+ },
+ "slugs": {
+  "AK": [
+   "acf-vocational-fund",
+   "akhf-dialogues",
+   "aleutians-east-donations",
+   "petersburg-cf-annual",
+   "rasmuson-tier-1"
+  ],
+  "AL": [
+   "alabama-humanities-grants",
+   "black-belt-cf-arts-community-grants",
+   "cf-northeast-alabama-spring-grants",
+   "east-alabama-cf-trust-grants",
+   "southeast-alabama-cf-trust-grants"
+  ],
+  "AR": [
+   "arcf-delta-area-giving-tree",
+   "arcf-giving-tree",
+   "arcf-giving-tree-other-affiliates"
+  ],
+  "AZ": [
+   "acf-competitive",
+   "health-first-community",
+   "maricopa-cdbg-py27",
+   "maricopa-esg-cdbg-ps-py27",
+   "maricopa-home-chdo-py27",
+   "thunderbirds-charities-spring-2027"
+  ],
+  "CA": [
+   "alameda-artsfund-2027",
+   "cfmco-impact-grants",
+   "cfmco-small-grants",
+   "community-foundation-merced-county-grants",
+   "corte-madera-cf-grants",
+   "lac-arts-ciag",
+   "lac-arts-ogp",
+   "lafayette-cf-excellence-grants",
+   "sacramento-tot-grant-fy2627",
+   "sbc-cdbg-py2027",
+   "sbf-milton-brown-express-grants",
+   "sbf-senior-programs-grants",
+   "sbf-small-capacity-building"
+  ],
+  "CO": [
+   "caring-for-colorado-pueblo-children-youth-families",
+   "el-pomar-competitive",
+   "el-pomar-san-luis-valley",
+   "el-pomar-southwest"
+  ],
+  "CT": [
+   "pct-1772-matching"
+  ],
+  "DE": [
+   "arts-project-support",
+   "cendel-kent",
+   "longwood-responsive",
+   "sussex-council-grant",
+   "sussex-human-service"
+  ],
+  "FL": [
+   "cftb-annual-competitive",
+   "clay-electric-foundation-grants",
+   "clearwater-public-services",
+   "doh-cinotti-screening-grants",
+   "doh-florida-cancer-innovation-fund",
+   "florida-humanities-public-programs",
+   "hernando-cdbg-public-services",
+   "hernando-community-arts-grants",
+   "hernando-opioid-settlement",
+   "hillsborough-arts-community-impact",
+   "hillsborough-arts-cultural-development",
+   "hillsborough-arts-special-event",
+   "lakeland-mayors-council-arts",
+   "lakeland-neighborhood-matching",
+   "lakeland-public-services",
+   "largo-cdbg-public-services",
+   "lee-opioid-abatement",
+   "manatee-cdbg-home-esg",
+   "manatee-childrens",
+   "manatee-health-human-services",
+   "miami-dade-community-grants",
+   "miami-dade-cultural-advancement",
+   "miami-dade-cultural-development",
+   "miami-dade-developing-arts",
+   "miami-dade-festivals-events",
+   "miami-dade-hannibal-cox",
+   "orange-ccc-citizens-review-panel",
+   "orange-ccc-youth-violence-mini-grants",
+   "pinellas-arts-tourism",
+   "stpete-city-of-the-arts",
+   "stpete-level-up-arts",
+   "stpete-mlk-grant",
+   "stpete-social-action",
+   "stpete-youth-opportunity",
+   "tampa-cdbg-public-services",
+   "tampa-tpd-cares",
+   "uw-suwannee-valley-community-investment",
+   "volunteer-florida-americorps",
+   "volunteer-florida-vgf"
+  ],
+  "GA": [
+   "altamaha-emc-foundation-grants",
+   "cf-central-georgia-nonprofit-grants",
+   "cffgr-community-impact-grants",
+   "cfnwga-community-grants-spring",
+   "cfnwga-operation-round-up",
+   "flint-energies-foundation-grants",
+   "georgia-humanities-grants",
+   "ocmulgee-emc-foundation-grants",
+   "rayle-emc-foundation-grants",
+   "sumter-emc-foundation-grants"
+  ],
+  "HI": [
+   "kosasa-capital"
+  ],
+  "IA": [
+   "adams-community-foundation",
+   "iac-art-project-organizations",
+   "iac-cultural-capacity-building",
+   "osceola-community-foundation",
+   "shsi-historical-resource-development"
+  ],
+  "ID": [
+   "humanities-action",
+   "kec-round-up"
+  ],
+  "IL": [
+   "ag-domestic-violence-fund",
+   "ag-violence-prevention-special-project",
+   "ag-violent-crime-victims-assistance",
+   "barrington-area-cf-2027-grants",
+   "cf-mchenry-county-transformational-grants",
+   "cf-quincy-area-community-grants",
+   "cf-quincy-area-communityworks-fund",
+   "cfci-emergency-grants",
+   "cook-cdbg-2026",
+   "cook-esg-2026",
+   "cook-jac-cvi-2026",
+   "hicf-she-gave-grants",
+   "iac-creative-projects-grant",
+   "iac-general-operating-support",
+   "ih-collaborative-project-grants",
+   "ih-envisioning-justice-organizations",
+   "ih-general-operating-grants",
+   "ih-project-grants"
+  ],
+  "IN": [
+   "ball-brothers-general",
+   "cf-hancock-county-annual-grant-cycle",
+   "cfwabash-good-deeds-grants",
+   "pccf-porter-county-community-fund"
+  ],
+  "KS": [
+   "early-childhood-block-grant",
+   "harper-ccf-grants",
+   "western-coop-sharing-success",
+   "wkcf-community-grant"
+  ],
+  "KY": [
+   "bgcf-magoffin-urgent-needs",
+   "cfsky-impact-grants",
+   "cfwk-philanthropy-360",
+   "jackson-energy-operation-roundup",
+   "jgbf-louisville-responsive-community-grants",
+   "kentucky-bar-foundation-annual-grants-2027",
+   "tristate-elliott-county-fund"
+  ],
+  "LA": [
+   "clcf-opportunity-grants",
+   "leh-program-mini-grants",
+   "living-well-foundation-grants"
+  ],
+  "MA": [
+   "boston-age-strong-rolling-grants",
+   "cambridgecf-community-fund",
+   "cfncm-environmental-animal-welfare",
+   "cfncm-organizational-development",
+   "coastal-resilience",
+   "community-transit",
+   "cyber-resilient-massachusetts",
+   "forest-reserves",
+   "helping-hand-mini-grant",
+   "landscape-partnership",
+   "masstrails",
+   "pathmaker-training-provider",
+   "social-enterprise-operating",
+   "tribal-land-acquisition",
+   "wastewater-energy-recovery"
+  ],
+  "MD": [
+   "aa-community-support",
+   "goldseker-grantmaking",
+   "midshore-discretionary",
+   "washington-community-org"
+  ],
+  "ME": [
+   "maine-humanities-major",
+   "maine-humanities-mini"
+  ],
+  "MI": [
+   "bccf-donor-advised-newsletter-winter",
+   "bccf-mini-grants",
+   "bcuw-community-impact-fund-2027-28",
+   "cfnem-community",
+   "cfnem-vision",
+   "cloverland-cares",
+   "erbff-arts-culture",
+   "erbff-great-lakes",
+   "gacf-education-grants",
+   "gacf-youth-advisory-council-grants",
+   "iccf-community-improvement",
+   "manistee-cf-grant-program",
+   "michigan-humanities-gathering",
+   "montcalm-panhandle-community-fund-grants",
+   "ncmcf-community-impact",
+   "sacf-community-impact"
+  ],
+  "MN": [
+   "ifound-grants",
+   "llec-operation-round-up",
+   "mnhs-historical-cultural-heritage-small-grants",
+   "northland-foundation-quarterly-grants"
+  ],
+  "MS": [
+   "americorps-state-formula",
+   "cf-east-ms-grant-cycles",
+   "cf-northwest-ms-competitive",
+   "cfm-capacity-mini-grants",
+   "cfm-community-impact-project",
+   "creative-aging-grant",
+   "pinebelt-members-helping-members",
+   "sexual-risk-avoidance-education"
+  ],
+  "MT": [
+   "mcf-anceney-gallatin-valley",
+   "roosevelt-county-community-foundation",
+   "treasured-community-foundation",
+   "wibaux-endowment-foundation"
+  ],
+  "NC": [
+   "nccf-burevitch-endowment",
+   "nccf-womens-fund",
+   "nch-small-project-grants"
+  ],
+  "ND": [
+   "kem-electric-operation-round-up",
+   "leach-foundation-grants",
+   "mor-gran-sou-operation-round-up",
+   "nplains-operation-round-up"
+  ],
+  "NE": [
+   "humanities-nebraska-grants"
+  ],
+  "NH": [
+   "lchip-grants",
+   "nh-womens-foundation-grants"
+  ],
+  "NJ": [
+   "cfnj-pi-chubb-field-trip-nj",
+   "cfnj-quinns-corner-fund",
+   "cfnj-st-clares-delivery",
+   "montclair-fund-for-women-grants",
+   "oceanfirst-general-operating",
+   "union-heart"
+  ],
+  "NM": [
+   "nmcf-northeastern-health-fund",
+   "nmcf-thriving-new-mexico"
+  ],
+  "NV": [
+   "eureka-rec-board",
+   "nevada-arts-council-project"
+  ],
+  "NY": [
+   "amh-community-regrants",
+   "btcf-columbia-operating",
+   "cfgb-competitive",
+   "nnycf-grant-funds",
+   "nyc-brooklyn-bp-expense",
+   "nyc-queens-bp-expense",
+   "rome-cf-grants"
+  ],
+  "OH": [
+   "cflc-arts-culture-strengthening-cycle",
+   "cflc-education-youth-cycle",
+   "cflc-health-human-services-cycle",
+   "cflc-mini-grants",
+   "chillicothe-ross-cf-fall-grant-cycle",
+   "cleveland-foundation-standard-grant",
+   "darke-county-uw-community-fund",
+   "erie-ccf-community-grants",
+   "fairfield-county-foundation-grants",
+   "middletown-cf-annual-grant-cycles",
+   "oneohio-regional-grants",
+   "richland-county-foundation-competitive-grants",
+   "salem-cf-grants"
+  ],
+  "OK": [
+   "cotton-electric-operation-round-up",
+   "okh-humanities-discussions",
+   "tcec-operation-round-up"
+  ],
+  "OR": [
+   "gorge-cf-community-grants",
+   "ocf-community-grants",
+   "ocf-douglas-community-fund",
+   "ocf-walker-fund-jackson-county"
+  ],
+  "PA": [
+   "bethel-park-cf-grants",
+   "cf-warren-county-grants",
+   "pci-creative-catalyst",
+   "phila-cultural-fund-art-culture",
+   "phila-cultural-fund-community-impact",
+   "tfec-community-equity",
+   "wayne-county-cf-grants"
+  ],
+  "RI": [
+   "rif-1829-legacy-fund",
+   "rif-black-philanthropy-bannister",
+   "rif-juanita-sanchez-fund"
+  ],
+  "SC": [
+   "broad-river-electric-charities",
+   "cf-lowcountry-opportunity-grants",
+   "coastal-cf-four-county-fund",
+   "sc-arts-festivals-grants"
+  ],
+  "SD": [
+   "burke-community-foundation-grants",
+   "huron-community-foundation-grants",
+   "salem-area-foundation-grants",
+   "sdcf-county-savings-grants",
+   "sdcf-south-dakota-fund",
+   "sdcf-town-savings-grants",
+   "sully-county-cf-grants",
+   "tripp-county-cf-grants"
+  ],
+  "TN": [
+   "cfgm-responsive-grants",
+   "etf-arts-fund",
+   "etf-youth-endowment",
+   "tbf-iolta-grants",
+   "ucemc-cares",
+   "wfgc-annual-grant-2027"
+  ],
+  "TX": [
+   "bcec-operation-round-up",
+   "cfa-windham-rural",
+   "cfbr-lowrey-community-service-grants",
+   "cfbr-women-building-community-grants",
+   "houston-haa-citys-initiative",
+   "houston-haa-festival",
+   "houston-haa-let-creativity",
+   "houston-haa-support-orgs",
+   "htx-exhibition-grants",
+   "san-antonio-arts-operational-fy27",
+   "tarrant-cdbg-ps-py2027",
+   "tarrant-esg-py2027",
+   "tll-temple-foundation",
+   "uw-calhoun-county-community-grants"
+  ],
+  "UT": [
+   "uh-oral-history-grants"
+  ],
+  "VA": [
+   "cf-central-blue-ridge-community-grants-2027",
+   "cfnova-community-investment",
+   "cfrrr-green-fund-small",
+   "cfwva-community-wellness",
+   "loudoun-human-services-nonprofit-fy28",
+   "npcf-community-assistance-grant",
+   "npcf-stronger-communities-grants",
+   "rec-power-of-change",
+   "vee-community-conservation",
+   "vee-virginia-program"
+  ],
+  "VT": [
+   "vcf-health-wellness-empowerment",
+   "vcf-northeast-kingdom-fund",
+   "vth-project-grants"
+  ],
+  "WA": [
+   "bainbridge-cf-community-grants-cycle-2027",
+   "doh-youth-cannabis-tobacco-prevention",
+   "gorge-cf-community-grants",
+   "grays-harbor-cf-community-building-grants",
+   "health-care-foundation-grants",
+   "icicle-fund-community-grants",
+   "innovia-community-grant",
+   "whatcom-cf-nonprofit-staff-wellness",
+   "whatcom-cf-project-neighborly",
+   "whatcom-cf-youth-philanthropy-project"
+  ],
+  "WI": [
+   "kenosha-cf-cbk-small-grants",
+   "kenosha-cf-competitive-grants",
+   "marshfield-area-cf-community-grants",
+   "wh-spring-2027-grants"
+  ],
+  "WV": [
+   "tgkvf-discretionary"
+  ]
+ }
+}

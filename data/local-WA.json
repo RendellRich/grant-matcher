@@ -176,6 +176,50 @@
       "source_note": "Who may apply is from the foundation's Grant Guidelines page (whatcomcf.org/apply-for-a-grant/grant-guidelines/), which applies unless a round says otherwise.",
       "url": "https://whatcomcf.org/apply-for-a-grant/",
       "checked": "2026-11-30"
+    },
+    {
+      "slug": "bainbridge-cf-community-grants-cycle-2027",
+      "title": "Community Grants Cycle 2027",
+      "agency": "Bainbridge Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Kitsap"
+      ],
+      "area": "Bainbridge Island",
+      "places": [
+        "Bainbridge Island"
+      ],
+      "objectives": "Nonprofits that make Bainbridge Island stronger, healthier and more connected: arts and culture, animal welfare, education, environment, health and human services, and recreation. Projects run July 1 to June 30. It does not fund individuals, private foundations, endowments, religious activities or re-granting.",
+      "who": "Nonprofits with current IRS 501(c)(3) status headquartered in Washington State that serve Bainbridge Island.",
+      "requires_501c3": true,
+      "application": "Apply through the foundation's grant application during the four-week window; check the page for exact dates.",
+      "award": "$1,000 to $15,000 in 2027.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "Applications for 2027 are accepted for four weeks beginning in early February 2027; the page says to check back for exact dates.",
+      "url": "https://bainbridgecf.org/grants/how-to-apply-for-a-grant",
+      "source_note": "Exact opening and closing dates are not yet posted, so none is entered.",
+      "checked": "2026-12-01"
+    },
+    {
+      "slug": "grays-harbor-cf-community-building-grants",
+      "title": "Community Building Grants",
+      "agency": "Grays Harbor Community Foundation",
+      "level": "Community foundation",
+      "counties": [
+        "Grays Harbor"
+      ],
+      "objectives": "Nonprofits in arts and culture, education, and health and human services that meet a community need. Not ongoing annual funding, and one award per 12-month period. It does not usually fund one-time activities (except school field trips), endowments, re-granting, deficit funding, or feasibility and strategic planning studies.",
+      "who": "Nonprofit organizations serving Grays Harbor County residents. Religious organizations must submit a project that benefits the community.",
+      "requires_501c3": null,
+      "application": "Apply through the foundation's online application on the Community Building Grants page.",
+      "award": "Typically $5,000 to $30,000; requests outside that range can be discussed with the office first.",
+      "opens": null,
+      "closes": null,
+      "deadlines": "Awarded twice a year, with deadlines of April 1 and October 1. The page gives no year.",
+      "url": "https://www.gh-cf.org/grant/community-building-grant",
+      "source_note": "The page states the two deadlines without a year, so no closing date is entered.",
+      "checked": "2026-12-01"
     }
   ]
 }
