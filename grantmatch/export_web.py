@@ -24,7 +24,7 @@ from . import embed
 from . import corporate
 from . import funders
 from . import local as local_programs
-from .states import STATE_PROGRAMS, STATES, catalogs
+from .states import STATE_PROGRAMS, STATES, catalogs, held
 from .skipped import load_decisions
 from .display import (assistance_label, bracket_caps, format_address, present, shouting, tidy_name, tidy_text,
                       record_website_problem)
@@ -349,6 +349,8 @@ def florida_records(payload: dict) -> tuple[list[dict], list[dict]]:
     can embed the hand-kept ones; the catalog's vectors come with the release."""
     records = [tidy_program(r) for r in payload["programs"]]
     apply_reviews(records, "florida", load_decisions(None))
+    if held("FL") and records:
+        raise SystemExit("Florida's catalog is held (grantmatch/states.py): its records must not reach the export")
     extra = local_programs.load(fiscal_year=payload.get("fiscal_year", ""))
     if extra:
         sites = website_cycles()
@@ -383,20 +385,29 @@ def main() -> None:
         write(out, "federal", {"fetched_at": payload.get("fetched_at", ""), "records": records}, ids, vecs)
         meta["federal"] = payload.get("fetched_at", "")
 
-    raw = fetch("florida.json.gz")
-    if raw:
-        payload = json.loads(gzip.decompress(raw))
-        ids, vecs = vectors(fetch("florida.npz"))
+    # Florida's catalog is held (grantmatch/states.py): it is not even downloaded, nothing from it is written, and the
+    # file keeps its name but holds only the hand-entered programs (data/local-FL.json), so the page, the search
+    # function and the weekly scorer need no other change. No florida.npz is read.
+    hold = held("FL")
+    raw = None if hold else fetch("florida.json.gz")
+    if hold or raw:
+        payload = {"fetched_at": "", "fiscal_year": "", "programs": []} if hold else json.loads(gzip.decompress(raw))
+        ids, vecs = ([], np.zeros((0, 384), dtype=np.float16)) if hold else vectors(fetch("florida.npz"))
         records, extra = florida_records(payload)
         if extra:
             from .rank_more import florida_doc
             ids = ids + [r["id"] for r in extra]
             vecs = np.concatenate([vecs, embed.embed_texts([florida_doc(r) for r in extra]).astype(np.float16)])
-        stamp(records, payload.get("fetched_at", ""), links)
-        write(out, "florida", {"fetched_at": payload.get("fetched_at", ""), "fiscal_year": payload.get("fiscal_year", ""),
+        fetched = payload.get("fetched_at", "")
+        if hold and records:
+            fetched = f"{max(r['checked'] for r in records)}T12:00+00:00"  # noon, so no US time zone shows the day before
+        stamp(records, fetched, links)
+        write(out, "florida", {"fetched_at": fetched, "fiscal_year": payload.get("fiscal_year", ""),
                                "records": records}, ids, vecs)
-        meta["florida"] = payload.get("fiscal_year", "")
-        if STATES["FL"].get("paused"):
+        meta["florida"] = payload.get("fiscal_year", "") or "held"
+        if hold:
+            meta["florida_held"] = {"why": hold["why"], "since": hold["since"]}
+        elif STATES["FL"].get("paused"):
             meta["florida_paused"] = STATES["FL"]["paused"]["why"]
 
     # Other states' programs (STATE_PROGRAMS in grantmatch/states.py), one file each; the site's state tab follows

@@ -28,7 +28,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .states import DISCLAIMERS, REPORT
+from .states import DISCLAIMERS, REPORT, STATES
 
 LOCAL = Path(__file__).resolve().parent.parent / "data"
 
@@ -325,7 +325,9 @@ def main() -> None:
         else:
             missing.append(label)
     decisions = load_decisions(args.decisions)
-    if args.florida and args.florida.exists():
+    if STATES["FL"].get("held"):
+        pass  # the catalog is off the site pending permission (grantmatch/states.py): nothing of it is reported
+    elif args.florida and args.florida.exists():
         rows += hidden_programs(args.florida, "florida", decisions)
     else:
         missing.append("Florida catalog")

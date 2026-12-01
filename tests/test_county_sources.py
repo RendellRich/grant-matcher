@@ -74,7 +74,8 @@ def test_open_today_needs_a_closing_date_ahead():
     assert cs.open_today(entries, cs.date(2026, 11, 28)) == {"a"}
 
 
-def test_florida_counts_only_programs_nonprofits_can_apply_to(tmp_path):
+def test_florida_counts_only_programs_nonprofits_can_apply_to(tmp_path, monkeypatch):
+    monkeypatch.delitem(cs.STATES["FL"], "held")  # the counting rule, with the catalog on (it is held; see test_florida_held.py)
     def program(i, nonprofit=True, earmark=False):
         return {"id": i, "nonprofit_eligible": nonprofit, "earmark": earmark}
 
