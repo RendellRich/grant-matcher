@@ -150,6 +150,8 @@ def test_a_street_address_typed_as_the_website_goes(site):
 def test_a_page_footer_address_leaves_listing_text_and_numbers_stay():
     assert export_web.long_text("Grants for reading. Visit us at Sample City, NV 89101.") == "Grants for reading."
     assert export_web.long_text("Awards of 10000 or 25000 are made.") == "Awards of 10000 or 25000 are made."
+    out = export_web.long_text("Grants for reading. Come to 1408 Mt. Sample Avenue today. Apply online.")
+    assert not export_web.STREET.search(out) and "Avenue" not in out and out.startswith("Grants for reading.")
 
 
 def test_the_address_scan_reads_free_text_and_website_fields(tmp_path):
