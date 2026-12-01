@@ -679,7 +679,7 @@ export interface FloridaRec extends Stamps {
   match_none?: boolean; // the list's own match field says none is needed; display only (ready.ts)
   by_invitation?: boolean; // a hand-kept program open only by invitation or prior award; display only (ready.ts)
   // The free lane (lanes.ts), set at export; no score reads these.
-  entry_kind?: import("./lanes").EntryKind; counties?: string[]; nc?: boolean; noncommercial_only?: boolean;
+  entry_kind?: import("./lanes").EntryKind; counties?: string[]; nc?: boolean; noncommercial_only?: boolean; bar_type?: string;
   loi?: boolean; updated?: string | null; _catalog?: string;
 }
 

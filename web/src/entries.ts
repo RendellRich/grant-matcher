@@ -74,6 +74,7 @@ export interface Entry {
   entryKind?: EntryKind; // which free lane a hand-kept or posted listing belongs to (lanes.ts)
   counties?: string[]; // a hand-kept program's counties; empty when it is open statewide
   nc?: boolean; // a facts-only stub of a noncommercial-only source
+  barType?: string; // its register row's bar: "terms" or "licence"
   closes?: string; // a hand-kept program's closing day, yyyy-mm-dd
   factsOnly?: boolean; // a free account's facts card (lanes.ts)
 }
@@ -393,6 +394,7 @@ export function floridaEntry(s: Scored<FloridaRec>, hasKw: boolean, p?: Profile,
     ...(noDates ? { sideQuiet: true } : {}),
     ...(r.entry_kind ? { entryKind: r.entry_kind, counties: r.counties ?? [] } : {}),
     ...(r.nc || r.noncommercial_only ? { nc: true } : {}),
+    ...(r.bar_type ? { barType: r.bar_type } : {}),
     ...(r.closes ? { closes: r.closes } : {}),
     sortClose: due,
     score: s.score, tier: s.tier, ...why, rows,

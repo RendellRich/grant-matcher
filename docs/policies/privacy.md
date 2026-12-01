@@ -1,5 +1,7 @@
 # Privacy (DRAFT, not published, awaiting Ren's approval: Decision 0)
 
+> Also check which sender mails the sign-in code (see `docs/data-inventory.md`).
+>
 > Before this ships as the /privacy page (PR-C or PR-C2), fill in the two marked blanks: [CONTACT EMAIL] and [EFFECTIVE DATE]. Check it against `docs/data-inventory.md`. This is not legal advice; counsel is the safe check.
 
 Effective [EFFECTIVE DATE].
@@ -12,6 +14,10 @@ Your mission is turned into numbers in your browser. When you search, your profi
 
 Your shortlist and your choices stay in your browser.
 
+## Signing in
+
+You sign in with a code we email you, or with Google. If you choose Google, Google handles the sign-in and gives Supabase, which runs our sign-in, your email address (and your name and profile picture address, if Google sends them). We never see your Google password.
+
 ## With an account
 
 We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates, and on Consultant your clients' profiles under the names you give them. We keep a log of when you searched, with a one-way code for each search instead of its words.
@@ -20,7 +26,7 @@ On a paid plan your profile and shortlist are saved to your account so they foll
 
 ## Emails
 
-We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe.
+We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe. [Ren to check before publishing: renewal reminders depend on a Stripe dashboard setting.]
 
 ## If you sign in through Exceed the Odds
 
@@ -40,6 +46,7 @@ We count how often things happen, such as searches or sign-ups, as one number pe
 - **Stripe:** payments. Card details are entered on Stripe's pages; we never see your card number.
 - **Resend:** sends the weekly email and deadline reminders, so it receives your email address and the email's content.
 - **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
+- **Google:** only if you choose Sign in with Google; Google handles that sign-in.
 
 We do not sell your data, or funders' data. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches and anything you send to its pipeline go to that site.
 
@@ -50,6 +57,8 @@ Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what
 To clear it: sign out, then use your browser's "clear site data" (sometimes called "cookies and site data") for this site. This also removes the downloaded model, which downloads again if you need it.
 
 ## How long we keep it
+
+- Postings we reject are deleted, and so are ones nobody reviewed within 60 days.
 
 - Your account and what you save: until you ask us to delete it.
 - Saved profiles, shortlists, weekly email settings and reminders: deleted one year after a paid plan ends. Your account stays, on the Free plan.

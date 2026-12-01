@@ -14,6 +14,13 @@ describe("the funnel table", () => {
     expect(sql).toContain("alter table public.funnel_daily enable row level security");
     expect(sql).toContain("grant execute on function public.bump_funnel(text) to service_role");
   });
+  it("deletes rejected and never-reviewed postings nightly, as the posting rules say", () => {
+    const job = sql.slice(sql.indexOf("create function private.apply_retention"), sql.indexOf("revoke execute on function private.apply_retention"));
+    expect(job).toContain("delete from public.submissions where status = 'pending' and created_at < now() - interval '60 days';");
+    expect(job).toContain("delete from public.submissions where status = 'rejected' and coalesce(reviewer_note, '') not like 'removed:%';");
+    const page = readFileSync(new URL("../src/post.tsx", import.meta.url), "utf8");
+    expect(page).toContain("Rejected postings are deleted, and so are ones nobody reviewed within 60 days.");
+  });
   it("caps the search log at 13 months", () => {
     expect(sql).toContain("delete from public.search_log where ran_at < now() - interval '13 months'");
     expect(sql).toContain("cron.schedule('apply-retention'");

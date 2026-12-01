@@ -21,9 +21,11 @@ export function myCounties(cities: string, counties: Record<string, string[]> | 
   return out;
 }
 
-export function laneOf(e: Pick<Entry, "entryKind" | "counties" | "nc">, mine: Set<string>): Lane {
+export function laneOf(e: Pick<Entry, "entryKind" | "counties" | "nc" | "barType">, mine: Set<string>): Lane {
   if (e.entryKind === "posted") return "everyone";
-  if (e.nc) return "account"; // a facts-only stub of a noncommercial-only source: never part of a paid path
+  // A noncommercial-only stub is free when its only bar is a licence. While the export doesn't say which kind of bar
+  // (bar_type), every such entry keeps the lane. Any other bar type goes by the entry's own kind below.
+  if (e.nc && (e.barType ?? "licence") === "licence") return "account";
   if (e.entryKind === "cdbg") return "facts";
   if (e.entryKind === "cf_cycle") return "account";
   if (e.entryKind !== "local") return "";
