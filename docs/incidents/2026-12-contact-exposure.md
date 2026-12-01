@@ -15,7 +15,7 @@ The data files carried the contact details foundations put in their IRS returns,
 | Nov 19 | Data files moved to the private bucket. Paid plans went live: paying accounts can download a state's files. |
 | Dec 1 | Found by the planning council. Scrub written (this change). |
 | Dec 1 | With Ren's approval, 128 of the 292 `data-latest` assets replaced with scrubbed copies; all 292 downloaded again and checked, no hits. Florida snapshots scrubbed on the PR branch. |
-| Dec 1 | An audit found street addresses typed into the website field (13 foundations, and 9 more entries that were no web address) still in the public release and the Florida snapshot, and address lines in the page-watch state. Fixed; with Ren's approval 32 release assets replaced and all 292 checked again. |
+| Dec 1 | An audit found street addresses typed into the website field (13 foundations, and 9 more entries that were no web address) still in the public release and the Florida snapshot, and address lines in the page-watch state. Fixed; with Ren's approval 32 release assets replaced. A final review then found two foundations whose website was their own email without the @; with Ren's approval 60 more release assets replaced, and all 292 checked again. |
 | Pending | Scrub merged. |
 | Pending | Private bucket overwritten, bundles rebuilt, Pages redeployed. |
 | Pending | Grep of the bucket, bundles and Pages comes back clean. |
