@@ -511,9 +511,11 @@ export function App() {
   // Most strong matches first; keep the order unless another source pulls ahead, so tabs don't shuffle under a reader.
   useEffect(() => {
     if (!ready) return;
-    const ranked = [...keys].sort((a, b) => strong[b] - strong[a] || possible[b] - possible[a]);
+    // The foundations accepting applications are not open calls, so their tab goes after the sources that are
+    const last = (k: SourceKey) => (k === "acc" ? 1 : 0);
+    const ranked = [...keys].sort((a, b) => last(a) - last(b) || strong[b] - strong[a] || possible[b] - possible[a]);
     const same = order.length === keys.length && order.every((k) => keys.includes(k));
-    if (!same || strong[ranked[0]] > strong[order[0]]) setOrder(ranked);
+    if (!same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (k === "acc" || order[i] === "acc"))) setOrder(ranked);
   }, [ready, JSON.stringify(strong), JSON.stringify(possible), keys.join()]);
   useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist"))) setTab(order[0]); }, [order]);
 
@@ -1497,7 +1499,8 @@ export function App() {
     const shown = narrowed("acc", shownAcc);
     const picks = shown.filter((e) => e.tier !== "Long shot");
     const count = (kind: Entry["deadlineKind"]) => picks.filter((e) => e.deadlineKind === kind).length;
-    const soon = (a: Entry, b: Entry) => (a.sortClose ?? Infinity) === (b.sortClose ?? Infinity) ? 0 : (a.sortClose ?? Infinity) < (b.sortClose ?? Infinity) ? -1 : 1;
+    const when = (e: Entry) => e.filingClose ?? e.sortClose ?? Infinity;
+    const soon = (a: Entry, b: Entry) => (when(a) === when(b) ? 0 : when(a) < when(b) ? -1 : 1);
     return (
       <>
         {tally("acc", `Private foundations whose own IRS filing says how to apply or gives a deadline, and doesn't say it gives only to chosen groups. These are not open calls: none of them announced one, and each card says which tax year its facts come from. Confirm on the foundation's website before applying.`, shown)}

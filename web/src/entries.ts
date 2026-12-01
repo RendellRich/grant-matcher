@@ -38,6 +38,7 @@ export interface Entry {
   grants?: GrantRow[];
   grantsWhere?: string;
   sortClose?: number | null;
+  filingClose?: number | null; // "accepting applications" cards: a date read from the IRS filing; never the shortlist's due date
   sortAward?: number | null;
   sortInState?: number;
   sortMedian?: number | null;

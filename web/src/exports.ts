@@ -45,17 +45,18 @@ export function toIcs(rows: Scored<FederalRec & FederalExtra>[]): string {
 }
 
 export function entriesCsv(items: (Entry & Partial<Pick<Item, "stage" | "stageAt">>)[], withStage = false): string {
-  const src = (e: Entry) => (e.source === "fed" ? "Federal grant" : e.source === "fdn" ? "Foundation"
+  const src = (e: Entry) => (e.source === "fed" ? "Federal grant" : e.notice ? "Foundation accepting applications (IRS filing)" : e.source === "fdn" ? "Foundation"
     : callState(e.key) ? `${callState(e.key)!.name} grant` : `${programState(e.key)} program`);
   // a last column, only when one of these calls comes from a source that requires its words to travel with it
   const noted = noticesFor(items.map((e) => e.key)).length > 0;
+  const filed = items.some((e) => e.notice); // foundations accepting applications: where their facts come from travels with them
   const head = ["source", "score", "tier", "name", "catalog", "details", "deadline_or_size", "reasons", "cautions", "url",
-    ...(noted ? ["required_notice"] : [])];
+    ...(noted ? ["required_notice"] : []), ...(filed ? ["filing_notice"] : [])];
   return toCsv(withStage ? ["stage", "stage_date", ...head] : head,
     items.map((e) => {
       const row = [src(e), e.score, e.tier, e.title, e.catalog, e.facts.join("; "), e.side,
         [...e.fits, ...e.also, ...e.status].join("; "), e.cautions.join("; "), e.url,
-        ...(noted ? [noticeLines([e.key]).join(" ")] : [])];
+        ...(noted ? [noticeLines([e.key]).join(" ")] : []), ...(filed ? [e.notice ?? ""] : [])];
       return withStage ? [e.stage ? STAGE_LABEL[e.stage] : "", e.stageAt ? e.stageAt.slice(0, 10) : "", ...row] : row;
     }));
 }

@@ -6,6 +6,8 @@
 // no countdown is shown. A date is never made up.
 import { applyContacts } from "./contact";
 import type { DetailRow, Entry } from "./entries";
+import { STATE_NAMES } from "./profile";
+import { VOCABULARY } from "./vocabulary";
 import { forPeople, scholarshipFund } from "./prospects";
 import { siteHref } from "./entries";
 import { fmtDate, NO_UNSOLICITED, type FoundationRec } from "./score";
@@ -35,7 +37,7 @@ const BENIGN = new Set(("applications application proposals proposal requests re
 
 const ROLLING = /\b(?:rolling|ongoing|on-?going|any ?time|at any time|year[- ]round|throughout the year|continuous(?:ly)?|open all year|no (?:set |specific |fixed |submission |application |formal )*deadlines?)\b/i;
 const CYCLE = /quarter|monthly|semi-?annual|bi-?annual|twice|cycle|round[s ]/i;
-const JUNK = /^(?:no|none|n\/?a|na|n a|not applicable|unknown|various|varies|nothing|any|open|see [\w .,]*|contact above|available (?:up)?on request|tbd|[-.\s]*)\.?$/i;
+const JUNK = /^(?:(?:none|n\/?a)[\s.-]*)+$|^(?:no|none|n\/?a|na|n a|not applicable|unknown|various|varies|nothing|any|open|see [\w .,]*|contact above|available (?:up)?on request|tbd|[-.\s]*)\.?$/i;
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const clean = (v: unknown) => String(v ?? "").replace(/\s+/g, " ").trim();
@@ -77,7 +79,9 @@ export function parseDeadline(raw: string | undefined, today: Date): Deadline {
   if (!text || JUNK.test(text)) return { kind: "none" };
   const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const { dates, rest } = datesIn(text.replace(TIME, " "));
-  if (dates.length) {
+  // "January 1 to June 15", "between ... and ...", "March 1 - April 1" is a window, not a deadline: kept as text.
+  const window = dates.length > 1 && /\b(?:to|through|thru|until|till|between|from)\b|[\u2013\u2014]|\s-\s|\d-\d/i.test(text);
+  if (dates.length && !window) {
     const stray = (rest.match(ANY_MONTH) ?? []).filter((m) => !/^(?:may)$/i.test(m)); // "may" is also a verb
     const words = (rest.toLowerCase().replace(/[^a-z\s']/g, " ").match(/[a-z']+/g) ?? []).filter((w) => !BENIGN.has(w));
     const digits = rest.replace(/\b(?:20\d\d)\b/g, " ").match(/\d+/g);
@@ -105,23 +109,73 @@ export function parseDeadline(raw: string | undefined, today: Date): Deadline {
 
 // ---------- who accepts applications ----------
 
-// What a filing says when no one applies: the shared pattern (score.ts) and wording it doesn't cover.
+// What a filing says when no one applies: the shared pattern (score.ts) and wording it doesn't cover. Each field of the filing is
+// read on its own, so one field's "only" never joins another field's "specified".
 const DECLINES = new RegExp(
-  String.raw`\b(?:not|no longer|never)\s+(?:currently\s+|presently\s+|generally\s+)?(?:accept\w*|consider\w*|review\w*|solicit\w*|seek\w*|invit\w*)\b`
+  String.raw`\b(?:not|no longer|never)\s+(?:currently\s+|presently\s+|generally\s+)?(?:accept\w*\b(?!\s+(?:by|via|through)\s+(?:mail|phone|fax|e-?mail|telephone|post))|consider\w*|review\w*|solicit\w*|seek\w*|invit\w*)`
   + String.raw`|\bno\s+(?:applications?|requests|proposals)\b(?!\s+(?:form|deadline|are required|required))`
   + String.raw`|\bfunds? (?:are|is) (?:fully |all )?(?:committed|allocated)\b`
   + String.raw`|\b(?:only|solely|exclusively)\s+(?:to\s+)?(?:\w+\s+){0,4}(?:selected|chosen|designated|specified|pre-?approved)\b`
   + String.raw`|\b(?:do|does)(?:n't| not) (?:solicit|accept|take)\b`
   + String.raw`|\bno longer (?:taking|making|awarding|giving|considering)\b|\bliquidat|\btermination\b|\bnot (?:at this time|currently open|open)\b|\bwill not be responded\b|\brarely\b`
-  + String.raw`|\bonly\b[^.;]{0,30}\bemployees\b|\bemployees? (?:assistance|relief|only)\b`, "i");
-// A foundation that picks its own grantees; same as requestsRule in prospects.ts.
-const PICKS_ITSELF = /selected by|chosen by|selected from|invitation|invited|officers|nominat|favorably known/i;
+  + String.raw`|\bonly\b[^.;]{0,30}\bemployees\b|\bemployees? (?:assistance|relief|only)\b|\bemployees? of\b|\bcompany employees\b|\bemployee (?:disaster|hardship|emergency)\b`
+  + String.raw`|\bnot been (?:determined|established)\b|\bbound requests\b`
+  + String.raw`|\bdissolv|\bwound[- ]down\b|\bceased\b|\bpre-?selected\b`
+  + String.raw`|\bneedy\b|\bworthy\b|\b(?:persons?|people|families|individuals|residents) (?:who are |in |with )?(?:financial )?need\b|\bpersons? in (?:financial )?need\b`
+  + String.raw`|\bchurches only\b|\b(?:only|solely|exclusively)\b[^.;]{0,30}\b(?:churches|church|synagogues?|congregations?)\b`, "i");
+// A foundation that picks its own grantees (requestsRule in prospects.ts), without "officers" ("a list of officers") or "invited"
+// ("invited to submit a full proposal").
+const PICKS_ITSELF = /selected by|chosen by|selected from|by invitation|invitation only|only (?:upon |by )?invit\w+|nominat|favorably known/i;
 // More wording that marks a fund for people, not organizations, beyond forPeople and the scorer's SCHOLARSHIP rule: "Schol FD"
 // in a name, graduates of a school, seniors.
-const PEOPLE_EXTRA = /\bschol\w*|\bgraduat\w+|\battend\w*|\bcollege|\benrolled|\bpatients?\b|\bteachers? who|\bindigent|\bhigh school (?:senior|student|grad)\w*|\bseniors?\b|\bundergraduates?\b/i;
+const PEOPLE_EXTRA = /\bschol\w*|\bgraduat\w+|\battend\w*|\bcollege|\benrolled|\bpatients?\b|\bteachers? who|\bindigent|\bcurriculum vitae|\bcv\b|\bletters? of recommendation|\bresearch proposal|\bhigh school (?:senior|student|grad)\w*|\bseniors?\b|\bundergraduates?\b/i;
 // What a method reads like once the "nothing to send" phrases are taken out.
 const NOTHING_TO_SEND = /\bno (?:specific|particular|prescribed|special|set|formal|specified|required|standard)?\s*(?:application\s*)?(?:forms?|formats?|applications?)(?: required| necessary)?\b|\bsee (?:attached|footnotes?|attachment|statement|schedule)\b|\bavailable (?:up)?on request\b|\bcontact above\b|\bnone specified\b/gi;
-const METHOD = /\b(?:letters?|written|writing|applications?|apply|proposals?|inquir\w+|submit\w*|e-?mail|online|web ?site|forms?|resumes?|budgets?|brochure)\b|https?:|www\.|\.(?:org|com|net|edu)\b/i;
+const METHOD = /\b(?:should (?:contain|include)|must (?:contain|include|state|be stated)|any written format|letters?|written|writing|applications?|apply|proposals?|inquir\w+|submit\w*|e-?mail|online|web ?site|forms?|resumes?|budgets?|brochure)\b|https?:|www\.|\.(?:org|com|net|edu)\b/i;
+
+// A free-text field that holds a person's name or a mailing address is left off the card. Returns have been tidied to sentence case, so
+// a capitalised word that is not the first of a sentence is a name, a place or an organization; all are left off (this costs some usable
+// text and keeps the no-personal-data rule). The first word of a sentence passes when it is an ordinary word.
+const CAPS_OK = new Set(("i irs internal revenue service code section form inc llc us usa united states america treasury foundation trustees trustee board directors director "
+  + "officers committee executive president letter loi pdf pf ein no yes january february march april may june july august september october november december monday tuesday wednesday "
+  + "thursday friday saturday sunday " + Object.values(STATE_NAMES).join(" ").toLowerCase().replace(/[^a-z ]/g, "")).split(" "));
+const STARTS = new Set(("a an the all any applications application applicant applicants apply applying proposal proposals request requests requested letter letters written writing submit submitted send "
+  + "please see none no not only there this that contact call email e-mail mail online grants grant funds funding foundation organizations organization preference priority must should by to for in on at if "
+  + "with we our it each every per general charitable tax formal informal brief short complete completed detailed initial inquiries inquiry visit refer accepted upon unrestricted limited restricted "
+  + "grantees recipients gifts donations contributions their its these those non-profit nonprofit deadline deadlines quarterly annually annual monthly rolling ongoing varies various yearly twice open continuous continuously anytime year biannually semi-annually before after until").split(" "));
+const ADDRESS = /\bp\.?\s?o\.?\s*box\b|\bpost office box\b|\bbox\s+\d+/i;
+
+/** Whether free text from a return holds a name, a place or a mailing address, and so stays off an accepting card. */
+export function namesSomeone(text: string | undefined): boolean {
+  const t = clean(text);
+  if (!t) return false;
+  if (ADDRESS.test(t) || /\S@\S/.test(t)) return true; // a mailing address, or an email address even one written "name@mail. com"
+  const words = t.split(" ");
+  // Lower case and shouting are not safe either: every word must be an ordinary word of a filing (vocabulary.ts), a month, a state,
+  // a number or a web address. "direct inquiries to jordan example at" is dropped; so is any rare word.
+  for (const raw of words) {
+    for (const part of raw.toLowerCase().replace(/['\u2019]s\b/g, "").split(/[-/]/)) {
+      const w = part.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+      if (w.length < 2 || /[\d@.]/.test(w) || /^https?:|^www\./.test(w) || /\.(?:org|com|net|edu)/.test(raw.toLowerCase())) continue;
+      if (!VOCABULARY.has(w) && !CAPS_OK.has(w)) return true;
+    }
+  }
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].replace(/^[("'“]+|[)"'.,;:!?”]+$/g, "").replace(/['’]s$/, "");
+    if (!/^[A-Z]/.test(w) || /\d/.test(w) || w.includes("@") || /^https?:/i.test(w)) continue;
+    const lower = w.toLowerCase();
+    const start = i === 0 || /[.!?:;]["')]*$/.test(words[i - 1]);
+    if (CAPS_OK.has(lower)) continue;
+    if (/^[A-Z]{2,4}$/.test(w) && !start) continue; // an acronym: LOI, EIN, PDF
+    if (start && STARTS.has(lower)) continue;
+    return true;
+  }
+  return false;
+}
+/** Text with what a scrub left dangling at its end taken off ("... call the foundation at", "... or"). */
+const DANGLING = /(?:\s+(?:at|or|and|to|by|call|phone|email|e-mail|contact|attn|send|mail)|[,;:])+\s*\.?$/i;
+const undangle = (t: string) => clean(t).replace(DANGLING, "").replace(/\s+([.,;])/g, "$1");
+const free = (text: string | undefined) => (clean(text) && !namesSomeone(text) ? clean(text) : "");
 
 /** Whether the how-to-apply text says what to send: a letter, an application, a proposal, a website. "None", "N/A", "no
  *  specific form" and "see attached" say nothing. */
@@ -148,17 +202,21 @@ export const accepting = (taxYear: string | undefined) =>
 export function acceptingFor(r: FoundationRec, today: Date): Accepting | null {
   if ((r.kind ?? "Private foundation") !== "Private foundation") return null;
   if (r.preselected_only || (r.grant_count ?? 0) < 1) return null;
+  if (/\bemployees?\b/i.test(`${r.name ?? ""} ${r._name ?? ""}`)) return null; // a fund for a company's own staff
   const a = (r._apply ?? r.apply ?? {}) as Record<string, string>;
-  const all = `${a.materials ?? ""} ${a.restrictions ?? ""} ${a.deadlines ?? ""}`;
-  if (!clean(all)) return null;
-  if (NO_UNSOLICITED.test(all) || DECLINES.test(all) || PICKS_ITSELF.test(all) || forPeople(all) || scholarshipFund(r)
-    || PEOPLE_EXTRA.test(`${r.name ?? ""} ${all}`)) return null;
-  const method = givesMethod(a.materials);
-  const c = applyContacts(r, { deadlines: 160 });
-  const deadline = parseDeadline(c.deadlines, today);
+  const fields = [a.materials, a.restrictions, a.deadlines].map(clean).filter(Boolean);
+  if (!fields.length || scholarshipFund(r) || PEOPLE_EXTRA.test(String(r.name ?? ""))) return null;
+  for (const f of fields) {
+    if (NO_UNSOLICITED.test(f) || DECLINES.test(f) || PICKS_ITSELF.test(f) || forPeople(f) || PEOPLE_EXTRA.test(f)) return null;
+  }
+  // Judged on what the card will show: the scrubbed text, or a website to confirm on, or a date or "no set deadline" that was read.
+  const c = applyContacts(r);
+  const deadline = parseDeadline(free(c.deadlines), today);
   const dated = deadline.kind === "date" || deadline.kind === "rolling";
-  // A deadline alone counts when it is a date or says applications come any time; "see attached" or "various" gives nothing.
-  if (!method && !dated) return null;
+  const shown = givesMethod(free(c.materials));
+  const viaSite = givesMethod(a.materials) && Boolean(siteHref(r._site ?? ""));
+  if (!shown && !viaSite && !dated) return null;
+  const method = shown || viaSite;
   return { deadline, via: method && dated ? "both" : method ? "method" : "deadline", taxYear: String(r.tax_year ?? "") };
 }
 
@@ -167,6 +225,7 @@ export const isAccepting = (r: FoundationRec, today: Date) => acceptingFor(r, to
 // ---------- the card ----------
 
 const NO_CONTACT_ROWS = new Set(["Phone", "Email", "Address"]);
+const FREE_TEXT_ROWS = new Set(["Mission", "What to send", "Deadlines", "Restrictions"]);
 const fmt = (ms: number) => fmtDate(new Date(ms));
 
 /** A foundation's match entry (entries.ts foundationEntry) as an "accepting applications" card. Same score, tier and
@@ -185,7 +244,11 @@ export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_
   ];
   out.acceptsBy = a.via;
   out.deadlineKind = web ? "date" : d.kind;
-  out.sortClose = web ?? (d.kind === "date" ? d.ms : null);
+  // sortClose stays what its website said: it feeds the shortlist's due dates, reminders and the ETO payload, which must not
+  // count down to a date only read from a filing. The filing's date is for this card and its sort.
+  out.filingClose = d.kind === "date" ? d.ms : null;
+  out.grants = []; // named grantees can be people (scholarships, medical help); the grants-per-year chart stays
+  out.grantsWhere = "";
   if (!web) {
     out.side = d.kind === "date" ? `Next ${fmt(d.ms)}` : d.kind === "rolling" ? "No set deadline" : e.side;
     out.sideQuiet = d.kind !== "date";
@@ -194,11 +257,25 @@ export function acceptingEntry(e: Entry, a: Accepting, r: Pick<FoundationRec, "_
   Object.defineProperty(out, "rows", {
     enumerable: true, configurable: true,
     get: () => {
-      const rows: DetailRow[] = (inner ? inner.call(e) : e.rows ?? []).filter((r: DetailRow) => !NO_CONTACT_ROWS.has(r.label));
+      const all: DetailRow[] = (inner ? inner.call(e) : e.rows ?? []).filter((r: DetailRow) => !NO_CONTACT_ROWS.has(r.label));
+      const held = new Set<string>();
+      const rows = all.filter((r) => {
+        if (/\S@\S/.test(r.text ?? "")) return false; // an email address in any row, even from its website
+        if (!FREE_TEXT_ROWS.has(r.label)) return true;
+        if (!namesSomeone(r.text)) return true;
+        held.add(r.label);
+        return false;
+      }).map((r) => (FREE_TEXT_ROWS.has(r.label) && r.text ? { ...r, text: undangle(r.text) } : r));
+      for (const label of ["What to send", "Restrictions"]) {
+        if (held.has(label)) rows.push({ label, text: "The filing's wording is not shown here because it may name a person or a place. Read the filing before applying." });
+      }
+      const filed = all.find((r) => r.label === "Deadlines")?.text;
+      const shownDeadline = filed && !held.has("Deadlines") ? undangle(filed) : "";
       const note: DetailRow[] = [];
       if (d.kind === "date") note.push({ label: "Next deadline", text: `${fmt(d.ms)}${d.several ? " (the next of the dates it lists)" : ""}. Worked out from its filing's wording "${d.text}". Confirm the date with the foundation.` });
       else if (d.kind === "rolling") note.push({ label: "Deadline", text: "Its filing says there is no set deadline." });
       else if (d.kind === "text") note.push({ label: "Deadline as filed", text: `${d.text} (no date could be read from it, so none is shown)` });
+      else if (shownDeadline && !JUNK.test(shownDeadline)) note.push({ label: "Deadline as filed", text: `${shownDeadline} (no date could be read from it, so none is shown)` });
       const at = rows.findIndex((r) => r.label === "Deadlines");
       if (at >= 0) rows.splice(at, 1); // replaced by the line above, which says what was read from it
       const cut = rows.findIndex((r) => r.label === "Restrictions");
