@@ -8,6 +8,8 @@
 > - "Fair use".
 > - "Our responsibility": provided as it is, no liability for indirect losses, and the liability cap of 12 months of payments.
 > - "Changes and ending": changing the service or terms, and ending an account that breaks them.
+> - "Consultants and client details": also having permission to receive emails about a client.
+> - "Funders who post": "The posting rules on the site also apply."
 
 Effective [EFFECTIVE DATE].
 
@@ -33,7 +35,7 @@ If you enter a client's details, you are responsible for having permission to en
 
 ## Paid plans and renewal
 
-Pro and Consultant are subscriptions, billed monthly or yearly through Stripe. The price and the billing period are shown before you pay. **Your plan renews automatically until you cancel.** Stripe emails a reminder before each renewal. [Ren to check before publishing: this depends on a Stripe dashboard setting.]
+Pro and Consultant are subscriptions billed through Stripe: Pro monthly or yearly, Consultant monthly. The price and the billing period are shown before you pay. **Your plan renews automatically until you cancel.** Stripe emails a reminder before each renewal. [Ren to check before publishing: this depends on a Stripe dashboard setting.]
 
 ## Cancelling
 
