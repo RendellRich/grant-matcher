@@ -41,7 +41,7 @@ describe("the saved profile", () => {
     expect(isBlank(form)).toBe(false);
   });
   it("ranks nothing for an empty profile", () => {
-    expect(rankAll(BLANK, { fed: null, fdn: null, fl: null, counties: null }, null)).toEqual({ fed: null, fdn: null, fl: null });
+    expect(rankAll(BLANK, { fed: null, fdn: null, fl: null, counties: null }, null)).toEqual({ fed: null, fdn: null, fl: null, acc: null });
   });
 });
 
@@ -65,8 +65,14 @@ describe.skipIf(!have)("on the test data", () => {
     const got = rankAll(form, { fed, fdn, fl, counties }, ex!.vector, now);
     const p = toProfile(form, now), hasKw = p.keywords.length > 0;
     expect(got.fed).toEqual(scoreFederal(fed!.records, p, similarities(fed!.vecs, ex!.vector)).map((s) => federalEntry(s, hasKw, p)));
-    expect(got.fdn).toEqual(scoreFoundations(fdn!.records.filter((r: { kind?: string }) => KINDS.includes(r.kind || "Private foundation")), p, "FL",
-      expandCities("Tampa", counties), similarities(fdn!.vecs, ex!.vector), false).map((s) => foundationEntry(s, "FL", hasKw, expandCities("Tampa", counties), p)));
+    // The foundations are scored once and split into the ones accepting applications and the rest (src/accepting.ts), so each one is
+    // on one list, with the score it had when they were a single list.
+    const hand = scoreFoundations(fdn!.records.filter((r: { kind?: string }) => KINDS.includes(r.kind || "Private foundation")), p, "FL",
+      expandCities("Tampa", counties), similarities(fdn!.vecs, ex!.vector), false).map((s) => foundationEntry(s, "FL", hasKw, expandCities("Tampa", counties), p));
+    const split = [...got.fdn!, ...got.acc!];
+    expect(split.length).toBe(hand.length);
+    const byKey = new Map(split.map((e) => [e.key, e]));
+    for (const h of hand) expect(byKey.get(h.key)).toMatchObject({ score: h.score, tier: h.tier });
     expect(got.fl).toEqual(scoreFlorida(fl!.records, p, similarities(fl!.vecs, ex!.vector), false, expandCities("Tampa", counties)).map((s) => floridaEntry(s, hasKw, p, expandCities("Tampa", counties))));
   });
 

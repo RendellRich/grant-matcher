@@ -2,7 +2,7 @@
 // Used by supabase/functions/weekly-email. Scores exactly the way a search does (preview.ts), so the email never
 // lists a grant the page wouldn't show as a strong match.
 import { noticeLines } from "../disclaimers";
-import type { Entry, SourceKey } from "../entries";
+import type { Entry } from "../entries";
 import type { ProfileForm } from "../profile";
 import type { RankSources } from "../rank";
 import { preview } from "./preview";
@@ -36,7 +36,8 @@ export function newStrong(f: ProfileForm, src: RankSources, vector: number[] | n
   return { fresh: strong.filter((e) => !old.has(e.key)), all: strong.map((e) => e.key) };
 }
 
-const LABEL: Record<SourceKey, string> = { fed: "Federal grant", fdn: "Foundation", fl: "State program" };
+const LABEL: Record<Entry["source"], string> = { fed: "Federal grant", fdn: "Foundation", fl: "State program" };
+const labelOf = (e: Entry) => (e.notice ? "Foundation accepting applications" : LABEL[e.source] ?? "");
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -51,13 +52,13 @@ function block(fresh: Entry[], site: string, limit: number): { html: string; tex
   const notes = noticeLines(shown.map((e) => e.key));
   const html = shown.map((e) => `
     <tr><td style="padding:14px 0;border-top:1px solid #e0e2d9">
-      <div style="font-size:12px;color:#5a5e53;text-transform:uppercase;letter-spacing:.04em">${esc(LABEL[e.source] ?? "")}${e.side ? ` &middot; ${esc(e.side)}` : ""}</div>
+      <div style="font-size:12px;color:#5a5e53;text-transform:uppercase;letter-spacing:.04em">${esc(labelOf(e))}${e.side ? ` &middot; ${esc(e.side)}` : ""}</div>
       <a href="${esc(e.url || site)}" style="font-size:17px;font-weight:600;color:#355025">${esc(e.title)}</a>
       ${why(e) ? `<div style="margin-top:4px;color:#23261f">${esc(why(e))}</div>` : ""}
     </td></tr>`).join("") + (more > 0 ? `<tr><td style="padding:14px 0;border-top:1px solid #e0e2d9">And ${more} more.</td></tr>` : "")
     + notes.map((n) => `<tr><td style="padding:12px 0;border-top:1px solid #e0e2d9;font-size:13px;color:#23261f">${esc(n)}</td></tr>`).join("");
   const text = [
-    ...shown.flatMap((e) => [`${e.title}`, `${LABEL[e.source] ?? ""}${e.side ? ` | ${e.side}` : ""}`, ...(why(e) ? [why(e)] : []), e.url || site, ""]),
+    ...shown.flatMap((e) => [`${e.title}`, `${labelOf(e)}${e.side ? ` | ${e.side}` : ""}`, ...(why(e) ? [why(e)] : []), e.url || site, ""]),
     ...(more > 0 ? [`And ${more} more.`, ""] : []),
     ...notes.flatMap((n) => [n, ""]),
   ];

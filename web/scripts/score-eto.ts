@@ -84,7 +84,7 @@ async function main() {
   if (isBlank(form)) { say("the saved profile is empty, so nothing was scored."); return; }
   const vector = queryText(form).trim() ? await embed(queryText(form), modelDir) : null;
   const lists = rankAll(form, loadSources(dir, form.state), vector);
-  const items = strongItems([lists.fed, lists.fdn, lists.fl]);
+  const items = strongItems([lists.fed, lists.fdn, lists.acc, lists.fl]);
   if (local) { say(`${items.length} strong (local profile; nothing recorded).`); return; }
   const done = (await rpc("record_grant_match_background", { p_key: process.env.ETO_GRANT_MATCHER_KEY, p_items: items })) as { strong: number; new: number };
   say(`recorded ${done.strong} strong, ${done.new} new.`);
