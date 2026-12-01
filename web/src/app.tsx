@@ -29,7 +29,7 @@ import { ProspectSection } from "./prospectlist";
 import { FunderPlaces } from "./funderplaceview";
 import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
-import { EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, type MarkAction } from "./ui";
+import { EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, TasteNote, type MarkAction, type TasteActions } from "./ui";
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable } from "./funders";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
@@ -38,7 +38,11 @@ import {
   byDeadline, comingUp, deadline, dropSubmitted, dueText, daysUntil, listedNow, parseShortlist, setDue, setStage, shortlistIcs,
   STAGE_LABEL, STAGES, submittedKeys, toggle as toggleItem, type Item, type Listed, type Stage, reminderItems,
 } from "./shortlist";
-import { similarities } from "./vectors";
+import { similarities, type VectorSet } from "./vectors";
+import { searchCount, searchOrder, searchWords } from "./search";
+import {
+  arrangeByLikes, isTasteEmpty, likedRows, likeness, meanVector, NO_TASTE, parseTaste, tasteNote, TASTE_KEY, toggleHide, toggleLike, withoutHidden, type Taste,
+} from "./taste";
 
 const NOTICE = "This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.";
 // The state tab is named for the profile's state: "Florida programs", "California programs".
@@ -84,6 +88,28 @@ function useShortlist() {
   };
 }
 type Shortlist = ReturnType<typeof useShortlist>;
+
+/** "More like this" and "Not for us": kept in this browser only (taste.ts). */
+function useTaste() {
+  const [state, setState] = useState<Taste>(() => {
+    try { return parseTaste(localStorage.getItem(TASTE_KEY)); } catch { return NO_TASTE; }
+  });
+  const latest = useRef(state);
+  const save = (next: Taste) => {
+    latest.current = next;
+    setState(next);
+    try {
+      if (isTasteEmpty(next)) localStorage.removeItem(TASTE_KEY);
+      else localStorage.setItem(TASTE_KEY, JSON.stringify(next));
+    } catch { /* private mode: keep it for this visit */ }
+  };
+  return {
+    state,
+    like: (key: string) => save(toggleLike(latest.current, key)),
+    hide: (key: string) => save(toggleHide(latest.current, key)),
+    reset: () => save(NO_TASTE),
+  };
+}
 
 export function App() {
   // Inside ETO's admin page (?embed=eto, framed by an allowed site), ETO keeps the profile and the pipeline,
@@ -186,6 +212,10 @@ export function App() {
   const [order, setOrder] = useState<SourceKey[]>([]);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const shortlist = useShortlist();
+  const taste = useTaste();
+  const hiddenKeys = useMemo(() => new Set(taste.state.hidden), [taste.state.hidden]);
+  const [undoHide, setUndoHide] = useState<{ key: string; title: string } | null>(null);
+  const tasteNoteRef = useRef<HTMLParagraphElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // The profile column scrolls on its own and keeps Update matches in view: its height is the part of the
@@ -361,9 +391,10 @@ export function App() {
   [fl, profile, vector, flEar, st, flFresh, cityList, etoSeen]);
   // Anything marked submitted on the shortlist stops showing in the results and their counts.
   const done = embedded ? NO_KEYS : shortlist.done;
-  const fedOut = useMemo(() => dropSubmitted(fedAll, done), [fedAll, done]);
-  const fdnOut = useMemo(() => dropSubmitted(fdnAll, done), [fdnAll, done]);
-  const flOut = useMemo(() => dropSubmitted(flAll, done), [flAll, done]);
+  // Entries marked "Not for us" leave the lists the same way, in this browser only (taste.ts).
+  const fedOut = useMemo(() => dropSubmitted(withoutHidden(fedAll, hiddenKeys).entries, done), [fedAll, done, hiddenKeys]);
+  const fdnOut = useMemo(() => dropSubmitted(withoutHidden(fdnAll, hiddenKeys).entries, done), [fdnAll, done, hiddenKeys]);
+  const flOut = useMemo(() => dropSubmitted(withoutHidden(flAll, hiddenKeys).entries, done), [flAll, done, hiddenKeys]);
   // The profile's filters (what you ask for, which funders, timing, the hide list) apply on every tab.
   const fedP = useMemo(() => profileNarrow(fedOut.entries, applied, undefined, pipelineToHide), [fedOut, applied, pipelineToHide]);
   const fdnP = useMemo(() => profileNarrow(fdnOut.entries, applied, undefined, pipelineToHide), [fdnOut, applied, pipelineToHide]);
@@ -376,16 +407,39 @@ export function App() {
   const awayCities = cityList.length ? AWAY : cityList;
   const awayFdn = useMemo(() => {
     const out = dropSubmitted(away && vfdnSrc?.state === "ready" && !blank
-      ? rankFoundations(vfdnSrc.data.records, profile, st, awayCities, sim(vfdnSrc.data.vecs), fdnKinds, fdnPre) : null, done);
+      ? withoutHidden(rankFoundations(vfdnSrc.data.records, profile, st, awayCities, sim(vfdnSrc.data.vecs), fdnKinds, fdnPre), hiddenKeys).entries : null, done);
     return { done: out.hidden, ...profileNarrow(out.entries, applied, undefined, pipelineToHide) };
-  }, [away, vfdnSrc, profile, vector, fdnKinds, fdnPre, cityList, done, applied, pipelineToHide]);
+  }, [away, vfdnSrc, profile, vector, fdnKinds, fdnPre, cityList, done, applied, pipelineToHide, hiddenKeys]);
   const awayFl = useMemo(() => {
     const out = dropSubmitted(away && vfl.state === "ready" && !blank
-      ? rankFlorida(vfl.data.records, profile, sim(vfl.data.vecs), flEar, awayCities) : null, done);
+      ? withoutHidden(rankFlorida(vfl.data.records, profile, sim(vfl.data.vecs), flEar, awayCities), hiddenKeys).entries : null, done);
     return { done: out.hidden, ...profileNarrow(out.entries, applied, undefined, pipelineToHide) };
-  }, [away, progs[vst], profile, vector, flEar, cityList, done, applied, pipelineToHide]);
+  }, [away, progs[vst], profile, vector, flEar, cityList, done, applied, pipelineToHide, hiddenKeys]);
   const shownFdn = away ? awayFdn.entries : fdnEntries;
   const shownFl = away ? awayFl.entries : flEntries;
+  // "More like this": how close each record is to the ones liked, so the lists can be ordered around them. This
+  // moves entries up the list and never changes a score, a tier or a count (taste.ts).
+  const likeMap = useMemo((): Record<SourceKey, Map<string, number> | null> => {
+    const none = { fed: null, fdn: null, fl: null };
+    if (!taste.state.liked.length) return none;
+    const sets = (srcs: Loaded<Source<unknown>>[]): VectorSet[] => srcs.flatMap((x) => (x.state === "ready" ? [x.data.vecs] : []));
+    const mean = meanVector(likedRows(taste.state.liked, {
+      fed: sets([fed]), fdn: sets(Object.values(fdn)), fl: sets(Object.values(progs)),
+    }));
+    if (!mean) return none;
+    const one = (x: Loaded<Source<unknown>> | undefined) => (x?.state === "ready" ? likeness(x.data.vecs, mean) : null);
+    return { fed: one(fed), fdn: one(vfdnSrc), fl: one(vfl) };
+  }, [taste.state.liked, fed, fdn, progs, vfdnSrc, vfl]);
+  const tasteActions: TasteActions = {
+    liked: useMemo(() => new Set(taste.state.liked), [taste.state.liked]),
+    onLike: (e) => { setUndoHide(null); taste.like(e.key); },
+    onHide: (e) => {
+      taste.hide(e.key);
+      setUndoHide({ key: e.key, title: e.title });
+      // the card is gone, so keyboard focus goes to the note that says so (and holds Undo)
+      window.requestAnimationFrame(() => tasteNoteRef.current?.focus({ preventScroll: true }));
+    },
+  };
   const hiddenByProfile: Record<SourceKey, number> = { fed: fedP.hidden, fdn: away ? awayFdn.hidden : fdnP.hidden, fl: away ? awayFl.hidden : flP.hidden };
   const hiddenDone: Record<SourceKey, number> = { fed: fedOut.hidden, fdn: away ? awayFdn.done : fdnOut.hidden, fl: away ? awayFl.done : flOut.hidden };
   // Funders to approach (src/prospects.ts): foundations with no open call that likely give to groups like yours.
@@ -573,9 +627,14 @@ export function App() {
     label: (e, on) => (on ? `In pipeline: ${pipeline.get(e.key)?.stage || "Prospect"}` : "Send to funding pipeline"),
     busy: sending,
   };
-  const markProps = embedded
-    ? { marked: pipelineKeys, onMark: sendToPipeline, action: markAction }
-    : { marked: shortlist.keys, onMark: shortlist.toggle };
+  const orderNote = searchWords(q).length ? "Best matches for your words come first."
+    : taste.state.liked.length ? `Ordered around the ${taste.state.liked.length.toLocaleString("en-US")} you liked. Scores are unchanged.` : undefined;
+  const markProps = {
+    ...(embedded
+      ? { marked: pipelineKeys, onMark: sendToPipeline, action: markAction }
+      : { marked: shortlist.keys, onMark: shortlist.toggle }),
+    taste: tasteActions, orderNote,
+  };
 
   // The answer to pressing the button, said where it was pressed, once the new scores exist.
   const statusText = status === "updated" ? `Updated: ${n(total, "strong match", "strong matches")}.` : status;
@@ -1052,8 +1111,9 @@ export function App() {
     );
   }
 
+  /** What the filters leave, ordered around the likes and then the typed words (both leave scores alone). */
   function narrowed(k: SourceKey, entries: Entry[]): Entry[] {
-    return narrow(entries, cur(k));
+    return searchOrder(arrangeByLikes(narrow(entries, cur(k)), likeMap[k]), q);
   }
 
   function setN(k: SourceKey, patch: Partial<Narrow>) {
@@ -1098,11 +1158,7 @@ export function App() {
     return (
       <div class={`narrow${filtersOpen ? " open" : ""}`}>
         <div class="narrow-row">
-          <div class="field grow">
-            <label for={id("q")}>Search these results</label>
-            <input id={id("q")} type="search" value={q} placeholder="For example: after school, Hillsborough"
-                   onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
-          </div>
+          <SearchBox id={id("q")} value={q} onInput={setQ} />
           <button type="button" class="btn narrow-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
             {filtersOpen ? "Hide filters" : "Filters"}{onCount ? ` (${onCount} on)` : ""}
           </button>
@@ -1182,6 +1238,10 @@ export function App() {
             </span>
           ))}
         </div>
+        <SearchCount id={id("q")} text={waiting ? "" : searchCount(q, shown.filter((e) => e.tier !== "Long shot").length)} />
+        <TasteNote note={tasteNote(taste.state)} focusRef={tasteNoteRef}
+                   undo={undoHide ? { text: `Hidden: ${undoHide.title}.`, run: () => { taste.hide(undoHide.key); setUndoHide(null); window.requestAnimationFrame(() => (document.getElementById(id("q")) as HTMLElement | null)?.focus({ preventScroll: true })); } } : null}
+                   onReset={() => { taste.reset(); setUndoHide(null); window.requestAnimationFrame(() => (document.getElementById(id("q")) as HTMLElement | null)?.focus({ preventScroll: true })); }} />
         {placeNote(k)}
         {hiddenByProfile[k] ? (
           <p class="quiet">Your profile's filters hide {hiddenByProfile[k].toLocaleString("en-US")} {hiddenByProfile[k] === 1 ? NOUN[k][2] : NOUN[k][1]}.
@@ -1214,7 +1274,7 @@ export function App() {
     return (
       <>
         {tally(k, caption)}
-        {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} /> : null}
+        {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} /> : null}
         {more > 0 ? lockCard(k, more, shown.length > 0) : null}
       </>
     );

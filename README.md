@@ -140,6 +140,8 @@ Saved work lives in a separate private GitHub repository, not in this public one
 
 Scores of 60 and up are labeled Strong, 35 to 59 Possible, and below 35 Long shot.
 
+**Synonyms.** Key words count when the text has them exactly. A key word the text lacks also earns half credit (`SYNONYM_WEIGHT`, 0.5) when the text has another word from its group in `web/src/synonyms.json`, a reviewed list of about 120 groups of words nonprofits use for the same thing (dyslexia, literacy and reading; seniors, older adults and aging). A group already matched exactly is not counted twice, and the card says "Uses related words for ..." so the credit is never hidden. The same file feeds `grantmatch/synonyms.py` and `web/src/score.ts`, for federal grants, foundations and state programs alike. `tests/fixtures/synonyms.json` holds cases both languages must answer the same way. To add a group, add it to the file with at least three terms, none already used in another group, then run the tests.
+
 ## How foundations are scored
 
 | Part | Effect |
@@ -345,6 +347,12 @@ Every card ends with a short checklist of what usually stops a small nonprofit, 
 Each card groups its reasons under two short headings (`web/src/fit.ts`). "Why it fits" says what the record backs up: the program lists nonprofits (Grants.gov codes 12 and 99 for a 501(c)(3), 13 for a group without it), it funds an area you picked, it serves your county or city or gives mostly in your state, the deadline is at least 30 days off, and the award or typical grant is a size your budget band can ask for. "Check first" says what may rule you out or isn't known: government agencies only, tribal groups only, eligibility not listed, a title that names other states, a program that serves only other counties, a deadline within 30 days, no close date, an award far above your budget, and no grants to your state on a foundation's latest return. Every rule reads fields the records and profile already have, with no outside lookup, and none changes a score. The scorer's own lines that say the same thing stay on the entry for the filters and the CSV but are left off the card, as with "Can we apply?". The one-page summary uses the same two headings.
 
 Not built, because the data doesn't have it: a county or place field on federal notices (only a state named in the title is read), award amounts on state and county programs (the text is free-form), focus areas on state programs and foundations (only federal funding areas are matched to the ones you pick), who may apply on a foundation (its return has no such field), and the "amount you want to ask for" range, which the profile keeps for filters and not for scoring.
+
+## Search, "More like this" and "Not for us"
+
+Above each tab's results, **Search these matches** filters the matches on screen by typed words (every word must appear in the title, funder, description or reasons) and puts the best answers first, title above funder above description. It shows a count, has a clear button (Escape clears too), and never touches the saved profile (`web/src/search.ts`).
+
+Each card has **More like this** and **Not for us**. Liked cards pull the records nearest to them (by the same embeddings) up the list; hidden cards leave the lists and their counts. Neither changes a score, a tier or what is sent to ETO, so the numbers still say how well each grant fits the profile. The picks are kept in this browser only (`localStorage`, key `gm-taste`), with an "n liked, n hidden" note, Undo for the last card hidden, and **Reset** (`web/src/taste.ts`).
 
 ## One-page summaries
 
