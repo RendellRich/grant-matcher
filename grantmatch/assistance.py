@@ -331,6 +331,44 @@ def link_open(programs: list[dict], opportunities: list[dict], today: str | None
     return linked
 
 
+# Grants.gov's own eligibility codes: 12 nonprofits with 501(c)(3) status, 13 nonprofits without it, 99 unrestricted.
+NONPROFIT_CODES = ("12", "13", "99")
+HISTORY_DAYS = 730  # "recent" means a Grants.gov opportunity opened or forecast in the last 24 months
+BASIS = "Recent Grants.gov calls for this program were open to nonprofits."
+
+
+def verify(programs: list[dict], opportunities: list[dict], today: str | None = None) -> list[dict]:
+    """The programs whose nonprofit eligibility Grants.gov's structured code field backs up: at least one opportunity
+    listing the program's Assistance Listing number, opened (or forecast) in the last 24 months, whose applicant
+    codes include 12, 13 or 99. Notices that are not calls (revisions, supplements) and individual awards don't count.
+    The program's applicant codes become those codes, and "basis" says how many opportunities back it. The data holds
+    open and forecast opportunities only (no closed history), so that is all it can use."""
+    today = today or date.today().isoformat()
+    cutoff = date.fromisoformat(today).fromordinal(date.fromisoformat(today).toordinal() - HISTORY_DAYS).isoformat()
+    by_aln: dict[str, list[dict]] = {}
+    for o in opportunities:
+        if ADMIN_NOTICE.search(o.get("title") or "") or INDIVIDUAL_CALL.search(o.get("title") or ""):
+            continue
+        if not set(o.get("applicant_types") or []) & set(NONPROFIT_CODES):
+            continue
+        # Recent means opened (or forecast) in the last 24 months; a forecast with no open date counts only while its due date is ahead.
+        if o.get("open_date"):
+            if str(o["open_date"]) < cutoff:
+                continue
+        elif not (o.get("status") == "forecasted" and str(o.get("close_date") or "") >= today):
+            continue
+        for aln in o.get("aln") or []:
+            by_aln.setdefault(str(aln).strip(), []).append(o)
+    kept = []
+    for p in programs:
+        backing = by_aln.get(p["number"], [])
+        if not backing:
+            continue
+        codes = sorted({c for o in backing for c in o["applicant_types"] if c in NONPROFIT_CODES})
+        kept.append({**p, "applicant_types": codes, "basis": {"calls": len(backing), "latest": max(str(o.get("open_date") or "") for o in backing)}})
+    return kept
+
+
 def build(out: Path, previous: Path | None = None, session: requests.Session | None = None) -> bool:
     """Downloads the listings and writes the data file. Returns False, writing nothing, when SAM.gov's file has not
     changed since the previous data file was made (it updates weekly)."""

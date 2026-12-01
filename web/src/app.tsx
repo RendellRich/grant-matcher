@@ -1419,7 +1419,7 @@ export function App() {
     const general = recEntries.filter((e) => !e.openNow && e.side === "General announcement").length;
     return (
       <>
-        {tally("rec", `${rec.data.records.length.toLocaleString("en-US")} programs from the SAM.gov Assistance Listings that list nonprofits as eligible and give grants or cooperative agreements${updated ? `, updated ${updated}` : ""}. `
+        {tally("rec", `${rec.data.records.length.toLocaleString("en-US")} programs from the SAM.gov Assistance Listings that give grants or cooperative agreements and whose recent Grants.gov calls were open to nonprofits (by Grants.gov's eligibility codes)${updated ? `, updated ${updated}` : ""}. `
           + `${open.toLocaleString("en-US")} ${open === 1 ? "has" : "have"} a call of its own open on Grants.gov now${general ? ` and ${general.toLocaleString("en-US")} more ${general === 1 ? "is" : "are"} listed only in a general announcement that covers many programs` : ""}; the rest are between rounds, so use them to plan. These are not counted in the strong matches above, which are open calls.`, shown)}
         {!applied.registrations.includes("sam") ? (
           <p class="note">Federal applications need a free SAM.gov registration and a Unique Entity ID first, and approval can take several weeks. Start at <a href="https://sam.gov" target="_blank" rel="noopener">sam.gov<span class="sr-only"> (opens in a new tab)</span></a>.</p>

@@ -3,7 +3,7 @@
 // and they never count toward the strong matches above the tabs.
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { host, recurringEntry, scoreRecurring, NO_CALL, type RecurringRec } from "../src/recurring";
+import { BASIS, host, recurringEntry, scoreRecurring, NO_CALL, type RecurringRec } from "../src/recurring";
 import { profileNarrow } from "../src/entries";
 import { rankAll } from "../src/rank";
 import { preview } from "../src/server/preview";
@@ -120,5 +120,12 @@ describe("recurring federal programs", () => {
     expect(app).toContain("not endorsed by the U.S. General Services Administration (GSA)");
     expect(app).toContain("This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.");
     expect((app.match(/\{NOTICE_SAM\}/g) ?? []).length).toBe(2); // the header and the footer
+  });
+
+  it("states the eligibility basis on a verified program only", () => {
+    expect(BASIS).toBe("Recent Grants.gov calls for this program were open to nonprofits.");
+    const e = entry(rec({ basis: { calls: 2, latest: "2026-09-01" } }));
+    expect(e.fit!.why[0].text).toBe(BASIS);
+    expect(entry(rec({})).fit!.why.some((l) => l.text === BASIS)).toBe(false);
   });
 });
