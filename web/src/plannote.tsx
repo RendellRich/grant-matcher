@@ -5,7 +5,7 @@
 import type { Ref } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { planStatus, type PlanStatus } from "./access";
-import { endsLine, FREE_PLAN_LINE, noChargeLine, PAST_DUE, PLAN_NAME, planLine, renewsLine } from "./plancopy";
+import { endsLine, FREE_PLAN_LINE, noChargeLine, PAST_DUE, PLAN_NAME, planLine, renewsLine, trialLine } from "./plancopy";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -17,6 +17,7 @@ export function planLines(s: PlanStatus): { text: string; warn?: boolean }[] {
   const out: { text: string; warn?: boolean }[] = [{ text: planLine(name, b.interval, b.amount, b.currency, b.founding) }];
   if (s.status === "past_due") out.push({ text: PAST_DUE, warn: true });
   if (b.endsAt) out.push({ text: endsLine(day(b.endsAt)) });
+  else if (b.trialEnd) out.push({ text: trialLine(day(b.trialEnd), name) });
   else if (b.renewsAt) out.push({ text: renewsLine(day(b.renewsAt), b.changeBooked) });
   return out;
 }

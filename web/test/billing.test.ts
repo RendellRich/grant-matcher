@@ -1,7 +1,9 @@
 // What the Stripe webhook writes to an account (supabase/functions/_shared/billing-core.ts).
 import { describe, expect, it } from "vitest";
-import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, promoCodesAllowed, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
+import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, planView, promoCodesAllowed, trialParams, type PlanSource, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
 import { parseUpgrade } from "../src/access";
+import { planLines } from "../src/plannote";
+import { trialLine } from "../src/plancopy";
 
 const sub = (over: Partial<SubscriptionView> = {}): SubscriptionView => ({
   id: "sub_synthetic1", customer: "cus_synthetic1", status: "active",
@@ -21,9 +23,12 @@ describe("billing", () => {
     expect(planForLookupKey("gm_pro_yearly")).toBe("pro");
     expect(planForLookupKey("gm_consultant_yearly")).toBe("consultant");
     expect(lookupKeyFor("pro", "year")).toBe("gm_pro_yearly");
+    expect(lookupKeyFor("consultant", "year")).toBe("gm_consultant_yearly");
+    expect(lookupKeyFor("consultant", "month")).toBe("gm_consultant_monthly");
     expect(lookupKeyFor("pro", intervalOf(undefined))).toBe("gm_pro_monthly");
     expect(intervalOf("weekly")).toBe("month");
     expect(accountPatch(sub({ items: [{ price: { lookup_key: "gm_pro_yearly" } }] })).plan).toBe("pro");
+    expect(accountPatch(sub({ items: [{ price: { lookup_key: "gm_consultant_yearly" } }] }))).toMatchObject({ plan: "consultant", status: "active" });
   });
   it("keeps the founding code to monthly checkouts", () => {
     expect(promoCodesAllowed("month")).toBe(true);
@@ -66,5 +71,54 @@ describe("billing", () => {
   it("asks for the Terms checkbox only when its switch is on", () => {
     expect("consent_collection" in checkoutExtras("https://x.test/", "lock", false)).toBe(false);
     expect(checkoutExtras("https://x.test/", "lock", true).consent_collection).toEqual({ terms_of_service: "required" });
+  });
+
+  describe("free trial", () => {
+    const TRIAL = {
+      payment_method_collection: "if_required",
+      subscription_data: { trial_period_days: 14, trial_settings: { end_behavior: { missing_payment_method: "cancel" } }, metadata: { account_id: "acct_1" } },
+    };
+    it("adds the trial to Checkout only when the switch is on and the account has not had one", () => {
+      expect(trialParams(true, false, "acct_1")).toEqual(TRIAL);
+      expect(trialParams(true, undefined, "acct_1")).toEqual(TRIAL);
+      expect(trialParams(false, false, "acct_1")).toEqual({});
+      expect(trialParams(true, true, "acct_1")).toEqual({});
+      expect(trialParams(false, true, "acct_1")).toEqual({});
+    });
+    it("marks the trial as used the first time a subscription is trialing, and never unmarks it", () => {
+      expect(accountPatch(sub({ status: "trialing", trial_end: 1_800_000_000 }))).toEqual({
+        plan: "pro", status: "trialing", stripe_subscription_id: "sub_synthetic1", founding: false, trial_used: true,
+      });
+      expect(accountPatch(sub({ status: "trialing" })).trial_used).toBe(true);
+      expect(accountPatch(sub({ status: "trialing", items: [{ price: { lookup_key: "gm_consultant_yearly" } }] }))).toMatchObject({ plan: "consultant", trial_used: true });
+      expect("trial_used" in accountPatch(sub())).toBe(false); // an ordinary subscription leaves the flag alone
+    });
+    it("goes back to Free when the trial ends with no card, changing only the plan fields", () => {
+      const ended = accountPatch(sub({ status: "canceled", trial_end: 1_800_000_000 }));
+      expect(ended).toEqual({ plan: "free", status: "canceled", stripe_subscription_id: null, founding: false, trial_used: true });
+      // Nothing here can reach the saved profile or shortlist, or the customer: only the plan fields and the trial flag.
+      expect(Object.keys(ended).sort()).toEqual(["founding", "plan", "status", "stripe_subscription_id", "trial_used"]);
+      expect(Object.keys(accountPatch(sub({ status: "canceled" }))).sort()).toEqual(["founding", "plan", "status", "stripe_subscription_id"]);
+    });
+    const end = Date.UTC(2027, 0, 16, 15) / 1000;
+    const trialing = (over: Partial<PlanSource> = {}): PlanSource => ({
+      status: "trialing", cancel_at_period_end: false, cancel_at: null, schedule: null, coupons: [], trial_end: end,
+      items: [{ current_period_end: end, price: { lookup_key: "gm_pro_monthly", unit_amount: 3900, currency: "usd", recurring: { interval: "month" } } }],
+      ...over,
+    });
+    it("shows the trial end date in the plan view only while trialing", () => {
+      expect(planView(trialing()).trialEnd?.slice(0, 10)).toBe("2027-01-16");
+      expect(planView(trialing({ status: "active" })).trialEnd).toBeNull();
+      expect(planView(trialing({ trial_end: null })).trialEnd).toBeNull();
+    });
+    it("words the trial plainly on Your plan, and leaves a plan with no trial as it was", () => {
+      expect(trialLine("January 16, 2027", "Pro")).toBe("Free trial until January 16, 2027. Add a card in Manage plan before then to keep Pro.");
+      const lines = planLines({ plan: "pro", status: "trialing", billing: planView(trialing()) }).map((l) => l.text);
+      expect(lines).toEqual(["Plan: Pro, billed monthly: $39 a month.", "Free trial until January 16, 2027. Add a card in Manage plan before then to keep Pro."]);
+      const active = planLines({ plan: "pro", status: "active", billing: planView(trialing({ status: "active" })) }).map((l) => l.text);
+      expect(active[1]).toMatch(/^Next renewal: /);
+      const ending = planLines({ plan: "pro", status: "trialing", billing: planView(trialing({ cancel_at_period_end: true })) }).map((l) => l.text);
+      expect(ending[1]).toMatch(/^Plan ending: /);
+    });
   });
 });

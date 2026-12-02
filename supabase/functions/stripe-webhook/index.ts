@@ -41,7 +41,7 @@ function view(sub: Stripe.Subscription): SubscriptionView {
     if (c) coupons.push(c);
   }
   return {
-    id: sub.id, customer: idOf(sub.customer as string | { id: string })!, status: sub.status, coupons,
+    id: sub.id, customer: idOf(sub.customer as string | { id: string })!, status: sub.status, coupons, trial_end: sub.trial_end ?? null,
     items: sub.items.data.map((i) => ({ price: { lookup_key: i.price.lookup_key ?? null } })),
   };
 }
