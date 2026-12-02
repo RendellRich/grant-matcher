@@ -438,8 +438,9 @@ describe("the weekly email after the guard", () => {
   } as never);
   const f = { ...BLANK, mission: "Literacy tutoring after school", keywords: "literacy, tutoring", categories: [], funder_types: ["federal"], state: "FL" };
 
+  // A source read over 3 days ago is already capped below Strong by the score (M8), so it never reaches the guard; the guard's own limit (_old_after) is what drops an old match here.
   it("leaves out a match whose link is dead or whose data is old, and does not remember it as seen", () => {
-    const all = freshChecked(f, src([rec("1"), rec("2", { _link: "dead" }), rec("3", { _checked: "2026-11-20" })]), null, null, now);
+    const all = freshChecked(f, src([rec("1"), rec("2", { _link: "dead" }), rec("3", { _checked: "2026-11-30", _old_after: 1 })]), null, null, now);
     expect(all.fresh.map((e) => e.key)).toEqual(["fed:1"]);
     expect(all.all).toEqual(["fed:1"]);
     expect(all.counts.dropped).toMatchObject({ dead: 1, old: 1 });

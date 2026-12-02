@@ -236,7 +236,7 @@ describe("weekly-email", () => {
     expect(logged()[0]).toContain('"checked":1');
   });
   it("lists only the matches that check out, and remembers only those", async () => {
-    files = exportFiles({ federal: [fed("1"), fed("2", { _link: "dead" }), fed("3", { _checked: "2020-01-01" })] });
+    files = exportFiles({ federal: [fed("1"), fed("2", { _link: "dead" }), fed("3", { _checked: new Date(Date.now() - 2 * 864e5).toISOString(), _old_after: 1 })] });
     digestAccount = account();
     const res = await call(weekly, "weekly-email");
     expect(await res.text()).toBe("sent 1");
