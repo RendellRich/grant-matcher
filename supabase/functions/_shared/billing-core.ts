@@ -35,19 +35,27 @@ export interface SubscriptionView {
   items: { price: { lookup_key: string | null } }[];
   /** Coupon ids of the discounts on the subscription. */
   coupons: string[];
+  /** Unix seconds; set on any subscription that had a free trial, even after it ended. */
+  trial_end?: number | null;
 }
 
 /** Coupons whose ids start with this are founding prices (FOUNDING_PRO, FOUNDING_CONSULTANT). */
 export const FOUNDING_PREFIX = "FOUNDING";
 
+const ENDED = ["canceled", "incomplete_expired"];
+
 /** What the account row should say for this subscription. A plan that has ended goes back to free. */
-export function accountPatch(sub: SubscriptionView): { plan: string; status: string; stripe_subscription_id: string | null; founding: boolean } {
-  const ended = ["canceled", "incomplete_expired"].includes(sub.status);
+export function accountPatch(sub: SubscriptionView): { plan: string; status: string; stripe_subscription_id: string | null; founding: boolean; trial_used?: true } {
+  const ended = ENDED.includes(sub.status);
   const plan = sub.items.map((i) => planForLookupKey(i.price.lookup_key)).find(Boolean) ?? null;
-  if (ended || !plan) return { plan: "free", status: sub.status, stripe_subscription_id: ended ? null : sub.id, founding: false };
+  // Only ever sets trial_used to true, so a repeated event or a later cancel leaves it be. Nothing else about the account
+  // is touched here: a trial that ends without a card goes to free and the profile and shortlist stay.
+  const trial = sub.status === "trialing" || Boolean(sub.trial_end) ? { trial_used: true as const } : {};
+  if (ended || !plan) return { plan: "free", status: sub.status, stripe_subscription_id: ended ? null : sub.id, founding: false, ...trial };
   return {
     plan, status: sub.status, stripe_subscription_id: sub.id,
     founding: sub.coupons.some((c) => c.toUpperCase().startsWith(FOUNDING_PREFIX)),
+    ...trial,
   };
 }
 
@@ -74,6 +82,8 @@ export interface PlanSource {
   items: { current_period_end?: number | null; price: { lookup_key: string | null; unit_amount: number | null; currency: string; recurring?: { interval: string } | null } }[];
   /** Each discount's coupon, as an id or with its amounts. */
   coupons: ({ id: string; amount_off?: number | null; percent_off?: number | null } | string)[];
+  /** Unix seconds the free trial ends. */
+  trial_end?: number | null;
 }
 
 export interface PlanView {
@@ -89,6 +99,8 @@ export interface PlanView {
   /** ISO date the plan ends, when it was cancelled at the end of the period. */
   endsAt: string | null;
   changeBooked: boolean;
+  /** ISO date the free trial ends. Only while the status is trialing. */
+  trialEnd: string | null;
 }
 
 const iso = (s: number | null | undefined) => (s ? new Date(s * 1000).toISOString() : null);
@@ -116,6 +128,7 @@ export function planView(sub: PlanSource): PlanView {
     renewsAt: ending ? null : periodEnd,
     endsAt: ending ? (iso(sub.cancel_at) ?? periodEnd) : null,
     changeBooked: Boolean(sub.schedule) && !ending,
+    trialEnd: sub.status === "trialing" ? iso(sub.trial_end) : null,
   };
 }
 
@@ -129,5 +142,32 @@ export function checkoutExtras(site: string, from: unknown, termsConsent: boolea
     cancel_url: `${site}?checkout=cancelled`,
     metadata: { from: triggerOf(from) },
     ...(termsConsent ? { consent_collection: { terms_of_service: "required" as const } } : {}),
+  };
+}
+
+/** The free trial: 14 days, no card needed up front. Without a card at the end, Stripe cancels the subscription and the
+ *  webhook sends the account back to Free (the profile and shortlist stay). */
+export const TRIAL_DAYS = 14;
+
+/** Stripe's shortest Checkout session life is 30 minutes; one minute more so it is never refused for being a second short. */
+export const trialSessionExpiry = (nowSeconds: number): number => nowSeconds + 31 * 60;
+
+/** An ended subscription that is not the account's current one (a spare trial subscription whose no-card trial ran out)
+ *  must not send the account back to Free. Anything else applies as before, including when the account has no current id. */
+export function shouldIgnoreEnded(sub: Pick<SubscriptionView, "id" | "status">, currentSubId: string | null | undefined): boolean {
+  return ENDED.includes(sub.status) && Boolean(currentSubId) && sub.id !== currentSubId;
+}
+
+/** Extra Checkout parameters for a trial, or nothing. A trial needs the TRIALS switch on and an account that has not had
+ *  one. With either missing the session is exactly what it was before trials. Any plan, monthly or yearly. */
+export function trialParams(trialsOn: boolean, trialUsed: boolean | null | undefined, accountId: string) {
+  if (!trialsOn || trialUsed) return {};
+  return {
+    payment_method_collection: "if_required" as const,
+    subscription_data: {
+      trial_period_days: TRIAL_DAYS,
+      trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } },
+      metadata: { account_id: accountId },
+    },
   };
 }

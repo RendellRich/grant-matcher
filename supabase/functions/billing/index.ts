@@ -8,7 +8,7 @@
 // The plan itself only changes when Stripe tells stripe-webhook that a subscription started or changed.
 // Secrets: STRIPE_SECRET_KEY (a restricted key). Prices are found by lookup key (_shared/billing-core.ts).
 import Stripe from "npm:stripe@23";
-import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed } from "../_shared/billing-core.ts";
+import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed, trialParams, trialSessionExpiry } from "../_shared/billing-core.ts";
 import { bump, checkoutEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
@@ -37,11 +37,14 @@ const reply = (origin: string | null, status: number, body: unknown) =>
 /** Where Stripe sends people back: the page they came from (the live site, or a local copy while testing). */
 const siteFor = (origin: string | null) => `${origin && ORIGINS.includes(origin) ? origin : ORIGINS[0]}/grant-matcher/`;
 
-interface Account { id: string; plan: string; status: string; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_tester: boolean }
+interface Account { id: string; plan: string; status: string; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_tester: boolean; trial_used?: boolean }
 
 /** Stripe's Terms checkbox at checkout. Off until Ren has set the Terms link in the Stripe dashboard and set CHECKOUT_TERMS_CONSENT=on
  *  in the function's secrets: Stripe refuses a session that asks for it with no Terms link set. */
 const TERMS_CONSENT = Deno.env.get("CHECKOUT_TERMS_CONSENT") === "on";
+
+/** The 14-day free trial (no card up front). Off until Ren sets TRIALS=on in the function's secrets (docs/billing.md, "Free trial"). */
+const TRIALS = Deno.env.get("TRIALS") === "on";
 
 /** A test key takes no real money, so with one in place only tester accounts may check out. */
 const TEST_MODE = /^(rk|sk)_test_/.test(KEY);
@@ -55,7 +58,7 @@ async function currentUser(token: string | null): Promise<{ id: string; email: s
 }
 
 async function accountOf(userId: string): Promise<Account | null> {
-  const res = await fetch(`${BASE}/rest/v1/accounts?owner=eq.${userId}&select=id,plan,status,stripe_customer_id,stripe_subscription_id,billing_tester`, { headers: service });
+  const res = await fetch(`${BASE}/rest/v1/accounts?owner=eq.${userId}&select=id,plan,status,stripe_customer_id,stripe_subscription_id,billing_tester${TRIALS ? ",trial_used" : ""}`, { headers: service });
   if (!res.ok) throw new Error(`accounts ${res.status}`);
   return ((await res.json()) as Account[])[0] ?? null;
 }
@@ -110,7 +113,7 @@ Deno.serve(async (req) => {
           current_period_end: (i as unknown as { current_period_end?: number }).current_period_end ?? null,
           price: { lookup_key: i.price.lookup_key ?? null, unit_amount: i.price.unit_amount ?? null, currency: i.price.currency, recurring: i.price.recurring ? { interval: i.price.recurring.interval } : null },
         })),
-        coupons,
+        coupons, trial_end: sub.trial_end ?? null,
       });
       return reply(origin, 200, { plan: acct.plan, status: acct.status, billing: view });
     }
@@ -128,6 +131,14 @@ Deno.serve(async (req) => {
     const price = prices.data[0];
     if (!price) return reply(origin, 503, { error: "That plan isn't for sale yet." });
     const customer = await customerFor(acct, user.id, user.email);
+    const trial = trialParams(TRIALS, acct.trial_used, acct.id);
+    const isTrial = Object.keys(trial).length > 0;
+    if (isTrial) {
+      // trial_used only turns true when the first webhook lands, so close any Checkout this customer left open: two open
+      // trial sessions could otherwise both start a trial. A session that finished meanwhile can't be expired; that is fine.
+      const open = await stripe.checkout.sessions.list({ customer, status: "open", limit: 100 });
+      for (const s of open.data) await stripe.checkout.sessions.expire(s.id).catch((e) => console.warn("expire skipped:", e instanceof Error ? e.message : String(e)));
+    }
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer,
@@ -135,6 +146,8 @@ Deno.serve(async (req) => {
       line_items: [{ price: price.id, quantity: 1 }],
       allow_promotion_codes: promoCodesAllowed(interval),
       subscription_data: { metadata: { account_id: acct.id } },
+      ...trial,
+      ...(isTrial ? { expires_at: trialSessionExpiry(Math.floor(Date.now() / 1000)) } : {}),
       ...checkoutExtras(site, body.from, TERMS_CONSENT),
       integration_identifier: CHECKOUT_LABEL,
     } as Stripe.Checkout.SessionCreateParams);

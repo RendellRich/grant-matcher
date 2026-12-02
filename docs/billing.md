@@ -14,7 +14,7 @@ Nothing secret is in this file or anywhere in the repository.
 | `weekly-email` function | `supabase/functions/weekly-email`, `web/src/server/digest.ts` | Emails each opted-in paid account its new strong matches once a week |
 | `deadline-reminders` function | `supabase/functions/deadline-reminders`, `web/src/server/reminder-email.ts` | Emails each account with reminders on about shortlisted deadlines 14 and 3 days out |
 | Email switches | `web/src/weekly.tsx` | Turns the weekly email and deadline reminders on or off; keeps the saved shortlist dates in step; the confirm-to-turn-off note |
-| Database | `supabase/migrations/2026111920*`, `...21*`, `...22*`, `...23*` | `billing_events`, the tester flag, the weekly email columns and functions, the schedule |
+| Database | `supabase/migrations/2026111920*`, `...21*`, `...22*`, `...23*`, `20261203120000_trial_used.sql` | `billing_events`, the tester flag, the weekly email columns and functions, the schedule, the one-trial flag |
 
 The plan an account has is decided only by the webhook (or by hand in SQL for a free comp). The page never sets it.
 
@@ -26,7 +26,7 @@ The plan an account has is decided only by the webhook (or by hand in SQL for a 
 | `STRIPE_WEBHOOK_SECRET` | stripe-webhook | The webhook destination's signing secret (`whsec_`) |
 | `RESEND_API_KEY` | weekly-email, deadline-reminders | Resend, API Keys, sending access for solutionsbyrich.com (key `grant-matcher-weekly-email`) |
 
-Restricted key permissions: Write on Customers, Checkout Sessions and Customer portal; Read on Prices, Products and Subscriptions. Everything else None.
+Restricted key permissions: Write on Customers, Checkout Sessions and Customer portal; Read on Prices, Products and Subscriptions. Everything else None. Trial checkouts also list and expire the customer's open Checkout sessions; this assumes Write on Checkout Sessions covers listing (Read is included in Write) and expiring. Confirm it in the sandbox before turning trials on (step d).
 In the Dashboard this is Create secret key, Building your own integration, Custom permissions.
 
 ## Safety rules built in
@@ -34,6 +34,7 @@ In the Dashboard this is Create secret key, Building your own integration, Custo
 - **Nothing leaves the page by itself.** Upgrade, a `?upgrade=` link and a plan chosen on the Plans view all open a payment step first. It shows the price, the billing period, "Renews automatically until you cancel." and "Cancel any time in Manage plan.", and only the Go to payment button calls the billing function.
 - **Checkout metadata.** Each Checkout session carries `metadata.from`, the button that started it (`lock`, `header`, `plans`, `link`, else `other`). A cancelled payment comes back to `?checkout=cancelled`.
 - **Terms checkbox (off).** `CHECKOUT_TERMS_CONSENT=on` in the billing function's secrets adds Stripe's `consent_collection.terms_of_service = required`. Stripe refuses it until a Terms link is set in the dashboard, so leave it off until that is done (Decision 5).
+- **Free trial (off).** `TRIALS=on` in the billing function's secrets starts a 14-day free trial on a first checkout. Off, or once an account has had one, Checkout is exactly what it was. See Free trial below and do not switch it on without Ren (M5).
 - **Test key, tester accounts only.** While the key is a test key, `billing` lets only accounts with `billing_tester = true` check out. Everyone else sees "Paid plans aren't open yet", so nobody can unlock Pro with Stripe's public test cards.
 - **Your plan.** Paid accounts see how the plan is billed, what each payment costs after discounts and when it renews or ends. The page asks the billing function (`action: "status"`), which reads the subscription from Stripe each time (`planView` in `_shared/billing-core.ts`). The restricted key can't read coupons, so a founding coupon known only by its id counts as $10 off Pro ($20 off Consultant). A plan given by hand, with no subscription, shows as "at no charge".
 - **Yearly.** The page sends `interval: "year"` (or the pricing page links `?upgrade=pro&interval=year`) and the function looks up the `_yearly` key instead of `_monthly`. Yearly checkouts take no promotion codes: the founding coupon is $10 off every invoice, which makes monthly $29 but would only take $10 off a year. The founding price is monthly only. Subscribers switch between monthly and yearly in the portal (see Live mode). A founding subscriber who switches to yearly keeps the $10 coupon, so pays $380 a year.
@@ -78,6 +79,64 @@ Stripe sign-in uses Google Authenticator for two-step. Keep the backup code some
 
 Put the `rk_test_` key and the sandbox webhook secret back in Supabase. Checkout then works only for accounts with `billing_tester = true`.
 
+## Free trial (built, off)
+
+The code is in place and the switch is off, so nothing on the page or at checkout changes until Ren sets `TRIALS=on` (steps below).
+
+- **The rules.** One trial per account, for Pro or Consultant, monthly or yearly: 14 days, no card needed to start. With `TRIALS=on` and `accounts.trial_used = false`, the billing function adds `payment_method_collection: "if_required"` and `subscription_data` with `trial_period_days: 14`, `trial_settings.end_behavior.missing_payment_method: "cancel"` and the account id (`trialParams` in `_shared/billing-core.ts`). With the switch off, or `trial_used = true`, the session is the same as before trials.
+- **`trial_used`.** `accounts.trial_used` (migration `20261203120000_trial_used.sql`) is set to `true` by `stripe-webhook` the first time a subscription is seen `trialing` (or with a trial end date, so a trial that has already ended counts too). It is only ever set to true, so a repeated event changes nothing. The browser roles can read it but can't change it. While `TRIALS` is off the billing function doesn't select the column, so it works whether or not the migration has been run yet.
+- **No card by the end.** Stripe cancels the subscription. The webhook then sets the account to `free` (status `canceled`, no subscription id). That update touches only the plan, status, subscription id, founding flag and `trial_used`. The saved profiles and shortlist are not touched and nothing is deleted; `END_OF_PLAN` in `plancopy.ts` still holds. The same account can't start a second trial.
+- **Two trials at once.** `trial_used` only turns true when the first webhook arrives, so before making a trial session the billing function lists the customer's open Checkout sessions and expires them, and gives the new session a 31 minute life (`trialSessionExpiry`; Stripe's minimum is 30). `stripe-webhook` also ignores an ended or cancelled subscription whose id is not the account's current `stripe_subscription_id` (`shouldIgnoreEnded`), so a spare trial's no-card cancel can't flip an account to Free after a card went on the other one. Residual risk: two sessions opened within the same instant, or a session opened before `TRIALS` was on, could still both start a trial. The expiry and the ignore rule keep the plan right, but a second trial subscription may exist for a while: cancel it in the Stripe dashboard (Customers, the customer, Subscriptions).
+- **A card added during the trial** (Manage plan) turns it into a paid plan when the trial ends (`customer.subscription.updated`, `trialing` to `active`, counted as `paid`).
+- **Your plan** shows "Free trial: until (date). Add a card in Manage plan before then to keep Pro." while the status is `trialing` (text only; `trialEnd` in `planView`, `trialLine` in `plancopy.ts`). It says to add a card even when one has already been added, because the restricted key can't tell the function whether a card is on file.
+- **Funnel.** `trial_started` is counted when `checkout.session.completed` arrives with a trialing subscription; `paid` when the trial turns into a paid plan; `cancelled` if it ends without one.
+- **Consultant yearly.** The lookup key `gm_consultant_yearly` is known to the function, the webhook and the tests, but the page still sells Consultant monthly only (`PRICES` in `plancopy.ts`, `PLANS_NOTE_CONSULTANT`). Until the price exists in Stripe, a yearly Consultant checkout answers "That plan isn't for sale yet." The page changes when Ren has chosen the yearly price (step b below).
+
+## Steps for Ren: Free trial, Consultant yearly and plan switching
+
+Nothing here has been done. Test mode first, then live. Do them in this order.
+
+**a. Run the migration** (Supabase, SQL editor, once):
+
+```sql
+alter table public.accounts add column if not exists trial_used boolean not null default false;
+update public.accounts set trial_used = true where status <> 'none' or stripe_subscription_id is not null;
+```
+
+Check: `select column_name, data_type, column_default from information_schema.columns where table_schema = 'public' and table_name = 'accounts' and column_name = 'trial_used';` returns one row with default `false`. The second statement marks every account that has ever had a subscription as having used its trial, so earlier customers don't get a free one. The same SQL is in `supabase/migrations/20261203120000_trial_used.sql`; if you apply migrations with the Supabase CLI instead, don't also paste it. Deploy the `billing` and `stripe-webhook` functions after this.
+
+**b. Create the Consultant yearly price** in Stripe. Sandbox first, then live:
+
+1. Dashboard, Product catalog, open Grant Matcher Consultant, Add another price.
+2. Recurring, billing period Yearly, price **$______ a year (blank on purpose: Ren decides).** No yearly Consultant price is written in `PRODUCT.md` or `plancopy.ts`. For reference only, Pro's yearly price is 10 times its monthly price ($390 and $39); the same rule would give $890 for Consultant ($89 a month).
+3. Tax behavior: Exclusive.
+4. More options, Lookup key: `gm_consultant_yearly`. It must match exactly, or the function says the plan isn't for sale.
+5. Save. Don't attach a founding coupon: yearly checkouts take no promotion codes.
+6. Tell the worker the amount so the page can list it (`PRICES` and `PLANS_NOTE_CONSULTANT` in `plancopy.ts`). Until then the page doesn't offer it.
+
+**c. Billing portal: switching plans** (sandbox first, then live; each has its own portal settings):
+
+1. Dashboard, Settings, Billing, Customer portal.
+2. Subscriptions, Customers can switch plans: on.
+3. Add products: Grant Matcher Pro with its monthly and yearly prices, and Grant Matcher Consultant with its monthly price (and its yearly price once step b is done).
+4. Proration: leave as today (monthly to yearly applies at once, prorated and invoiced immediately; yearly to monthly applies when the paid year ends). Promotion codes and quantity changes stay off.
+5. Save. With a tester account, check that Manage plan offers Pro and Consultant, monthly and yearly.
+
+**d. Turn the trial on (later: Ren's checkpoint M5, not now).** Gates first, all of them before step 1:
+
+- G1: the scrub is clean (W1 merged, and the bucket, bundle and Pages grep come back clean).
+- W4 merged and G5 cleared.
+- M2 merged.
+- Recommended: M3 reminders merged too, and the meter switch-on date is the latest of these.
+
+Then, only after steps a and c in the sandbox and a test trial with a tester account (with a test key only `billing_tester` accounts can check out):
+
+1. Supabase, Edge Functions, Secrets: add `TRIALS` = `on`. Only the `billing` function reads it.
+2. Start a checkout with a tester account. It should offer a free trial and ask for no card. Then check that `select a.plan, a.status, a.trial_used from public.accounts a join auth.users u on u.id = a.owner where u.email = '<tester email>'` shows `pro`, `trialing`, `true`, and that Your plan shows the trial end date. The migration's backfill marks every account that ever checked out as having used its trial, so for a sandbox tester that should get a trial, first run `update public.accounts set trial_used = false where id = '<tester account id>';` (sandbox testers only, never a real customer).
+2b. On a sandbox trialing account (use a second tester account, so step 3 still has one with no card), add test card `4242 4242 4242 4242` in Manage plan, then confirm the status goes to `active` at trial end (Stripe test clock).
+3. End the trial with no card (Stripe test clock, or end it on the sandbox subscription). The account goes to `free` with status `canceled`, `trial_used` stays `true`, and the saved profile and shortlist are still there. A second checkout from that account has no trial.
+4. To turn it off again, delete the `TRIALS` secret or set it to anything but `on`. Trials already started keep running.
+
 ## Everyday checks
 
 - Recent webhook events: `select type, note, livemode, received_at from public.billing_events order by received_at desc limit 20;`
@@ -91,6 +150,7 @@ Put the `rk_test_` key and the sandbox webhook secret back in Supabase. Checkout
   - `failed`: see the function's logs.
 - Deadline reminder runs (every 10 minutes, 12:00 to 15:50 UTC): the same table. `none due` most of the time; `sent N` when N accounts got a reminder email.
 - What an account has saved for reminders: `select key, due, stage, sent14, sent3 from public.reminders where account_id = '...';`
+- Trials: `select a.plan, a.status, a.trial_used from public.accounts a join auth.users u on u.id = a.owner where u.email = '...';`. For how many started and converted: `select day, event, count from public.funnel_daily where event in ('trial_started', 'paid', 'cancelled') order by day desc;`. Status `trialing` means a free trial is running; `trial_used = true` means that account can't start another.
 - Give a free comp: set `plan = 'consultant', status = 'active'` on the account.
 - Funnel counts, the last two weeks: `select day, event, count from public.funnel_daily where day > current_date - 14 order by day desc, event;`
 - Retention (the nightly `apply-retention` job): this returns no rows. Each cap has one day's grace for the schedule.
