@@ -1,12 +1,6 @@
-# Privacy (DRAFT, not published, awaiting Ren's approval: Decision 0)
+# Privacy
 
-> Also check which sender mails the sign-in code (see `docs/data-inventory.md`).
->
-> Before this ships as the /privacy page (PR-C or PR-C2), set the marked blank [EFFECTIVE DATE] at go-live (the contact email is filled in). Check it against `docs/data-inventory.md`. This is not legal advice; counsel is the safe check.
->
-> The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
-
-Effective [EFFECTIVE DATE].
+Effective December 3, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
 
@@ -75,8 +69,6 @@ Email ren@solutionsbyrich.com from the address on your account with the subject 
 ## Correct or remove a listing
 
 For a grant you posted, use "Request removal of a posting" on the Posting rules page (linked at the bottom of the site). For anything else about your organization, email ren@solutionsbyrich.com.
-
-> Note for PR-C and M6: once the "Is this your organization?" link ships (M6), name it here as the correction and removal route.
 
 ## Consultants
 

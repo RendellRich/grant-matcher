@@ -1,19 +1,6 @@
-# Terms (DRAFT, not published, awaiting Ren's approval: Decision 0)
+# Terms
 
-> The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
->
-> Decision 0: Ren picked the refund wording under "Refunds" and the contact email is filled in. Leave [EFFECTIVE DATE] until go-live, set at merge. This is not legal advice; counsel is the safe check.
-
-> **Counsel items: these clauses are not in the agreed plan.** Claude drafted them. Have counsel or Ren keep, change or remove each one:
-> - "By using it you agree to these terms."
-> - "Accounts": keeping the email address to yourself, and one person or organization per account.
-> - "Fair use".
-> - "Our responsibility": provided as it is, no liability for indirect losses, and the liability cap of 12 months of payments.
-> - "Changes and ending": changing the service or terms, and ending an account that breaks them.
-> - "Consultants and client details": also having permission to receive emails about a client.
-> - "Funders who post": "The posting rules on the site also apply."
-
-Effective [EFFECTIVE DATE].
+Effective December 3, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. By using it you agree to these terms.
 

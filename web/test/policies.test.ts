@@ -11,10 +11,10 @@ const inventory = doc("data-inventory.md").split(String.fromCharCode(13)).join("
 const privacy = textOf(PRIVACY_BLOCKS);
 const terms = textOf(TERMS_BLOCKS);
 
-/** The blanks Ren knows about. Decision 0 fills each one in; remove it from this list when it is gone from the page. */
-const KNOWN_BLANKS = {
-  privacy: ["[EFFECTIVE DATE]"],
-  terms: ["[EFFECTIVE DATE]"],
+/** Marked blanks allowed on each page. None are left: add one here only on purpose. */
+const KNOWN_BLANKS: Record<"privacy" | "terms", string[]> = {
+  privacy: [],
+  terms: [],
 };
 
 describe("the marked blanks", () => {
