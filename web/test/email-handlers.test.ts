@@ -10,6 +10,7 @@ let mail: { subject: string; html: string; text: string; to: string[] }[];
 let rpcs: { name: string; args: Record<string, unknown> }[];
 let files: Record<string, unknown>;
 let due: unknown, digestAccount: unknown;
+let broken: string | null, failRpc: string | null; // a file (or "list") the fake answers 500 for, and an rpc it fails
 
 const json = (v: unknown) => Promise.resolve(new Response(JSON.stringify(v), { status: 200 }));
 function fake(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -20,11 +21,15 @@ function fake(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (rpc) {
     const args = JSON.parse(String(init?.body ?? "{}"));
     rpcs.push({ name: rpc, args });
+    if (rpc === failRpc) return Promise.resolve(new Response("down", { status: 500 }));
     return json(rpc === "due_reminders" ? due : rpc === "take_digest" ? digestAccount : true);
   }
-  if (u.pathname === "/storage/v1/object/list/data") return json(Object.keys(files).map((name) => ({ name })));
+  if (u.pathname === "/storage/v1/object/list/data") {
+    return broken === "list" ? Promise.resolve(new Response("down", { status: 500 })) : json(Object.keys(files).filter((k) => files[k] !== undefined).map((name) => ({ name })));
+  }
   const name = /^\/storage\/v1\/object\/authenticated\/data\/(.+)$/.exec(u.pathname)?.[1];
-  if (name && name in files) return Promise.resolve(new Response(files[name] instanceof Uint8Array ? files[name] as Uint8Array<ArrayBuffer> : JSON.stringify(files[name]), { status: 200 }));
+  if (name && name === broken) return Promise.resolve(new Response("down", { status: 500 }));
+  if (name && files[name] !== undefined) return Promise.resolve(new Response(files[name] instanceof Uint8Array ? files[name] as Uint8Array<ArrayBuffer> : JSON.stringify(files[name]), { status: 200 }));
   return Promise.resolve(new Response("{}", { status: 404 }));
 }
 
@@ -35,7 +40,7 @@ beforeAll(async () => {
   reminders = (await import("../../supabase/functions/deadline-reminders/index")).handle;
   weekly = (await import("../../supabase/functions/weekly-email/index")).handle;
 });
-beforeEach(() => { mail = []; rpcs = []; vi.spyOn(console, "log").mockImplementation(() => {}); });
+beforeEach(() => { mail = []; rpcs = []; broken = null; failRpc = null; vi.spyOn(console, "log").mockImplementation(() => {}); });
 
 const soon = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const fed = (id: string, over: Record<string, unknown> = {}) => ({
@@ -47,65 +52,142 @@ const fed = (id: string, over: Record<string, unknown> = {}) => ({
 const call = (h: Handler, path: string) => h(new Request(`${BASE}/functions/v1/${path}`, { method: "POST", headers: { "x-job-token": "tok" } }));
 const logged = () => (console.log as unknown as { mock: { calls: string[][] } }).mock.calls.map((c) => c[0]).filter((l) => l.startsWith("stale-guard"));
 
+const TOKEN = "7f1b8a2e-0000-4000-8000-000000000001";
+/** A whole export as export_web.py writes it, with what a test changes put over it. */
+const exportFiles = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+  "meta.json": { federal: "2026-12-01", states: [] }, "foundation-states.json": { "111111111": "FL" },
+  "federal.f16": new Uint8Array(0), "federal.json.gz": { records: [], vec_ids: [], dim: 1 }, ...over,
+});
+const lastLine = () => JSON.parse(logged().at(-1)!.split(" ").slice(2).join(" "));
+const marked = () => rpcs.filter((r) => r.name === "mark_reminders").flatMap((r) => r.args.p_keys as string[]);
+
 describe("deadline-reminders", () => {
-  const item = (key: string, title: string, d: string, days: number) => ({ key, title, url: "https://example.gov/x", source: "fed", stage: "saved", due: d, days });
+  const item = (key: string, title: string, d: string, days: number, source = "fed") => ({ key, title, url: "https://example.gov/x", source, stage: "saved", due: d, days });
+  const account = (items: unknown[]) => [{ account_id: "a1", email: "reader@invalid", token: TOKEN, items }];
   it("sends the grants that check out, with a moved date said, and leaves out and marks the rest", async () => {
-    files = { "federal.json.gz": { records: [fed("1", { close_date: soon(10) }), fed("2", { close_date: soon(9) }), fed("3", { _link: "dead", close_date: soon(10) }), fed("5", { _checked: "2020-01-01", close_date: soon(10) })] } };
-    due = [{ account_id: "a1", email: "reader@invalid", token: "7f1b8a2e-0000-4000-8000-000000000001", items: [
+    files = exportFiles({ "federal.json.gz": { records: [fed("1", { close_date: soon(10) }), fed("2", { close_date: soon(9) }), fed("3", { _link: "dead", close_date: soon(10) }), fed("5", { _checked: "2020-01-01", close_date: soon(10) })] } });
+    due = account([
       item("fed:1", "Synthetic still open", soon(10), 10), item("fed:2", "Synthetic date moved", soon(11), 11),
       item("fed:3", "Synthetic dead link", soon(10), 10), item("fed:4", "Synthetic removed record", soon(10), 10),
-      item("fed:5", "Synthetic stale data", soon(10), 10)] }];
+      item("fed:5", "Synthetic stale data", soon(10), 10)]);
     const res = await call(reminders, "deadline-reminders");
     expect(res.status).toBe(200);
     expect(mail).toHaveLength(1);
     expect(mail[0].html + mail[0].text).toMatch(/Deadline moved from .* to .* \(Grants\.gov, checked .*\)/);
     expect(mail[0].text).toContain("Synthetic still open");
     expect(mail[0].text).not.toMatch(/dead link|removed record|stale data/);
-    const marks = rpcs.filter((r) => r.name === "mark_reminders").flatMap((r) => r.args.p_keys as string[]);
-    expect(marks.sort()).toEqual(["|fed:1", "|fed:2", "|fed:3", "|fed:4"]); // not fed:5: stale data is tried again at the next run
+    expect(marked().sort()).toEqual(["|fed:1", "|fed:2", "|fed:3", "|fed:4"]); // not fed:5: stale data is tried again at the next run
     expect(logged()).toHaveLength(1);
-    expect(JSON.parse(logged()[0].split(" ").slice(2).join(" "))).toMatchObject({ checked: 5, kept: 2, corrected: 1, dropped: { unlisted: 1, dead: 1, expired: 0, old: 1 } });
+    expect(lastLine()).toMatchObject({ checked: 5, kept: 2, corrected: 1, dropped: { unlisted: 1, dead: 1, expired: 0, old: 1 } });
   });
   it("sends nothing to an account whose reminders are all dropped, and still marks them so the queue moves on", async () => {
-    files = { "federal.json.gz": { records: [fed("3", { _link: "dead", close_date: soon(10) })] } };
-    due = [{ account_id: "a1", email: "reader@invalid", token: "7f1b8a2e-0000-4000-8000-000000000001", items: [item("fed:3", "Synthetic dead link", soon(10), 10)] }];
+    files = exportFiles({ "federal.json.gz": { records: [fed("3", { _link: "dead", close_date: soon(10) })] } });
+    due = account([item("fed:3", "Synthetic dead link", soon(10), 10)]);
     await call(reminders, "deadline-reminders");
     expect(mail).toEqual([]);
-    expect(rpcs.filter((r) => r.name === "mark_reminders")).toHaveLength(1);
+    expect(marked()).toEqual(["|fed:3"]);
   });
   it("leaves a stale-data reminder unmarked when it is the only one, so the next run tries it again", async () => {
-    files = { "federal.json.gz": { records: [fed("5", { _checked: "2020-01-01", close_date: soon(10) })] } };
-    due = [{ account_id: "a1", email: "reader@invalid", token: "7f1b8a2e-0000-4000-8000-000000000001", items: [item("fed:5", "Synthetic stale data", soon(10), 10)] }];
+    files = exportFiles({ "federal.json.gz": { records: [fed("5", { _checked: "2020-01-01", close_date: soon(10) })] } });
+    due = account([item("fed:5", "Synthetic stale data", soon(10), 10)]);
     await call(reminders, "deadline-reminders");
     expect(mail).toEqual([]);
-    expect(rpcs.filter((r) => r.name === "mark_reminders")).toEqual([]);
+    expect(marked()).toEqual([]);
   });
+
+  describe("foundations, through foundation-states.json", () => {
+    const withFoundations = (index: Record<string, string>, records: unknown[]) => exportFiles({
+      "meta.json": { federal: "2026-12-01", states: ["FL"] }, "foundation-states.json": index,
+      "foundations-FL.json.gz": { records }, "foundations-FL.f16": new Uint8Array(0),
+    });
+    const f = (ein: string, over: Record<string, unknown> = {}) => ({ ein, _checked: new Date().toISOString(), ...over });
+    const items = () => account([
+      item("fdn:111111111", "Synthetic current funder", soon(5), 5, "fdn"), item("fdn:222222222", "Synthetic funder gone from its file", soon(5), 5, "fdn"),
+      item("fdn:333333333", "Synthetic funder gone from the index", soon(5), 5, "fdn"), item("fdn:444444444", "Synthetic stale funder", soon(5), 5, "fdn")]);
+    it("sends a funder in the index and its file, drops one missing from either, and leaves none unchecked", async () => {
+      files = withFoundations({ "111111111": "FL", "222222222": "FL", "444444444": "FL" }, [f("111111111"), f("444444444", { _checked: "2020-01-01" })]);
+      due = items();
+      const res = await call(reminders, "deadline-reminders");
+      expect(res.status).toBe(200);
+      expect(mail).toHaveLength(1);
+      expect(mail[0].text).toContain("Synthetic current funder");
+      expect(mail[0].text).not.toMatch(/gone from|stale funder/);
+      expect(marked().sort()).toEqual(["|fdn:111111111", "|fdn:222222222", "|fdn:333333333"]); // gone ones marked, the stale one tried again
+      expect(lastLine()).toMatchObject({ checked: 4, kept: 1, unchecked: 0, dropped: { unlisted: 2, old: 1 } });
+    });
+    it("sends nothing and marks nothing when the index is missing, empty or unreadable", async () => {
+      for (const [change, why] of [[{ "foundation-states.json": undefined }, "foundation-states.json missing"], [{ "foundation-states.json": {} }, "foundation-states.json is empty"]] as const) {
+        mail = []; rpcs = []; (console.log as unknown as { mockClear(): void }).mockClear();
+        files = { ...withFoundations({ "111111111": "FL" }, [f("111111111")]), ...change };
+        due = items();
+        const res = await call(reminders, "deadline-reminders");
+        expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
+        expect(mail).toEqual([]);
+        expect(marked()).toEqual([]);
+        expect(lastLine()).toMatchObject({ skipped: why, checked: 0 });
+      }
+      mail = []; rpcs = [];
+      files = withFoundations({ "111111111": "FL" }, [f("111111111")]);
+      broken = "foundation-states.json"; // the index answers 500
+      due = items();
+      expect((await call(reminders, "deadline-reminders")).status).toBe(500);
+      expect(mail).toEqual([]);
+      expect(marked()).toEqual([]);
+    });
+  });
+
+  describe("an export that looks partly written", () => {
+    const run = async (broke: Record<string, unknown>, why: string) => {
+      mail = []; rpcs = []; (console.log as unknown as { mockClear(): void }).mockClear();
+      files = exportFiles({ "federal.json.gz": { records: [fed("3", { _link: "dead", close_date: soon(10) })] }, ...broke });
+      due = account([item("fed:3", "Synthetic dead link", soon(10), 10), item("fed:1", "Synthetic removed record", soon(10), 10)]);
+      const res = await call(reminders, "deadline-reminders");
+      expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
+      expect(mail).toEqual([]); // sends nothing
+      expect(marked()).toEqual([]); // marks nothing sent, and drops nothing: not even the dead link or the removed record
+      expect(lastLine()).toMatchObject({ skipped: why, checked: 0, kept: 0, dropped: { unlisted: 0, dead: 0, expired: 0, old: 0 } });
+    };
+    it("is skipped whole: no federal vectors", () => run({ "federal.f16": undefined }, "federal files missing"));
+    it("is skipped whole: no federal records", () => run({ "federal.json.gz": undefined }, "federal files missing"));
+    it("is skipped whole: no foundation index", () => run({ "foundation-states.json": undefined }, "foundation-states.json missing"));
+    it("is skipped whole: meta names a foundation file the bucket lacks", () => run({ "meta.json": { federal: "2026-12-01", states: ["TX"] } }, "foundations-TX files missing"));
+    it("is skipped whole: meta names a program file the bucket lacks", () => run({ "meta.json": { federal: "2026-12-01", states: [], programs: { TX: { file: "programs-TX" } } } }, "programs-TX files missing"));
+    it("is skipped whole: no meta.json", () => run({ "meta.json": undefined }, "meta.json missing"));
+    it("is skipped whole: no federal date in meta", () => run({ "meta.json": { states: [] } }, "meta.json has no federal date"));
+  });
+
   it("sends nothing, marks nothing and logs it when the export can't be read", async () => {
-    files = {};
-    due = [{ account_id: "a1", email: "reader@invalid", token: "7f1b8a2e-0000-4000-8000-000000000001", items: [item("fed:1", "Synthetic", soon(10), 10)] }];
+    files = exportFiles({ "federal.json.gz": { records: [] } });
+    broken = "federal.json.gz";
+    due = account([item("fed:1", "Synthetic", soon(10), 10)]);
     const res = await call(reminders, "deadline-reminders");
     expect(res.status).toBe(500);
     expect(mail).toEqual([]);
-    expect(rpcs.filter((r) => r.name === "mark_reminders")).toEqual([]);
+    expect(marked()).toEqual([]);
     expect(logged()[0]).toContain('"error":"export unreadable"');
+  });
+  it("reads nothing when nothing is due", async () => {
+    files = {};
+    due = [];
+    expect(await (await call(reminders, "deadline-reminders")).text()).toBe("none due");
+    expect(logged()).toEqual([]);
   });
 });
 
 describe("weekly-email", () => {
+  const account = () => ({ id: "acct", email: "reader@invalid", profile: { ...BLANK, mission: "Literacy tutoring after school", keywords: "literacy, tutoring", categories: [], funder_types: ["federal"], state: "FL" },
+    vector: null, seen: [], token: TOKEN });
   it("logs the counts when the run fails", async () => {
-    files = { "federal.f16": new Uint8Array(0) }; // listed with no federal.json.gz and no meta.json: the download answers 404
-    digestAccount = { id: "acct", email: "reader@invalid", profile: "not a profile", vector: null, seen: [], token: "7f1b8a2e-0000-4000-8000-000000000001" };
+    files = exportFiles({ "federal.json.gz": { records: [fed("1")], vec_ids: [], dim: 1 } });
+    digestAccount = account();
+    failRpc = "finish_digest";
     expect(await (await call(weekly, "weekly-email")).text()).toBe("failed");
-    expect(mail).toEqual([]);
     expect(logged()[0]).toContain('"error":"failed"');
+    expect(logged()[0]).toContain('"checked":1');
   });
   it("lists only the matches that check out, and remembers only those", async () => {
-    files = {
-      "federal.f16": new Uint8Array(0), "federal.json.gz": { records: [fed("1"), fed("2", { _link: "dead" }), fed("3", { _checked: "2020-01-01" })], vec_ids: [], dim: 1 },
-      "meta.json": { states: [] },
-    };
-    digestAccount = { id: "acct", email: "reader@invalid", profile: { ...BLANK, mission: "Literacy tutoring after school", keywords: "literacy, tutoring", categories: [], funder_types: ["federal"], state: "FL" },
-      vector: null, seen: [], token: "7f1b8a2e-0000-4000-8000-000000000001" };
+    files = exportFiles({ "federal.json.gz": { records: [fed("1"), fed("2", { _link: "dead" }), fed("3", { _checked: "2020-01-01" })], vec_ids: [], dim: 1 } });
+    digestAccount = account();
     const res = await call(weekly, "weekly-email");
     expect(await res.text()).toBe("sent 1");
     expect(mail).toHaveLength(1);
@@ -113,6 +195,29 @@ describe("weekly-email", () => {
     expect(mail[0].html).toContain("Literacy tutoring grant 1");
     expect(mail[0].html).not.toMatch(/grant [23]/);
     expect(rpcs.find((r) => r.name === "finish_digest")?.args.p_seen).toEqual(["fed:1"]);
-    expect(JSON.parse(logged()[0].split(" ").slice(2).join(" "))).toMatchObject({ checked: 3, kept: 1, dropped: { dead: 1, old: 1 } });
+    expect(lastLine()).toMatchObject({ checked: 3, kept: 1, dropped: { dead: 1, old: 1 } });
+  });
+  for (const [name, broke, why] of [
+    ["federal vectors", { "federal.f16": undefined }, "federal files missing"],
+    ["the foundation index", { "foundation-states.json": undefined }, "foundation-states.json missing"],
+    ["a foundation file meta names", { "meta.json": { federal: "2026-12-01", states: ["TX"] } }, "foundations-TX files missing"],
+    ["meta.json", { "meta.json": undefined }, "meta.json missing"],
+  ] as const) {
+    it(`skips the whole run, before it takes an account, when ${name} is missing`, async () => {
+      files = exportFiles({ ...broke });
+      digestAccount = account();
+      const res = await call(weekly, "weekly-email");
+      expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
+      expect(mail).toEqual([]);
+      expect(rpcs.map((r) => r.name)).not.toContain("take_digest"); // taking an account uses up its week
+      expect(rpcs.map((r) => r.name)).not.toContain("finish_digest");
+      expect(lastLine()).toMatchObject({ skipped: why, checked: 0 });
+    });
+  }
+  it("skips the whole run when the export can't be listed", async () => {
+    files = exportFiles();
+    broken = "list";
+    expect([(await call(weekly, "weekly-email")).status, lastLine().skipped]).toEqual([503, "export unreadable"]);
+    expect(rpcs.map((r) => r.name)).not.toContain("take_digest");
   });
 });

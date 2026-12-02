@@ -5,7 +5,7 @@ import { BLANK } from "../src/profile";
 import { digestEmail } from "../src/server/digest";
 import { reminderEmail, type ReminderAccount } from "../src/server/reminder-email";
 import {
-  addCounts, currentOf, emptyCounts, freshChecked, guard, guardReminders, logCounts, lookupForKeys, lookupFrom, lookupFromSources, type Files,
+  addCounts, currentOf, emptyCounts, freshChecked, guard, guardReminders, logCounts, lookupForKeys, lookupFrom, lookupFromSources, type Files, type Meta,
 } from "../src/server/stale-guard";
 import type { Entry } from "../src/entries";
 import type { RankSources } from "../src/rank";
@@ -135,55 +135,118 @@ describe("the reminder email after the guard", () => {
 });
 
 describe("loading what the reminder job checks", () => {
+  // A whole export the way export_web.py writes it: meta.json, the federal, Florida, Texas program and foundation files with
+  // their vectors, and foundation-states.json. Each test breaks one thing.
+  const META: Meta = { federal: "2026-12-01", florida: "2026", states: ["FL", "TX"], programs: { TX: { file: "programs-TX" } } };
+  const NAMES = ["meta.json", "foundation-states.json", ...["federal", "florida", "programs-TX", "foundations-FL", "foundations-TX"].flatMap((n) => [`${n}.json.gz`, `${n}.f16`])];
+  const INDEX: Record<string, string> = { "111111111": "FL", "222222222": "FL", "333333333": "FL", "444444444": "TX", "555555555": "CA" };
   const read: string[] = [];
-  const files: Files = {
-    programs: async () => ({ TX: { file: "programs-TX" } }),
-    records: async (name) => { read.push(name); return name === "federal" ? [fed("1")] : name === "programs-TX" ? [call("local-tx-a", { level: "county" })] : null; },
+  const rig = ({ names, meta, ...over }: Omit<Partial<Files>, "names" | "meta"> & { names?: string[]; meta?: Meta } = {}): Files => ({
+    names: async () => new Set(names ?? NAMES),
+    meta: async () => meta ?? META,
+    foundationStates: async () => INDEX,
+    records: async (name) => {
+      read.push(name);
+      return name === "federal" ? [fed("1")] : name === "programs-TX" ? [call("local-tx-a", { level: "county" })]
+        : name === "foundations-FL" ? [{ ein: "111111111", _checked: "2026-12-01", _old_after: 45 }, { ein: "333333333", _checked: "2026-12-01", _link: "dead" }, { ein: "999999999", _checked: "2026-10-01" }]
+        : name === "foundations-TX" ? [{ ein: "444444444", _checked: "2026-11-30" }] : null;
+    },
+    ...over,
+  } as Files);
+  const ok = async (files: Files, keys: string[]) => {
+    const got = await lookupForKeys(files, keys, now);
+    if ("skip" in got) throw new Error(`skipped: ${got.skip}`);
+    return got.lookup;
   };
-  it("reads only the files the keys need, and leaves foundations unchecked", async () => {
-    const look = await lookupForKeys(files, ["fed:1", "fed:2", "fl:local-tx-a", "fdn:111"], now);
-    expect(read.sort()).toEqual(["federal", "programs-TX"]);
+  const skip = async (files: Files, keys = ["fed:1", "fdn:111111111"]) => {
+    const got = await lookupForKeys(files, keys, now);
+    return "skip" in got ? got.skip : null;
+  };
+
+  it("reads only the files the keys need", async () => {
+    read.length = 0;
+    const look = await ok(rig(), ["fed:1", "fed:2", "fl:local-tx-a", "fdn:111111111"]);
+    expect(read.sort()).toEqual(["federal", "foundations-FL", "programs-TX"]);
     expect(look("fed:1")?.close).toBe("2026-12-20");
     expect(look("fed:2")).toBeNull();
     expect(look("fl:local-tx-a")?.oldAfter).toBe(90);
-    expect(look("fdn:111")).toBeUndefined();
   });
-  it("reads nothing for a run with nothing due, and finds a program whose state has no file not listed", async () => {
+  it("reads nothing past the file list for a run with nothing due", async () => {
     read.length = 0;
-    await lookupForKeys(files, [], now);
+    await ok(rig(), []);
     expect(read).toEqual([]);
-    const look = await lookupForKeys(files, ["fl:ny-9"], now); // no program file for New York: the export has no such program
-    expect(look("fl:ny-9")).toBeNull();
   });
-  it("checks foundations through the export's state index, one state's file at a time", async () => {
-    read.length = 0;
-    const withIndex: Files = {
-      programs: async () => ({}), foundationStates: async () => ({ "111": "FL", "333": "FL", "444": "TX" }),
-      records: async (name) => { read.push(name); return name === "foundations-FL" ? [{ ein: "111", _checked: "2026-12-01", _link: "dead" }, { ein: "333", _checked: "2026-12-01" }] : null; },
-    };
-    const look = await lookupForKeys(withIndex, ["fdn:111", "fdn:333", "fdn:444", "fdn:555"], now);
-    expect(read.sort()).toEqual(["foundations-FL", "foundations-TX"]); // only the states the keys are in
-    expect(look("fdn:333")).toMatchObject({ oldAfter: 45, dead: false });
-    expect(look("fdn:111")?.dead).toBe(true);
-    expect(look("fdn:444")).toBeNull(); // in the index, but not in its state's file
-    expect(look("fdn:555")).toBeNull(); // not in the index: no longer in the export
+  it("finds a program whose state has no file not listed", async () => {
+    expect((await ok(rig(), ["fl:ny-9"]))("fl:ny-9")).toBeNull();
   });
+
+  it("checks every foundation through the index: gone, missing from its file, and current, with none unchecked", async () => {
+    const look = await ok(rig(), ["fdn:111111111", "fdn:222222222", "fdn:333333333", "fdn:777777777", "fdn:444444444", "fdn:999999999"]);
+    const items = ["fdn:111111111", "fdn:222222222", "fdn:333333333", "fdn:777777777", "fdn:444444444", "fdn:999999999"].map((k) => item(k, "2026-12-20"));
+    const g = guard(items, look, now);
+    expect(g.kept.map((x) => x.key)).toEqual(["fdn:111111111", "fdn:444444444"]); // present in the index and its file, and current
+    expect(Object.fromEntries(g.dropped.map((d) => [d.item.key, d.reason]))).toEqual({
+      "fdn:222222222": "unlisted", // in the index, missing from foundations-FL
+      "fdn:333333333": "dead", // in the file, its link dead
+      "fdn:777777777": "unlisted", // not in the index: gone from the export
+      "fdn:999999999": "unlisted", // in the file, but not in the index: the index is what the export lists
+    });
+    expect(g.counts.unchecked).toBe(0);
+  });
+  it("uses a record's own _old_after, and the table when it has none", async () => {
+    const look = await ok(rig(), ["fdn:111111111", "fdn:444444444"]);
+    expect(look("fdn:111111111")?.oldAfter).toBe(45);
+    expect(look("fdn:444444444")?.oldAfter).toBe(45);
+  });
+  it("can't check a foundation whose state the export builds no file for, and says so", async () => {
+    const look = await ok(rig(), ["fdn:555555555"]);
+    expect(look("fdn:555555555")).toBeUndefined();
+    expect(guard([item("fdn:555555555")], look, now).counts.unchecked).toBe(1);
+  });
+
+  it("skips the whole run when the export looks partly written", async () => {
+    const without = (...gone: string[]) => rig({ names: NAMES.filter((n) => !gone.includes(n)) });
+    expect(await skip(rig())).toBeNull();
+    expect(await skip(rig({ names: NAMES.filter((n) => n !== "meta.json") }))).toBe("meta.json missing");
+    expect(await skip(rig({ meta: { ...META, federal: "" } }))).toBe("meta.json has no federal date");
+    expect(await skip(without("federal.f16"))).toBe("federal files missing");
+    expect(await skip(without("federal.json.gz"))).toBe("federal files missing");
+    expect(await skip(without("florida.json.gz"))).toBe("florida files missing");
+    expect(await skip(without("foundation-states.json"))).toBe("foundation-states.json missing");
+    expect(await skip(without("programs-TX.json.gz"))).toBe("programs-TX files missing");
+    expect(await skip(without("foundations-TX.f16"))).toBe("foundations-TX files missing");
+    expect(await skip(rig({ names: [...NAMES.filter((n) => n !== "federal.json.gz"), "federal.slim.json.gz"] }))).toBeNull(); // a slim copy is a copy
+  });
+  it("skips when the foundation index is missing, empty or far smaller than the export", async () => {
+    expect(await skip(rig({ foundationStates: async () => null }))).toBe("foundation-states.json unreadable");
+    expect(await skip(rig({ foundationStates: async () => ({}) }))).toBe("foundation-states.json is empty");
+    const many: Meta = { ...META, states: ["FL", "TX", "CA", "NY", "OH"] };
+    const allFiles = NAMES.concat(...["CA", "NY", "OH"].map((s) => [`foundations-${s}.json.gz`, `foundations-${s}.f16`]));
+    expect(await skip(rig({ meta: many, names: allFiles, foundationStates: async () => ({ "111111111": "FL", "444444444": "TX" }) }))).toBe("foundation-states.json names 2 of 5 states");
+    expect(await skip(rig({ meta: many, names: allFiles, foundationStates: async () => ({ "111111111": "FL", "444444444": "TX", "555555555": "CA" }) }))).toBeNull();
+  });
+  it("needs no foundation index for a run with no foundation reminders", async () => {
+    expect(await skip(rig({ foundationStates: async () => null }), ["fed:1"])).toBeNull();
+  });
+  it("stops the run when a file can't be read, so nothing goes out unchecked", async () => {
+    await expect(lookupForKeys(rig({ records: async () => { throw new Error("federal 500"); } }), ["fed:1"], now)).rejects.toThrow("federal 500");
+    await expect(lookupForKeys(rig({ foundationStates: async () => { throw new Error("index 500"); } }), ["fdn:111111111"], now)).rejects.toThrow("index 500");
+    await expect(lookupForKeys(rig({ records: async () => null }), ["fed:1"], now)).rejects.toThrow("missing");
+  });
+
   it("counts a weekly digest's foundations as checked: they come from the export it scored", () => {
     const src = { fed: null, fl: null, counts: null, fdn: { records: [{ ein: "111", _checked: "2026-12-01" }], vecs: { ids: [], dim: 1, data: new Float32Array(0) } } } as never;
     const look = lookupFromSources(src, now);
     expect(look("fdn:111")).toMatchObject({ oldAfter: 45, checked: "2026-12-01" });
     expect(look("fdn:999")).toBeNull();
   });
-  it("logs a run that stopped early with its counts and the reason", () => {
+  it("logs a run that stopped early or was skipped, with its counts and the reason", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    logCounts("deadline-reminders", emptyCounts(), "export unreadable");
+    logCounts("deadline-reminders", emptyCounts(), { error: "export unreadable" });
+    logCounts("deadline-reminders", emptyCounts(), { skipped: "federal files missing" });
     expect(log.mock.calls[0][0]).toContain('"error":"export unreadable"');
+    expect(log.mock.calls[1][0]).toContain('"skipped":"federal files missing"');
     log.mockRestore();
-  });
-  it("stops the run when a file can't be read, so nothing goes out unchecked", async () => {
-    const broken: Files = { programs: async () => ({}), records: async () => { throw new Error("federal 500"); } };
-    await expect(lookupForKeys(broken, ["fed:1"], now)).rejects.toThrow("federal 500");
-    await expect(lookupForKeys({ programs: async () => ({}), records: async () => null }, ["fed:1"], now)).rejects.toThrow("missing");
   });
 });
 

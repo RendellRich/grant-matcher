@@ -10,7 +10,7 @@
 //
 // Secrets: RESEND_API_KEY. Built into one file by `npm run build:reminders` in web/.
 import { reminderEmail, type ReminderAccount } from "../../../web/src/server/reminder-email";
-import { addCounts, emptyCounts, guardReminders, logCounts, lookupForKeys, type Files } from "../../../web/src/server/stale-guard";
+import { addCounts, emptyCounts, guardReminders, logCounts, lookupForKeys, type Files, type Meta } from "../../../web/src/server/stale-guard";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -40,16 +40,22 @@ async function parse<T>(res: Response): Promise<T> {
   }
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
+const data = (name: string) => fetch(`${STORAGE}/authenticated/data/${name}`, { headers: service });
 const files: Files = {
-  async programs() {
-    const res = await fetch(`${STORAGE}/authenticated/data/meta.json`, { headers: service });
+  async names() {
+    const res = await fetch(`${STORAGE}/list/data`, { method: "POST", headers: service, body: JSON.stringify({ prefix: "", limit: 1000, offset: 0 }) });
+    if (!res.ok) throw new Error(`list ${res.status}`);
+    return new Set(((await res.json()) as { name: string }[]).map((r) => r.name));
+  },
+  async meta() {
+    const res = await data("meta.json");
     if (!res.ok) throw new Error(`meta.json ${res.status}`);
-    return (await parse<{ programs?: Record<string, { file: string }> }>(res)).programs ?? {};
+    return parse<Meta>(res);
   },
   async records(name) {
     // A foundation file has a slim copy, the one the search and the weekly email read.
     for (const file of name.startsWith("foundations-") ? [`${name}.slim.json.gz`, `${name}.json.gz`] : [`${name}.json.gz`]) {
-      const res = await fetch(`${STORAGE}/authenticated/data/${file}`, { headers: service });
+      const res = await data(file);
       if (res.status === 404 || res.status === 400) continue;
       if (!res.ok) throw new Error(`${file} ${res.status}`);
       return (await parse<{ records: Record<string, unknown>[] }>(res)).records;
@@ -57,7 +63,7 @@ const files: Files = {
     return null;
   },
   async foundationStates() {
-    const res = await fetch(`${STORAGE}/authenticated/data/foundation-states.json`, { headers: service });
+    const res = await data("foundation-states.json");
     if (res.status === 404 || res.status === 400) return null;
     if (!res.ok) throw new Error(`foundation-states ${res.status}`);
     return parse<Record<string, string>>(res);
@@ -82,17 +88,24 @@ export async function handle(req: Request): Promise<Response> {
   }
   if (!RESEND) return new Response("not set up", { status: 503 });
   const due = (await rpc<ReminderAccount[]>("due_reminders", { p_limit: 25 })) ?? [];
+  if (!due.length) return new Response("none due", { status: 200 });
   let sent = 0, failed = 0, counts = emptyCounts();
   const now = new Date();
   // If the export can't be read, nothing is sent: a reminder that couldn't be checked doesn't go out.
-  let lookup;
+  let checked;
   try {
-    lookup = await lookupForKeys(files, due.flatMap((a) => a.items.map((x) => x.key)), now);
+    checked = await lookupForKeys(files, due.flatMap((a) => a.items.map((x) => x.key)), now);
   } catch (e) {
-    logCounts("deadline-reminders", counts, "export unreadable");
+    logCounts("deadline-reminders", counts, { error: "export unreadable" });
     console.error("deadline-reminders: export unreadable:", e instanceof Error ? e.message : String(e));
     return new Response("export unreadable", { status: 500 });
   }
+  // A partly written export is not checked against: the whole run is skipped, with nothing sent, dropped or marked.
+  if ("skip" in checked) {
+    logCounts("deadline-reminders", counts, { skipped: checked.skip });
+    return new Response(`skipped: ${checked.skip}`, { status: 503 });
+  }
+  const lookup = checked.lookup;
   for (const raw of due) {
     try {
       const g = guardReminders(raw, lookup, now);
@@ -122,7 +135,7 @@ export async function handle(req: Request): Promise<Response> {
     }
   }
   logCounts("deadline-reminders", counts);
-  return new Response(due.length ? `sent ${sent}${failed ? `, failed ${failed}` : ""}` : "none due", { status: failed && !sent ? 500 : 200 });
+  return new Response(`sent ${sent}${failed ? `, failed ${failed}` : ""}`, { status: failed && !sent ? 500 : 200 });
 }
 
 if (typeof Deno !== "undefined" && typeof Deno.serve === "function") Deno.serve(handle);

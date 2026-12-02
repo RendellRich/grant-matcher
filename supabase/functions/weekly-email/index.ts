@@ -8,10 +8,11 @@
 //
 // Before an email is built, each match is checked again against the current export (web/src/server/stale-guard.ts):
 // a record that is gone, has a dead link, has closed or comes from stale data is left out, and the counts are logged.
+// If the export looks partly written (stale-guard.ts exportProblem), the run is skipped before an account is taken.
 //
 // Secrets: RESEND_API_KEY (sending). Built into one file by `npm run build:digest` in web/.
 import { combinedEmail, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
-import { addCounts, emptyCounts, freshChecked, logCounts } from "../../../web/src/server/stale-guard";
+import { addCounts, emptyCounts, exportProblem, freshChecked, logCounts, type Meta as ExportMeta } from "../../../web/src/server/stale-guard";
 import type { Entry } from "../../../web/src/entries";
 import { parseProfile } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -87,6 +88,16 @@ async function sourcesFor(state: string): Promise<RankSources> {
   return { fed, fdn: fdnSrc, fl: flSrc, flState: state, counties };
 }
 
+/** Why the export looks partly written (stale-guard.ts exportProblem), or null. */
+async function exportSkip(): Promise<string | null> {
+  try {
+    const have = await names();
+    return have.has("meta.json") ? exportProblem(have, await parseJson<ExportMeta>(await download("meta.json"))) : "meta.json missing";
+  } catch {
+    return "export unreadable";
+  }
+}
+
 async function send(to: string, mail: { subject: string; html: string; text: string }, unsubscribe: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -118,6 +129,12 @@ export async function handle(req: Request): Promise<Response> {
     return new Response("not allowed", { status: 401 });
   }
   if (!RESEND) return new Response("not set up", { status: 503 });
+  // A partly written export is not scored against, and take_digest uses up the account's week, so this comes first.
+  const skip = await exportSkip();
+  if (skip) {
+    logCounts("weekly-email", emptyCounts(), { skipped: skip });
+    return new Response(`skipped: ${skip}`, { status: 503 });
+  }
   const acct = await rpc<DigestAccount | null>("take_digest");
   if (!acct) return new Response("none due", { status: 200 });
   const oneClick = `${BASE}/functions/v1/weekly-email?off=${acct.token}`;
@@ -144,7 +161,7 @@ export async function handle(req: Request): Promise<Response> {
       logCounts("weekly-email", counts);
       return new Response(`clients ${acct.clients.length}, sent ${sections.length ? (acct.mode === "combined" ? 1 : sections.length) : 0}`, { status: 200 });
     } catch (e) {
-      logCounts("weekly-email", counts, "failed");
+      logCounts("weekly-email", counts, { error: "failed" });
       console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
       return new Response("failed", { status: 500 });
     }
@@ -161,7 +178,7 @@ export async function handle(req: Request): Promise<Response> {
     logCounts("weekly-email", counts);
     return new Response(acct.seen === null ? "seeded" : `sent ${fresh.length}`, { status: 200 });
   } catch (e) {
-    logCounts("weekly-email", counts, "failed");
+    logCounts("weekly-email", counts, { error: "failed" });
     console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
     return new Response("failed", { status: 500 });
   }

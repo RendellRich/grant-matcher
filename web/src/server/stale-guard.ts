@@ -31,14 +31,15 @@ export function addCounts(t: GuardCounts, c: GuardCounts): GuardCounts {
   for (const r of Object.keys(out.dropped) as Reason[]) out.dropped[r] = t.dropped[r] + c.dropped[r];
   return out;
 }
-/** One line per run, counts only: nothing that names a grant or a person. `error` says the run stopped early. */
-export const logCounts = (fn: string, c: GuardCounts, error?: string) =>
-  console.log(`stale-guard ${fn} ${JSON.stringify(error ? { ...c, error } : c)}`);
+/** One line per run, counts only: nothing that names a grant or a person. `error` says the run stopped early, `skipped`
+ *  that the export looked partial and the run was skipped whole. */
+export const logCounts = (fn: string, c: GuardCounts, note: { error?: string; skipped?: string } = {}) =>
+  console.log(`stale-guard ${fn} ${JSON.stringify({ ...c, ...note })}`);
 
 // ---------- what the export says ----------
 
-// Days a source's data may be old (docs/freshness.md). The export doesn't carry a record's own limit yet, so it is read
-// off the key, and a record that does carry `_old_after` uses that. A state call's limit is its state's refresh rhythm:
+// Days a source's data may be old (docs/freshness.md). Every record the export writes carries its own `_old_after`
+// (export_web.py), which is used; this table, read off the key, is the fallback for a record without one. A state call's limit is its state's refresh rhythm:
 // daily 3 (CA, IL, IA, OH), weekly 10 (WV, NJ), the rest 14. Its key is "fl:<state code>-<id>" (the state modules' ids).
 const OLD_AFTER = { fed: 3, fdn: 45, handKept: 90, call: 14, catalog: 10 };
 const CALL_OLD_AFTER: Record<string, number> = { ca: 3, il: 3, ia: 3, oh: 3, wv: 10, nj: 10 };
@@ -88,44 +89,85 @@ export function lookupFrom(src: Records, now: Date): Lookup {
 export const lookupFromSources = (s: RankSources, now: Date): Lookup =>
   lookupFrom({ fed: s.fed?.records as Rec[] | undefined, fdn: s.fdn?.records as unknown as Rec[] | undefined, fl: s.fl?.records as unknown as Rec[] | undefined }, now);
 
-/** Where the export's files are read from, injected so the reminder job's loading can be tested. `records` is null for a
- *  file that isn't there; it throws when a file can't be read, which stops the run (nothing is sent unchecked).
- *  `foundationStates` is the export's index of each foundation's state ({ein: "FL"}), null while the export has none. */
+/** What the export's meta.json says about the files it wrote (grantmatch/export_web.py). */
+export interface Meta { states?: string[]; programs?: Record<string, { file: string }>; federal?: string; florida?: unknown }
+
+/** Where the export's files are read from, injected so the loading can be tested. `records` is null for a file that isn't
+ *  there; everything throws when it can't be read, which stops the run (nothing is sent unchecked). */
 export interface Files {
-  programs(): Promise<Record<string, { file: string }>>;
+  names(): Promise<Set<string>>;
+  meta(): Promise<Meta>;
   records(name: string): Promise<Rec[] | null>;
-  foundationStates?(): Promise<Record<string, string> | null>;
+  /** foundation-states.json: { "<nine-digit EIN>": "<state>" } for every exported foundation record; null if absent. */
+  foundationStates(): Promise<Record<string, string> | null>;
 }
 
-/** A lookup for the keys one run of the reminder job will send. A program key whose state has no file is not in the
- *  export. A foundation key carries no state, and a foundation file is 3 to 13 MB gzipped of 60, too much to read in
- *  one run, so foundations are checked only through the export's ein-to-state index and read one state at a time; without
- *  the index they stay unchecked (undefined). */
-export async function lookupForKeys(files: Files, keys: string[], now: Date): Promise<Lookup> {
+/** Why the export looks partly written, or null. A run on a partial export checks against records that are missing, so it
+ *  is skipped whole: nothing is sent, dropped or marked. The files are those export_web.py writes, meta.json last, so a
+ *  meta that names a file the bucket lacks means an upload stopped midway. */
+export function exportProblem(names: Set<string>, meta: Meta): string | null {
+  const has = (n: string) => names.has(`${n}.f16`) && (names.has(`${n}.json.gz`) || names.has(`${n}.slim.json.gz`));
+  if (!names.has("meta.json")) return "meta.json missing";
+  if (!meta.federal) return "meta.json has no federal date";
+  if (!has("federal")) return "federal files missing";
+  if (meta.florida !== undefined && !has("florida")) return "florida files missing";
+  if (!names.has("foundation-states.json")) return "foundation-states.json missing";
+  for (const p of Object.values(meta.programs ?? {})) if (!has(p.file)) return `${p.file} files missing`;
+  for (const st of meta.states ?? []) if (!has(`foundations-${st}`)) return `foundations-${st} files missing`;
+  return null;
+}
+
+/** Why the foundation index looks too small for the export, or null: empty, or naming fewer than half the states that
+ *  have a foundation file. */
+export function indexProblem(index: Record<string, string>, meta: Meta): string | null {
+  const states = new Set(Object.values(index));
+  if (!states.size) return "foundation-states.json is empty";
+  if (states.size * 2 < (meta.states?.length ?? 0)) return `foundation-states.json names ${states.size} of ${meta.states!.length} states`;
+  return null;
+}
+
+const digits = (s: string) => s.replace(/\D/g, "");
+
+/** A lookup for the keys one run of the reminder job will send, or the reason the export can't be trusted for this run.
+ *  A program key whose state has no file is not in the export. A foundation is found through the index (its EIN's state),
+ *  one state's file at a time: an EIN the index lacks is gone, and one the index puts in a state the export builds no file
+ *  for (a company program of such a state) can't be checked. Throws when a file can't be read. */
+export async function lookupForKeys(files: Files, keys: string[], now: Date): Promise<{ lookup: Lookup } | { skip: string }> {
   const of = (kind: string) => keys.filter((k) => k.startsWith(`${kind}:`));
+  const names = await files.names();
+  if (!names.has("meta.json")) return { skip: "meta.json missing" };
+  const meta = await files.meta();
+  const problem = exportProblem(names, meta);
+  if (problem) return { skip: problem };
   const out: Records = {};
   if (of("fed").length) {
     out.fed = await files.records("federal");
-    if (!out.fed) throw new Error("the federal export is missing"); // the one source every account's reminders can lean on
+    if (!out.fed) throw new Error("the federal export is missing");
   }
   if (of("fl").length) {
-    const programs = await files.programs();
-    const names = new Set<string>();
+    const wanted = new Set<string>();
     for (const k of of("fl")) {
       const code = /^fl:(?:local-)?([a-z]{2})-/.exec(k)?.[1].toUpperCase();
-      const file = !code || code === "FL" ? "florida" : programs[code]?.file;
-      if (file) names.add(file);
+      const file = !code || code === "FL" ? "florida" : meta.programs?.[code]?.file;
+      if (file) wanted.add(file);
     }
-    const got = await Promise.all([...names].map((n) => files.records(n)));
-    out.fl = got.flatMap((g) => g ?? []);
+    out.fl = (await Promise.all([...wanted].map((n) => files.records(n)))).flatMap((g) => g ?? []);
   }
-  const index = of("fdn").length ? await files.foundationStates?.() : null;
-  if (index) {
-    const states = new Set(of("fdn").map((k) => index[k.slice(4)]).filter(Boolean));
-    const got = await Promise.all([...states].map((st) => files.records(`foundations-${st}`)));
-    out.fdn = got.flatMap((g) => g ?? []);
-  }
-  return lookupFrom(out, now);
+  if (!of("fdn").length) return { lookup: lookupFrom(out, now) };
+  const index = await files.foundationStates();
+  if (!index) return { skip: "foundation-states.json unreadable" };
+  const bad = indexProblem(index, meta);
+  if (bad) return { skip: bad };
+  const inState = (key: string) => index[digits(key.slice(4))];
+  const built = new Set(meta.states ?? []);
+  const states = new Set(of("fdn").map(inState).filter((s): s is string => Boolean(s) && built.has(s)));
+  out.fdn = (await Promise.all([...states].map((st) => files.records(`foundations-${st}`)))).flatMap((g) => g ?? []);
+  const base = lookupFrom(out, now);
+  return { lookup: (key) => {
+    if (!key.startsWith("fdn:")) return base(key);
+    const st = inState(key);
+    return !st ? null : built.has(st) ? base(key) : undefined;
+  } };
 }
 
 // ---------- the guard ----------
