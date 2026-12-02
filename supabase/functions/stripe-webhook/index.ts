@@ -53,9 +53,12 @@ async function sync(subscriptionId: string): Promise<string> {
   const v = view(sub);
   // A spare subscription (a second trial opened by a second Checkout) that ends must not send the account to Free
   // while the account's own subscription is another one.
-  const cur = await fetch(`${BASE}/rest/v1/accounts?stripe_customer_id=eq.${encodeURIComponent(v.customer)}&select=stripe_subscription_id`, { headers: service });
-  if (!cur.ok) throw new Error(`read account ${cur.status}`);
-  if (shouldIgnoreEnded(v, ((await cur.json()) as { stripe_subscription_id: string | null }[])[0]?.stripe_subscription_id)) return `ignored ended ${v.id}`;
+  // Only a trial subscription can be a spare, so every other subscription takes the path it always did.
+  if (v.trial_end) {
+    const cur = await fetch(`${BASE}/rest/v1/accounts?stripe_customer_id=eq.${encodeURIComponent(v.customer)}&select=stripe_subscription_id`, { headers: service });
+    if (!cur.ok) throw new Error(`read account ${cur.status}`);
+    if (shouldIgnoreEnded(v, ((await cur.json()) as { stripe_subscription_id: string | null }[])[0]?.stripe_subscription_id)) return `ignored ended ${v.id}`;
+  }
   const patch = accountPatch(v);
   let res = await fetch(`${BASE}/rest/v1/accounts?stripe_customer_id=eq.${encodeURIComponent(v.customer)}`, {
     method: "PATCH", headers: { ...service, Prefer: "return=representation" }, body: JSON.stringify(patch),
