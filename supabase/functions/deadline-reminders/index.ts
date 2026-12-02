@@ -66,7 +66,7 @@ const files: Files = {
     const res = await data("foundation-states.json");
     if (res.status === 404 || res.status === 400) return null;
     if (!res.ok) throw new Error(`foundation-states ${res.status}`);
-    return parse<Record<string, string>>(res);
+    return parse<Record<string, string[]>>(res);
   },
 };
 

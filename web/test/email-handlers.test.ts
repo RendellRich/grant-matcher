@@ -8,7 +8,7 @@ type Handler = (req: Request) => Promise<Response>;
 let reminders: Handler, weekly: Handler;
 let mail: { subject: string; html: string; text: string; to: string[] }[];
 let rpcs: { name: string; args: Record<string, unknown> }[];
-let files: Record<string, unknown>;
+let files: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 let due: unknown, digestAccount: unknown;
 let broken: string | null, failRpc: string | null; // a file (or "list") the fake answers 500 for, and an rpc it fails
 
@@ -53,11 +53,34 @@ const call = (h: Handler, path: string) => h(new Request(`${BASE}/functions/v1/$
 const logged = () => (console.log as unknown as { mock: { calls: string[][] } }).mock.calls.map((c) => c[0]).filter((l) => l.startsWith("stale-guard"));
 
 const TOKEN = "7f1b8a2e-0000-4000-8000-000000000001";
-/** A whole export as export_web.py writes it, with what a test changes put over it. */
-const exportFiles = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
-  "meta.json": { federal: "2026-12-01", states: [] }, "foundation-states.json": { "111111111": "FL" },
-  "federal.f16": new Uint8Array(0), "federal.json.gz": { records: [], vec_ids: [], dim: 1 }, ...over,
-});
+type Rec = Record<string, unknown>;
+interface Spec { federal?: Rec[]; florida?: Rec[]; programs?: Record<string, Rec[]>; foundations?: Record<string, Rec[]> }
+/** A whole export as export_web.py writes it: each record file with its vectors, a slim copy of each foundation file, meta.json
+ *  with `files` (exact record counts), and foundation-states.json as { EIN: [states] }. A test changes what it needs after. */
+function exportFiles(spec: Spec = {}): Record<string, any> {
+  const out: Record<string, any> = {};
+  const counts: Record<string, { records: number }> = {};
+  const add = (name: string, records: Rec[], slim = false) => {
+    const payload = { records, vec_ids: [], dim: 1 };
+    out[`${name}.json.gz`] = payload; out[`${name}.f16`] = new Uint8Array(0);
+    if (slim) out[`${name}.slim.json.gz`] = payload;
+    counts[`${name}.json.gz`] = { records: records.length };
+  };
+  add("federal", spec.federal ?? [fed("1")]);
+  if (spec.florida) add("florida", spec.florida);
+  for (const [st, r] of Object.entries(spec.programs ?? {})) add(`programs-${st}`, r);
+  const index: Record<string, string[]> = {};
+  for (const [st, r] of Object.entries(spec.foundations ?? {})) {
+    add(`foundations-${st}`, r, true);
+    for (const x of r) (index[String(x.ein)] ??= []).push(st);
+  }
+  out["foundation-states.json"] = Object.keys(index).length ? index : { "999999999": [] }; // never read by a run with no foundations
+  out["meta.json"] = {
+    federal: "2026-12-01", ...(spec.florida ? { florida: "2026" } : {}), states: Object.keys(spec.foundations ?? {}),
+    programs: Object.fromEntries(Object.keys(spec.programs ?? {}).map((st) => [st, { file: `programs-${st}` }])), files: counts,
+  };
+  return out;
+}
 const lastLine = () => JSON.parse(logged().at(-1)!.split(" ").slice(2).join(" "));
 const marked = () => rpcs.filter((r) => r.name === "mark_reminders").flatMap((r) => r.args.p_keys as string[]);
 
@@ -65,7 +88,7 @@ describe("deadline-reminders", () => {
   const item = (key: string, title: string, d: string, days: number, source = "fed") => ({ key, title, url: "https://example.gov/x", source, stage: "saved", due: d, days });
   const account = (items: unknown[]) => [{ account_id: "a1", email: "reader@invalid", token: TOKEN, items }];
   it("sends the grants that check out, with a moved date said, and leaves out and marks the rest", async () => {
-    files = exportFiles({ "federal.json.gz": { records: [fed("1", { close_date: soon(10) }), fed("2", { close_date: soon(9) }), fed("3", { _link: "dead", close_date: soon(10) }), fed("5", { _checked: "2020-01-01", close_date: soon(10) })] } });
+    files = exportFiles({ federal: [fed("1", { close_date: soon(10) }), fed("2", { close_date: soon(9) }), fed("3", { _link: "dead", close_date: soon(10) }), fed("5", { _checked: "2020-01-01", close_date: soon(10) })] });
     due = account([
       item("fed:1", "Synthetic still open", soon(10), 10), item("fed:2", "Synthetic date moved", soon(11), 11),
       item("fed:3", "Synthetic dead link", soon(10), 10), item("fed:4", "Synthetic removed record", soon(10), 10),
@@ -81,44 +104,61 @@ describe("deadline-reminders", () => {
     expect(lastLine()).toMatchObject({ checked: 5, kept: 2, corrected: 1, dropped: { unlisted: 1, dead: 1, expired: 0, old: 1 } });
   });
   it("sends nothing to an account whose reminders are all dropped, and still marks them so the queue moves on", async () => {
-    files = exportFiles({ "federal.json.gz": { records: [fed("3", { _link: "dead", close_date: soon(10) })] } });
+    files = exportFiles({ federal: [fed("3", { _link: "dead", close_date: soon(10) })] });
     due = account([item("fed:3", "Synthetic dead link", soon(10), 10)]);
     await call(reminders, "deadline-reminders");
     expect(mail).toEqual([]);
     expect(marked()).toEqual(["|fed:3"]);
   });
   it("leaves a stale-data reminder unmarked when it is the only one, so the next run tries it again", async () => {
-    files = exportFiles({ "federal.json.gz": { records: [fed("5", { _checked: "2020-01-01", close_date: soon(10) })] } });
+    files = exportFiles({ federal: [fed("5", { _checked: "2020-01-01", close_date: soon(10) })] });
     due = account([item("fed:5", "Synthetic stale data", soon(10), 10)]);
     await call(reminders, "deadline-reminders");
     expect(mail).toEqual([]);
     expect(marked()).toEqual([]);
   });
+  it("follows a forecast merged into its posting (_also) instead of calling it removed", async () => {
+    files = exportFiles({ federal: [fed("10", { close_date: soon(12), _also: [{ s: "Grants.gov forecast", k: "fed:9" }] })] });
+    due = account([item("fed:9", "Synthetic saved forecast", soon(14), 14)]);
+    await call(reminders, "deadline-reminders");
+    expect(mail).toHaveLength(1);
+    expect(mail[0].text).toMatch(/Deadline moved from .* to .* \(Grants\.gov/);
+    expect(lastLine()).toMatchObject({ kept: 1, corrected: 1, dropped: { unlisted: 0 } });
+  });
 
   describe("foundations, through foundation-states.json", () => {
-    const withFoundations = (index: Record<string, string>, records: unknown[]) => exportFiles({
-      "meta.json": { federal: "2026-12-01", states: ["FL"] }, "foundation-states.json": index,
-      "foundations-FL.json.gz": { records }, "foundations-FL.f16": new Uint8Array(0),
-    });
-    const f = (ein: string, over: Record<string, unknown> = {}) => ({ ein, _checked: new Date().toISOString(), ...over });
+    const f = (ein: string, over: Rec = {}) => ({ ein, _checked: new Date().toISOString(), ...over });
     const items = () => account([
       item("fdn:111111111", "Synthetic current funder", soon(5), 5, "fdn"), item("fdn:222222222", "Synthetic funder gone from its file", soon(5), 5, "fdn"),
-      item("fdn:333333333", "Synthetic funder gone from the index", soon(5), 5, "fdn"), item("fdn:444444444", "Synthetic stale funder", soon(5), 5, "fdn")]);
-    it("sends a funder in the index and its file, drops one missing from either, and leaves none unchecked", async () => {
-      files = withFoundations({ "111111111": "FL", "222222222": "FL", "444444444": "FL" }, [f("111111111"), f("444444444", { _checked: "2020-01-01" })]);
+      item("fdn:333333333", "Synthetic funder gone from the index", soon(5), 5, "fdn"), item("fdn:444444444", "Synthetic stale funder", soon(5), 5, "fdn"),
+      item("fdn:777777777", "Synthetic Texas funder in Florida's file", soon(5), 5, "fdn"), item("fdn:888888888", "Synthetic funder in two files", soon(5), 5, "fdn")]);
+    const full = () => {
+      const fx = exportFiles({ foundations: { FL: [f("111111111"), f("444444444", { _checked: "2020-01-01" }), f("777777777", { state: "TX" })], TX: [f("888888888")] } });
+      fx["foundation-states.json"] = { ...fx["foundation-states.json"], "222222222": ["FL"], "888888888": ["FL", "TX"] }; // the second is no longer in FL's file
+      return fx;
+    };
+    it("checks every one: current kept, removed and missing ones dropped as unlisted, a Texas funder in Florida's file kept, none unchecked", async () => {
+      files = full();
       due = items();
       const res = await call(reminders, "deadline-reminders");
       expect(res.status).toBe(200);
       expect(mail).toHaveLength(1);
       expect(mail[0].text).toContain("Synthetic current funder");
+      expect(mail[0].text).toContain("Synthetic Texas funder in Florida's file");
+      expect(mail[0].text).toContain("Synthetic funder in two files"); // found in the second file it is listed in
       expect(mail[0].text).not.toMatch(/gone from|stale funder/);
-      expect(marked().sort()).toEqual(["|fdn:111111111", "|fdn:222222222", "|fdn:333333333"]); // gone ones marked, the stale one tried again
-      expect(lastLine()).toMatchObject({ checked: 4, kept: 1, unchecked: 0, dropped: { unlisted: 2, old: 1 } });
+      expect(marked().sort()).toEqual(["|fdn:111111111", "|fdn:222222222", "|fdn:333333333", "|fdn:777777777", "|fdn:888888888"]); // the stale one is tried again
+      expect(lastLine()).toMatchObject({ checked: 6, kept: 3, unchecked: 0, dropped: { unlisted: 2, old: 1 } });
     });
-    it("sends nothing and marks nothing when the index is missing, empty or unreadable", async () => {
-      for (const [change, why] of [[{ "foundation-states.json": undefined }, "foundation-states.json missing"], [{ "foundation-states.json": {} }, "foundation-states.json is empty"]] as const) {
-        mail = []; rpcs = []; (console.log as unknown as { mockClear(): void }).mockClear();
-        files = { ...withFoundations({ "111111111": "FL" }, [f("111111111")]), ...change };
+    it("sends nothing and marks nothing when the index is missing, empty, the wrong shape or unreadable", async () => {
+      for (const [change, why] of [
+        [(fx: Rec) => delete fx["foundation-states.json"], "foundation-states.json missing"],
+        [(fx: Rec) => (fx["foundation-states.json"] = {}), "foundation-states.json is empty"],
+        [(fx: Rec) => (fx["foundation-states.json"] = { "111111111": "FL" }), "foundation-states.json is not { EIN: [states] }"],
+      ] as const) {
+        mail = []; rpcs = [];
+        files = full();
+        change(files);
         due = items();
         const res = await call(reminders, "deadline-reminders");
         expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
@@ -127,7 +167,7 @@ describe("deadline-reminders", () => {
         expect(lastLine()).toMatchObject({ skipped: why, checked: 0 });
       }
       mail = []; rpcs = [];
-      files = withFoundations({ "111111111": "FL" }, [f("111111111")]);
+      files = full();
       broken = "foundation-states.json"; // the index answers 500
       due = items();
       expect((await call(reminders, "deadline-reminders")).status).toBe(500);
@@ -137,47 +177,37 @@ describe("deadline-reminders", () => {
   });
 
   describe("an export that looks partly written", () => {
-    const run = async (broke: Record<string, unknown>, why: string) => {
-      mail = []; rpcs = []; (console.log as unknown as { mockClear(): void }).mockClear();
-      files = exportFiles({ "federal.json.gz": { records: [fed("3", { _link: "dead", close_date: soon(10) })] }, ...broke });
-      due = account([item("fed:3", "Synthetic dead link", soon(10), 10), item("fed:1", "Synthetic removed record", soon(10), 10)]);
-      const res = await call(reminders, "deadline-reminders");
-      expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
-      expect(mail).toEqual([]); // sends nothing
-      expect(marked()).toEqual([]); // marks nothing sent, and drops nothing: not even the dead link or the removed record
-      expect(lastLine()).toMatchObject({ skipped: why, checked: 0, kept: 0, dropped: { unlisted: 0, dead: 0, expired: 0, old: 0 } });
-    };
-    it("is skipped whole: no federal vectors", () => run({ "federal.f16": undefined }, "federal files missing"));
-    it("is skipped whole: no federal records", () => run({ "federal.json.gz": undefined }, "federal files missing"));
-    it("is skipped whole: no foundation index", () => run({ "foundation-states.json": undefined }, "foundation-states.json missing"));
-    it("is skipped whole: meta names a foundation file the bucket lacks", () => run({ "meta.json": { federal: "2026-12-01", states: ["TX"] } }, "foundations-TX files missing"));
-    it("is skipped whole: meta names a program file the bucket lacks", () => run({ "meta.json": { federal: "2026-12-01", states: [], programs: { TX: { file: "programs-TX" } } } }, "programs-TX files missing"));
-    it("is skipped whole: no meta.json", () => run({ "meta.json": undefined }, "meta.json missing"));
-    it("is skipped whole: no federal date in meta", () => run({ "meta.json": { states: [] } }, "meta.json has no federal date"));
-  });
-
-  describe("a file the export names that holds no records", () => {
-    const FILES = (name: string) => [[`${name}.json.gz`, { records: [] }], [`${name}.f16`, new Uint8Array(0)]] as const;
-    const empties = [
-      ["federal", {}, "fed:3", "federal has no records"],
-      ["a program file", { "meta.json": { federal: "2026-12-01", states: [], programs: { TX: { file: "programs-TX" } } }, ...Object.fromEntries(FILES("programs-TX")) }, "fl:local-tx-a", "programs-TX has no records"],
-      ["a foundation file", { "meta.json": { federal: "2026-12-01", states: ["FL"] }, ...Object.fromEntries(FILES("foundations-FL")) }, "fdn:111111111", "foundations-FL has no records"],
-    ] as const;
-    for (const [name, over, key, why] of empties) {
-      it(`skips the whole run when ${name} is empty: nothing sent, dropped or marked`, async () => {
-        files = exportFiles({ "federal.json.gz": { records: name === "federal" ? [] : [fed("3")] }, ...over });
-        due = account([item(key, "Synthetic reminder", soon(10), 10, key.split(":")[0])]);
+    const shapes: [string, (fx: Record<string, any>) => void, string][] = [
+      ["a file listed in meta files is missing", (fx) => delete fx["programs-TX.json.gz"], "programs-TX.json.gz missing"],
+      ["federal is missing", (fx) => delete fx["federal.json.gz"], "federal.json.gz missing"],
+      ["federal's vectors are missing", (fx) => delete fx["federal.f16"], "federal.f16 missing"],
+      ["a program file's vectors are missing", (fx) => delete fx["programs-TX.f16"], "programs-TX.f16 missing"],
+      ["a foundation file's vectors are missing", (fx) => delete fx["foundations-FL.f16"], "foundations-FL.f16 missing"],
+      ["a foundation file's slim copy is missing", (fx) => delete fx["foundations-FL.slim.json.gz"], "foundations-FL.slim.json.gz missing"],
+      ["the foundation index is missing", (fx) => delete fx["foundation-states.json"], "foundation-states.json missing"],
+      ["meta.json has no files list", (fx) => delete fx["meta.json"].files, "meta.json has no files list"],
+      ["meta.json is missing", (fx) => delete fx["meta.json"], "meta.json missing"],
+      ["a file holds more records than meta says", (fx) => (fx["federal.json.gz"].records.push(fed("99")), 0), "federal has 2 records, meta.json says 1"],
+      ["a file holds fewer records than meta says", (fx) => (fx["meta.json"].files["programs-TX.json.gz"].records = 4), "programs-TX has 1 records, meta.json says 4"],
+      ["a file the export names has no records", (fx) => (fx["foundations-FL.json.gz"].records.length = 0), "foundations-FL has no records"],
+      ["federal has no records by meta's count", (fx) => (fx["meta.json"].files["federal.json.gz"].records = 0), "federal.json.gz has no records"],
+    ];
+    for (const [name, change, why] of shapes) {
+      it(`skips the whole run when ${name}: nothing sent, dropped or marked`, async () => {
+        files = exportFiles({ federal: [fed("3", { _link: "dead", close_date: soon(10) })], programs: { TX: [{ id: "local-tx-a", level: "county", status: "active", closes: soon(10), _checked: "2026-12-01" }] }, foundations: { FL: [{ ein: "111111111", _checked: new Date().toISOString() }] } });
+        change(files);
+        due = account([item("fed:3", "Synthetic dead link", soon(10), 10), item("fed:1", "Synthetic removed record", soon(10), 10), item("fl:local-tx-a", "Synthetic program", soon(10), 10, "fl"), item("fdn:111111111", "Synthetic funder", soon(10), 10, "fdn")]);
         const res = await call(reminders, "deadline-reminders");
         expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
         expect(mail).toEqual([]);
-        expect(marked()).toEqual([]);
+        expect(marked()).toEqual([]); // not even the dead link or the removed record
         expect(lastLine()).toMatchObject({ skipped: why, checked: 0, kept: 0, dropped: { unlisted: 0, dead: 0, expired: 0, old: 0 } });
       });
     }
   });
 
   it("sends nothing, marks nothing and logs it when the export can't be read", async () => {
-    files = exportFiles({ "federal.json.gz": { records: [] } });
+    files = exportFiles();
     broken = "federal.json.gz";
     due = account([item("fed:1", "Synthetic", soon(10), 10)]);
     const res = await call(reminders, "deadline-reminders");
@@ -195,10 +225,10 @@ describe("deadline-reminders", () => {
 });
 
 describe("weekly-email", () => {
-  const account = () => ({ id: "acct", email: "reader@invalid", profile: { ...BLANK, mission: "Literacy tutoring after school", keywords: "literacy, tutoring", categories: [], funder_types: ["federal"], state: "FL" },
+  const account = (state = "FL") => ({ id: "acct", email: "reader@invalid", profile: { ...BLANK, mission: "Literacy tutoring after school", keywords: "literacy, tutoring", categories: [], funder_types: ["federal"], state },
     vector: null, seen: [], token: TOKEN });
   it("logs the counts when the run fails", async () => {
-    files = exportFiles({ "federal.json.gz": { records: [fed("1")], vec_ids: [], dim: 1 } });
+    files = exportFiles({ federal: [fed("1")] });
     digestAccount = account();
     failRpc = "finish_digest";
     expect(await (await call(weekly, "weekly-email")).text()).toBe("failed");
@@ -206,7 +236,7 @@ describe("weekly-email", () => {
     expect(logged()[0]).toContain('"checked":1');
   });
   it("lists only the matches that check out, and remembers only those", async () => {
-    files = exportFiles({ "federal.json.gz": { records: [fed("1"), fed("2", { _link: "dead" }), fed("3", { _checked: "2020-01-01" })], vec_ids: [], dim: 1 } });
+    files = exportFiles({ federal: [fed("1"), fed("2", { _link: "dead" }), fed("3", { _checked: "2020-01-01" })] });
     digestAccount = account();
     const res = await call(weekly, "weekly-email");
     expect(await res.text()).toBe("sent 1");
@@ -217,46 +247,46 @@ describe("weekly-email", () => {
     expect(rpcs.find((r) => r.name === "finish_digest")?.args.p_seen).toEqual(["fed:1"]);
     expect(lastLine()).toMatchObject({ checked: 3, kept: 1, dropped: { dead: 1, old: 1 } });
   });
-  for (const [name, broke, why] of [
-    ["federal vectors", { "federal.f16": undefined }, "federal files missing"],
-    ["the foundation index", { "foundation-states.json": undefined }, "foundation-states.json missing"],
-    ["a foundation file meta names", { "meta.json": { federal: "2026-12-01", states: ["TX"] } }, "foundations-TX files missing"],
-    ["meta.json", { "meta.json": undefined }, "meta.json missing"],
-  ] as const) {
-    it(`skips the whole run, before it takes an account, when ${name} is missing`, async () => {
-      files = exportFiles({ ...broke });
-      digestAccount = account();
-      const res = await call(weekly, "weekly-email");
-      expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
-      expect(mail).toEqual([]);
-      expect(rpcs.map((r) => r.name)).not.toContain("take_digest"); // taking an account uses up its week
-      expect(rpcs.map((r) => r.name)).not.toContain("finish_digest");
-      expect(lastLine()).toMatchObject({ skipped: why, checked: 0 });
-    });
-  }
-  describe("a file the export names that holds no records", () => {
-    const tx = { ...account(), profile: { ...account().profile, state: "TX" } };
-    const empty = (name: string) => ({ [`${name}.json.gz`]: { records: [], vec_ids: [], dim: 1 }, [`${name}.f16`]: new Uint8Array(0) });
-    const withFed = { "federal.json.gz": { records: [fed("1")], vec_ids: [], dim: 1 } };
-    it("skips before an account is taken when federal is empty", async () => {
-      files = exportFiles();
-      digestAccount = account();
-      const res = await call(weekly, "weekly-email");
-      expect([res.status, await res.text()]).toEqual([503, "skipped: federal has no records"]);
-      expect(mail).toEqual([]);
-      expect(rpcs.map((r) => r.name)).not.toContain("take_digest");
-      expect(lastLine()).toMatchObject({ skipped: "federal has no records", checked: 0 });
-    });
-    for (const [name, over, profile, why] of [
-      ["a program file", { "meta.json": { federal: "2026-12-01", states: [], programs: { TX: { file: "programs-TX" } } }, ...empty("programs-TX") }, tx, "programs-TX has no records"],
-      ["a foundation file", { "meta.json": { federal: "2026-12-01", states: ["FL"] }, ...empty("foundations-FL") }, account(), "foundations-FL has no records"],
-    ] as const) {
-      it(`stops with nothing sent or remembered when ${name} is empty (found after the account is taken)`, async () => {
-        files = exportFiles({ ...withFed, ...over });
-        digestAccount = profile;
+
+  describe("an export that looks partly written", () => {
+    const base = () => exportFiles({ federal: [fed("1")], programs: { TX: [{ id: "tx-1", status: "active", _checked: "2026-12-01" }] }, foundations: { FL: [{ ein: "111111111", _checked: "2026-12-01" }] } });
+    const shapes: [string, (fx: Record<string, any>) => void, string][] = [
+      ["a file listed in meta files is missing", (fx) => delete fx["programs-TX.json.gz"], "programs-TX.json.gz missing"],
+      ["federal's vectors are missing", (fx) => delete fx["federal.f16"], "federal.f16 missing"],
+      ["a foundation file's slim copy is missing", (fx) => delete fx["foundations-FL.slim.json.gz"], "foundations-FL.slim.json.gz missing"],
+      ["a foundation file's vectors are missing", (fx) => delete fx["foundations-FL.f16"], "foundations-FL.f16 missing"],
+      ["the foundation index is missing", (fx) => delete fx["foundation-states.json"], "foundation-states.json missing"],
+      ["meta.json has no files list", (fx) => delete fx["meta.json"].files, "meta.json has no files list"],
+      ["meta.json is missing", (fx) => delete fx["meta.json"], "meta.json missing"],
+      ["meta says federal has no records", (fx) => (fx["meta.json"].files["federal.json.gz"].records = 0), "federal.json.gz has no records"],
+    ];
+    for (const [name, change, why] of shapes) {
+      it(`skips the whole run, before it takes an account, when ${name}`, async () => {
+        files = base();
+        change(files);
+        digestAccount = account();
         const res = await call(weekly, "weekly-email");
         expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
         expect(mail).toEqual([]);
+        expect(rpcs.map((r) => r.name)).not.toContain("take_digest"); // taking an account uses up its week
+        expect(rpcs.map((r) => r.name)).not.toContain("finish_digest");
+        expect(lastLine()).toMatchObject({ skipped: why, checked: 0 });
+      });
+    }
+    // These are found in the account's own state's files, after it is taken: nothing is sent or remembered.
+    for (const [name, change, state, why] of [
+      ["a program file loads with no records", (fx: Rec) => ((fx["programs-TX.json.gz"] as { records: Rec[] }).records.length = 0), "TX", "programs-TX has no records"],
+      ["a program file loads with other than meta's count", (fx: Rec) => ((fx["programs-TX.json.gz"] as { records: Rec[] }).records.push({ id: "tx-2", status: "active", _checked: "2026-12-01" }) && 0), "TX", "programs-TX has 2 records, meta.json says 1"],
+      ["a foundation file loads with no records", (fx: Rec) => ((fx["foundations-FL.slim.json.gz"] as { records: Rec[] }).records.length = 0), "FL", "foundations-FL has no records"],
+    ] as const) {
+      it(`stops with nothing sent or remembered when ${name} (found after the account is taken)`, async () => {
+        files = base();
+        change(files);
+        digestAccount = account(state);
+        const res = await call(weekly, "weekly-email");
+        expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
+        expect(mail).toEqual([]);
+        expect(rpcs.map((r) => r.name)).toContain("take_digest");
         expect(rpcs.map((r) => r.name)).not.toContain("finish_digest"); // the seen list is kept, so nothing comes back as new later
         expect(lastLine()).toMatchObject({ skipped: why });
       });

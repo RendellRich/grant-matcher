@@ -91,15 +91,14 @@ async function sourcesFor(state: string): Promise<RankSources> {
 }
 
 /** Why the export looks partly written (stale-guard.ts exportProblem), or null. Before an account is taken it sees the file
- *  list, meta.json and whether federal.json.gz holds records. It can't see an empty state file (programs, foundations): the
- *  state is the account's, so that is found after the account is taken, and the run then stops with nothing sent or remembered
- *  (see source), which uses up that account's week as any failure does. */
+ *  list and meta.json: every file meta lists is there with its vectors (and slim copy), and federal has records by meta's own
+ *  count, so nothing big is downloaded. It can't see a state file that loads short (programs, foundations): the state is the
+ *  account's, so that is found after the account is taken, and the run then stops with nothing sent or remembered (see source),
+ *  which uses up that account's week as any failure does. */
 async function exportSkip(): Promise<string | null> {
   try {
     const have = await names();
-    if (!have.has("meta.json")) return "meta.json missing";
-    const meta = await parseJson<Meta>(await download("meta.json"));
-    return exportProblem(have, meta) ?? emptyProblem("federal", (await parseJson<{ records: unknown[] }>(await download("federal.json.gz"))).records.length, meta);
+    return have.has("meta.json") ? exportProblem(have, await parseJson<Meta>(await download("meta.json"))) : "meta.json missing";
   } catch {
     return "export unreadable";
   }

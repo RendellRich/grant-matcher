@@ -109,26 +109,22 @@ export function lookupFrom(src: Records, now: Date): Lookup {
 export const lookupFromSources = (s: RankSources, now: Date): Lookup =>
   lookupFrom({ fed: s.fed?.records as Rec[] | undefined, fdn: s.fdn?.records as unknown as Rec[] | undefined, fl: s.fl?.records as unknown as Rec[] | undefined }, now);
 
-/** What the export's meta.json says about the files it wrote (grantmatch/export_web.py). */
+/** What the export's meta.json says about the files it wrote (grantmatch/export_web.py). `files` has one entry for every data
+ *  file written, with its exact record count after the dedup pass; it leaves out the `.slim.json.gz` copies and the `.f16`
+ *  vectors (docs/freshness.md, "For the email guard"). */
 export interface Meta {
-  states?: string[]; programs?: Record<string, { file: string; count?: number }>; federal?: string; florida?: unknown; florida_count?: number;
-  /** { file name: records } if the export ever writes one; nothing does yet (M1 is adding per-file counts: point `expectedRecords` at its key). */
-  counts?: Record<string, number>;
+  states?: string[]; programs?: Record<string, { file: string }>; federal?: string; florida?: unknown;
+  files?: Record<string, { records: number }>;
 }
 
-/** The fewest records meta.json says a file holds, 0 when it says nothing. A program file's `count` and `florida_count` are
- *  of the records that count as open to nonprofits, so they are lower bounds of the file's records, not exact. */
-export function expectedRecords(meta: Meta, file: string): number {
-  const program = Object.values(meta.programs ?? {}).find((p) => p.file === file)?.count;
-  return Math.max(meta.counts?.[file] ?? 0, program ?? 0, file === "florida" ? meta.florida_count ?? 0 : 0);
-}
-
-/** Why a file the export names can't be right for this run, or null: it loaded with no records, or fewer than meta says it
- *  holds. An empty file would drop (or forget) every record that lives in it. */
+/** Why a record file that was just loaded can't be right, or null: meta.json's `files` has no entry for it, or the entry's
+ *  count is not what loaded. An empty file would drop (or forget) every record in it, and a short one some of them. `file`
+ *  is the name without `.json.gz`. */
 export function emptyProblem(file: string, loaded: number, meta: Meta): string | null {
-  if (!loaded) return `${file} has no records`;
-  const want = expectedRecords(meta, file);
-  return loaded < want ? `${file} has ${loaded} records, meta.json says at least ${want}` : null;
+  const want = meta.files?.[`${file}.json.gz`]?.records;
+  if (want === undefined) return `${file}.json.gz is not in meta.json files`;
+  if (!loaded && want) return `${file} has no records`;
+  return loaded === want ? null : `${file} has ${loaded} records, meta.json says ${want}`;
 }
 
 /** Thrown by a job that finds the export partly written after it has started; the run is skipped, not failed. */
@@ -140,40 +136,63 @@ export interface Files {
   names(): Promise<Set<string>>;
   meta(): Promise<Meta>;
   records(name: string): Promise<Rec[] | null>;
-  /** foundation-states.json: { "<nine-digit EIN>": "<state>" } for every exported foundation record; null if absent. */
-  foundationStates(): Promise<Record<string, string> | null>;
+  /** foundation-states.json: { "<nine-digit EIN>": ["<state>", ...] }, the foundations-<state> files that hold the EIN; null if absent. */
+  foundationStates(): Promise<Record<string, string[]> | null>;
 }
 
+const LISTED = 1000; // the most files the bucket listing returns (supabase storage list, limit 1000)
+
 /** Why the export looks partly written, or null. A run on a partial export checks against records that are missing, so it
- *  is skipped whole: nothing is sent, dropped or marked. The files are those export_web.py writes, meta.json last, so a
- *  meta that names a file the bucket lacks means an upload stopped midway. */
+ *  is skipped whole: nothing is sent, dropped or marked. meta.json is written last and lists every data file with its record
+ *  count; the `.slim.json.gz` copies and `.f16` vectors are not in that list, so they are checked here. Without `files` in
+ *  meta the export is an old one and can't be told from a partial one. */
 export function exportProblem(names: Set<string>, meta: Meta): string | null {
-  const has = (n: string) => names.has(`${n}.f16`) && (names.has(`${n}.json.gz`) || names.has(`${n}.slim.json.gz`));
   if (!names.has("meta.json")) return "meta.json missing";
+  if (names.size >= LISTED) return `the file list may be cut off at ${LISTED}`;
+  const files = meta.files;
+  if (!files || !Object.keys(files).length) return "meta.json has no files list";
   if (!meta.federal) return "meta.json has no federal date";
-  if (!has("federal")) return "federal files missing";
-  if (meta.florida !== undefined && !has("florida")) return "florida files missing";
+  if (!files["federal.json.gz"]?.records) return "federal.json.gz has no records";
   if (!names.has("foundation-states.json")) return "foundation-states.json missing";
-  for (const p of Object.values(meta.programs ?? {})) if (!has(p.file)) return `${p.file} files missing`;
-  for (const st of meta.states ?? []) if (!has(`foundations-${st}`)) return `foundations-${st} files missing`;
+  for (const name of Object.keys(files).sort()) {
+    if (!names.has(name)) return `${name} missing`;
+    if (!name.endsWith(".json.gz")) continue;
+    const base = name.slice(0, -".json.gz".length);
+    if (!names.has(`${base}.f16`)) return `${base}.f16 missing`;
+    if (base.startsWith("foundations-") && !names.has(`${base}.slim.json.gz`)) return `${base}.slim.json.gz missing`;
+  }
+  // What meta names must be in its own list.
+  if (meta.florida !== undefined && !files["florida.json.gz"]) return "florida.json.gz is not in meta.json files";
+  for (const p of Object.values(meta.programs ?? {})) if (!files[`${p.file}.json.gz`]) return `${p.file}.json.gz is not in meta.json files`;
+  for (const st of meta.states ?? []) if (!files[`foundations-${st}.json.gz`]) return `foundations-${st}.json.gz is not in meta.json files`;
   return null;
 }
 
-/** Why the foundation index looks too small for the export, or null: empty, or naming fewer than half the states that
- *  have a foundation file. */
-export function indexProblem(index: Record<string, string>, meta: Meta): string | null {
-  const states = new Set(Object.values(index));
-  if (!states.size) return "foundation-states.json is empty";
-  if (states.size * 2 < (meta.states?.length ?? 0)) return `foundation-states.json names ${states.size} of ${meta.states!.length} states`;
+/** Why the foundation index can't be trusted, or null: it is empty or not the { EIN: [states] } shape, it names a state with
+ *  no foundation file, or a foundation file has no funder pointing to it (the index is cut short). */
+export function indexProblem(index: Record<string, string[]>, meta: Meta): string | null {
+  const pointed = new Set<string>();
+  for (const states of Object.values(index)) {
+    if (!Array.isArray(states)) return "foundation-states.json is not { EIN: [states] }";
+    for (const st of states) pointed.add(st);
+  }
+  if (!pointed.size) return "foundation-states.json is empty";
+  const files = meta.files ?? {};
+  for (const st of pointed) if (!files[`foundations-${st}.json.gz`]) return `foundation-states.json names ${st}, which has no foundation file`;
+  for (const name of Object.keys(files)) {
+    const st = /^foundations-([A-Z]{2})\.json\.gz$/.exec(name)?.[1];
+    if (st && files[name].records && !pointed.has(st)) return `no funder in foundation-states.json points to foundations-${st}`;
+  }
   return null;
 }
 
 const digits = (s: string) => s.replace(/\D/g, "");
 
 /** A lookup for the keys one run of the reminder job will send, or the reason the export can't be trusted for this run.
- *  A program key whose state has no file is not in the export. A foundation is found through the index (its EIN's state),
- *  one state's file at a time: an EIN the index lacks is gone, and one the index puts in a state the export builds no file
- *  for (a company program of such a state) can't be checked. Throws when a file can't be read. */
+ *  A program key whose state has no file is not in the export. A foundation is found through the index: its EIN lists the
+ *  foundations-<state> files that hold it, which are read one at a time (a funder shipped in several is looked for in each
+ *  until found), and an EIN the index lacks, or found in none of its files, is gone. Every record file loaded must hold exactly
+ *  the records meta.json says. Throws when a file can't be read. */
 export async function lookupForKeys(files: Files, keys: string[], now: Date): Promise<{ lookup: Lookup } | { skip: string }> {
   const of = (kind: string) => keys.filter((k) => k.startsWith(`${kind}:`));
   const names = await files.names();
@@ -203,29 +222,31 @@ export async function lookupForKeys(files: Files, keys: string[], now: Date): Pr
       out.fl.push(...got);
     }
   }
-  if (!of("fdn").length) return { lookup: lookupFrom(out, now) };
+  const base = lookupFrom(out, now);
+  const fdnKeys = of("fdn");
+  if (!fdnKeys.length) return { lookup: base };
   const index = await files.foundationStates();
   if (!index) return { skip: "foundation-states.json unreadable" };
   const bad = indexProblem(index, meta);
   if (bad) return { skip: bad };
-  // The file to read is the index's state for the EIN. That is meant to be the state of the file the record ships in, which
-  // need not be the record's own `state` (a company foundation shows in other states' files); nothing here reads the record's state.
-  const inState = (key: string) => index[digits(key.slice(4))];
-  const built = new Set(meta.states ?? []);
-  const states = new Set(of("fdn").map(inState).filter((s): s is string => Boolean(s) && built.has(s)));
-  out.fdn = [];
-  for (const st of states) {
+  // The files to read are the index's states for each EIN: the states of the files the record ships in, which need not be the
+  // record's own `state`. Each file is read once, in turn, answers are kept and its records let go, so memory stays one file.
+  const listed = (key: string) => index[digits(key.slice(4))] ?? [];
+  const found = new Map<string, Current | null>();
+  const pending = new Set(fdnKeys);
+  for (const st of [...new Set(fdnKeys.flatMap(listed))].sort()) {
+    const here = [...pending].filter((k) => listed(k).includes(st));
+    if (!here.length) continue;
     const got = (await files.records(`foundations-${st}`)) ?? [];
-    const bad = emptyProblem(`foundations-${st}`, got.length, meta);
-    if (bad) return { skip: bad };
-    out.fdn.push(...got);
+    const wrong = emptyProblem(`foundations-${st}`, got.length, meta);
+    if (wrong) return { skip: wrong };
+    const look = lookupFrom({ fdn: got }, now);
+    for (const k of here) {
+      const cur = look(k);
+      if (cur) { found.set(k, cur); pending.delete(k); }
+    }
   }
-  const base = lookupFrom(out, now);
-  return { lookup: (key) => {
-    if (!key.startsWith("fdn:")) return base(key);
-    const st = inState(key);
-    return !st ? null : built.has(st) ? base(key) : undefined;
-  } };
+  return { lookup: (key) => (key.startsWith("fdn:") ? found.get(key) ?? null : base(key)) };
 }
 
 // ---------- the guard ----------
