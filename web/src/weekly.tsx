@@ -1,13 +1,16 @@
-// The email box for paid accounts: the weekly email of new strong matches for this profile, and deadline
-// reminders for the shortlist. Each is saved to the account only while it's on, and deleted when it's turned
-// off (supabase/migrations/20261119220000_weekly_email.sql, 20261120000000_deadline_reminders.sql).
+// The email box. Every email is off until the person turns it on; each is saved to the account only while it's on, and
+// deleted when it's turned off (supabase/migrations/20261119220000_weekly_email.sql, 20261120000000_deadline_reminders.sql,
+// 20261204120000_opt_in_email.sql). Paid accounts: the weekly email of new strong matches (with what changed on the shortlist)
+// and deadline reminders. Free accounts: reminders for up to FREE_REMINDER_CAP grants, and a monthly note. Buttons are the
+// 44px .btn, and a change is said in a polite status line so a screen reader hears it.
 import { busyBtn } from "./ui";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { emailOff, myDigest, saveClientDigest, saveDigest, saveReminders, setDigestMode, type DigestInfo, type EmailKind } from "./access";
+import { emailOff, myDigest, saveClientDigest, saveDigest, saveMonthly, saveReminders, setDigestMode, type DigestInfo, type EmailKind } from "./access";
+import { EMAIL_OFF_NOTE, MONTHLY_HEADING, MONTHLY_OFF, REMIND_CAPPED, REMIND_OFF, monthlyOn, remindOn } from "./plancopy";
 import { isBlank } from "./rank";
 import { parseProfile, type ProfileForm } from "./profile";
 import { searchSignature } from "./server/preview";
-import type { ReminderItem } from "./shortlist";
+import { capReminders, type ReminderItem } from "./shortlist";
 
 function savedMatches(saved: unknown, form: ProfileForm): boolean {
   try { return searchSignature(parseProfile(JSON.stringify(saved))) === searchSignature(form); } catch { return false; }
@@ -22,7 +25,7 @@ export interface ClientEmailProps {
   allReminders: () => Promise<{ id: string; items: ReminderItem[] }[]>;
 }
 
-export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: number[] | null; reminders: ReminderItem[]; clients?: ClientEmailProps | null }) {
+export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: number[] | null; reminders: ReminderItem[]; paid: boolean; clients?: ClientEmailProps | null }) {
   const [info, setInfo] = useState<DigestInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,17 +35,19 @@ export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: numbe
 
   // While reminders are on, the server's copy follows the shortlist: a second after it changes, send it again.
   // On Consultant that is the open client's set; the other clients' sets stay as they are.
-  const remindersJson = JSON.stringify([clientId, p.reminders]);
+  const items = capReminders(p.reminders, p.paid); // a free account's reminders are the soonest few; the database holds that too
+  const remindersJson = JSON.stringify([clientId, items]);
   useEffect(() => {
     if (!info?.reminders) { synced.current = null; return; }
     if (synced.current === remindersJson) return;
     const t = setTimeout(() => {
-      void saveReminders(true, p.reminders, clientId).then((r) => { if (r.info) { synced.current = remindersJson; setInfo(r.info); } });
+      void saveReminders(true, items, clientId).then((r) => { if (r.info) { synced.current = remindersJson; setInfo(r.info); } });
     }, 1000);
     return () => clearTimeout(t);
   }, [info?.reminders, remindersJson]);
 
   if (!info) return null;
+  if (!p.paid) return <FreeEmail email={p.email} form={p.form} vector={p.vector} items={items} info={info} setInfo={setInfo} synced={synced} remindersJson={remindersJson} />;
   if (p.clients && info.plan === "consultant") return <ClientEmails {...p} clients={p.clients} info={info} setInfo={setInfo} synced={synced} remindersJson={remindersJson} />;
   async function run(job: () => Promise<{ info?: DigestInfo; error?: string }>, after?: () => void) {
     setBusy(true); setError(null);
@@ -57,7 +62,7 @@ export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: numbe
     <section class="note weekly" aria-label="Email">
       <h2 class="weekly-h">Weekly email</h2>
       {info.on ? (
-        <p>On. Each week we email {p.email} the new strong matches for {same ? "this profile" : "the profile you saved"}.</p>
+        <p>On. Each week we email {p.email} the new strong matches for {same ? "this profile" : "the profile you saved"}, and what changed on your saved shortlist.</p>
       ) : (
         <p>Get new strong matches for this profile by email each week.</p>
       )}
@@ -80,7 +85,7 @@ export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: numbe
       )}
       <div class="weekly-actions">
         {!info.reminders ? (
-          <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(true, p.reminders), () => { synced.current = remindersJson; }))}>Remind me of deadlines</button>
+          <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(true, items), () => { synced.current = remindersJson; }))}>Remind me of deadlines</button>
         ) : (
           <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(false, [])))}>Turn off</button>
         )}
@@ -91,6 +96,11 @@ export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: numbe
 }
 
 const OFF_TEXT: Record<EmailKind, { ask: string; what: string; done: string }> = {
+  monthly: {
+    ask: "Turn off the monthly note?",
+    what: "You'll stop getting the monthly note, and the profile saved for it is deleted.",
+    done: "The monthly note is off. You can turn it back on any time from Grant Matcher.",
+  },
   weekly: {
     ask: "Turn off the weekly email?",
     what: "You'll stop getting the weekly email of new matches, and the profile saved for it is deleted.",
@@ -116,6 +126,55 @@ export function EmailOff(p: { kind: EmailKind; token: string }) {
         <button type="button" class="btn" {...busyBtn(state === "busy", async () => { setState("busy"); setState((await emailOff(p.kind, p.token)) ? "done" : "failed"); })}>Turn it off</button>
       </div>
       {state === "failed" ? <p class="warn-text" role="alert">That didn't work. Try again, or email ren@solutionsbyrich.com.</p> : null}
+    </section>
+  );
+}
+
+/** A free account's email: reminders for up to FREE_REMINDER_CAP grants and a monthly note, both off until turned on. */
+function FreeEmail(p: {
+  email: string; form: ProfileForm; vector: number[] | null; items: ReminderItem[]; info: DigestInfo;
+  setInfo: (d: DigestInfo) => void; synced: { current: string | null }; remindersJson: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [said, setSaid] = useState("");
+  const mainBtn = useRef<HTMLButtonElement>(null);
+  async function run(job: () => Promise<{ info?: DigestInfo; error?: string }>, done: string, after?: () => void) {
+    setBusy(true); setError(null); setSaid("");
+    const r = await job();
+    setBusy(false);
+    if (r.error) setError(r.error); else if (r.info) { after?.(); p.setInfo(r.info); setSaid(done); }
+  }
+  const blank = isBlank(p.form);
+  const count = p.info.reminder_count ?? 0;
+  const same = Boolean(p.info.monthly) && savedMatches(p.info.monthly_profile, p.form);
+  return (
+    <section class="note weekly" aria-label="Email">
+      <p>{EMAIL_OFF_NOTE}</p>
+      <h2 class="weekly-h">Deadline reminders</h2>
+      <p>{p.info.reminders ? remindOn(p.email, count) : REMIND_OFF}{p.info.reminders && count >= (p.info.reminder_cap ?? Infinity) ? ` ${REMIND_CAPPED}` : ""}</p>
+      <div class="weekly-actions">
+        {!p.info.reminders
+          ? <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(true, p.items), "Deadline reminders are on.", () => { p.synced.current = p.remindersJson; }))}>Remind me of deadlines</button>
+          : <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(false, []), "Deadline reminders are off."))}>Turn off reminders</button>}
+      </div>
+
+      <h2 class="weekly-h weekly-h2">{MONTHLY_HEADING}</h2>
+      <p>{p.info.monthly ? monthlyOn(p.email) : MONTHLY_OFF}</p>
+      <div class="weekly-actions">
+        {/* One button is the same element whether the note is on or off (only its label and action change), so keyboard focus
+            stays on it. The second button exists only while on with another profile; when it goes, focus moves to the first. */}
+        <button type="button" class="btn" ref={mainBtn} {...(p.info.monthly
+          ? busyBtn(busy, () => void run(() => saveMonthly(p.form, p.vector, false), "The monthly note is off."))
+          : busyBtn(busy || blank, () => void run(() => saveMonthly(p.form, p.vector, true), "The monthly note is on.")))}>
+          {p.info.monthly ? "Turn off the monthly note" : blank ? "Search first" : "Send me the monthly note"}
+        </button>
+        {p.info.monthly && !same && !blank
+          ? <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveMonthly(p.form, p.vector, true), "The monthly note now uses this profile.", () => mainBtn.current?.focus()))}>Use this profile instead</button>
+          : null}
+      </div>
+      <p class="sr-only" role="status">{said}</p>
+      {error ? <p class="warn-text" role="alert">{error}</p> : null}
     </section>
   );
 }

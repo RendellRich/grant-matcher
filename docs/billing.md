@@ -24,7 +24,8 @@ The plan an account has is decided only by the webhook (or by hand in SQL for a 
 | --- | --- | --- |
 | `STRIPE_SECRET_KEY` | billing, stripe-webhook | A restricted key (see below). `rk_test_` while testing, `rk_live_` when live |
 | `STRIPE_WEBHOOK_SECRET` | stripe-webhook | The webhook destination's signing secret (`whsec_`) |
-| `RESEND_API_KEY` | weekly-email, deadline-reminders | Resend, API Keys, sending access for solutionsbyrich.com (key `grant-matcher-weekly-email`) |
+| `RESEND_API_KEY` | weekly-email (weekly email and monthly note), deadline-reminders | Resend, API Keys, sending access for solutionsbyrich.com (key `grant-matcher-weekly-email`) |
+| `EMAIL_DRY_RUN` | weekly-email, deadline-reminders | Optional, for a rehearsal only. `1` builds and logs every email, calls no Resend and marks nothing sent. It does not make the weekly email or monthly note read-only: `take_digest` and `take_monthly` still run first and use up that account's week or month, so a dry run on a live account costs it that send. Reminders (`due_reminders`) only read, so a reminder dry run costs nothing. Rehearse before January 2, 2027 only, never on live accounts after that. Leave it unset in production |
 
 Restricted key permissions: Write on Customers, Checkout Sessions and Customer portal; Read on Prices, Products and Subscriptions. Everything else None. Trial checkouts also list and expire the customer's open Checkout sessions; this assumes Write on Checkout Sessions covers listing (Read is included in Write) and expiring. Confirm it in the sandbox before turning trials on (step d).
 In the Dashboard this is Create secret key, Building your own integration, Custom permissions.
@@ -170,6 +171,6 @@ Then, only after steps a and c in the sandbox and a test trial with a tester acc
 
 - The weekly email sends one account per run, so about 1,000 a week. Process more per run before passing that.
 - The first weekly email arrives a week after the email is turned on, and only if something new matched.
-- An account whose plan ends keeps its weekly email profile and reminder dates saved but gets no emails until it pays again.
+- An account whose plan ends keeps its weekly email profile saved but gets no weekly email until it pays again. Its deadline reminders carry on as a free account's do (up to 3 grants at a time), if it turned them on.
 - Deadline reminders go out once each: the two-week one any morning from 14 days out to 4 days out, the three-day one from 3 days out to the day itself. A changed deadline starts both over. Submitted grants drop off.
 - Reminders send up to 25 accounts per run, about 600 a morning.

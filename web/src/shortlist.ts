@@ -5,6 +5,8 @@
 
 import { noticeLines } from "./disclaimers";
 import type { Entry } from "./entries";
+import { FREE_REMINDER_CAP } from "./plancopy";
+import { stepsOf } from "./steps";
 
 export type Stage = "saved" | "applying" | "submitted";
 /** In the order the shortlist shows them: the work in hand first. */
@@ -166,16 +168,31 @@ export function shortlistIcs(items: Item[], listed: Listed, today: Date, stamp: 
   return lines.join("\r\n") + "\r\n";
 }
 
-/** What deadline reminders need for each shortlisted grant not yet submitted whose deadline is today or later. */
-export interface ReminderItem { key: string; title: string; url: string; source: string; stage: Stage; due: string }
+/** What deadline reminders need for each shortlisted grant not yet submitted whose date is today or later. The date is the
+ *  earliest required step the listing dates (a letter of intent, a pre-application: steps.ts) or its deadline, whichever comes
+ *  first and has not passed; a date the person set is always the one used. `step` names the step when the date is not the
+ *  deadline itself, and `own` says the date is the person's or a step's, not the source's close date (the stale-data guard
+ *  reads a different close date as a move only when `own` is false). No date, no reminder. */
+export interface ReminderItem { key: string; title: string; url: string; source: string; stage: Stage; due: string; own: boolean; step: string }
 export function reminderItems(items: Item[], listed: Listed, today: Date, max = 200): ReminderItem[] {
   const out: ReminderItem[] = [];
-  for (const x of byDeadline(items, listed)) {
+  const now = ymd(today);
+  for (const x of items) {
     if (x.stage === "submitted") continue;
     const d = deadline(x, listed);
-    if (!d?.date || d.gone || daysUntil(d.date, today) < 0) continue;
-    out.push({ key: x.key, title: x.title, url: x.url || "", source: x.source, stage: x.stage, due: d.date });
-    if (out.length >= max) break;
+    if (d?.gone) continue;
+    let due = d?.date ?? "", step = "";
+    // A foundation's text comes from its IRS filing, whose dates never reach a reminder (README, "accepting applications").
+    if (!d?.own && x.source !== "fdn") {
+      const first = stepsOf(x).find((s) => s.date >= now && (!due || s.date < due));
+      if (first) { due = first.date; step = first.label; }
+    }
+    if (!due || daysUntil(due, today) < 0) continue;
+    out.push({ key: x.key, title: x.title, url: x.url || "", source: x.source, stage: x.stage, due, own: Boolean(d?.own) || Boolean(step), step });
   }
-  return out;
+  out.sort((a, b) => a.due.localeCompare(b.due));
+  return out.slice(0, max);
 }
+
+/** A free account's reminders are the FREE_REMINDER_CAP with the earliest dates (the list is soonest first); a paid account's are all. */
+export const capReminders = (items: ReminderItem[], paid: boolean) => (paid ? items : items.slice(0, FREE_REMINDER_CAP));

@@ -8,9 +8,17 @@
 // is left out and tried again at the next run (a refresh outage mustn't use up a reminder), and a date that moved is
 // corrected in the email. The counts are logged, also when the export can't be read.
 //
+// Reminders are opt-in for every account (accounts.remind_on, off by default). A free account has at most FREE_REMINDER_CAP
+// grants at a time (the database holds it too); each reminder's date is the grant's earliest required step (web/src/steps.ts).
+// EMAIL_DRY_RUN=1 builds everything and sends nothing: no Resend request, and nothing is marked sent
+// (due_reminders only reads, so a reminder dry run costs no one a reminder).
+//
 // Secrets: RESEND_API_KEY. Built into one file by `npm run build:reminders` in web/.
 import { reminderEmail, type ReminderAccount } from "../../../web/src/server/reminder-email";
-import { addCounts, emptyCounts, guardReminders, logCounts, lookupForKeys, type Files, type Meta } from "../../../web/src/server/stale-guard";
+import { sendMail } from "../../../web/src/server/mailer";
+import { FREE_REMINDER_CAP } from "../../../web/src/plancopy";
+import { addCounts, emptyCounts, guardReminders, logCounts, lookupForKeys } from "../../../web/src/server/stale-guard";
+import { exportFiles } from "../_shared/export-files";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -22,6 +30,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("DIGEST_FROM") ?? "Grant Matcher <noreply@solutionsbyrich.com>";
 const SITE = Deno.env.get("SITE_URL") ?? "https://rendellrich.github.io/grant-matcher/";
+const DRY = () => Deno.env.get("EMAIL_DRY_RUN") === "1";
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE, "Content-Type": "application/json" };
 
 async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -31,44 +40,7 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
   return (text ? JSON.parse(text) : null) as T;
 }
 
-// The export's files, read the way the weekly email reads them (weekly-email/index.ts), without the vectors.
-const STORAGE = `${BASE}/storage/v1/object`;
-async function parse<T>(res: Response): Promise<T> {
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
-    return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) as T;
-  }
-  return JSON.parse(new TextDecoder().decode(bytes)) as T;
-}
-const data = (name: string) => fetch(`${STORAGE}/authenticated/data/${name}`, { headers: service });
-const files: Files = {
-  async names() {
-    const res = await fetch(`${STORAGE}/list/data`, { method: "POST", headers: service, body: JSON.stringify({ prefix: "", limit: 1000, offset: 0 }) });
-    if (!res.ok) throw new Error(`list ${res.status}`);
-    return new Set(((await res.json()) as { name: string }[]).map((r) => r.name));
-  },
-  async meta() {
-    const res = await data("meta.json");
-    if (!res.ok) throw new Error(`meta.json ${res.status}`);
-    return parse<Meta>(res);
-  },
-  async records(name) {
-    // A foundation file has a slim copy, the one the search and the weekly email read.
-    for (const file of name.startsWith("foundations-") ? [`${name}.slim.json.gz`, `${name}.json.gz`] : [`${name}.json.gz`]) {
-      const res = await data(file);
-      if (res.status === 404 || res.status === 400) continue;
-      if (!res.ok) throw new Error(`${file} ${res.status}`);
-      return (await parse<{ records: Record<string, unknown>[] }>(res)).records;
-    }
-    return null;
-  },
-  async foundationStates() {
-    const res = await data("foundation-states.json");
-    if (res.status === 404 || res.status === 400) return null;
-    if (!res.ok) throw new Error(`foundation-states ${res.status}`);
-    return parse<Record<string, string[]>>(res);
-  },
-};
+const files = exportFiles(BASE, SERVICE);
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const say = (text: string, status = 200) => new Response(text, { status, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
@@ -86,7 +58,7 @@ export async function handle(req: Request): Promise<Response> {
   if (!token || !(await rpc<boolean>("check_job_token", { p_name: "deadline-reminders", p_token: token }))) {
     return new Response("not allowed", { status: 401 });
   }
-  if (!RESEND) return new Response("not set up", { status: 503 });
+  if (!RESEND && !DRY()) return new Response("not set up", { status: 503 });
   const due = (await rpc<ReminderAccount[]>("due_reminders", { p_limit: 25 })) ?? [];
   if (!due.length) return new Response("none due", { status: 200 });
   let sent = 0, failed = 0, counts = emptyCounts();
@@ -113,21 +85,15 @@ export async function handle(req: Request): Promise<Response> {
       const keyOf = (x: ReminderAccount["items"][number]) => `${x.client ?? ""}|${x.key}`;
       // Gone, dead or closed won't come back: marked. Stale data may, so those are left to be tried again.
       const done = g.dropped.filter((d) => d.reason !== "old").map((d) => keyOf(d.item));
-      if (done.length) await rpc("mark_reminders", { p_account: raw.account_id, p_keys: done });
+      if (done.length && !DRY()) await rpc("mark_reminders", { p_account: raw.account_id, p_keys: done });
       const a = g.account;
+      // The database already holds a free account to its cap; this is the second check, soonest dates first.
+      if (a.paid === false) a.items = a.items.sort((x, y) => x.due.localeCompare(y.due)).slice(0, FREE_REMINDER_CAP);
       if (!a.items.length) continue;
       const oneClick = `${BASE}/functions/v1/deadline-reminders?off=${a.token}`;
       const mail = reminderEmail(a, SITE, `${SITE}?reminders-off=${a.token}`);
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: FROM, to: [a.email], reply_to: "ren@solutionsbyrich.com", subject: mail.subject, html: mail.html, text: mail.text,
-          headers: { "List-Unsubscribe": `<${oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-        }),
-      });
-      if (!res.ok) throw new Error(`resend ${res.status} ${(await res.text()).slice(0, 200)}`);
-      await rpc("mark_reminders", { p_account: a.account_id, p_keys: a.items.map(keyOf) });
+      await sendMail({ key: RESEND, from: FROM, to: a.email, mail, unsubscribe: oneClick, dry: DRY() });
+      if (!DRY()) await rpc("mark_reminders", { p_account: a.account_id, p_keys: a.items.map(keyOf) });
       sent++;
     } catch (e) {
       failed++;
@@ -135,7 +101,7 @@ export async function handle(req: Request): Promise<Response> {
     }
   }
   logCounts("deadline-reminders", counts);
-  return new Response(`sent ${sent}${failed ? `, failed ${failed}` : ""}`, { status: failed && !sent ? 500 : 200 });
+  return new Response(`${DRY() ? "dry run, would send" : "sent"} ${sent}${failed ? `, failed ${failed}` : ""}`, { status: failed && !sent ? 500 : 200 });
 }
 
 if (typeof Deno !== "undefined" && typeof Deno.serve === "function") Deno.serve(handle);

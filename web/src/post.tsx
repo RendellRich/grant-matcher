@@ -64,7 +64,7 @@ export function RulesPage() {
         <li><strong>Your own site.</strong> The apply link should be on your organization's website. If it is not, a person looks at it twice before it is listed.</li>
         <li><strong>We may edit or reject.</strong> We may shorten text for length, or reject a posting without a reason. A posting is not listed until a person approves it.</li>
         <li><strong>Posted by the funder.</strong> Each listing says so, and says Grant Matcher has not verified every detail. Listings drop off the site when their deadline passes. Rolling programs stay until we remove them.</li>
-        <li><strong>Your contact email stays private.</strong> It is for the Grant Matcher team only. It is never shown on the site, and this site sends no email: we do not send confirmations, and we will not email you. We also keep a one-way hash of your network address, only to limit how many postings one place can send. The hash is cleared 90 days after you send it, and your email 90 days after we approve or reject the posting. Rejected postings are deleted, and so are ones nobody reviewed within 60 days.</li>
+        <li><strong>Your contact email stays private.</strong> It is for the Grant Matcher team only. It is never shown on the site, and posting a grant sends no email: we do not send confirmations, and we will not email you about your posting. (Grant Matcher accounts can opt in to their own reminder emails. They go only to the account's own sign-in address and never use a posting's contact email.) We also keep a one-way hash of your network address, only to limit how many postings one place can send. The hash is cleared 90 days after you send it, and your email 90 days after we approve or reject the posting. Rejected postings are deleted, and so are ones nobody reviewed within 60 days.</li>
         <li><strong>Taking a posting down.</strong> The funder can ask at any time with <a href="#/remove-posting">Request removal of a posting</a>. A person reads it and removes the posting. There is no email either way.</li>
       </ul>
       <Promises />
@@ -135,7 +135,7 @@ export function PostGrantPage() {
       <main class="post-page" aria-labelledby="post-h">
         <Back />
         <h1 id="post-h" tabIndex={-1} ref={h1}>Thank you</h1>
-        <p role="status" class="note">We received your posting. A person at Grant Matcher reads each one, so it is not listed yet. This site sends no email, so you will not hear from us by email. Check back on the Posted by funders tab in a few days.</p>
+        <p role="status" class="note">We received your posting. A person at Grant Matcher reads each one, so it is not listed yet. Posting sends no email, so you will not hear from us by email. Check back on the Posted by funders tab in a few days.</p>
         <p><a class="btn" href="#">Back to Grant Matcher</a></p>
       </main>
     );
@@ -222,7 +222,7 @@ export function PostGrantPage() {
         <Field id="apply_url" label="How to apply: link on your own site" hint="Start with https://" error={errors.apply_url}>
           <input type="text" inputMode="url" {...props("apply_url")} maxLength={LIMITS.apply_url[1]} value={f.apply_url as string} onInput={text("apply_url")} />
         </Field>
-        <Field id="contact_email" label="Contact email for the Grant Matcher team" hint="Private. Never shown on the site. This site sends no email, so we will not write to it." error={errors.contact_email}>
+        <Field id="contact_email" label="Contact email for the Grant Matcher team" hint="Private. Never shown on the site. Posting sends no email, so we will not write to it." error={errors.contact_email}>
           <input type="email" {...props("contact_email")} maxLength={LIMITS.contact_email[1]} value={f.contact_email as string} onInput={text("contact_email")} autoComplete="email" />
         </Field>
         <div class="hp" aria-hidden="true">
@@ -313,7 +313,7 @@ export function RemovalPage() {
       <main class="post-page" aria-labelledby="rm-h">
         <Back />
         <h1 id="rm-h" tabIndex={-1} ref={h1}>Request received</h1>
-        <p role="status" class="note">A person at Grant Matcher will read it and remove the posting if it matches. This site sends no email, so you will not hear back by email. The posting leaves the site the next time the list is published.</p>
+        <p role="status" class="note">A person at Grant Matcher will read it and remove the posting if it matches. A removal request sends no email, so you will not hear back by email. The posting leaves the site the next time the list is published.</p>
         <p><a class="btn" href="#">Back to Grant Matcher</a></p>
       </main>
     );
@@ -340,7 +340,7 @@ export function RemovalPage() {
         <div class="field"><label for="apply_url">Apply link, as posted</label><p class="hint" id="apply_url-hint">Start with https://</p>
           <input type="text" inputMode="url" {...props("apply_url")} maxLength={400} value={f.apply_url as string} onInput={text("apply_url")} />
           {errors.apply_url ? <p class="error" id="apply_url-err">{errors.apply_url}</p> : null}</div>
-        <div class="field"><label for="contact_email">Contact email for the Grant Matcher team</label><p class="hint" id="contact_email-hint">Private. Never shown on the site. This site sends no email, so we will not write to it.</p>
+        <div class="field"><label for="contact_email">Contact email for the Grant Matcher team</label><p class="hint" id="contact_email-hint">Private. Never shown on the site. Posting sends no email, so we will not write to it.</p>
           <input type="email" {...props("contact_email")} maxLength={254} value={f.contact_email as string} onInput={text("contact_email")} autoComplete="email" />
           {errors.contact_email ? <p class="error" id="contact_email-err">{errors.contact_email}</p> : null}</div>
         <div class="field"><label for="reason">Reason <span class="quiet">(optional, private)</span></label>

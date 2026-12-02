@@ -1071,7 +1071,7 @@ export function App() {
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
           {!embedded && email && (paidFor === email || billNote) ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}
-          {!embedded && email && paidFor === email ? <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders}
+          {!embedded && email ? <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders} paid={paidFor === email}
             clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} /> : null}
           {!embedded && email && paidFor === email ? <SyncNote ws={sync.ws} turn={sync.turn} state={sync.state} /> : null}
           {!embedded && dueSoon.length && tab !== "shortlist" ? (
