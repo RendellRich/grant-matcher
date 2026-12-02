@@ -105,7 +105,7 @@ Limits:
 |---|---|---|---|
 | Funders (every foundation, community and public foundation, company program) | the same EIN twice in one state's files; "12-3456789" and "123456789" are one EIN | `ein:<nine digits>` | the last, as the vectors already do |
 | A funder with no nine-digit EIN (missing, empty or malformed) | none: it is never merged | `rec:<12 hex of its name, city and state>` | |
-| Grants.gov notices | one posting and its forecast(s): same agency code, same ALN list, same cleaned title | `fed:<12 hex>` | the posting |
+| Grants.gov notices | one posting and its forecast(s): same agency code, same ALN list, same cleaned title, and the forecast was opened on or before the posting (a forecast opened after it is a later notice and stays, as does any notice with no open date) | a posting: `fed:<12 hex>.<opportunity number>`; the merged forecast takes it; a forecast on its own: `fed:<12 hex>` | the posting |
 | Everything else (state and hand-kept programs) | same cleaned link, cleaned title and cleaned agency, in one list | `lnk:<12 hex>` | the one with a closing date, then the fuller one, then the lower id |
 | A record with no link | none | `rec:<id>` | |
 
@@ -115,17 +115,18 @@ The cleaned title is lower case with `&` read as "and" and everything but letter
 
 - It is the string in `cluster`, on every record of every exported file, produced by the one function in `grantmatch/dedup.py`. Nothing else makes a key.
 - It does not depend on the order of the files or records, on the day, or on the scorer. The same grant gives the same key each run.
-- A forecast and its posting have different Grants.gov ids and one key, so opening one counts as opening both. A funder keeps its key across the state files it is in.
-- Postings that share a title but are different competitions (the same agency, ALN and title, different opportunity numbers: service areas or rounds) stay separate records: `fed:<12 hex>.<opportunity number>`, with `-<id>` added when two of them carry the same number. A lone forecast is `fed:<12 hex>`; if a second posting with its title appears, the keys of all of them gain the number, so a key can change when a cluster's members do. The meter's two-month cap bounds what that can cost.
+- A forecast that was merged into its posting shares the posting's key, so opening one counts as opening both. A funder keeps its key across the state files it is in.
+- **A posting's key is always `fed:<12 hex>.<opportunity number>`**, so it does not change when a sibling notice appears, with or without a forecast. Postings that share a title but are different competitions (the same agency, ALN and title, different opportunity numbers: service areas or rounds) stay separate records. `-<id>` is added to the key when two notices of the digest carry the same number. A forecast on its own is `fed:<12 hex>`, or `fed:<12 hex>.<number>` beside other forecasts of the digest. The only keys that change are a forecast's, in two cases: a lone forecast `fed:<12 hex>` becomes the posting's key when its posting arrives and it is merged, and becomes `fed:<12 hex>.<number>` when another forecast of the digest appears. A posting's key never changes. The meter's two-month cap bounds what that can cost.
 - The same program listed in two states' files (the Gorge Community Foundation's "GCF Community Grants" is in Oregon's and Washington's) keeps **both records and one key**, with no `_also`. A profile sees one state's list, so merging would take the grant away from one of the two states; the shared key is what makes the meter count it once. "Zero duplicates in a top 15" is a claim about the lists one profile sees (Grants.gov, its state's programs, its state's funders), not about the files taken together.
 - Keys are public. They hold no name, number or address (the digits are a hash), and an `ein:` key is made only from a nine-digit EIN.
 - A key is not an id: the record's `id` still names the record in the page, the shortlist and `changes.json` (`fed:<id>`, `st:<id>`, `fdn:<EIN>`).
 
 The log: each run prints `dedup: removed N duplicate records {...}`, writes the counts and removed record keys to `meta.json` (`"dedup"`) and puts the counts in that day's line of `changes.json`. Public counts that follow the data (the top line, the state tabs) are generated from `meta.json`, which is written after the pass, so they already count what ships. Foundation counts in the Plans view come from `coverage.json`, which the monthly foundation job writes before this pass; they are not recounted here.
 
-## For the email guard (M2): `foundation-states.json` and `_old_after`
+## For the email guard (M2): `foundation-states.json`, `files` in `meta.json` and `_old_after`
 
-- `foundation-states.json`, written by `grantmatch/export_web.py` into the export folder with the other small public files (`server_data.PUBLIC`, so it is copied into the site and, like every file there, uploaded to the bucket): `{"591234567": "FL", ...}`, the state of every exported foundation record, one pair per EIN. Only a nine-digit EIN and a two-letter state are written, so it can hold no name, contact or address. A company program that is shown in several states' files is listed once, under its own state.
+- `foundation-states.json`, written by `grantmatch/export_web.py` into the export folder (it is in the bucket upload, which sends every file in the folder, and is deliberately **not** in `server_data.PUBLIC`, so it is never copied to `web/public/data` or put on the Pages site): `{"591234567": ["FL"], "888888888": ["FL", "GA"]}`. Each EIN maps to the state codes of the `foundations-<ST>.json.gz` files that hold a record for it, sorted. It is the file's state, not the funder's own: a Texas foundation that gives in Florida is in `foundations-FL`, so it reads `["FL"]` (the files are built by the state the funder gives in, and about two thirds of Florida's local file is funders from elsewhere). A funder shipped in several files, such as a company program shown in many states, lists them all. Only a nine-digit EIN (the same rule as the cluster key) and two-letter codes are written, so it can hold no name, contact or address. A record folded into another by the dedup is not counted: only shipped records are.
+- `meta.json` `"files"`: `{"federal.json.gz": {"records": 1359}, "foundations-FL.json.gz": {"records": 5197}, "programs-OH.json.gz": {...}, "funders-FL.json": {...}, "nc-NC.json": {...}}`. One entry for every data file the export wrote (the record files, the local funder directory's `funders-<ST>.json` and the facts-only `nc-<ST>.json`), by file name, with the number of records in it after the dedup pass. Names and counts only. A reader that finds a file missing, or one whose records do not add up to its entry, has a partly published export. The `.slim.json.gz` copies and the `.f16` vector files are **not** in `files` (about 170 files go unlisted in a local export: 50 `.f16` files, the slim copies once made, and the other public JSONs), so a guard that checks only `files` could pass an export with one of them missing. The guard must also check that these exist: for every `foundations-<ST>.json.gz` in `files`, `foundations-<ST>.slim.json.gz` (made later by `python -m grantmatch.server_data slim`) and `foundations-<ST>.f16`; and for every other `.json.gz` in `files` (`federal`, `florida`, `programs-<ST>`), the `.f16` of the same name. A slim file holds the same records as its foundations file. `meta.json` is already a public file.
 - `_old_after` on every exported record (a company foundation's record counts as a funder, 45 days: it is the IRS data. The program text entered by hand in `data/corporate.json` has its own `checked` date and the 90-day limit, which is not stamped on the record): the days after which its source counts as old, from the limits in the first table of this page (`freshness.MAX_DAYS`, read by `export_web.old_after`): Grants.gov 3, a state's list by its refresh job (daily 3, weekly 10, no job yet 14), Florida's catalog 10, a funder 45, a hand-kept entry 90. It is display only, like `_checked`; no score reads it.
 
 ## What the dedup changes in the counts (before and after)
@@ -134,14 +135,24 @@ Run on the snapshot in `data/` (Grants.gov read Nov 13, the Florida catalog, Flo
 
 | List | Before | After |
 |---|---|---|
-| Federal grants (forecast 552, posted 812) | 1,364 | 1,359 (forecast 547) |
+| Federal grants (forecast 552, posted 812) | 1,364 | 1,361 (forecast 549) |
 | Florida catalog and hand-kept (`florida_count`, the top line's number) | 247 | 247 |
 | State programs files, `meta.programs` counts added up (46 states) | 414 | 414 |
 | Foundations, Florida's file | 5,197 | 5,197 |
 | Plans view, "programs in N states" | 46 | 46 |
 | Plans view, foundations listed (`coverage.json`) | 27,112 private, 3,820 community | unchanged: the monthly job writes it before this pass |
 
-The five federal records removed are forecasts that have a posting (ids 351252, 356975, 361439, 363324, 363557). **This is the November 13 snapshot, not the release.** The release holds every state's foundations and the current Grants.gov pull, so the real drops will differ; expect the federal count to fall by the number of forecast and posting pairs it holds on the day. To get the real table, run `python -m grantmatch.export_web out` (it reads the release) and read `dedup` in `out/meta.json` for the counts removed by rule and file; for the before column, run it once with `dedup.federal`, `dedup.funders` and `dedup.programs` replaced by functions that return `[]`. If the release holds one EIN in both the private and the community file, the Plans view's foundation number (from `coverage.json`) will read slightly higher than the number shown. Counts that follow the data (the top line, the state tabs, the Plans view's programs line) are generated from `meta.json`; none was edited by hand.
+The three federal records removed are forecasts that were opened on or before their posting:
+
+| Forecast (id, number) | Merged into the posting (id, number) | |
+|---|---|---|
+| 351252, FOR-FD-24-013 | 354573, PAR-24-216 | |
+| 356975, FOR-FD-25-014 | 360006, PAR-25-014 | |
+| 363324, HRSA-27-084 | 363111, HRSA-27-017 | doubtful: different HRSA numbers, the same Teaching Health Center title; it merges because the forecast was opened first (Jul 27, the posting Oct 29) |
+
+Two pairs the first version merged are different grants and are no longer merged, because the forecast was opened after the posting: 363557 (RFA-AG-28-009) beside 357529 (PAR-25-297), and 361439 (PAR-26-149) beside 360918 (PAR-25-444, whose later reissue is a real upcoming competition).
+
+**This is the November 13 snapshot, not the release.** The release holds every state's foundations and the current Grants.gov pull, so the real drops will differ. How many it will be is unknown until the release run. To get the real table, run `python -m grantmatch.export_web out` (it reads the release) and read `dedup` in `out/meta.json` for the counts removed by rule and file; for the before column, run it once with `dedup.federal`, `dedup.funders` and `dedup.programs` replaced by functions that return `[]`. If the release holds one EIN in both the private and the community file, the Plans view's foundation number (from `coverage.json`) will read slightly higher than the number shown. Counts that follow the data (the top line, the state tabs, the Plans view's programs line) are generated from `meta.json`; none was edited by hand.
 
 ## What to do with the report
 

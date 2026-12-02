@@ -74,14 +74,20 @@ export function setDue(items: Item[], key: string, due: string, now: Date = new 
 /** What Grants.gov lists today for each shortlisted federal grant: its close date, null for none, or
  *  "gone" when it is no longer in the list (closed or withdrawn). Other sources have no listed dates. */
 export type Listed = Map<string, string | null | "gone">;
-export function listedNow(items: Item[], records: { id: string; close: Date | null }[] | null): Listed {
+export function listedNow(items: Item[], records: { id: string; close: Date | null; also?: { k: string }[] }[] | null): Listed {
   const out: Listed = new Map();
   if (!records) return out;
   const byId = new Map(records.map((r) => [String(r.id), r.close]));
+  // A key saved before the export merged its record into another (a forecast into its posting, grantmatch/dedup.py) is not
+  // missing: the kept record names it in _also, so the kept record's date is the date now.
+  const merged = new Map<string, Date | null>();
+  for (const r of records) for (const a of r.also ?? []) merged.set(a.k, r.close);
   for (const x of items) {
     if (x.source !== "fed") continue;
     const id = x.key.slice(x.key.indexOf(":") + 1);
-    out.set(x.key, byId.has(id) ? (byId.get(id) ? ymd(byId.get(id)!) : null) : "gone");
+    const found = byId.has(id) || merged.has(x.key);
+    const close = byId.has(id) ? byId.get(id) : merged.get(x.key);
+    out.set(x.key, found ? (close ? ymd(close) : null) : "gone");
   }
   return out;
 }
