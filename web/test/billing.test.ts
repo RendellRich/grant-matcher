@@ -1,6 +1,6 @@
 // What the Stripe webhook writes to an account (supabase/functions/_shared/billing-core.ts).
 import { describe, expect, it } from "vitest";
-import { accountPatch, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, promoCodesAllowed, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
+import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, promoCodesAllowed, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
 import { parseUpgrade } from "../src/access";
 
 const sub = (over: Partial<SubscriptionView> = {}): SubscriptionView => ({
@@ -55,5 +55,16 @@ describe("billing", () => {
     for (const t of ["checkout.session.completed", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid",
       "invoice.payment_failed", "charge.dispute.created", "charge.refunded", "radar.early_fraud_warning.created"]) expect(HANDLED_EVENTS).toContain(t);
     expect(HANDLED_EVENTS).not.toContain("customer.created");
+  });
+  it("sends a cancelled payment back with a note, and records which button started the checkout", () => {
+    const x = checkoutExtras("https://rendellrich.github.io/grant-matcher/", "plans", false);
+    expect(x.cancel_url).toBe("https://rendellrich.github.io/grant-matcher/?checkout=cancelled");
+    expect(x.success_url).toBe("https://rendellrich.github.io/grant-matcher/?upgraded=1");
+    expect(x.metadata).toEqual({ from: "plans" });
+    expect(checkoutExtras("https://x.test/", "<script>", false).metadata).toEqual({ from: "other" });
+  });
+  it("asks for the Terms checkbox only when its switch is on", () => {
+    expect("consent_collection" in checkoutExtras("https://x.test/", "lock", false)).toBe(false);
+    expect(checkoutExtras("https://x.test/", "lock", true).consent_collection).toEqual({ terms_of_service: "required" });
   });
 });
