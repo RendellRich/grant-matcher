@@ -356,6 +356,7 @@ def emit(out: Path, name: str, payload: dict, ids: list[str], vecs: np.ndarray) 
     text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     (out / f"{name}.json.gz").write_bytes(gzip.compress(text, compresslevel=9, mtime=0))
     (out / f"{name}.f16").write_bytes(np.ascontiguousarray(vecs, dtype="<f2").tobytes())
+    FILES[f"{name}.json.gz"] = len(payload.get("records", []))
     print(f"{name}: {len(payload.get('records', []))} records, {len(ids)} vectors")
 
 
@@ -407,14 +408,18 @@ def flush(out: Path) -> None:
     QUEUE.clear()
 
 
-FOUNDATION_STATES: dict[str, str] = {}  # EIN -> state of every foundation record shipped
+FOUNDATION_STATES: dict[str, set[str]] = {}  # EIN -> the states of the foundations-<ST> files it ships in
+FILES: dict[str, int] = {}  # each data file written -> its record count, for meta.json "files"
 
 
 def write_foundation_states(out: Path) -> int:
-    """foundation-states.json: EIN to state, one pair per exported foundation record, nothing else (the email guard, M2, looks a
-    funder up by EIN). Only a nine-digit EIN and a two-letter state are kept, so no name, contact or address can be in it."""
-    pairs = {e: s for e, s in FOUNDATION_STATES.items() if re.fullmatch(r"\d{9}", e) and re.fullmatch(r"[A-Z]{2}", s)}
-    (out / "foundation-states.json").write_text(json.dumps(dict(sorted(pairs.items())), separators=(",", ":")), encoding="utf-8")
+    """foundation-states.json: EIN to the files it ships in, {"591234567": ["FL", "GA"]}: the state codes of the
+    foundations-<ST>.json.gz files that hold a record for it, sorted. It is the file's state, not the funder's own: a Georgia
+    foundation that gives in Florida is in Florida's file. Only a nine-digit EIN and two-letter codes are kept, so no name,
+    contact or address can be in it (the email guard, M2, looks a funder up by EIN)."""
+    pairs = {e: sorted(s) for e, s in sorted(FOUNDATION_STATES.items())
+             if re.fullmatch(r"\d{9}", e) and s and all(re.fullmatch(r"[A-Z]{2}", x) for x in s)}
+    (out / "foundation-states.json").write_text(json.dumps(pairs, separators=(",", ":")), encoding="utf-8")
     return len(pairs)
 
 
@@ -511,6 +516,7 @@ def write_funders(out: Path, meta: dict, path: Path | None = None) -> None:
     for state, rows in states.items():
         (out / f"funders-{state}.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False),
                                                    encoding="utf-8")
+        FILES[f"funders-{state}.json"] = len(rows)
     hud, census = data["sources"]
     meta["funders"] = {"states": sorted(states), "fiscal_year": data["fiscal_year"], "census_year": data["census_year"],
                        "hud_page": hud["page"], "hud_as_of": hud["as_of"],
@@ -564,6 +570,7 @@ def main() -> None:
     DEDUPED["file"].clear()
     REMOVED.clear()
     FOUNDATION_STATES.clear()
+    FILES.clear()
     noncommercial.check_register(noncommercial.load())
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -709,7 +716,7 @@ def main() -> None:
             records = [r for r in records if id(r) not in gone]
             for r in records:
                 if dedup.ein_of(r):
-                    FOUNDATION_STATES[dedup.ein_of(r)] = str(r.get("state") or state).upper()
+                    FOUNDATION_STATES.setdefault(dedup.ein_of(r), set()).add(state)
             # Later files win for a repeated EIN, as dict.update does in the Streamlit app.
             index = {e: i for i, e in enumerate(all_ids)}
             stacked = np.concatenate(all_vecs) if all_vecs else np.zeros((0, 384), dtype=np.float16)
@@ -742,9 +749,12 @@ def main() -> None:
     write_funders(out, meta)
     for state, stubs in STUBS.items():
         (out / f"nc-{state}.json").write_text(json.dumps(stubs, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        FILES[f"nc-{state}.json"] = len(stubs)
     if STUBS:
         meta["nc"] = {state: len(stubs) for state, stubs in sorted(STUBS.items())}
     SITES.clear()
+    # What this export wrote and how many records are in each file, so a reader can tell a whole export from a partly published one.
+    meta["files"] = {name: {"records": n} for name, n in sorted(FILES.items())}
     print(f"foundation-states: {write_foundation_states(out)} funders")
     meta["dedup"] = dedup_summary()
     print(f"dedup: removed {meta['dedup']['removed']} duplicate records {meta['dedup']['by_rule']}")
