@@ -3,8 +3,14 @@
 // sends each one email listing them (web/src/server/reminder-email.ts) and marks them sent, so a reminder
 // goes out once. POST ?off=<token> turns reminders off (the page's confirm button, and one-click).
 //
+// Before an email is built, each reminder is checked again against the current export (web/src/server/stale-guard.ts):
+// a grant that is gone, dead or closed is left out (and marked, so it doesn't hold up the queue), one whose data is stale
+// is left out and tried again at the next run (a refresh outage mustn't use up a reminder), and a date that moved is
+// corrected in the email. The counts are logged, also when the export can't be read.
+//
 // Secrets: RESEND_API_KEY. Built into one file by `npm run build:reminders` in web/.
 import { reminderEmail, type ReminderAccount } from "../../../web/src/server/reminder-email";
+import { addCounts, emptyCounts, guardReminders, logCounts, lookupForKeys, type Files } from "../../../web/src/server/stale-guard";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -25,6 +31,39 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
   return (text ? JSON.parse(text) : null) as T;
 }
 
+// The export's files, read the way the weekly email reads them (weekly-email/index.ts), without the vectors.
+const STORAGE = `${BASE}/storage/v1/object`;
+async function parse<T>(res: Response): Promise<T> {
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()) as T;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes)) as T;
+}
+const files: Files = {
+  async programs() {
+    const res = await fetch(`${STORAGE}/authenticated/data/meta.json`, { headers: service });
+    if (!res.ok) throw new Error(`meta.json ${res.status}`);
+    return (await parse<{ programs?: Record<string, { file: string }> }>(res)).programs ?? {};
+  },
+  async records(name) {
+    // A foundation file has a slim copy, the one the search and the weekly email read.
+    for (const file of name.startsWith("foundations-") ? [`${name}.slim.json.gz`, `${name}.json.gz`] : [`${name}.json.gz`]) {
+      const res = await fetch(`${STORAGE}/authenticated/data/${file}`, { headers: service });
+      if (res.status === 404 || res.status === 400) continue;
+      if (!res.ok) throw new Error(`${file} ${res.status}`);
+      return (await parse<{ records: Record<string, unknown>[] }>(res)).records;
+    }
+    return null;
+  },
+  async foundationStates() {
+    const res = await fetch(`${STORAGE}/authenticated/data/foundation-states.json`, { headers: service });
+    if (res.status === 404 || res.status === 400) return null;
+    if (!res.ok) throw new Error(`foundation-states ${res.status}`);
+    return parse<Record<string, string>>(res);
+  },
+};
+
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const say = (text: string, status = 200) => new Response(text, { status, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
 
@@ -43,9 +82,27 @@ export async function handle(req: Request): Promise<Response> {
   }
   if (!RESEND) return new Response("not set up", { status: 503 });
   const due = (await rpc<ReminderAccount[]>("due_reminders", { p_limit: 25 })) ?? [];
-  let sent = 0, failed = 0;
-  for (const a of due) {
+  let sent = 0, failed = 0, counts = emptyCounts();
+  const now = new Date();
+  // If the export can't be read, nothing is sent: a reminder that couldn't be checked doesn't go out.
+  let lookup;
+  try {
+    lookup = await lookupForKeys(files, due.flatMap((a) => a.items.map((x) => x.key)), now);
+  } catch (e) {
+    logCounts("deadline-reminders", counts, "export unreadable");
+    console.error("deadline-reminders: export unreadable:", e instanceof Error ? e.message : String(e));
+    return new Response("export unreadable", { status: 500 });
+  }
+  for (const raw of due) {
     try {
+      const g = guardReminders(raw, lookup, now);
+      counts = addCounts(counts, g.counts);
+      const keyOf = (x: ReminderAccount["items"][number]) => `${x.client ?? ""}|${x.key}`;
+      // Gone, dead or closed won't come back: marked. Stale data may, so those are left to be tried again.
+      const done = g.dropped.filter((d) => d.reason !== "old").map((d) => keyOf(d.item));
+      if (done.length) await rpc("mark_reminders", { p_account: raw.account_id, p_keys: done });
+      const a = g.account;
+      if (!a.items.length) continue;
       const oneClick = `${BASE}/functions/v1/deadline-reminders?off=${a.token}`;
       const mail = reminderEmail(a, SITE, `${SITE}?reminders-off=${a.token}`);
       const res = await fetch("https://api.resend.com/emails", {
@@ -57,13 +114,14 @@ export async function handle(req: Request): Promise<Response> {
         }),
       });
       if (!res.ok) throw new Error(`resend ${res.status} ${(await res.text()).slice(0, 200)}`);
-      await rpc("mark_reminders", { p_account: a.account_id, p_keys: a.items.map((x) => `${x.client ?? ""}|${x.key}`) });
+      await rpc("mark_reminders", { p_account: a.account_id, p_keys: a.items.map(keyOf) });
       sent++;
     } catch (e) {
       failed++;
-      console.error("deadline-reminders failed:", a.account_id, e instanceof Error ? e.message : String(e));
+      console.error("deadline-reminders failed:", raw.account_id, e instanceof Error ? e.message : String(e));
     }
   }
+  logCounts("deadline-reminders", counts);
   return new Response(due.length ? `sent ${sent}${failed ? `, failed ${failed}` : ""}` : "none due", { status: failed && !sent ? 500 : 200 });
 }
 

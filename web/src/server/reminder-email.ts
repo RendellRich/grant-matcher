@@ -1,6 +1,7 @@
 // The deadline reminder email: the shortlisted grants due in about two weeks or three days, in one message.
 // Used by supabase/functions/deadline-reminders.
 import { noticeLines } from "../disclaimers";
+import type { Moved } from "./stale-guard";
 
 /** One account's reminders that are due to go out, from public.due_reminders(). */
 export interface ReminderAccount {
@@ -8,13 +9,15 @@ export interface ReminderAccount {
   email: string;
   token: string;
   // client and client_label: which Consultant client the grant is on the shortlist of ('' on Pro).
-  items: { key: string; client?: string; client_label?: string; title: string; url: string; source: string; stage: string; due: string; days: number }[];
+  // own: the person set the date (not sent by due_reminders yet). moved: set by the stale-data guard (stale-guard.ts).
+  items: { key: string; client?: string; client_label?: string; title: string; url: string; source: string; stage: string; due: string; days: number; own?: boolean; moved?: Moved }[];
 }
 
 const LABEL: Record<string, string> = { fed: "Federal grant", fdn: "Foundation", fl: "State program" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const day = (ymd: string) => { const [y, m, d] = ymd.split("-").map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
+const movedLine = (m: Moved) => `Deadline moved from ${day(m.from)} to ${day(m.to)} (${m.source}, checked ${day(m.checked)})`;
 const when = (days: number) => (days === 0 ? "due today" : days === 1 ? "due tomorrow" : `due in ${days} days`);
 
 export function reminderEmail(a: ReminderAccount, site: string, turnOff: string): { subject: string; html: string; text: string } {
@@ -29,7 +32,8 @@ export function reminderEmail(a: ReminderAccount, site: string, turnOff: string)
     <tr><td style="padding:14px 0;border-top:1px solid #e0e2d9">
       <div style="font-size:12px;color:#5a5e53;text-transform:uppercase;letter-spacing:.04em">${esc(LABEL[x.source] ?? "Grant")} &middot; ${esc(x.stage === "applying" ? "Applying" : "Saved")}${forWho(x)}</div>
       <a href="${esc(x.url || site)}" style="font-size:17px;font-weight:600;color:#355025">${esc(x.title)}</a>
-      <div style="margin-top:4px;color:#23261f"><strong>${esc(day(x.due))}</strong>, ${esc(when(x.days))}</div>
+      <div style="margin-top:4px;color:#23261f"><strong>${esc(day(x.due))}</strong>, ${esc(when(x.days))}</div>${x.moved ? `
+      <div style="margin-top:4px;color:#23261f">${esc(movedLine(x.moved))}</div>` : ""}
     </td></tr>`).join("");
   const notes = noticeLines(items.map((x) => x.key));
   const noteRows = notes.map((n) => `<tr><td style="padding:12px 0;border-top:1px solid #e0e2d9;font-size:13px;color:#23261f">${esc(n)}</td></tr>`).join("");
@@ -48,7 +52,7 @@ Grant Matcher by Solutions by Rich LLC &middot; ren@solutionsbyrich.com</td></tr
   const text = [
     items.length === 1 ? "Grant Matcher: a deadline on your shortlist is coming up." : "Grant Matcher: deadlines on your shortlist are coming up.",
     "",
-    ...items.flatMap((x) => [x.title, `${day(x.due)}, ${when(x.days)}${x.client_label ? ` | for ${x.client_label}` : ""}`, x.url || site, ""]),
+    ...items.flatMap((x) => [x.title, `${day(x.due)}, ${when(x.days)}${x.client_label ? ` | for ${x.client_label}` : ""}`, ...(x.moved ? [movedLine(x.moved)] : []), x.url || site, ""]),
     ...notes.flatMap((n) => [n, ""]),
     `Open your shortlist: ${site}`,
     "",

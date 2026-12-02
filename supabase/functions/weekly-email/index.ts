@@ -6,8 +6,12 @@
 // Consultant accounts get an email per client, or one combined email, for each client the email is on for;
 // each client remembers what it was sent (public.finish_client_digests).
 //
+// Before an email is built, each match is checked again against the current export (web/src/server/stale-guard.ts):
+// a record that is gone, has a dead link, has closed or comes from stale data is left out, and the counts are logged.
+//
 // Secrets: RESEND_API_KEY (sending). Built into one file by `npm run build:digest` in web/.
-import { combinedEmail, newStrong, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
+import { combinedEmail, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
+import { addCounts, emptyCounts, freshChecked, logCounts } from "../../../web/src/server/stale-guard";
 import type { Entry } from "../../../web/src/entries";
 import { parseProfile } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -118,6 +122,8 @@ export async function handle(req: Request): Promise<Response> {
   if (!acct) return new Response("none due", { status: 200 });
   const oneClick = `${BASE}/functions/v1/weekly-email?off=${acct.token}`;
   const turnOff = `${SITE}?weekly-off=${acct.token}`;
+  const now = new Date();
+  let counts = emptyCounts();
   if (Array.isArray(acct.clients)) {
     // Consultant: score each client's saved profile; a client just turned on only remembers what matches now.
     try {
@@ -127,15 +133,18 @@ export async function handle(req: Request): Promise<Response> {
       for (const c of acct.clients) {
         const form = parseProfile(JSON.stringify(c.profile));
         if (!sources.has(form.state)) sources.set(form.state, sourcesFor(form.state));
-        const { fresh, all } = newStrong(form, await sources.get(form.state)!, c.vector, c.seen, new Date());
+        const { fresh, all, counts: g } = freshChecked(form, await sources.get(form.state)!, c.vector, c.seen, now);
+        counts = addCounts(counts, g);
         seen[c.id] = all;
         if (c.seen !== null && fresh.length) sections.push({ client: c.label, fresh, form });
       }
       if (sections.length && acct.mode === "combined") await send(acct.email, combinedEmail(sections, SITE, turnOff), oneClick);
       else for (const s of sections) await send(acct.email, digestEmail(s.form, s.fresh, SITE, turnOff, s.client), oneClick);
       await rpc("finish_client_digests", { p_id: acct.id, p_seen: seen });
+      logCounts("weekly-email", counts);
       return new Response(`clients ${acct.clients.length}, sent ${sections.length ? (acct.mode === "combined" ? 1 : sections.length) : 0}`, { status: 200 });
     } catch (e) {
+      logCounts("weekly-email", counts, "failed");
       console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
       return new Response("failed", { status: 500 });
     }
@@ -143,13 +152,16 @@ export async function handle(req: Request): Promise<Response> {
   try {
     const form = parseProfile(JSON.stringify(acct.profile));
     const src = await sourcesFor(form.state);
-    const { fresh, all } = newStrong(form, src, acct.vector, acct.seen, new Date());
+    const { fresh, all, counts: g } = freshChecked(form, src, acct.vector, acct.seen, now);
+    counts = addCounts(counts, g);
     if (acct.seen !== null && fresh.length) {
       await send(acct.email, digestEmail(form, fresh, SITE, turnOff), oneClick);
     }
     await rpc("finish_digest", { p_id: acct.id, p_seen: all });
+    logCounts("weekly-email", counts);
     return new Response(acct.seen === null ? "seeded" : `sent ${fresh.length}`, { status: 200 });
   } catch (e) {
+    logCounts("weekly-email", counts, "failed");
     console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
     return new Response("failed", { status: 500 });
   }
