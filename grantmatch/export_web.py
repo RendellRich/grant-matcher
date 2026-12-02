@@ -222,7 +222,7 @@ EXAMPLES = {
         "mission": "We are a new nonprofit that runs a free youth music and theater club. Our application for 501(c)(3) "
                    "status is with the IRS.",
         "keywords": "arts, music, theater, dance, art education, youth, after school, creative, start-up",
-        "categories": ["ISS", "FN", "CD"], "state": "FL", "cities": "",
+        "categories": ["AR", "ED", "HU"], "state": "FL", "cities": "",
         "has_501c3": "Pending", "year_founded": "2026", "budget_band": "Under $10k",
     },
     "sponsored": {

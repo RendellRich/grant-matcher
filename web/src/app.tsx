@@ -19,7 +19,7 @@ import {
 } from "./entries";
 import { download, entriesCsv, toCsv, toIcs } from "./exports";
 import { summariesFile } from "./summary";
-import { exampleForm, ProfileFormView } from "./form";
+import { exampleChips, exampleForm, focusExampleMenu, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
@@ -275,7 +275,7 @@ export function App() {
   useEffect(() => {
     if (!focusExamples || !showForm) return;
     window.requestAnimationFrame(() => { // the form is drawn by now; the phone and side copies share ids, so take the one on screen
-      [...document.querySelectorAll<HTMLSelectElement>('select[id$="-ex"]')].find((x) => x.offsetParent)?.focus();
+      focusExampleMenu();
       setFocusExamples(false);
     });
   }, [focusExamples, showForm]);
@@ -884,9 +884,7 @@ export function App() {
 
   // ---------- the band ----------
   // The first-run band lists the few marked "chip"; the menu in the full form has every example.
-  const allExamples = Object.entries(examples ?? {});
-  const chipExamples = allExamples.some(([, v]) => v.chip) ? allExamples.filter(([, v]) => v.chip) : allExamples;
-  const moreExamples = allExamples.length - chipExamples.length;
+  const { chips: chipExamples, more: moreExamples, moreLabel } = exampleChips(examples ?? {});
   // Only once the examples have loaded: until then a first visit is about to show the sample, not a blank profile.
   const firstRun = blank && !showForm && !embedded && examples !== null && !fromParent.current;
   const fdnRecs = fdnSrc?.state === "ready" ? fdnSrc.data.records.length : 0;
@@ -1009,7 +1007,7 @@ export function App() {
                       <li key={k}><button type="button" class="chip on-cloth" onClick={() => chooseExample(k)}>{v.label}</button></li>
                     ))}
                     {/* The rest are in the full form's menu, grouped by cause. */}
-                    {moreExamples ? <li><button type="button" class="chip on-cloth" onClick={() => { setShowForm(true); setFocusExamples(true); }}>{`More examples (${moreExamples})`}</button></li> : null}
+                    {moreExamples ? <li><button type="button" class="chip on-cloth" onClick={() => { setShowForm(true); setFocusExamples(true); }}>{moreLabel}</button></li> : null}
                   </ul>
                 </div>
               ) : null}

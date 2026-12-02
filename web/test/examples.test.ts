@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import type { Example } from "../src/data";
-import { exampleForm, exampleGroups } from "../src/form";
+import { exampleChips, exampleForm, exampleGroups, focusExampleMenu } from "../src/form";
 import { ORG_TYPES, parseProfile, STATES } from "../src/profile";
 import { rankAll } from "../src/rank";
 import { BUDGET_BANDS, CATEGORY_NAMES } from "../src/score";
@@ -52,6 +52,35 @@ describe("grouping and the form", () => {
   });
 });
 
+// The page cannot be drawn here (the tests run in node with no DOM library), so these cover the pieces app.tsx calls: the
+// choice of buttons for the first-run band and the focus move that "More examples" makes. app.tsx renders `moreLabel` as the
+// button's text and calls `focusExampleMenu()` once the full form is showing.
+describe("the first-run chip row", () => {
+  const ex = (chip?: boolean): Example => ({ label: "L", group: "G", org_type: "youth", mission: "m", keywords: "k", categories: ["ED"], state: "FL", cities: "", vector: [], ...(chip ? { chip } : {}) });
+  const many = (n: number, chips: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`e${i}`, ex(i < chips)]));
+
+  it("shows the three marked examples and a 'More examples (21)' button for the other 21 of 24", () => {
+    const { chips, more, moreLabel } = exampleChips(many(24, 3));
+    expect(chips.map(([k]) => k)).toEqual(["e0", "e1", "e2"]);
+    expect(more).toBe(21);
+    expect(moreLabel).toBe("More examples (21)");
+  });
+  it("counts the button from the data, and shows every example when older data marks none", () => {
+    expect(exampleChips(many(10, 3)).moreLabel).toBe("More examples (7)");
+    const old = exampleChips(many(3, 0));
+    expect(old.chips).toHaveLength(3);
+    expect(old.more).toBe(0);
+  });
+  it("moves the focus to the menu that is on screen, and to none when there is none", () => {
+    const menu = (id: string, shown: boolean) => ({ id, offsetParent: shown ? {} : null, focused: false, focus() { this.focused = true; } });
+    const hidden = menu("side-ex", false), shown = menu("p-ex", true);
+    const root = (...items: unknown[]) => ({ querySelectorAll: (sel: string) => { expect(sel).toBe('select[id$="-ex"]'); return items; } }) as unknown as Document;
+    expect(focusExampleMenu(root(hidden, shown))).toBe(true);
+    expect([hidden.focused, shown.focused]).toEqual([false, true]);
+    expect(focusExampleMenu(root(menu("side-ex", false)))).toBe(false);
+  });
+});
+
 describe.skipIf(!have)("every example on the test data", () => {
   const examples: Record<string, Example> = have ? JSON.parse(readFileSync(new URL("examples.json", DIR), "utf8")) : {};
   const src = have ? {
@@ -64,6 +93,13 @@ describe.skipIf(!have)("every example on the test data", () => {
     expect(Object.keys(examples)[0]).toBe("literacy");
     expect(Object.entries(examples).filter(([, e]) => e.chip).map(([k]) => k)).toEqual(["literacy", "food", "arts"]);
     expect(Object.keys(examples).length).toBeGreaterThanOrEqual(24);
+  });
+
+  it("builds the chip row from the export: the three buttons and a count of the rest", () => {
+    const { chips, more, moreLabel } = exampleChips(examples);
+    expect(chips.map(([k]) => k)).toEqual(["literacy", "food", "arts"]);
+    expect(more).toBe(Object.keys(examples).length - 3);
+    expect(moreLabel).toBe(`More examples (${Object.keys(examples).length - 3})`);
   });
 
   it("fills the form with valid answers that survive saving and loading a profile file", () => {

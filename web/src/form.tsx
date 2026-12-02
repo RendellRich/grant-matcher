@@ -42,6 +42,23 @@ export function exampleGroups(examples: Record<string, Example>): [string, [stri
   return [...groups];
 }
 
+/** The first-run band's buttons: the examples marked "chip" (all of them when none is, as in older data), and how many the
+ *  "More examples" button stands for. */
+export function exampleChips(examples: Record<string, Example>): { chips: [string, Example][]; more: number; moreLabel: string } {
+  const all = Object.entries(examples);
+  const chips = all.some(([, v]) => v.chip) ? all.filter(([, v]) => v.chip) : all;
+  const more = all.length - chips.length;
+  return { chips, more, moreLabel: `More examples (${more})` };
+}
+
+/** Puts the focus on the "Start from an example" menu that is on screen (the phone and side copies of the form share ids,
+ *  so the one with no layout box is skipped). Returns whether one took the focus. */
+export function focusExampleMenu(root: Pick<Document, "querySelectorAll"> = document): boolean {
+  const menu = [...root.querySelectorAll<HTMLSelectElement>('select[id$="-ex"]')].find((x) => x.offsetParent);
+  menu?.focus();
+  return Boolean(menu);
+}
+
 const count = (n: number) => (n ? `${n} chosen` : "none chosen");
 
 /** A group of checkboxes with a visible legend; `items` are [value, label]. */
