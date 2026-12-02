@@ -93,7 +93,7 @@ export const labelled = (label: string, text: string) => `${label}: ${text}`;
 export const CANCELLED = "Payment cancelled. Nothing was charged. Your free account still works.";
 export const PAID_WAIT = "Payment received. Your full results will appear here in a few seconds.";
 export const PLAN_ON = "Plan active. Every match is open now.";
-export const PLAN_LATE = "Payment went through. Your plan hasn't switched on yet. Reload the page in a minute, or email ren@solutionsbyrich.com.";
+export const PLAN_LATE = labelled("Plan not on yet", "Your payment went through, but your plan hasn't switched on yet. Reload the page in a minute, or email ren@solutionsbyrich.com.");
 export const problem = (text: string) => labelled("Payment problem", text);
 export const PAST_DUE = problem("Your last payment didn't go through. Update your card under Manage plan to keep your plan.");
 export const endsLine = (day: string) => labelled("Plan ending", `Your plan ends on ${day}. You can turn it back on under Manage plan before then.`);

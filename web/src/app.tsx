@@ -362,7 +362,7 @@ export function App() {
   useEffect(() => {
     if (!upgraded.current || !email) return;
     if (full) { upgraded.current = false; focusPlan.current = true; setBillNote({ ok: true, text: PLAN_ON }); return; }
-    if (recheck >= 10) { upgraded.current = false; focusPlan.current = true; setBillNote({ ok: false, text: problem(PLAN_LATE) }); return; }
+    if (recheck >= 10) { upgraded.current = false; focusPlan.current = true; setBillNote({ ok: false, text: PLAN_LATE }); return; }
     const t = window.setTimeout(() => setRecheck((n) => n + 1), 3000);
     return () => window.clearTimeout(t);
   }, [gate, email]);
