@@ -52,6 +52,19 @@ def test_the_gate_has_teeth(monkeypatch):
     assert any(not r.passed for r in gate.run())
 
 
+def test_real_programs_held_at_possible_would_reach_strong_without_the_cap(monkeypatch):
+    """The real Manatee and Tampa Bay entries, with key words from their own text and a perfect meaning match, score 60
+    uncapped. Held at 59 with the cap, so the case is a real worst case and not a program that was never close."""
+    def boosted():
+        return {r.id: r for res in gate.run() for r in res.ranked if r.id.startswith("boosted-")}
+    held = boosted()
+    assert set(held) == {"boosted-manatee-childrens", "boosted-cftb-annual-competitive"}
+    assert {r.score for r in held.values()} == {match.POSSIBLE_TOP} and {r.tier for r in held.values()} == {"Possible"}
+    monkeypatch.setattr(match, "POSSIBLE_TOP", 100)
+    monkeypatch.setattr(rank_more, "POSSIBLE_TOP", 100)
+    assert {r.tier for r in boosted().values()} == {"Strong"}
+
+
 def test_report_prints(capsys):
     text = gate.report(RESULTS)
     with capsys.disabled():

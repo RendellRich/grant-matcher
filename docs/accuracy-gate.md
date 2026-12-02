@@ -11,11 +11,13 @@ The gate is cleared only when every profile gets at least 9 of 10 correct and no
 
 ## What it measures
 
-Each profile has a pool of 11 to 15 labelled items (federal notices, foundations, hand-kept county and community foundation programs). The gate scores the pool, merges the three lists by score and takes the first 10 Strong entries. Each judgment says one of:
+Each profile has a pool of 14 to 17 labelled items (federal notices, foundations, hand-kept county and community foundation programs). The gate scores the pool, merges the three lists by score and takes the first 10 Strong entries. Each judgment says one of:
 
 - `strong`: the item must be in the Strong top 10.
 - `not_strong`: the item must not be Strong at all (stricter than "not in the top 10").
 - `dedup`: the item may share the Strong top 10 with its duplicate only once.
+
+An item with `boost` is scored alone against only those key words, all taken from its own text, with a perfect meaning match. Two real programs are scored this way (Manatee children's services for ETO, the Tampa Bay cycle for the Miami-Dade group): without the cap each scores exactly 60, with it 59.
 
 A judgment with a `caution` also needs the scorer to say it (for example "Not updated since Nov 20, 2026"). A profile passes when correct judgments are at least 90 percent of its total.
 
@@ -25,7 +27,7 @@ The gate has no embedding model, so each item carries a hand-set `fit` (0 to 1, 
 
 | File | What it holds | Real or synthetic |
 |---|---|---|
-| `profiles.json` | ETO, a rural food pantry in DeSoto County, a youth arts group in Miami-Dade, a tribal-adjacent health group in Hendry County; each with 11 to 15 judgments, each with a one-line reason | Profiles 2 to 4 are synthetic. ETO's mission is its public service list; its Pinellas city list is an assumption. Federal and foundation records are synthetic (made-up EINs 99-000xxxx, example.org links, invented names), as are the program entries named `...-gate`. |
+| `profiles.json` | ETO, a rural food pantry in DeSoto County, a youth arts group in Miami-Dade, a tribal-adjacent health group in Hendry County; each with 14 to 17 judgments, each with a one-line reason | Profiles 2 to 4 are synthetic. ETO's mission is its public service list; its Pinellas city list is an assumption. Federal and foundation records are synthetic (made-up EINs 99-000xxxx, example.org links, invented names), as are the program entries named `...-gate`. |
 | `real-programs.json` | Seven hand-kept program entries copied from `data/local-FL.json` on 2026-12-02 with the contact field removed: Community Foundation of Tampa Bay annual cycle, Community Foundation of Sarasota County impact grants, Manatee children's services, Manatee health and human services, Manatee CDBG, Miami-Dade Cultural Advancement (by invitation), Florida Department of Health Cinotti screening grants | Real, frozen so the gate does not move when that file is edited |
 
 Federal and foundation records are synthetic because the Grants.gov file changes twice a day and the foundation files are real organizations' tax data; a frozen copy of either would age or carry real EINs.
@@ -38,7 +40,7 @@ Federal and foundation records are synthetic because the Grants.gov file changes
 | (b) A Manatee-only program is never Strong for a Pinellas profile | real Manatee children's services; worst-case synthetic Manatee funds (ETO, Hendry); Manatee health and human services (DeSoto, Hendry) and Manatee children's services (Miami-Dade) | holds |
 | (c) Research-only, government-only, invitation-only items never appear in a Strong top 10 | NIH and fellowship notices; state-agency, state-and-local-government, tribal-only notices; foundations that take no unsolicited requests or give by invitation; preselected funders; the real Miami-Dade invitation-only program | holds in all four profiles |
 | (c) Duplicates never appear in a Strong top 10 | a federal posted and forecast pair (ETO, tribal), the same EIN listed twice (food pantry), the same link and title listed twice (arts) | **fails, waits on M1** |
-| (d) A source past its limit shows "not updated since [date]" and is capped at Possible | a federal record, a foundation and a hand-kept program, each past its limit, each with a fresh twin that stays Strong | holds |
+| (d) A source past its limit shows "not updated since [date]" and is capped at Possible | a stale federal record (ETO, food pantry, arts, tribal), a stale foundation (food pantry, arts, tribal) and a stale hand-kept program (ETO, food pantry, arts, tribal), each with a fresh twin that stays Strong | holds |
 
 Run `python tests/accuracy_gate.py` for the current per-case, per-profile table; the counts out of the judgments are in `agent-log.md`.
 
@@ -75,5 +77,10 @@ Not decided here: a county-limited program for a profile with no cities typed. T
 ## Limits of the gate
 
 - The labels and the `fit` values are one person's judgment. A second reader (Ren, a grant writer) should look over the `reason` lines in `profiles.json`.
-- Twelve to fifteen judgments per profile is a small sample. It checks that named rules hold; it does not measure how good the ranking is across thousands of real records.
+- Fourteen to seventeen judgments per profile is a small sample. It checks that named rules hold; it does not measure how good the ranking is across thousands of real records.
 - Real program entries are frozen as of 2026-12-02. If a real entry changes on the site, the gate keeps the old copy.
+
+## Follow-ups (not done here)
+
+- `grantmatch/export_web.py` (`stamp`): its docstring still says the stamps are "display only, scores never read it". The scorers now read `_checked`. M1 owns that file, so it was left alone.
+- `docs/freshness.md` ("Last checked" section) says the same of the stamps and should say the read date caps a stale record at Possible. It is on M1's list of files, so it was left alone too.

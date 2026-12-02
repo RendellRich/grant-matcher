@@ -24,7 +24,7 @@ OLD_BUDGET_BANDS = {"Under $50k": "$10k to $50k"}
 
 
 # An item that is not for this person is held at the top of Possible, whatever its meaning and key word points say:
-# a research program, one aimed at governments or tribes, an invitation-only or closed program, one for other
+# a research program, one aimed at governments or tribes, an invitation-only program, one for other
 # counties, or one whose source has gone unread too long. Same as score.ts.
 POSSIBLE_TOP = 59
 # Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at (MAX_DAYS).

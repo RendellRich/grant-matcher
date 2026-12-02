@@ -177,6 +177,17 @@ def rows(source: str, frame, key: str, sims: dict[str, float], by_item: dict[str
 
 
 def rank(profile: dict) -> list[Row]:
+    """The merged, ranked list. An item with "boost" is scored alone against only those key words (all in its own
+    text), so the worst case for a rule is real: without the rule it would reach 60 or more."""
+    plain = [i for i in profile["items"] if "boost" not in i]
+    ranked = _rank_pool({**profile, "items": plain})
+    for item in profile["items"]:
+        if "boost" in item:
+            ranked += _rank_pool({**profile, "form": {**profile["form"], "keywords": item["boost"]}, "items": [item]})
+    return sorted(ranked, key=lambda x: (-x.score, -x.sim))
+
+
+def _rank_pool(profile: dict) -> list[Row]:
     form, today = profile["form"], date.fromisoformat(fixtures()["today"])
     p = Profile(mission=form["mission"], keywords=form["keywords"], has_501c3=form["has_501c3"],
                 budget_band=form["budget_band"], today=today, state=form["state"])
@@ -197,7 +208,7 @@ def rank(profile: dict) -> list[Row]:
         else:
             frame = score_florida(records, p, sims, False, form["cities"])
         ranked += rows(source, frame, key, sims, by_item) if len(frame) else []
-    return sorted(ranked, key=lambda x: (-x.score, -x.sim))
+    return ranked
 
 
 def judge(profile: dict, ranked: list[Row]) -> list[Verdict]:

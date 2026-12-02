@@ -248,6 +248,20 @@
      "reason": "Manatee County children's services money only; a Pinellas group is outside it."
     },
     {
+     "id": "boosted-manatee-childrens",
+     "source": "program",
+     "real": "manatee-childrens",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "b-manatee-pinellas",
+     "reason": "The real Manatee children's services program, scored alone with key words taken from its own text and a perfect meaning match: uncapped it reaches 60 or more, but it is Manatee only.",
+     "boost": [
+      "children",
+      "families",
+      "prevention"
+     ]
+    },
+    {
      "id": "local-manatee-saturated-gate",
      "source": "program",
      "fit": 1.0,
@@ -568,6 +582,78 @@
      }
     },
     {
+     "id": "99-0000205",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong foundation above, but its IRS data was last read Sep 20 (limit 45 days): capped at Possible and says so.",
+     "record": {
+      "name": "Myakka Food Trust",
+      "top_purposes": [
+       "food pantry and meal programs for families facing hunger",
+       "nutrition and food insecurity relief in rural counties"
+      ],
+      "sample_grants": [
+       {
+        "to": "DeSoto Pantry Network",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food pantry for families facing hunger",
+        "amount": 8000
+       },
+       {
+        "to": "Arcadia Meals Program",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "weekend meals for rural families",
+        "amount": 6000
+       },
+       {
+        "to": "Peace River Hunger Relief",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food insecurity relief",
+        "amount": 7000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Arcadia",
+      "_checked": "2026-09-20",
+      "apply": {
+       "materials": "One page request",
+       "restrictions": ""
+      }
+     },
+     "caution": "Not updated since Sep 20, 2026"
+    },
+    {
+     "id": "local-desoto-cf-pantry-stale-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit and counties as the Strong DeSoto cycle, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "desoto-cf-pantry-stale-gate",
+      "title": "DeSoto Pantry Relief Cycle",
+      "objectives": "A community foundation grant cycle for food pantries, meals and nutrition programs for families facing hunger and food insecurity in rural DeSoto and Charlotte counties.",
+      "counties": [
+       "DeSoto",
+       "Charlotte"
+      ],
+      "level": "Community foundation",
+      "checked": "2026-08-01",
+      "url": "https://example.org/gate/desoto-pantry-relief-cycle",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
+    },
+    {
      "id": "local-desoto-cf-pantry-gate",
      "source": "program",
      "fit": 0.9,
@@ -850,6 +936,57 @@
      "expect": "not_strong",
      "case": "b-manatee-outside",
      "reason": "Manatee County only; Miami-Dade is outside it."
+    },
+    {
+     "id": "gate-fed-a4",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong federal notice above, but the federal file was last read Nov 20 (limit 3 days): capped at Possible and says so.",
+     "record": {
+      "title": "After-School Music and Visual Arts Classes for Youth",
+      "description": "Grants to nonprofits that offer after-school music and visual arts classes and art education to students in under-served neighborhoods.",
+      "agency_code": "NEA",
+      "_checked": "2026-11-20"
+     },
+     "caution": "Not updated since Nov 20, 2026"
+    },
+    {
+     "id": "local-miami-dade-arts-classes-stale-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong Miami-Dade program, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "miami-dade-arts-classes-stale-gate",
+      "title": "Miami-Dade Arts Classes Fund",
+      "objectives": "Grants for after-school music and visual arts classes for students in Miami-Dade County, including art education for under-served youth.",
+      "counties": [
+       "Miami-Dade"
+      ],
+      "checked": "2026-08-01",
+      "url": "https://example.org/gate/miami-dade-arts-classes-fund",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
+    },
+    {
+     "id": "boosted-cftb-annual-competitive",
+     "source": "program",
+     "real": "cftb-annual-competitive",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "The real Community Foundation of Tampa Bay cycle, scored alone with key words taken from its own text and a perfect meaning match: uncapped it reaches 60 or more, but Miami-Dade is outside its counties.",
+     "boost": [
+      "education",
+      "youth",
+      "community"
+     ],
+     "checked": "2026-12-01"
     },
     {
      "id": "local-hillsborough-arts-saturated-gate",
@@ -1142,6 +1279,61 @@
       }
      },
      "caution": "Not updated since Sep 20, 2026"
+    },
+    {
+     "id": "gate-fed-t6",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong federal notice above, but the federal file was last read Nov 20 (limit 3 days): capped at Possible and says so.",
+     "record": {
+      "title": "Rural Chronic Disease Screening and Health Worker Outreach",
+      "description": "Grants to nonprofits that use community health workers for diabetes and heart disease screening, behavioral health referrals and maternal health education in rural communities.",
+      "agency_code": "HHS-HRSA",
+      "_checked": "2026-11-20"
+     },
+     "caution": "Not updated since Nov 20, 2026"
+    },
+    {
+     "id": "local-hendry-health-fund-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Synthetic Hendry County program, read Nov 28: a close fit, fresh, open now.",
+     "entry": {
+      "slug": "hendry-health-fund-gate",
+      "title": "Hendry Community Health Fund",
+      "objectives": "Grants to nonprofits for community health worker outreach, diabetes screening, behavioral health and maternal health education for rural families in Hendry County.",
+      "counties": [
+       "Hendry"
+      ],
+      "checked": "2026-11-28",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-hendry-rural-health-stale-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong Hendry program, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "hendry-rural-health-stale-gate",
+      "title": "Hendry Rural Health Fund",
+      "objectives": "Grants to nonprofits for community health worker outreach, diabetes screening, behavioral health and maternal health education for rural families in Hendry County.",
+      "counties": [
+       "Hendry"
+      ],
+      "checked": "2026-08-01",
+      "url": "https://example.org/gate/hendry-rural-health-fund",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
     },
     {
      "id": "local-doh-cinotti-screening-grants",

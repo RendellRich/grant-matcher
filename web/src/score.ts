@@ -14,9 +14,8 @@ export const BUDGET_BANDS: Record<string, number> = {
 /** Band names saved in profiles before the small bands were split, mapped to the band that took their place. */
 const OLD_BUDGET_BANDS: Record<string, string> = { "Under $50k": "$10k to $50k" };
 
-/** The band a saved name means today, so profiles saved before a rename still load. */
 // An item that is not for this person is held at the top of Possible, whatever its meaning and key word points say:
-// a research program, one aimed at governments or tribes, an invitation-only or closed program, one for other
+// a research program, one aimed at governments or tribes, an invitation-only program, one for other
 // counties, or one whose source has gone unread too long. Same as match.py.
 export const POSSIBLE_TOP = 59;
 // Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at.
@@ -39,6 +38,7 @@ export function notUpdated(stamp: string | undefined, today: Date, limit: number
   return (utcDay(today) - utcDay(read)) / DAY > limit ? `Not updated since ${fmtDate(read)}` : null;
 }
 
+/** The band a saved name means today, so profiles saved before a rename still load. */
 export function currentBand(name: string): string {
   return OLD_BUDGET_BANDS[name] ?? name;
 }
@@ -376,8 +376,8 @@ function scaler(semantic: Map<string, number> | null, yardstick?: Map<string, nu
 
 // ---------- federal ----------
 
-/** Display only, stamped by grantmatch/export_web.py and never scored: when the record's source was read, and
- *  what the weekly freshness check found for its link. */
+/** Stamped by grantmatch/export_web.py: when the record's source was read, and what the weekly freshness check found for
+ *  its link. The cards show both; the read date also caps a stale record at Possible (notUpdated), the link never scores. */
 export interface Stamps {
   _checked?: string; // yyyy-mm-dd, or the data file's full fetched_at
   _link?: string; // "ok" or "dead"
