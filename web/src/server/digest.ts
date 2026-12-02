@@ -45,6 +45,9 @@ const shorten = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).t
 
 const why = (e: Entry) => e.fits[0] ?? "";
 
+/** The card's right-hand figure, without a date that is an estimate (a federal forecast) or was read from a 990 filing. */
+const sideOf = (e: Entry) => (e.forecast || (e.filingClose != null && e.sortClose == null) ? "" : e.side);
+
 /** One list of matches, as table rows and as plain-text lines. */
 function block(fresh: Entry[], site: string, limit: number): { html: string; text: string[] } {
   const shown = fresh.slice(0, limit);
@@ -52,13 +55,13 @@ function block(fresh: Entry[], site: string, limit: number): { html: string; tex
   const notes = noticeLines(shown.map((e) => e.key));
   const html = shown.map((e) => `
     <tr><td style="padding:14px 0;border-top:1px solid #e0e2d9">
-      <div style="font-size:12px;color:#5a5e53;text-transform:uppercase;letter-spacing:.04em">${esc(labelOf(e))}${e.side ? ` &middot; ${esc(e.side)}` : ""}</div>
+      <div style="font-size:12px;color:#5a5e53;text-transform:uppercase;letter-spacing:.04em">${esc(labelOf(e))}${sideOf(e) ? ` &middot; ${esc(sideOf(e))}` : ""}</div>
       <a href="${esc(e.url || site)}" style="font-size:17px;font-weight:600;color:#355025">${esc(e.title)}</a>
       ${why(e) ? `<div style="margin-top:4px;color:#23261f">${esc(why(e))}</div>` : ""}
     </td></tr>`).join("") + (more > 0 ? `<tr><td style="padding:14px 0;border-top:1px solid #e0e2d9">And ${more} more.</td></tr>` : "")
     + notes.map((n) => `<tr><td style="padding:12px 0;border-top:1px solid #e0e2d9;font-size:13px;color:#23261f">${esc(n)}</td></tr>`).join("");
   const text = [
-    ...shown.flatMap((e) => [`${e.title}`, `${labelOf(e)}${e.side ? ` | ${e.side}` : ""}`, ...(why(e) ? [why(e)] : []), e.url || site, ""]),
+    ...shown.flatMap((e) => [`${e.title}`, `${labelOf(e)}${sideOf(e) ? ` | ${sideOf(e)}` : ""}`, ...(why(e) ? [why(e)] : []), e.url || site, ""]),
     ...(more > 0 ? [`And ${more} more.`, ""] : []),
     ...notes.flatMap((n) => [n, ""]),
   ];
