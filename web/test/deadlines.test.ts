@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Entry } from "../src/entries";
 import {
@@ -56,6 +57,10 @@ describe("deadlines", () => {
     const noDate = listedNow(items, [{ id: "2", close: null, also: [{ k: "fed:1" }] }]);
     expect(noDate.get("fed:1")).toBeNull(); // the kept record has no close date: that, not "gone"
     expect(listedNow(items, [{ id: "2", close: new Date(2026, 11, 20) }]).get("fed:1")).toBe("gone"); // nothing names it
+  });
+  it("is given each record's _also by the app, so the merged-key lookup is live there", () => {
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toMatch(/listedNow\(shortlist\.items, fed\.state === "ready"\s*\? fed\.data\.records\.map\(\(r\) => \(\{[^}]*also: r\._also/);
   });
   it("lists what is coming up, soonest first, leaving out submitted ones and far dates", () => {
     let items = list(entry("fed:1", local(2026, 12, 10)), entry("fed:2", local(2026, 11, 18)), entry("fed:3", local(2027, 3, 1)),

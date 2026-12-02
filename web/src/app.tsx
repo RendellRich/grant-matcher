@@ -594,7 +594,7 @@ export function App() {
     [towns, progs[vst], county]);
   // Today's Grants.gov dates for shortlisted federal grants, so a moved or withdrawn deadline shows.
   const listed = useMemo(() => listedNow(shortlist.items, fed.state === "ready"
-    ? fed.data.records.map((r) => ({ id: String(r.id), close: closeDate(r.close_date, profile.today ?? new Date()) })) : null),
+    ? fed.data.records.map((r) => ({ id: String(r.id), close: closeDate(r.close_date, profile.today ?? new Date()), also: r._also })) : null),
   [shortlist.items, fed, profile.today]);
   const dueSoon = useMemo(() => comingUp(shortlist.items, listed, new Date(), 7), [shortlist.items, listed]);
   const reminders = useMemo(() => reminderItems(shortlist.items, listed, new Date()), [shortlist.items, listed]);
