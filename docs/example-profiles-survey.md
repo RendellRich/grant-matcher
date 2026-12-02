@@ -14,7 +14,7 @@ Everything here comes from the repository snapshot in `data/`, exported the way 
 | Florida foundations (`data/foundations/FL.json.gz` and `data/community/FL.json.gz`) | 5,197 (4,584 private, 271 community, 221 public, 121 United Way or federated) |
 | Local funder directory (`data/funders.json.gz`, `funders-XX.json`) | 1,264 in 52 places; shown beside results, never scored, so not used here |
 
-Foundation files for the other 49 states are not in `data/` (the monthly job keeps them in the `data-latest` release), so the scorer runs below use Florida. An older local export in `web/public/data` (2026-11-18) holds 60 foundation files, 103,727 records and 30,944 distinct EINs; it was not scored because it is stale and partial. All 28 examples use Florida for that reason, as the first three always did.
+Foundation files for the other 49 states are not in `data/` (the monthly job keeps them in the `data-latest` release), so the scorer runs below use Florida. An older local export in `web/public/data` (2026-11-18) holds 60 foundation files, 103,727 records and 30,944 distinct EINs; it was not scored because it is stale and partial. All 24 examples use Florida for that reason, as the first three always did.
 
 ## How the counts were made
 
@@ -22,7 +22,7 @@ Foundation files for the other 49 states are not in `data/` (the monthly job kee
 2. **What each candidate example returns (Table 2).** The deciding measure. Each candidate profile (made-up mission, key words, funding areas, Florida) was embedded with the same model the browser uses and ranked with the real TypeScript scorer (`rankAll` in `web/src/rank.ts`) on the exported data, with the page's usual starting answers and the date 2026-12-02. "Strong" is 60 and up, "Possible" 35 to 59, as the page counts them. The scorer was not changed.
 3. **Two on-topic measures.** A match's "why it fits" line ("Mentions ..." or "Past grants mention ...") lists the profile's key words it names (the first five at most, so a count here errs low).
    - *Names a non-generic key word.* The first filter drops words that say who is served or how, not what the work is: families, family, youth, children, child, students, student, community, communities, volunteers, volunteer, low-income, training, adults, neighborhood, neighborhoods, teens, parents, residents, education, young adults, school, elementary, after school, start-up, workshops, outreach, leadership. The same list is in `web/test/examples.test.ts`, which uses this measure.
-   - *Names a cause word.* The second, stricter filter, and the one the bar uses: the match must name one of a short list of words that name the example's own cause (Table 4). The first filter alone let words like "culture", "elders" and "housing" count for an example about something else. The cause words are hand-picked from each example's own key words, so they live in this note, not in the data.
+   - *Names a cause word.* The second, stricter filter, and the one the bar uses: the match must name one of a short list of words that name the example's own cause (Table 3). The first filter alone let words like "culture", "elders" and "housing" count for an example about something else. The cause words are hand-picked from each example's own key words, so they live in this note, not in the data.
 
 The federal column is why Table 2 reads the way it does: no example got a Strong federal match on this snapshot (federal notices for small groups sit in Possible or lower), so Strong matches come from Florida programs and foundations. Federal still adds Possible matches for several causes (mental health, addiction, seniors, environment).
 
@@ -119,7 +119,7 @@ Strong and Strong-or-Possible are totals across federal, Florida programs and fo
 
 Lowest and highest: Strong 3 to 35; Strong or Possible 112 to 310; Strong naming a cause word 3 to 18; Strong or Possible naming a cause word 32 to 118.
 
-## Table 4: the cause words
+## Table 3: the cause words
 
 The words that name each example's own cause, chosen from its key words; a match counts for Table 2's cause-word columns when its "why it fits" line names one of them.
 
@@ -186,7 +186,7 @@ Numbers use both measures on the same snapshot: Strong / Strong or Possible nami
 - **Digital skills and access** (0 / 3), **Civic engagement** (2 / 8) and **Immigrants and refugees** (0 / 14) have too few matches naming the cause. No Florida program names immigrants or refugees, and only 4 federal and 2 Florida listings name civic engagement (Table 1). Sharper key words made the counts lower, not higher, because the scorer rewards the broad words too.
 - **Small business and economic development** (best of 3 wordings: 2 Strong, 8 Strong or Possible). A read of a sample of the listings that name small business or economic development shows mostly programs for companies, universities or governments (federal: research and embassy program statements; Florida: tax incentives, transport and city block grants), and few foundations name it (109 of 5,197).
 
-For the people who use the menu this means: libraries, rural, public safety, legal aid, Native American, digital skills, civic and immigrant and refugee groups are not in it. Starting from the closest example and editing it still works; the survey would pass them if the data held more listings that name them.
+For the people who use the menu this means: libraries, rural, public safety, legal aid, Native American, digital skills, civic, immigrant and refugee, and small business and economic development groups are not in it. Starting from the closest example and editing it still works; the survey would pass them if the data held more listings that name them.
 
 **Dropped, not something the scorer can model:**
 
@@ -216,3 +216,4 @@ A native `select` with an `optgroup` per group, in this order, with "Start blank
 - A few broad-purpose funders rank near the top for many unrelated profiles (the foundation score rewards size and place as well as words). That is the scorer's behavior and was left alone; it is why the on-topic measures exist.
 - The "Brand-new nonprofit" and "Fiscal sponsor project" examples set the profile's eligibility answers (501(c)(3) status, fiscal sponsor, founding year, budget size), not only the mission, so the page shows the cautions a new group would see. Choosing any other example puts those answers back to the usual ones.
 - The Youth reading program, the default, has the thinnest on-topic count of the three originals (4 Strong, 32 Strong or Possible naming a cause word), because the data has few listings that name literacy, reading or tutoring. It is kept as the default by decision, not by this bar.
+- Youth sports and recreation and the Youth reading program rank mostly off topic on the federal and Florida programs lists (their top matches match on children or families); only the foundations list is on topic for sports. The critic flagged this in round 3 and it was left as is.
