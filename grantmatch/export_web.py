@@ -22,7 +22,10 @@ import requests
 
 from . import embed
 from . import corporate
-from . import funders, peerorgs
+from . import funders, noncommercial, peerorgs
+from .privacy import (EMAIL_IN_TEXT, HONORIFIC, MAILING, PHONE_IN_TEXT, REACH, STREET, _holds_contact, _place,
+                      long_text, looks_like_person, org_name, return_text, scrub, scrub_grant, without_care_of)
+from .coverage import bmf_rows
 from . import local as local_programs
 from .states import STATE_PROGRAMS, STATES, catalogs, held
 from .skipped import load_decisions
@@ -59,6 +62,7 @@ EXAMPLES = {
 
 
 LOCAL_ONLY = False
+STUBS: dict[str, list[dict]] = {}  # non-commercial sources' facts-only listings, by state
 
 
 def fetch(name: str, local: str | None = None) -> bytes | None:
@@ -187,6 +191,7 @@ def tidy_foundation(rec: dict) -> dict:
         "email": present(apply.get("email")).lower(), "address": format_address(apply.get("address"), rec.get("city", "")),
         "materials": tidy_text(apply.get("materials")), "deadlines": tidy_text(apply.get("deadlines")),
         "restrictions": tidy_text(apply.get("restrictions")),
+        **{k: apply[k] for k in ("listed", "dropped") if apply.get(k)},  # set already when the source file was scrubbed
     }
     for g in rec.get("sample_grants") or []:
         if isinstance(g, dict):
@@ -254,8 +259,46 @@ def program_vectors(records: list[dict], raw: bytes | None) -> tuple[list[str], 
     return ids, stacked
 
 
+def suppressed(path: Path | None = None) -> tuple[set[str], set[str]]:
+    """data/suppressed.json: EINs whose peer names and how-to-apply text aren't shipped, and record ids not shipped at
+    all. It holds no names."""
+    path = path or LOCAL / "suppressed.json"
+    got = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    return {str(e) for e in got.get("eins", [])}, {str(k) for k in got.get("rows", [])}
+
+
+def suppress_funder(rec: dict) -> None:
+    rec["apply"], rec["_apply"], rec["top_recipients"] = {}, {}, []
+    for g in rec.get("sample_grants") or []:
+        if isinstance(g, dict):
+            g.pop("o", None)
+            for k in ("to", "_to"):
+                if k in g:
+                    g[k] = ""
+
+
+# Filled by main() from the IRS master file; empty means no recipient name is shipped.
+BMF_NAMES: set[str] = set()
+FILE_VERSION = 2  # 2: personal data is taken out before the files are written
+
+
 def write(out: Path, name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> None:
-    payload = {**payload, "vec_ids": ids, "dim": int(vecs.shape[1]) if len(ids) else 384}
+    # Every record file goes through here, so none is shipped without the scrub or the non-commercial split.
+    eins, rows = suppressed()
+    records = [r for r in payload.get("records", []) if str(r.get("id", "")) not in rows]
+    for r in records:
+        if str(r.get("ein", "")) in eins:
+            suppress_funder(r)
+        scrub(r, BMF_NAMES)
+    state = payload.get("state") or ("FL" if name == "florida" else "")
+    records, stubs = noncommercial.split(records, state)
+    if stubs:
+        STUBS.setdefault(state, []).extend(stubs)
+    gone = {str(s["id"]) for s in stubs} | rows
+    if gone and len(ids):
+        keep = [i for i, v in enumerate(ids) if v not in gone]
+        ids, vecs = [ids[i] for i in keep], vecs[keep]
+    payload = {**payload, "records": records, "v": FILE_VERSION, "vec_ids": ids, "dim": int(vecs.shape[1]) if len(ids) else 384}
     # Stored gzipped: with every state's foundations the plain JSON would pass GitHub Pages' 1 GB limit.
     # The browser unpacks it (data.ts); mtime=0 keeps the bytes the same when the data hasn't changed.
     text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -368,8 +411,11 @@ def main() -> None:
     ap.add_argument("out", type=Path)
     ap.add_argument("--local", action="store_true", help="read only the snapshot in data/, not the release")
     ap.add_argument("--golden", type=Path, help="also write Python's scores for the parity test to this file")
+    ap.add_argument("--bmf", type=Path, help="a folder holding the IRS eo1.csv to eo4.csv (default: download them)")
     args = ap.parse_args()
     LOCAL_ONLY = args.local
+    STUBS.clear()
+    noncommercial.check_register(noncommercial.load())
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     # Every state's catalog status (grantmatch/states.py), so the site can say when a state has none.
@@ -462,6 +508,14 @@ def main() -> None:
                 for rec in json.loads(gzip.decompress(raw))["foundations"]:
                     peer_orgs.add(rec.get("ein"), rec.get("sample_grants"))
     peer_orgs.freeze()
+    BMF_NAMES.clear()
+    if args.bmf or not LOCAL_ONLY:
+        # A recipient is named only when an organization with an EIN bears the name. The build fails without the IRS file.
+        wanted = {peerorgs.org_key(n) for n in peer_orgs.funders}
+        BMF_NAMES.update(k for row in bmf_rows(args.bmf) if (k := peerorgs.org_key(row.get("NAME"))) in wanted)
+        print(f"IRS master file: {len(BMF_NAMES):,} of {len(wanted):,} recipient names are organizations with an EIN")
+    else:
+        print("No IRS master file (--local without --bmf): no recipient names are shipped")
     for state in states:
         records, all_ids, all_vecs, fetched = [], [], [], ""
         for prefix in ("foundations", "community"):
@@ -517,6 +571,10 @@ def main() -> None:
         for state, shape in json.loads(gzip.decompress(maps_file.read_bytes())).items():
             (out / f"countymap-{state}.json").write_text(json.dumps(shape, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     write_funders(out, meta)
+    for state, stubs in STUBS.items():
+        (out / f"nc-{state}.json").write_text(json.dumps(stubs, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    if STUBS:
+        meta["nc"] = {state: len(stubs) for state, stubs in sorted(STUBS.items())}
     (out / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
     print(f"data folder: {total / 1e6:.0f} MB")

@@ -8,8 +8,8 @@ agency, not a statewide list: other Wisconsin agencies post calls on their own p
 Terms (read 2026-11-30, docs/policy-scan.md): DHS's own "Website Policies" link goes to the wisconsin.gov policy page,
 whose Copyright paragraph says "The material is for the noncommercial use of the general public. The fair use guidelines
 of the U.S. copyright statutes apply to all material on the Wisconsin.gov and linked agency Webpages." and asks for
-permission only for use "outside of the fair use provisions". That limits the material to noncommercial use, which
-Grant Matcher is (it is free; Ren, 2026-11-30), so the source is flagged noncommercial_only. Each record links back to
+permission only for use "outside of the fair use provisions". That limits the material to noncommercial use, so the source
+is flagged noncommercial_only and ships only as facts-only stubs (noncommercial.py). Each record links back to
 the Department's page. robots.txt keeps out only the site's search, admin and user pages. The staff contact lines on
 the pages (names, mailboxes) are not kept.
 
@@ -32,7 +32,7 @@ POLICY = "https://www.wisconsin.gov/Pages/Policies.aspx"
 SOURCE = "Wisconsin Department of Health Services list of current grant solicitations only (one agency, not a statewide list)"
 CHANGED = "keeping the previous data file"
 NOTE = ("From the Wisconsin Department of Health Services' list of current grant solicitations (" + LIST + "). "
-        "Wisconsin.gov's policy (" + POLICY + ") limits its material to noncommercial use; Grant Matcher is free.")
+        "Wisconsin.gov's policy (" + POLICY + ") limits its material to noncommercial use. Facts only. See the source for full details.")
 ROW = re.compile(r"(?is)<tr>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>\s*</tr>")
 
 

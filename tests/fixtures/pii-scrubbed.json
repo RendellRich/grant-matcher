@@ -1,0 +1,116 @@
+{
+ "foundations-FL": [
+  {
+   "ein": "999999999",
+   "name": "HARBOR FAMILY FOUNDATION",
+   "city": "TAMPA",
+   "state": "FL",
+   "zip": "33601",
+   "tax_year": "2025",
+   "website": "",
+   "preselected_only": false,
+   "mission": "To help readers.",
+   "kind": "Private foundation",
+   "grant_count": 3,
+   "grant_median": 5000,
+   "grant_min": 1000,
+   "grant_max": 9000,
+   "grants_total": 15000,
+   "assets": 100000,
+   "recipient_states": {
+    "FL": 3
+   },
+   "top_purposes": [
+    "reading"
+   ],
+   "top_recipients": [
+    "Salvation Army"
+   ],
+   "url": "https://projects.propublica.org/nonprofits/organizations/999999999",
+   "apply": {
+    "materials": "",
+    "deadlines": "",
+    "restrictions": "scholarships",
+    "listed": "1",
+    "dropped": "1"
+   },
+   "sample_grants": [
+    {
+     "to": "SALVATION ARMY",
+     "city": "TAMPA",
+     "state": "FL",
+     "purpose": "FOOD",
+     "amount": 5000,
+     "_to": "Salvation Army",
+     "_city": "Tampa",
+     "_city_title": "Tampa",
+     "_purpose": "Food",
+     "o": 1
+    },
+    {
+     "to": "",
+     "city": "",
+     "state": "FL",
+     "purpose": "",
+     "amount": 9000,
+     "_to": "",
+     "_city": "",
+     "_city_title": "",
+     "_purpose": "",
+     "p": 1
+    }
+   ],
+   "hist": {
+    "y": [
+     2025
+    ],
+    "n": [
+     3
+    ],
+    "pl": {
+     "tampa": 2025
+    }
+   },
+   "_cycle": {
+    "s": "open",
+    "at": "2026-11-30",
+    "q": "Email to apply by January 5."
+   },
+   "_name": "Harbor Family Foundation",
+   "_city": "Tampa",
+   "_city_title": "Tampa",
+   "_mission": "To help readers.",
+   "_apply": {
+    "materials": "",
+    "deadlines": "",
+    "restrictions": "scholarships",
+    "listed": "1",
+    "dropped": "1"
+   },
+   "_site": ""
+  }
+ ],
+ "programs-FL": [
+  {
+   "id": "xx-1",
+   "title": "Community grants",
+   "agency": "Department of Reading",
+   "url": "https://example.gov/grant",
+   "web": "https://example.gov/grant",
+   "contact": "",
+   "application": "Apply online. Forms are on the page.",
+   "objectives": "Reading help.\nGrants up to $5,000.",
+   "award": "Up to $5,000",
+   "applicant_types": "Nonprofits",
+   "deadlines": "",
+   "restrictions": ""
+  }
+ ],
+ "federal": [
+  {
+   "id": "1",
+   "title": "Reading research",
+   "description": "Studies of reading."
+  }
+ ]
+}

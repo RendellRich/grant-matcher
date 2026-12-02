@@ -28,6 +28,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .privacy import long_text, scrub_row
 from .states import DISCLAIMERS, REPORT, STATES
 
 LOCAL = Path(__file__).resolve().parent.parent / "data"
@@ -181,7 +182,7 @@ def to_csv_row(r: dict, first_seen: str, decision: dict | None) -> dict:
         "City": r.get("city", ""), "ID": r.get("id", ""), "Details": r.get("detail", ""), "Link": r.get("url", ""),
         "Assets": f"{assets:.0f}" if isinstance(assets, (int, float)) else "", "Tax year": r.get("tax_year", ""),
         "First seen": first_seen, "Review decision": (decision or {}).get("decision", ""),
-        "Review note": (decision or {}).get("note", ""),
+        "Review note": long_text((decision or {}).get("note", "")),
     }
 
 
@@ -336,6 +337,7 @@ def main() -> None:
         if path and path.exists():
             rows += hidden_programs(path, source, decisions)
     today = datetime.now(timezone.utc).date().isoformat()
+    rows = [scrub_row(r) for r in rows]
     previous = load_previous(args.previous)
     out, text = build(rows, previous, decisions, today, missing, args.csv_link)
     args.csv.parent.mkdir(parents=True, exist_ok=True)

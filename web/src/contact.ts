@@ -157,7 +157,7 @@ function computeContacts(r: Pick<FoundationRec, "kind" | "_apply" | "apply">, ma
   const phone = phoneDigits(a.phone) && !person && (org || Boolean(email) || Boolean(mail)) ? String(a.phone) : "";
   const text = (v: string | undefined, n?: number) => (v ? safeText(v, a.contact, n) : "");
   const out = { materials: text(a.materials, max?.materials), deadlines: text(a.deadlines, max?.deadlines), restrictions: text(a.restrictions) };
-  const dropped = Boolean((a.materials && !out.materials) || (a.deadlines && !out.deadlines) || (a.restrictions && !out.restrictions));
+  const dropped = Boolean(a.dropped || (a.materials && !out.materials) || (a.deadlines && !out.deadlines) || (a.restrictions && !out.restrictions));
   return { email, phone, mail, ...out, dropped };
 }
 

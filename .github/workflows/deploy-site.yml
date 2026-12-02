@@ -44,7 +44,7 @@ jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # Background scoring for ETO (Phase 3E): only whether the key is set. The secrets themselves go to that one step.
       HAS_ETO_KEY: ${{ secrets.ETO_GRANT_MATCHER_KEY != '' }}

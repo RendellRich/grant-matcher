@@ -1,19 +1,21 @@
-"""Terms that bar only commercial use (Ren's policy change of November 30, 2026).
+"""Sources whose terms or licence bar commercial use.
 
-Grant Matcher is a free, noncommercial public service, so a site whose terms only bar commercial use or resale is
-allowed. Nothing else is relaxed: robots.txt, bars on automated access, copying, reuse, linking or permission, logins,
-bot checks and unread policies still hold a host. `data/noncommercial-hosts.json` lists every host kept because of this
-rule, with the clause quoted, so the list can be dropped if the service ever charges.
+Grant Matcher sells paid plans, so a commercial-use bar means hold: no new host is released because its only bar is on
+commercial use (`licence_page`). The hosts released while it charged nothing are listed in data/noncommercial-hosts.json,
+the register. Until Ren rules on each (the hold rule, `hold_due`), their listings ship only as facts-only stubs (`split`)
+kept out of the paid files, so no search, download, calendar file, report or count includes them.
 
-`commercial_only` is the one test: a sentence that talks about commercial use and says nothing else that bars. When
-unsure it says False, so a sentence is only let through when it is plain.
+`commercial_only` and `judge` still say what kind of sentence a clause is; that fills the register's bar_type.
 """
 from __future__ import annotations
 
 import json
 import re
+from urllib.parse import urlparse
 
 from . import local
+from .display import STATE_NAMES
+from .states import STATES
 
 FILE = local.LOCAL / "noncommercial-hosts.json"
 COMMERCIAL = re.compile(r"\bcommercial\w*|\bfor[- ]profit\b|\bresal\w+|\bresell\w*", re.I)
@@ -41,6 +43,72 @@ def commercial_only(sentence: str) -> bool:
 def load(path=FILE) -> dict[str, dict]:
     """Host to its record: the clause quoted, the page it is on and the day it was read."""
     return json.loads(path.read_text(encoding="utf-8"))["hosts"]
+
+
+# ---------------- the register, the stubs and the hold rule ----------------
+VALUES = {"commercial_ok": ("yes", "no", "unknown"), "bar_type": ("terms", "licence"), "status": ("stub", "held")}
+STUB_NOTE = "Facts only. See the source for full details."
+
+
+def check_register(register: dict[str, dict]) -> None:
+    """Stops the build when a row lacks a field a person has to fill in."""
+    bad = [f"{host}: {k}" for host, row in register.items() for k, values in VALUES.items() if row.get(k) not in values]
+    bad += [f"{host}: {k}" for host, row in register.items() for k in ("reviewed", "review_by", "page") if not row.get(k)]
+    bad += [f"{host}: credit" for host, row in register.items() if row.get("bar_type") == "licence" and not row.get("credit")]
+    if bad:
+        raise SystemExit("data/noncommercial-hosts.json is missing or has a bad value for: " + ", ".join(bad))
+
+
+def host_row(url: str, register: dict[str, dict]) -> str:
+    """The registered host this address is on (a subdomain counts), or ""."""
+    host = (urlparse(str(url or "")).hostname or "").removeprefix("www.")
+    return next((h for h in register if host == h or host.endswith("." + h)), "")
+
+
+def _stub(rec: dict, host: str, row: dict, state: str) -> dict:
+    """Facts only: the title, the area, the dates the source states, our own line, the link and the credit. No copied text."""
+    agency = str(rec.get("agency") or "")
+    copied = str(rec.get("checked") or rec.get("_checked") or row["reviewed"])[:10]
+    return {"id": rec.get("id", ""), "title": rec.get("title", ""),
+            "area": rec.get("area") or STATE_NAMES.get(state, state),
+            "opens": rec.get("opens") or "", "closes": rec.get("closes") or "",
+            "summary": f"{agency} lists this grant program." if agency else "A grant program listed by this source.",
+            "url": rec.get("url", ""), "note": STUB_NOTE,
+            "credit": row.get("credit", f"Source: {host}.").replace("{date}", copied),
+            "nc": True, "bar_type": row["bar_type"]}
+
+
+def split(records: list[dict], state: str, register: dict[str, dict] | None = None) -> tuple[list[dict], list[dict]]:
+    """(the records that may go in the paid files, the facts-only stubs). A listing is non-commercial when it is flagged
+    noncommercial_only or its link is on a registered host; a flagged one whose source has no row stops the build."""
+    register = load() if register is None else register
+    keep, stubs = [], []
+    for r in records:
+        if "ein" in r:  # a foundation's record is from its IRS return; only words quoted from its website could be barred
+            cycle = r.get("_cycle")
+            if isinstance(cycle, dict) and host_row(r.get("website") if "//" in str(r.get("website")) else
+                                                    f"https://{r.get('website')}", register):
+                r["_cycle"] = {k: v for k, v in cycle.items() if k != "q"}
+            keep.append(r)
+            continue
+        host = host_row(r.get("url"), register) or host_row(r.get("web"), register)
+        flagged = bool(r.get("noncommercial_only"))
+        if flagged and not host:  # an adapter's listing links to the agency's own page: the source is what the adapter reads
+            host = next((h for page in STATES.get(state, {}).get("pages", []) if (h := host_row(page, register))), "")
+        if not (host or flagged):
+            keep.append(r)
+        elif not host:
+            raise SystemExit(f"{r.get('id')}: a non-commercial listing whose source has no row in data/noncommercial-hosts.json")
+        elif register[host]["status"] != "held":
+            stubs.append(_stub(r, host, register[host], state))
+    return keep, stubs
+
+
+def hold_due(register: dict[str, dict]) -> list[str]:
+    """The hold rule: a host whose terms of use bar commercial use, or whose bar is unknown, is held. It only says which
+    hosts are due: each hold is applied on Ren's yes, as a line in data/held-hosts.json."""
+    return sorted(h for h, row in register.items() if row.get("status") != "held" and row.get("commercial_ok") != "yes"
+                  and (row.get("bar_type") == "terms" or row.get("commercial_ok") == "unknown"))
 
 
 # ---------------- licences that limit use to personal or noncommercial use (Ren's yes of November 30, 2026) ---------
@@ -256,13 +324,10 @@ def judge(sentence: str) -> str:
 
 
 def licence_page(flagged: list[str]) -> tuple[list[str], str]:
-    """(licences, first bar) for the sentences a page's terms check flagged, in order. The page's wording is a
-    licence only when the bar is empty and at least one licence is found. Neutral sentences are neither."""
-    licences = []
+    """(licences, first bar) for the sentences a page's terms check flagged, in order. A licence for personal or
+    noncommercial use, or a bar on commercial use alone, is a bar too: Grant Matcher sells plans, so it means hold.
+    The page may be used only when the bar is empty. Neutral sentences are neither."""
     for s in flagged:
-        kind = judge(s)
-        if kind == "licence":
-            licences.append(s)
-        elif kind == "bar":
-            return licences, s
-    return licences, ""
+        if judge(s) != "neutral":
+            return [], s
+    return [], ""

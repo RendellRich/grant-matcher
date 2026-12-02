@@ -1,146 +1,275 @@
 {
- "about": "Hosts released from data/held-hosts.json because their terms bar only commercial use (Ren's policy change of November 30, 2026: Grant Matcher is free, so a commercial-only bar does not hold a host). Each has the clause quoted, the page it is on and the day it was read. If Grant Matcher ever charges, put each host back in data/held-hosts.json and drop it here. Hosts released because a policy was read late and has no bar have no commercial clause to quote and are listed in docs/policy-scan.md.",
+ "about": "The register of sources whose terms or licence bar commercial use. Grant Matcher sells plans, so their listings ship only as facts-only stubs outside every paid path (grantmatch/noncommercial.py). commercial_ok: yes, no or unknown. bar_type: terms (the site's terms of use bar commercial use) or licence (only a licence on its text does). status: stub (shown as facts only) or held. reviewed: when the row was last judged; review_by: when Ren rules or the stub lane ends. Each row quotes the clause, the page it is on and the day it was read. Holds are applied only on Ren's ruling, in data/held-hosts.json. A non-commercial listing whose host has no row here fails the export.",
  "hosts": {
   "americancharitabletrust.org": {
    "noncommercial_only": true,
    "page": "https://www.americancharitabletrust.org/terms-and-conditions",
    "clause": "The document may be used for informational, non-commercial purposes only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "ceresgiving.org": {
    "noncommercial_only": true,
    "page": "https://www.ceresgiving.org/page/privacy-policy",
    "clause": "Our text may be used or reproduced for non-commercial purposes, provided that the following copyright is included",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright The Ceres Foundation. Source: ceresgiving.org."
   },
   "cfmco.org": {
    "noncommercial_only": true,
    "page": "https://cfmco.org/privacy-policy/",
    "clause": "These text materials may be used, downloaded, reproduced, or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction, or reprint is for noncommercial or personal use only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright Community Foundation for Monterey County. Source: cfmco.org."
   },
   "clevelandfoundation.org": {
    "noncommercial_only": true,
    "page": "https://www.clevelandfoundation.org/privacy-policy",
    "clause": "These text materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial or personal use only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright The Cleveland Foundation. Source: clevelandfoundation.org."
   },
   "ef.org": {
    "noncommercial_only": true,
    "page": "https://www.ef.org/legal/",
    "clause": "may download and make copies of the Content and other downloadable items contained on the Website only for personal, noncommercial use and you must maintain all copyright and other notices contained in such Content;",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "erbff.org": {
    "noncommercial_only": true,
    "page": "https://www.erbff.org/copyright-notice/",
    "clause": "However, the Foundation does not grant permission to use its copyrighted materials for commercial purposes.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright the Fred and Barbara Erb Family Foundation. Source: erbff.org."
   },
   "fundhub.wa.gov": {
    "noncommercial_only": true,
    "terms_host": "commerce.wa.gov",
    "page": "https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/",
    "clause": "Post, transmit, or in any way exploit any information, software, or other material for commercial purposes or which contains advertising.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Source: FundHubWA, Washington Department of Commerce."
   },
   "fwjf.org": {
    "noncommercial_only": true,
    "page": "https://fwjf.org/terms-of-use/",
    "clause": "You may view, download, or print materials from the website for personal, noncommercial, educational, or community use, provided you do not remove copyright, trademark, attribution, or other proprietary notices.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "goldsekerfoundation.org": {
    "noncommercial_only": true,
    "page": "https://goldsekerfoundation.org/terms-of-service/",
    "clause": "You may view, download, and print content for personal, non-commercial use only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "hhs.texas.gov": {
    "noncommercial_only": true,
    "page": "https://www.hhs.texas.gov/policies-practices-privacy",
    "clause": "HHSC grants permission to copy and distribute information on its website for noncommercial and nonprofit use, as long as all the following conditions are met: The content remains unaltered. The information does not imply that either it, as it is presented on your website, or you are endorsed by the state. The information is accompanied by a statement that neither it, as it is presented on your website, nor you are endorsed by the State of Texas or any state agency. The information identifies HHSC as its source and gives the HHSC web address and the date the information was copied from the HHSC website. HHSC may not charge a fee to access, use or reproduce information on its website or to link to information on its website.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Source: Texas Health and Human Services Commission (https://www.hhs.texas.gov), copied {date}. Neither this listing nor Grant Matcher is endorsed by the State of Texas or any state agency."
   },
   "intlfoundation.org": {
    "noncommercial_only": true,
    "page": "https://www.intlfoundation.org/page/privacy-policy",
    "clause": "Our text may be used or reproduced for non-commercial purposes, provided that the following copyright is included",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright The International Foundation. Source: intlfoundation.org."
   },
   "jkaf.org": {
    "noncommercial_only": true,
    "page": "https://jkaf.org/privacy-policy",
    "clause": "Text materials from this site may be used, provided that this copyright is referenced and that the use is for non-commercial purposes.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright the J.A. and Kathryn Albertson Family Foundation. Source: jkaf.org."
   },
   "keizerrotary.org": {
    "noncommercial_only": true,
    "page": "https://keizerrotary.org/terms",
    "clause": "Do not reuse club photographs or documents for commercial purposes without permission.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "macfound.org": {
    "noncommercial_only": true,
    "page": "https://www.macfound.org/about/our-policies/privacy-policy",
    "clause": "Any use of this Site for commercial purposes is strictly prohibited.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "mayersonfoundation.org": {
    "noncommercial_only": true,
    "page": "https://www.mayersonfoundation.org/mayerson-foundation-privacy-policy/",
    "clause": "These text materials may be used, downloaded, reproduced or reprinted, if a copyright notice appears on all copies and if such use, download, reproduction or reprint is for noncommercial or personal use only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright the Manuel D. and Rhoda Mayerson Foundation. Source: mayersonfoundation.org."
   },
   "morganfamilyfdn.org": {
    "noncommercial_only": true,
    "page": "https://morganfamilyfdn.org/privacy-policy/",
    "clause": "These materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial and personal use only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright the Morgan Family Foundation. Source: morganfamilyfdn.org."
   },
   "nc.gov": {
    "noncommercial_only": true,
    "page": "https://www.nc.gov/disclaimer-terms-use",
    "clause": "Unless otherwise noted on an individual document, the State of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the source.",
    "also": "nc.gov/privacy (Copyright Policy) adds: \"For permission to use content beyond fair use, please contact the NC.gov webmaster\". The terms already grant non-commercial copying and distribution, so no permission is asked for this use; Ren decides whether to keep this reading.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Source: NC.gov, State of North Carolina."
   },
   "pcefonline.com": {
    "noncommercial_only": true,
    "page": "https://www.pcefonline.com/terms-and-conditions/",
    "clause": "You may use this website only for lawful, personal, educational, and non-commercial purposes.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "peoplewhocare.org": {
    "noncommercial_only": true,
    "page": "https://www.peoplewhocare.org/privacy-policy",
    "clause": "These text materials may be used, downloaded, reproduced or reprinted, provided that this copyright notice appears on all copies and provided that such use, download, reproduction or reprint is for noncommercial or personal use only.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright the Community Foundation of Lorain County. Source: peoplewhocare.org."
   },
   "uwvbr.org": {
    "noncommercial_only": true,
    "page": "https://uwvbr.org/privacy-policy/",
    "clause": "You may download textual material from this Website for your own personal, non-commercial use only, provided you do not modify the materials and keep intact all copyright and other proprietary notices.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "licence",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Copyright United Way of Virginia's Blue Ridge. Source: uwvbr.org."
   },
   "wennergren.org": {
    "noncommercial_only": true,
    "page": "https://wennergren.org/terms-of-use/",
    "clause": "You may reproduce and distribute textual W-G content for non-commercial purposes provided that you credit Wenner-Gren as the source of the content and do not modify or alter the content in any manner.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   },
   "wisconsin.gov": {
    "noncommercial_only": true,
    "page": "https://www.wisconsin.gov/Pages/Policies.aspx",
    "clause": "The material is for the noncommercial use of the general public.",
    "also": "The same paragraph says fair use applies and \"For copy or use of information on the State of Wisconsin website that is outside of the fair use provisions of copyright law, please seek permission\". Listings are shown with their source linked; Ren decides whether to keep this reading.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31",
+   "credit": "Source: Wisconsin Department of Health Services, on Wisconsin.gov."
   },
   "yellowstoneclubfoundation.org": {
    "noncommercial_only": true,
    "page": "https://www.yellowstoneclubfoundation.org/privacy-policy",
    "clause": "Any use of this Site for commercial purposes is strictly prohibited.",
-   "read": "2026-11-30"
+   "read": "2026-11-30",
+   "commercial_ok": "no",
+   "bar_type": "terms",
+   "status": "stub",
+   "reviewed": "2026-12-01",
+   "review_by": "2026-12-31"
   }
  }
 }

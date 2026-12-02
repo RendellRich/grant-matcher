@@ -18,6 +18,7 @@ import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from .privacy import write_release
 from .cycles import DATE, fetch_page
 from .display import without_email
 from .minnesota import NONPROFIT
@@ -315,8 +316,7 @@ def write(state: str, source: str, records: list[dict], skips: list[dict], out: 
     payload = {"fetched_at": datetime.now(timezone.utc).isoformat(timespec="minutes"), "source": source,
                "state": state, "count": len(records), "programs": records}
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} open {label} calls to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")
     if skipped_out is not None:
         from .fetch import write_skips

@@ -95,6 +95,7 @@ export function orgName(raw: string | undefined, known: Set<string> = new Set())
  *  no institution, foundation or company word) that starts with a given name or has an initial. Used only for the door label, so a
  *  misread makes a card say less, never more. An institution dropped for a leading word that could be a surname is not a person's row. */
 const personRow = (g: SampleGrant) => {
+  if (g.p === 1) return true; // the export took the name out and noted it read as a person's (export_web.py)
   if (PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`)) return true;
   const n = squash(g._to ?? g.to);
   const toks = n.split(" ");

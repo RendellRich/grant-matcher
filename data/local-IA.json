@@ -1,111 +1,107 @@
 {
-  "about": "Iowa grant programs with their own application windows that aren't posted on IowaGrants.gov, entered by hand from each program's own page: the Iowa Arts Council's SlideRoom grants and the State Historical Society of Iowa's Historical Resource Development Program. grantmatch/local.py checks this file and turns each entry into an Iowa program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
-  "programs": [
-    {
-      "slug": "iac-art-project-organizations",
-      "title": "Art Project Grant for Organizations",
-      "agency": "Iowa Arts Council (Iowa Economic Development Authority)",
-      "level": "State",
-      "counties": [
-        "Statewide"
-      ],
-      "objectives": "One-time arts projects that give Iowans an arts experience or arts learning opportunity: events, performances, exhibitions, festivals, workshops and public art with community engagement.",
-      "who": "Active Iowa nonprofits registered with the Iowa Secretary of State, with 501(c)(3) status and a staffed office in Iowa; border-city nonprofits serving Iowa audiences; schools and educational institutions; and local, county, state or tribal governments in Iowa. Individuals and businesses can't apply.",
-      "requires_501c3": true,
-      "application": "Apply through the Iowa Arts Council's SlideRoom portal (iowaartscouncil.slideroom.com), not IowaGrants. Read that year's guidelines first.",
-      "award": "FY27: $5,000 to $25,000, with a 1:1 match of the amount requested.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Once a year. The FY27 deadline was April 1, 2026 at 11:59 p.m. for projects July 1, 2026 to June 30, 2027. Watch the page for the FY28 round.",
-      "contact": "",
-      "subjects": "Arts; Culture; Performing arts; Visual arts; Public art; Arts education",
-      "url": "https://opportunityiowa.gov/community/arts-culture/grants-programs/art-project-grant",
-      "web": "https://opportunityiowa.gov/grants/",
-      "checked": "2026-11-24"
-    },
-    {
-      "slug": "iac-cultural-capacity-building",
-      "title": "Cultural Capacity Building Grant",
-      "agency": "Iowa Arts Council (Iowa Economic Development Authority)",
-      "level": "State",
-      "counties": [
-        "Statewide"
-      ],
-      "objectives": "General operating support over three years for Iowa arts, cultural and humanities organizations working on their cultural and managerial excellence and community service.",
-      "who": "Iowa arts, cultural and humanities nonprofits with annual cash operating expenses above $10,000. Organizations already holding another Iowa Arts Council grant for the same year may be ineligible; see the guidelines.",
-      "requires_501c3": true,
-      "application": "Read the guidelines and schedule a meeting with the program manager through the program page; applications go through the Iowa Arts Council's SlideRoom portal when a round opens.",
-      "award": "Multi-year general operating support; the amount is set in each round's guidelines.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Opens once every three years. Not accepting applications when checked. Watch the page for the next three-year round.",
-      "contact": "Jennie Knoebel, Director, Iowa Arts Council,",
-      "subjects": "Arts; Culture; Humanities; General operating support; Capacity building",
-      "url": "https://opportunityiowa.gov/community/arts-culture/grants-programs/cultural-capacity-building-grant",
-      "web": "https://opportunityiowa.gov/grants/",
-      "checked": "2026-11-24"
-    },
-    {
-      "slug": "shsi-historical-resource-development",
-      "title": "Historical Resource Development Program (HRDP)",
-      "agency": "State Historical Society of Iowa (Iowa Department of Administrative Services)",
-      "level": "State",
-      "counties": [
-        "Statewide"
-      ],
-      "objectives": "Grants to preserve, conserve, interpret, enhance and teach the public about Iowa's historical resources, in three categories: documentary collections, historic preservation and museums. Funded by REAP.",
-      "who": "Nonprofits, governments, tribes, individuals and for-profits, for a historical resource located in Iowa.",
-      "requires_501c3": false,
-      "application": "Read the general guidelines, your category's instructions and its scoring rubric, then apply through the program's SlideRoom link. Emergency HRDP has its own guidelines and application.",
-      "award": "Up to $50,000, with a required match; match ratios vary by category and applicant.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "Once a year. The 2026 deadline was May 1, 2026, for projects July 1, 2026 to November 30, 2028. Emergency HRDP (documentary collections only) opens each July 1 and is first come, first served while funds last. Watch the page for the 2027 round.",
-      "contact": "State Historical Society of Iowa grants staff, history.iowa.gov/contact",
-      "subjects": "History; Historic preservation; Museums; Archives; Collections",
-      "url": "https://history.iowa.gov/resources/grants/historical-resource-development-program",
-      "web": "https://history.iowa.gov/about-us/about/grants",
-      "checked": "2026-11-24"
-    },
-    {
-      "slug": "adams-community-foundation",
-      "title": "Adams Community Foundation grants",
-      "agency": "Adams Community Foundation",
-      "level": "Community foundation",
-      "counties": [
-        "Adams"
-      ],
-      "objectives": "Community projects that make a difference for Adams County residents.",
-      "who": "Local nonprofits and governmental entities. A group that is not a 501(c)(3) needs a fiscal sponsor.",
-      "requires_501c3": null,
-      "application": "Use the form for requests under or over $5,000.",
-      "award": "Not stated on the page.",
-      "opens": null,
-      "closes": "2027-01-04",
-      "deadlines": "Due by noon January 4, 2027 and June 4, 2027.",
-      "url": "https://www.adamscountyiowa.com/community/adams-community-foundation/",
-      "source_note": "The application forms (PDF) hold further rules and were not opened.",
-      "checked": "2026-11-29"
-    },
-    {
-      "slug": "osceola-community-foundation",
-      "title": "Community Foundation of Osceola County grants",
-      "agency": "Community Foundation of Osceola County",
-      "level": "Community foundation",
-      "counties": [
-        "Osceola"
-      ],
-      "objectives": "Quality of life in Osceola County, through grants to area nonprofits.",
-      "who": "Area nonprofits.",
-      "requires_501c3": null,
-      "application": "Use the application form on the county's page; applications go to the Community Foundation of Greater Des Moines for approval.",
-      "award": "Not stated on the page.",
-      "opens": null,
-      "closes": null,
-      "deadlines": "No dates stated on the page; a 2026-2027 application form is linked.",
-      "url": "https://osceolacountyia.gov/living-here/community-foundation-of-osceola-county/",
-      "source_note": "The application form (a document download) was not opened, so dates and rules are unchecked.",
-      "checked": "2026-11-29"
-    }
-  ]
+ "about": "Iowa grant programs with their own application windows that aren't posted on IowaGrants.gov, entered by hand from each program's own page: the Iowa Arts Council's SlideRoom grants and the State Historical Society of Iowa's Historical Resource Development Program. grantmatch/local.py checks this file and turns each entry into an Iowa program record; the weekly page watcher rereads every page. Change an entry only from the official page, and update its checked date.",
+ "programs": [
+  {
+   "slug": "iac-art-project-organizations",
+   "title": "Art Project Grant for Organizations",
+   "agency": "Iowa Arts Council (Iowa Economic Development Authority)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "One-time arts projects that give Iowans an arts experience or arts learning opportunity: events, performances, exhibitions, festivals, workshops and public art with community engagement.",
+   "who": "Active Iowa nonprofits registered with the Iowa Secretary of State, with 501(c)(3) status and a staffed office in Iowa; border-city nonprofits serving Iowa audiences; schools and educational institutions; and local, county, state or tribal governments in Iowa. Individuals and businesses can't apply.",
+   "requires_501c3": true,
+   "application": "Apply through the Iowa Arts Council's SlideRoom portal (iowaartscouncil.slideroom.com), not IowaGrants. Read that year's guidelines first.",
+   "award": "FY27: $5,000 to $25,000, with a 1:1 match of the amount requested.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Once a year. The FY27 deadline was April 1, 2026 at 11:59 p.m. for projects July 1, 2026 to June 30, 2027. Watch the page for the FY28 round.",
+   "contact": "Iowa Arts Council (Iowa Economic Development Authority): https://opportunityiowa.gov/grants/",
+   "subjects": "Arts; Culture; Performing arts; Visual arts; Public art; Arts education",
+   "url": "https://opportunityiowa.gov/community/arts-culture/grants-programs/art-project-grant",
+   "web": "https://opportunityiowa.gov/grants/",
+   "checked": "2026-11-24"
+  },
+  {
+   "slug": "iac-cultural-capacity-building",
+   "title": "Cultural Capacity Building Grant",
+   "agency": "Iowa Arts Council (Iowa Economic Development Authority)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "General operating support over three years for Iowa arts, cultural and humanities organizations working on their cultural and managerial excellence and community service.",
+   "who": "Iowa arts, cultural and humanities nonprofits with annual cash operating expenses above $10,000. Organizations already holding another Iowa Arts Council grant for the same year may be ineligible; see the guidelines.",
+   "requires_501c3": true,
+   "application": "Read the guidelines and schedule a meeting with the program manager through the program page; applications go through the Iowa Arts Council's SlideRoom portal when a round opens.",
+   "award": "Multi-year general operating support; the amount is set in each round's guidelines.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Opens once every three years. Not accepting applications when checked. Watch the page for the next three-year round.",
+   "contact": "Iowa Arts Council (Iowa Economic Development Authority): https://opportunityiowa.gov/grants/",
+   "subjects": "Arts; Culture; Humanities; General operating support; Capacity building",
+   "url": "https://opportunityiowa.gov/community/arts-culture/grants-programs/cultural-capacity-building-grant",
+   "web": "https://opportunityiowa.gov/grants/",
+   "checked": "2026-11-24"
+  },
+  {
+   "slug": "shsi-historical-resource-development",
+   "title": "Historical Resource Development Program (HRDP)",
+   "agency": "State Historical Society of Iowa (Iowa Department of Administrative Services)",
+   "level": "State",
+   "counties": [
+    "Statewide"
+   ],
+   "objectives": "Grants to preserve, conserve, interpret, enhance and teach the public about Iowa's historical resources, in three categories: documentary collections, historic preservation and museums. Funded by REAP.",
+   "who": "Nonprofits, governments, tribes, individuals and for-profits, for a historical resource located in Iowa.",
+   "requires_501c3": false,
+   "application": "Read the general guidelines, your category's instructions and its scoring rubric, then apply through the program's SlideRoom link. Emergency HRDP has its own guidelines and application.",
+   "award": "Up to $50,000, with a required match; match ratios vary by category and applicant.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "Once a year. The 2026 deadline was May 1, 2026, for projects July 1, 2026 to November 30, 2028. Emergency HRDP (documentary collections only) opens each July 1 and is first come, first served while funds last. Watch the page for the 2027 round.",
+   "contact": "State Historical Society of Iowa (Iowa Department of Administrative Services): https://history.iowa.gov/about-us/about/grants",
+   "subjects": "History; Historic preservation; Museums; Archives; Collections",
+   "url": "https://history.iowa.gov/resources/grants/historical-resource-development-program",
+   "web": "https://history.iowa.gov/about-us/about/grants",
+   "checked": "2026-11-24"
+  },
+  {
+   "slug": "adams-community-foundation",
+   "title": "Adams Community Foundation grants",
+   "agency": "Adams Community Foundation",
+   "level": "Community foundation",
+   "counties": ["Adams"],
+   "objectives": "Community projects that make a difference for Adams County residents.",
+   "who": "Local nonprofits and governmental entities. A group that is not a 501(c)(3) needs a fiscal sponsor.",
+   "requires_501c3": null,
+   "application": "Use the form for requests under or over $5,000.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": "2027-01-04",
+   "deadlines": "Due by noon January 4, 2027 and June 4, 2027.",
+   "url": "https://www.adamscountyiowa.com/community/adams-community-foundation/",
+   "source_note": "The application forms (PDF) hold further rules and were not opened.",
+   "checked": "2026-11-29"
+  },
+  {
+   "slug": "osceola-community-foundation",
+   "title": "Community Foundation of Osceola County grants",
+   "agency": "Community Foundation of Osceola County",
+   "level": "Community foundation",
+   "counties": ["Osceola"],
+   "objectives": "Quality of life in Osceola County, through grants to area nonprofits.",
+   "who": "Area nonprofits.",
+   "requires_501c3": null,
+   "application": "Use the application form on the county's page; applications go to the Community Foundation of Greater Des Moines for approval.",
+   "award": "Not stated on the page.",
+   "opens": null,
+   "closes": null,
+   "deadlines": "No dates stated on the page; a 2026-2027 application form is linked.",
+   "url": "https://osceolacountyia.gov/living-here/community-foundation-of-osceola-county/",
+   "source_note": "The application form (a document download) was not opened, so dates and rules are unchecked.",
+   "checked": "2026-11-29"
+  }
+ ]
 }

@@ -13,8 +13,8 @@ so the federal refresh has them. Records use the same fields as California's (gr
 Terms (read 2026-11-30, docs/policy-scan.md): fundhub.wa.gov's robots.txt disallows nothing, and its privacy policy has no
 bar. The Department of Commerce's conditions of use, which cover its websites, bar only one thing that touches this
 use: "Post, transmit, or in any way exploit any information, software, or other material for commercial purposes or
-which contains advertising." That is a commercial-use bar, and Grant Matcher is free, so the source is flagged
-noncommercial_only (Ren, 2026-11-30; data/noncommercial-hosts.json). It was held from 2026-11-29 to 2026-11-30 for that
+which contains advertising." That is a commercial-use bar, so the source is flagged
+noncommercial_only and ships only as facts-only stubs (noncommercial.py; data/noncommercial-hosts.json). It was held from 2026-11-29 to 2026-11-30 for that
 bar alone. If the host is put back on the blocklist (cycles.BLOCKED_HOSTS), nothing is asked of it and an empty list is
 written, so the daily job also clears the copy on the release.
 
@@ -34,6 +34,7 @@ from pathlib import Path
 
 import requests
 
+from .privacy import write_release
 from .cycles import blocked_by_terms
 
 API = "https://fundhub.wa.gov/wp-json/wp/v2/"
@@ -42,7 +43,7 @@ CAVEAT = ("The portal tags Nonprofits as eligible, but the listing's own eligibi
           "households, forest owners or building owners): read the program page before you start.")
 PAUSE = 3.0  # the project's floor between requests to one host
 NOTE = ("From FundHubWA, a Washington Department of Commerce site whose conditions of use bar commercial use of its "
-        "information (https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/). Grant Matcher is free.")
+        "information (https://www.commerce.wa.gov/about/standards-policies/conditions-of-use/). Facts only. See the source for full details.")
 MIN_ROWS = 100  # the portal holds several hundred listings, open and closed
 
 session = requests.Session()
@@ -237,8 +238,7 @@ def build(out: Path, skipped_out: Path | None = None) -> int:
         "state": "WA", "count": len(records), "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} open Washington state listings to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")
     if skipped_out is not None:
         from .fetch import write_skips

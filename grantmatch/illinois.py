@@ -32,6 +32,7 @@ from urllib.parse import parse_qs, urljoin, urlparse
 
 import requests
 
+from .privacy import republish, write_release
 from .display import STATE_NAMES
 from .export_web import LOCAL, RELEASE
 from .states import STATES, paused_host
@@ -306,11 +307,11 @@ def keep_published(out: Path, skipped_out: Path | None = None, state: str = "IL"
         if not (isinstance(listed, dict) and isinstance(listed.get("rows"), list)):
             raise RuntimeError(f"The published skipped-{file}.json.gz isn't a skipped list; leaving the release as it is")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(raw)
+    republish(out, raw)
     if skipped_out is not None:
         if skipped is not None:
             skipped_out.parent.mkdir(parents=True, exist_ok=True)
-            skipped_out.write_bytes(skipped)
+            republish(skipped_out, skipped)
         else:  # none was ever published, so an empty list replaces nothing
             from .fetch import write_skips
             write_skips(skipped_out, [])
@@ -335,8 +336,7 @@ def build(out: Path, skipped_out: Path | None = None) -> int:
         "state": "IL", "count": len(records), "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(out, "wt", encoding="utf-8") as fh:
-        json.dump(payload, fh, separators=(",", ":"))
+    write_release(out, payload)
     print(f"wrote {len(records)} open Illinois notices to {out}; {sum(r['nonprofit_eligible'] for r in records)} open to nonprofits")
     if skipped_out is not None:
         from .fetch import write_skips

@@ -41,6 +41,7 @@ from pathlib import Path
 
 import requests
 
+from .privacy import long_text, write_release
 from .cycles import CLOSED, OPEN, TIMEOUT, OffLimits, fetch_page, page_text, snippet
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -203,17 +204,18 @@ def assess(row: dict, reading: dict, before: dict | None, today: date, stale_day
     if reading["s"] != "ok":
         found.append({"t": "blocked" if reading["s"] == "blocked" else "error", "lines": [reading["why"]]})
         return found, (before or {}) | {"last_error": reading["why"]}
-    text = reading["text"]
-    if len(text) < BLANK_CHARS:
-        found.append({"t": "blank", "lines": [f"only {len(text)} characters of text; check it in a browser"]})
+    raw = reading["text"]
+    text = long_text(raw)  # what is quoted and kept names no one; the fingerprint still sees the whole page
+    if len(raw) < BLANK_CHARS:
+        found.append({"t": "blank", "lines": [f"only {len(raw)} characters of text; check it in a browser"]})
     status = status_lines(text)
     old_status = set(before.get("status", [])) if before else set()
     new_status = [s for s in status if _key(s) not in old_status]
     if new_status:
         found.append({"t": "status", "lines": new_status[:SHOW_STATUS], "more": max(0, len(new_status) - SHOW_STATUS)})
-    fp = fingerprint(text)
+    fp = fingerprint(raw)
     if before and before.get("fp") and before["fp"] != fp:
-        added, removed = differences(before.get("text", ""), text)
+        added, removed = differences(long_text(before.get("text", "")), text)
         if added or removed:
             found.append({"t": "changed", "added": added[:SHOW_ADDED], "removed": removed[:SHOW_REMOVED],
                           "more": max(0, len(added) - SHOW_ADDED) + max(0, len(removed) - SHOW_REMOVED)})
@@ -290,9 +292,7 @@ def load_state(path: Path) -> dict:
 
 
 def save_state(path: Path, state: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(path, "wt", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False)
+    write_release(path, state)
 
 
 def run(rows: list[dict], state: dict, today: date, stale_days: int, workers: int = 8,

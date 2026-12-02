@@ -43,6 +43,8 @@ export interface Meta {
   programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: string }>;
   /** Every state's catalog status from grantmatch/states.py: built, next, decide, html, blocked, none or unchecked. */
   catalogs?: Record<string, { status: string; source: string }>;
+  /** How many facts-only listings each state has in nc-ST.json (ncstubs.tsx). */
+  nc?: Record<string, number>;
   /** The local funder directory (funders.ts): which states have a funders-ST.json file, and its sources. */
   funders?: FundersMeta;
 }
@@ -74,7 +76,7 @@ async function json<T>(name: string): Promise<T> {
 async function cachedBytes(name: string, version: string, url: string): Promise<ArrayBuffer> {
   const key = `https://gm-data.invalid/${name}?v=${encodeURIComponent(version)}`;
   let cache: Cache | null = null;
-  try { cache = await caches.open("gm-data"); } catch { /* no Cache Storage (an old browser or a private window) */ }
+  try { void caches.delete("gm-data"); cache = await caches.open("gm-data-2"); } catch { /* no Cache Storage (an old browser or a private window) */ }
   const hit = await cache?.match(key).catch(() => undefined);
   if (hit) return hit.arrayBuffer();
   const r = await fetch(url);
@@ -167,7 +169,8 @@ export const pausedNote = (name: string, why: string, updated: string, what = "c
 /** The line above a state's open calls: how many, from where, how fresh, and what isn't covered. Programs kept by
  *  hand (they have a level) aren't the state's list, and some are between rounds, so they are counted apart. */
 export function callsTally(state: string, name: string, records: { nonprofit_eligible: boolean; applicant_types?: string; level?: string }[],
-                           info: { source?: string; who_listed?: boolean; paused?: string } | undefined, updated: string): string {
+                           info: { source?: string; who_listed?: boolean; paused?: string } | undefined, updated: string,
+                           factsOnly = 0): string {
   const count = (n: number) => n.toLocaleString("en-US");
   const dc = state === "DC";
   const calls = records.filter((r) => !r.level);
@@ -189,10 +192,12 @@ export function callsTally(state: string, name: string, records: { nonprofit_eli
   const plus = hand ? ` Plus ${count(hand)} ${hand === 1 ? "program" : "programs"} entered by hand from ${hand === 1 ? "its own page" : "their own pages"}.` : "";
   const paused = info?.paused ? pausedNote(name, info.paused, updated) : "";
   if (dc) return line + plus;
+  // every listing from the state's list ships as facts only (ncstubs.tsx): there is nothing to count here
+  const shownLine = factsOnly && !calls.length ? `The ${name} state listings are below, as facts only. They aren't scored or counted.` : `${line}${paused}`;
   const cover = local
     ? `County and city programs are only partly covered for ${name}: ${count(local)} of those ${local === 1 ? "is a county or city program" : "are county or city programs"}.`
     : `County and city programs aren't covered for ${name} yet.`;
-  return `${line}${paused}${plus} ${cover}`;
+  return `${shownLine}${plus} ${cover}`;
 }
 
 /** The result tabs to show: the state tab only when the profile's state has programs, so a preview's counts from
