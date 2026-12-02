@@ -28,6 +28,7 @@ import requests
 
 SHOWN = 8  # sample grants the page shows for a foundation (web/src/entries.ts)
 SCORED = ("city", "state", "purpose", "_city_title")
+# foundation-states.json is not here: it goes to the bucket (UPLOAD) for the email guard and is not put on the public site.
 PUBLIC = re.compile(r"^(meta|examples|coverage|changes)\.json$|^(counties|countymap|funders|nc)-[A-Z]{2}\.json$")
 UPLOAD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*(\.slim)?\.(json|json\.gz|f16)$")
 

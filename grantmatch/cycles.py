@@ -674,9 +674,12 @@ def session() -> requests.Session:
 
 
 def get(url: str) -> tuple[str, str] | None:
-    """The page's final URL and HTML, or None when it isn't reachable, isn't HTML, or is off limits."""
+    """The page's final URL and HTML, or None when it isn't reachable, isn't HTML, or is off limits. The HTTP status it got
+    is left in _local.status for check(): None when no request was made (off limits), 0 when nothing answered."""
+    _local.status = None
     try:
         with fetch_page(url, timeout=TIMEOUT, stream=True) as r:
+            _local.status = r.status_code
             if not r.ok or "html" not in r.headers.get("content-type", "html").lower():
                 return None
             body = b""
@@ -689,17 +692,28 @@ def get(url: str) -> tuple[str, str] | None:
             except UnicodeDecodeError:  # most pages without UTF-8 are Windows-1252, whatever the header says
                 enc = r.encoding if r.encoding and r.encoding.lower() not in ("iso-8859-1", "latin-1") else "cp1252"
                 return r.url, body.decode(enc, errors="replace")
-    except (OffLimits, requests.RequestException, UnicodeError, ValueError):
+    except (OffLimits, requests.RequestException, UnicodeError, ValueError) as e:
+        if _local.status is None and not isinstance(e, OffLimits):
+            _local.status = 0
         return None
 
 
 def check(url: str, today: date) -> dict:
+    """What the site says (classify), plus "h", the HTTP status the home page answered with: it is what the weekly job
+    already got, kept so the export can tell a page that is gone from one that is only quiet. No "h" when the site is off
+    limits and was not asked."""
+    _local.status = None
     home = get(url)
     # Plain http is a second try for a broken certificate, never a way round a page that is off limits.
     if home is None and url.startswith("https://") and allowed(url):
         home = get("http://" + url[len("https://"):])
+    status = getattr(_local, "status", None)
+
+    def said(found: dict) -> dict:
+        return found if status is None else {**found, "h": status}
+
     if home is None:
-        return {"s": "error"}
+        return said({"s": "error"})
     final, raw = home
     result = {**classify(page_text(raw), today), "u": final}
     pages = [(final, raw)]
@@ -722,8 +736,8 @@ def check(url: str, today: date) -> dict:
         for base, page in reversed(pages):  # the grants page's own link first
             link = apply_link(page, base)
             if link:
-                return {"s": "apply", "u": link}
-    return result
+                return said({"s": "apply", "u": link})
+    return said(result)
 
 
 def apply_link(raw: str, base: str) -> str | None:

@@ -12,6 +12,7 @@ import json
 import re
 import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,16 +30,23 @@ session = requests.Session()
 session.headers.update({"Content-Type": "application/json", "User-Agent": "grant-matcher (github.com/RendellRich/grant-matcher)"})
 
 
+# How often the API answered with each HTTP status this run, by endpoint ("0": no answer). Written to the data file
+# as "api_status" (docs/freshness.md); it is what the calls already got, not a request of its own.
+STATUS: dict[str, Counter] = {}
+
+
 def _post(endpoint: str, body: dict, attempts: int = 4) -> dict:
     for attempt in range(attempts):
         try:
             r = session.post(f"{API}/{endpoint}", json=body, timeout=60)
+            STATUS.setdefault(endpoint, Counter())[str(r.status_code)] += 1
             if r.status_code == 200:
                 payload = r.json()
                 if payload.get("errorcode", 0) == 0:
                     return payload["data"]
             err = f"HTTP {r.status_code}"
         except requests.RequestException as exc:
+            STATUS.setdefault(endpoint, Counter())["0"] += 1
             err = str(exc)
         time.sleep(2 ** attempt)
     raise RuntimeError(f"{endpoint} failed after {attempts} attempts: {err}")
@@ -130,6 +138,7 @@ def normalize(hit: dict, detail: dict) -> dict:
 
 
 def build(out: Path, limit: int | None = None, skipped_out: Path | None = None) -> int:
+    STATUS.clear()
     hits = search_ids()
     if limit:
         hits = hits[:limit]
@@ -153,6 +162,7 @@ def build(out: Path, limit: int | None = None, skipped_out: Path | None = None) 
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "source": "Grants.gov API (search2, fetchOpportunity)",
         "count": len(records),
+        "api_status": {name: dict(sorted(c.items())) for name, c in sorted(STATUS.items())},
         "opportunities": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
