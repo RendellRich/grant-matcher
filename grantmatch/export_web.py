@@ -109,14 +109,14 @@ EXAMPLES = {
         "categories": ["HL", "ISS", "ELT"], "state": "FL", "cities": "",
     },
     "food": {
-        "label": "Community food pantry", "org_type": "human_services", "group": "Basic needs and housing", "chip": True,
+        "label": "Community food pantry", "org_type": "human_services", "group": "Basic needs, housing and work", "chip": True,
         "mission": "We run a volunteer food pantry and weekend meal program for families facing food insecurity in our "
                    "county.",
         "keywords": "food insecurity, food bank, pantry, nutrition, hunger, meals, families, low-income, community",
         "categories": ["FN", "ISS", "CD"], "state": "FL", "cities": "",
     },
     "housing": {
-        "label": "Homeless shelter and housing", "org_type": "housing_community", "group": "Basic needs and housing",
+        "label": "Homeless shelter and housing", "org_type": "housing_community", "group": "Basic needs, housing and work",
         "mission": "We run an emergency shelter, a rapid rehousing program and case management for families and single "
                    "adults experiencing homelessness.",
         "keywords": "homeless, shelter, affordable housing, rapid rehousing, case management, housing, eviction "
@@ -124,7 +124,7 @@ EXAMPLES = {
         "categories": ["HO", "ISS", "CD"], "state": "FL", "cities": "",
     },
     "seniors": {
-        "label": "Senior services", "org_type": "seniors", "group": "Basic needs and housing",
+        "label": "Senior services", "org_type": "seniors", "group": "Basic needs, housing and work",
         "mission": "We deliver meals, give rides to medical appointments and run social activities that help older "
                    "adults stay independent in their own homes.",
         "keywords": "seniors, older adults, aging, elderly, aging in place, meals, transportation, caregivers, isolation, "
@@ -132,7 +132,7 @@ EXAMPLES = {
         "categories": ["ISS", "HL", "FN"], "state": "FL", "cities": "",
     },
     "veterans": {
-        "label": "Veteran support", "org_type": "veterans", "group": "Basic needs and housing",
+        "label": "Veteran support", "org_type": "veterans", "group": "Basic needs, housing and work",
         "mission": "We help veterans and military families with job placement, housing help, peer support groups and "
                    "benefits claims.",
         "keywords": "veterans, military families, PTSD, transitioning service members, peer support, employment, housing, "
@@ -140,7 +140,7 @@ EXAMPLES = {
         "categories": ["ISS", "ELT", "HO"], "state": "FL", "cities": "",
     },
     "disaster": {
-        "label": "Disaster relief and recovery", "org_type": "disaster", "group": "Basic needs and housing",
+        "label": "Disaster relief and recovery", "org_type": "disaster", "group": "Basic needs, housing and work",
         "mission": "We help neighbors prepare for hurricanes and rebuild afterward, with emergency supplies, volunteer "
                    "repair crews and a long-term recovery fund.",
         "keywords": "disaster relief, disaster recovery, emergency preparedness, hurricane, resilience, emergency "
@@ -148,44 +148,20 @@ EXAMPLES = {
         "categories": ["DPR", "CD", "HO"], "state": "FL", "cities": "",
     },
     "dv": {
-        "label": "Domestic violence survivors", "org_type": "justice", "group": "Safety and justice",
+        "label": "Domestic violence survivors", "org_type": "justice", "group": "Basic needs, housing and work",
         "mission": "We run a confidential shelter, a 24-hour hotline and counseling for survivors of domestic violence "
                    "and their children.",
         "keywords": "domestic violence, survivors, victim services, sexual assault, human trafficking, shelter, hotline, "
                     "counseling, children, women",
         "categories": ["ISS", "LJL", "HL"], "state": "FL", "cities": "",
     },
-    "legal": {
-        "label": "Legal aid and reentry", "org_type": "justice", "group": "Safety and justice",
-        "mission": "We give free legal help to low-income people with eviction, benefits and family law problems and run "
-                   "a reentry program for people coming home from jail or prison.",
-        "keywords": "legal aid, legal services, reentry, criminal justice, eviction, low-income, formerly incarcerated, "
-                    "housing",
-        "categories": ["LJL", "ISS", "ELT"], "state": "FL", "cities": "",
-    },
-    "safety": {
-        "label": "Neighborhood safety", "org_type": "justice", "group": "Safety and justice",
-        "mission": "We work with residents, police and schools to prevent youth violence, with street outreach, conflict "
-                   "mediation and safe after-school places.",
-        "keywords": "violence prevention, community safety, crime prevention, juvenile justice, youth, outreach, conflict "
-                    "resolution, public safety, neighborhood, mentoring",
-        "categories": ["LJL", "CD", "ISS"], "state": "FL", "cities": "",
-    },
     "workforce": {
-        "label": "Job training", "org_type": "human_services", "group": "Community and economy",
+        "label": "Job training", "org_type": "human_services", "group": "Basic needs, housing and work",
         "mission": "We help low-income adults and young people find work through job training, resume help, interview "
                    "practice and a job placement program that works with local employers.",
         "keywords": "workforce, job training, employment, career readiness, job placement, young adults, adults, "
                     "low-income, families, volunteers",
         "categories": ["ELT", "ISS", "ED"], "state": "FL", "cities": "",
-    },
-    "rural": {
-        "label": "Rural community development", "org_type": "housing_community", "group": "Community and economy",
-        "mission": "We help small rural towns with broadband access, rural health outreach, farm and food projects and "
-                   "main street improvements.",
-        "keywords": "rural, rural communities, small towns, broadband, agriculture, health outreach, economic "
-                    "development, community development, food",
-        "categories": ["RD", "CD", "AG"], "state": "FL", "cities": "",
     },
     "arts": {
         "label": "Youth arts program", "org_type": "arts", "group": "Arts, culture and recreation", "chip": True,
@@ -193,14 +169,6 @@ EXAMPLES = {
                    "under-served neighborhoods.",
         "keywords": "arts, music, art education, youth, students, after school, creative, under-served",
         "categories": ["AR", "ED", "HU"], "state": "FL", "cities": "",
-    },
-    "library": {
-        "label": "Library programs", "org_type": "arts", "group": "Arts, culture and recreation",
-        "mission": "We support our public library with story times, a summer reading program, free computer classes and "
-                   "a books-for-kids program.",
-        "keywords": "library, literacy, summer reading, story time, computer classes, books, children, digital skills, "
-                    "lifelong learning",
-        "categories": ["HU", "ED"], "state": "FL", "cities": "",
     },
     "historic": {
         "label": "Historic preservation", "org_type": "arts", "group": "Arts, culture and recreation",
@@ -212,9 +180,9 @@ EXAMPLES = {
     },
     "sports": {
         "label": "Youth sports and recreation", "org_type": "sports", "group": "Arts, culture and recreation",
-        "mission": "We offer low-cost youth soccer, swim lessons and open gym nights so children in our town have safe "
-                   "ways to be active.",
-        "keywords": "youth sports, recreation, athletics, physical activity, fitness, swimming, coaching, parks, children",
+        "mission": "We run low-cost youth soccer, baseball and swim lessons and keep park fields open so children in our "
+                   "town have safe ways to play.",
+        "keywords": "sports, youth sports, athletics, recreation, soccer, baseball, swimming, coaching, parks, fitness",
         "categories": ["RT", "HL", "ISS"], "state": "FL", "cities": "",
     },
     "environment": {
@@ -250,11 +218,10 @@ EXAMPLES = {
         "categories": ["ISS", "FN", "CD"], "state": "FL", "cities": "",
     },
     "newnp": {
-        "label": "Brand-new nonprofit", "org_type": "animals", "group": "Who you are",
-        "mission": "We are a new nonprofit that rescues stray cats and dogs and runs low-cost spay and neuter days. Our "
-                   "application for 501(c)(3) status is with the IRS.",
-        "keywords": "animal welfare, animal rescue, animal shelter, spay, neuter, pet adoption, veterinary, humane, "
-                    "start-up",
+        "label": "Brand-new nonprofit", "org_type": "arts", "group": "Who you are",
+        "mission": "We are a new nonprofit that runs a free youth music and theater club. Our application for 501(c)(3) "
+                   "status is with the IRS.",
+        "keywords": "arts, music, theater, dance, art education, youth, after school, creative, start-up",
         "categories": ["ISS", "FN", "CD"], "state": "FL", "cities": "",
         "has_501c3": "Pending", "year_founded": "2026", "budget_band": "Under $10k",
     },

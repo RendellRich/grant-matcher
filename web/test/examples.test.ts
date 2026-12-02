@@ -21,7 +21,7 @@ function load(name: string) {
 
 // Each example must return at least this many Strong matches and this many Strong or Possible ones across the three lists
 // for Florida, and at least MIN_ON_TOPIC of those must name one of its key words that is not a generic word. The survey
-// (docs/example-profiles-survey.md) measured 7 to 35 Strong, 128 to 310 Strong or Possible and 32 to 118 on topic on 2026-12-02;
+// (docs/example-profiles-survey.md) measured 3 to 35 Strong, 112 to 310 Strong or Possible and 32 to 118 on topic on 2026-12-02;
 // these are floors, low enough that a data refresh does not trip them. The size floors alone cannot tell a broken example from a
 // good one (made-up words still rank 150 funders on size and place), so the on-topic floor is the one that catches it.
 const MIN_STRONG = 2;
@@ -63,7 +63,7 @@ describe.skipIf(!have)("every example on the test data", () => {
   it("keeps the first three keys, with the default first and the buttons on the three", () => {
     expect(Object.keys(examples)[0]).toBe("literacy");
     expect(Object.entries(examples).filter(([, e]) => e.chip).map(([k]) => k)).toEqual(["literacy", "food", "arts"]);
-    expect(Object.keys(examples).length).toBeGreaterThanOrEqual(28);
+    expect(Object.keys(examples).length).toBeGreaterThanOrEqual(24);
   });
 
   it("fills the form with valid answers that survive saving and loading a profile file", () => {
