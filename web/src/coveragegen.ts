@@ -23,8 +23,10 @@ export interface Facts {
   kind: Kind;
   /** Why reading this state's list is paused, while it is. */
   paused: string | null;
-  /** The newest day any source was read, as a date or "". */
-  checked: string;
+  /** When the federal grants were last read, and when this state's programs were, as dates or "". Kept apart so one
+   *  source's newer date never makes another look fresher than it is. */
+  federalChecked: string;
+  programsChecked: string;
 }
 
 export function coverageFacts(meta: Meta | null, st: string): Facts {
@@ -33,30 +35,39 @@ export function coverageFacts(meta: Meta | null, st: string): Facts {
   const p = meta?.programs?.[st];
   const have = fl ? Boolean(meta?.florida) : Boolean(p);
   const kind: Kind = !have ? "none" : fl ? (meta?.florida_held ? "held" : "state") : p?.local_only ? (p.local && !p.mixed ? "local" : "hand") : "state";
-  const days = [meta?.federal, p?.updated].filter(Boolean).map((d) => new Date(d as string).getTime()).filter((t) => !Number.isNaN(t));
   return {
     state: st, name, foundations: Boolean(meta?.states.includes(st)), kind,
     programs: fl ? meta?.florida_count ?? null : p?.count ?? null,
     paused: (fl ? meta?.florida_paused : p?.paused) ?? null,
-    checked: days.length ? stamp(new Date(Math.max(...days)).toISOString()) : "",
+    federalChecked: stamp(meta?.federal),
+    programsChecked: stamp(fl ? meta?.florida_updated : p?.updated),
   };
 }
+
+/** The programs the page counts and scores: open to nonprofits and not set aside for a named organization. This is
+ *  the rule scoreFlorida and the Florida tab use, and grantmatch/export_web.py counted() writes into meta.json, so the
+ *  top line, "What we cover" and the tab agree. */
+export const programPool = (records: { nonprofit_eligible: boolean; earmark: boolean }[]): number =>
+  records.filter((r) => r.nonprofit_eligible && !r.earmark).length;
 
 const programsWord = (f: Facts) => {
   const n = f.programs === null ? "" : `${count(f.programs)} `;
   return f.kind === "held" ? `${n}county, city and agency programs`
     : f.kind === "local" ? `${n}county and city programs`
     : f.kind === "hand" ? `${n}programs entered by hand`
-    : `${n}${f.state === "DC" || f.state === "PR" ? "" : "state "}programs`;
+    : `${n}programs open to nonprofits`;
 };
 
-/** The top line of the page: "Federal grants, Florida foundations and 245 state programs, checked Nov 13, 2026." */
+/** The top line of the page: "Federal grants, Ohio foundations and 87 programs open to nonprofits. Federal grants checked
+ *  Nov 13, 2026; Ohio programs checked Nov 19, 2026." The two dates are never merged into one. */
 export function heroLine(f: Facts): string {
   const parts = ["Federal grants", ...(f.foundations ? [`${f.name} foundations`] : [])];
   const list = f.kind === "none" ? parts : [...parts, programsWord(f)];
   const sentence = list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0];
   const tail = f.paused ? ` Reading ${f.name}'s state list is paused.` : f.kind === "none" ? ` There is no ${f.name} state catalog yet.` : "";
-  return `${sentence}${f.checked ? `, checked ${f.checked}` : ""}.${tail}`;
+  const dates = [f.federalChecked && `federal grants checked ${f.federalChecked}`, f.programsChecked && f.kind !== "none" && `${f.name} programs checked ${f.programsChecked}`].filter(Boolean) as string[];
+  const when = dates.length ? ` ${dates.join("; ").replace(/^./, (c) => c.toUpperCase())}.` : "";
+  return `${sentence}.${when}${tail}`;
 }
 
 const pct = (v: number | null | undefined) => (v == null ? "" : ` (${Math.round(v * 100)}%)`);
@@ -71,7 +82,7 @@ export function coverSentences(f: Facts, cov: Coverage | null): string[] {
   if (f.kind === "none") out.push(`${f.name} programs: no state catalog yet, so no state programs are listed.`);
   else if (f.kind === "held") out.push(`${f.name} programs: ${programsWord(f)}, entered by hand. The state catalog itself is held.`);
   else if (f.kind === "local" || f.kind === "hand") out.push(`${f.name} programs: ${programsWord(f)}. This is a partial list, not every program.`);
-  else out.push(`${f.name} programs: ${programsWord(f)}${f.checked ? `, read ${f.checked}` : ""}.`);
+  else out.push(`${f.name} programs: ${programsWord(f)}${f.programsChecked ? `, read ${f.programsChecked}` : ""}.`);
   if (f.paused) out.push(`Paused: reading the ${f.name} state list is paused ${f.paused}. Newer calls aren't here.`);
   return out;
 }

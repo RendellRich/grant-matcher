@@ -59,6 +59,7 @@ export async function walk(page, base = "http://localhost:5199/grant-matcher/") 
   // 1. visitor -> Sign in, by keyboard (a clean browser: no saved sign-in)
   await page.goto(base); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.goto(base); await page.waitForTimeout(1500);
+  note("top line", await text(".lede"));
   note("live region role", await page.evaluate(() => [document.getElementById("gm-live").getAttribute("role"), document.getElementById("gm-live").getAttribute("aria-live")]));
   await tabTo("button.sign-in"); await page.keyboard.press("Enter"); await page.waitForTimeout(300);
   note("sign-in legal links (text, px high)", await page.evaluate(() => [...document.querySelectorAll("dialog.signin .legal-link")].map((a) => a.textContent.trim() + " " + Math.round(a.getBoundingClientRect().height))));

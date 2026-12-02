@@ -32,6 +32,8 @@ export interface Meta {
   florida?: string;
   /** How many programs Florida's file holds (the page's top line, web/src/coveragegen.ts). */
   florida_count?: number;
+  /** When Florida's file was read. */
+  florida_updated?: string;
   /** Why reading Florida's catalog is paused (grantmatch/states.py), while it is. */
   florida_paused?: string;
   /** Florida's state catalog is off the site until the Department of Financial Services gives written permission

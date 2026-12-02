@@ -325,7 +325,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     assert payload["vec_ids"] == [r["id"] for r in payload["records"]]
     assert [r["id"] for r in payload["records"] if r["level"] == "State"] == ["local-ga-georgia-humanities-grants"]
     assert all(r["_title"] for r in payload["records"])
-    assert ga["count"] == len(payload["records"])  # the page's top line says how many programs a state has
+    assert ga["count"] == export_web.counted(payload["records"])  # the page's top line says how many programs a state has
 
 
 def test_a_built_states_hand_kept_programs_join_its_tab():
@@ -991,3 +991,18 @@ def test_local_depth_batch_three_counts_csv_and_each_call_is_open_or_says_when_i
     assert co["local-co-caring-for-colorado-pueblo-children-youth-families"]["requires_501c3"] is None
     assert {r["id"]: r["requires_501c3"] for r in local.load(state="MN")}["local-mn-mnhs-historical-cultural-heritage-small-grants"] is None
     assert {r["id"]: r["requires_501c3"] for r in local.load(state="OR")}["local-or-ocf-douglas-community-fund"] is True
+
+
+def test_the_top_line_counts_only_what_the_page_counts():
+    """Open to nonprofits and not an earmark: the rule scoreFlorida and the Florida tab use (web/src/score.ts)."""
+    import gzip as gz
+
+    from grantmatch import export_web
+
+    recs = [{"nonprofit_eligible": True, "earmark": False}, {"nonprofit_eligible": True, "earmark": True},
+            {"nonprofit_eligible": False, "earmark": False}, {"nonprofit_eligible": True}, {}]
+    assert export_web.counted(recs) == 2
+    path = Path(__file__).resolve().parent.parent / "data" / "florida.json.gz"
+    if path.exists():  # the committed snapshot: far fewer than all of its programs are counted
+        programs = [export_web.tidy_program(r) for r in json.loads(gz.decompress(path.read_bytes()))["programs"]]
+        assert 0 < export_web.counted(programs) < len(programs)
