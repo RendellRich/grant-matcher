@@ -1,0 +1,174 @@
+// The one place every plan, quota, meter, renewal and status sentence lives. Pages build their text from here, so the
+// lock card, the sign-in note, the payment step and the Plans view can't disagree. web/test/copy.test.ts fails when
+// a sentence is typed out elsewhere. Plain words, grade 6 to 8, no em dashes.
+
+/** How many matches each kind of visitor sees in a list. server/preview.ts holds the numbers the server uses; the
+ *  copy test checks these agree. */
+export const FREE_SHOWN = 10;
+export const VISITOR_SHOWN = 3;
+/** Full grants a free account can open each month (the meter, M4). */
+export const METER_SIZE = 5;
+
+export type PaidPlan = "pro" | "consultant";
+export type Interval = "month" | "year";
+export const PLAN_NAME: Record<string, string> = { free: "Free", pro: "Pro", consultant: "Consultant" };
+
+/** Ren's flag for the founding prices. Off: the Plans view doesn't mention the codes. */
+export const SHOW_FOUNDING = false;
+
+// ---------- the two sentences every payment step and every paid Plans row carries ----------
+export const RENEWAL = "Renews automatically until you cancel.";
+export const CANCEL = "Cancel any time in Manage plan.";
+export const END_OF_PLAN = "When a paid plan ends, your saved profile and shortlist stay for one year, and you go back to Free.";
+
+// ---------- prices ----------
+export interface PriceOption { plan: PaidPlan; interval: Interval; cents: number }
+/** Yearly first: the yearly total is the number to see before the monthly one. Consultant has no yearly price yet. */
+export const PRICES: PriceOption[] = [
+  { plan: "pro", interval: "year", cents: 39000 },
+  { plan: "pro", interval: "month", cents: 3900 },
+  { plan: "consultant", interval: "month", cents: 8900 },
+];
+export const priceOf = (plan: PaidPlan, interval: Interval) => PRICES.find((p) => p.plan === plan && p.interval === interval) ?? null;
+/** The interval a plan is really sold at: the one asked for if it has a price, else monthly. The payment step shows it and the
+ *  request sends it, so the price on screen is the price asked for (Consultant has no yearly price). */
+export const sellableInterval = (plan: PaidPlan, interval: Interval): Interval => (priceOf(plan, interval) ? interval : "month");
+export const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+export const period = (i: Interval) => (i === "year" ? "a year" : "a month");
+export const priceLine = (o: PriceOption) => `${money(o.cents)} ${period(o.interval)}`;
+export const billedLine = (i: Interval) => (i === "year" ? "Billed once a year." : "Billed every month.");
+export const FOUNDING: Record<PaidPlan, { code: string; cents: number }> = {
+  pro: { code: "FOUNDING29", cents: 2900 },
+  consultant: { code: "FOUNDING69", cents: 6900 },
+};
+export const foundingLine = (plan: PaidPlan) =>
+  `Founding price: enter code ${FOUNDING[plan].code} at checkout for ${money(FOUNDING[plan].cents)} a month. First-time customers only, monthly plan only, while the first 50 last.`;
+
+// ---------- what each plan shows (the lock card, the sign-in note, the meta description) ----------
+export const FREE_SHOWS = `the ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs`;
+export const VISITOR_SHOWS = `the ${VISITOR_SHOWN} best matches`;
+export const PRO_SHOWS = "every match, with the filters, the downloads and the deadline calendar, and emails you new strong matches each week";
+export const SIGNIN_NOTE = `We'll email you a sign-in code. There's no password. A new email address gets a free account, which shows ${FREE_SHOWS}.`;
+export const META_DESCRIPTION = `Grant search for small nonprofits. Ranks federal grants, foundations and state programs against your mission and says why each one fits. See ${VISITOR_SHOWS} with no account, the ${FREE_SHOWN} best in each list with a free account, and every match with Pro.`;
+export const VISITOR_LOCK = `A free account shows ${FREE_SHOWS}. No password: we email you a code.`;
+export const FREE_LOCK = `Free accounts see ${FREE_SHOWS}. Pro shows ${PRO_SHOWS}.`;
+export const FREE_PLAN_LINE = `Free plan: ${FREE_SHOWS}.`;
+
+// ---------- numbers: Strong first, then what else is worth a look ----------
+export const STRONG_WORD = "strong";
+export const MORE_WORD = "more worth a look";
+export const count = (n: number) => n.toLocaleString("en-US");
+/** "12 strong, 31 more worth a look" for one list. */
+export const tierLine = (strong: number, more: number) => `${count(strong)} ${STRONG_WORD}, ${count(more)} ${MORE_WORD}`;
+/** The lock card's heading: the strong count first, then the rest, then how many this list shows. */
+export const lockHeading = (strong: number, more: number, noun: string, shown: number) =>
+  `${count(strong)} strong ${noun}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
+
+// ---------- no matching model ----------
+export const NO_MODEL = "Matched by key words only.";
+export const MODEL_SIZE = "67 MB";
+export const GET_MODEL = `Strong matches need the full match (${MODEL_SIZE}, once)`;
+export const MODEL_FAILED = "The matching model could not load. Check your connection, then press the button to try again.";
+
+// ---------- the meter (M4; the strings ship with the copy so they can't drift) ----------
+export const showFull = (left: number) => (left === 1 ? "Uses your last full grant this month" : `Show full grant (uses 1 of ${METER_SIZE})`);
+export const meterLeft = (left: number, resets: string) => `${left} of ${METER_SIZE} full grants left this month. More on ${resets}.`;
+
+// ---------- buttons that start a plan ----------
+export const GET_PRO_MONTH = `Get Pro, ${priceLine(priceOf("pro", "month")!)}`;
+export const GET_PRO_YEAR = `Or ${priceLine(priceOf("pro", "year")!)} (2 months free)`;
+export const COMPARE_PLANS = "Compare plans";
+
+// ---------- the payment step ----------
+export const PAY_HEADING = "Next: pay on Stripe's secure page.";
+export const PAY_LEAD = "You'll come back here after.";
+export const GO_TO_PAYMENT = "Go to payment";
+export const NOT_NOW = "Not now";
+export const OPENING = "Opening the payment page";
+/** What the payment step says next to the button: plan, price, billing period, renewal and cancel. */
+export function payLines(plan: PaidPlan, interval: Interval): string[] {
+  const o = priceOf(plan, interval) ?? priceOf(plan, "month")!;
+  return [`${PLAN_NAME[plan]}: ${priceLine(o)}.`, billedLine(o.interval), RENEWAL, CANCEL];
+}
+
+// ---------- status lines: each starts with a word label ----------
+export const labelled = (label: string, text: string) => `${label}: ${text}`;
+export const CANCELLED = "Payment cancelled. Nothing was charged. Your free account still works.";
+/** The same note for someone who has no sign-in on this page, who has no account to speak of. */
+export const CANCELLED_SIGNED_OUT = "Payment cancelled. Nothing was charged.";
+export const PAID_WAIT = "Checking your plan. This can take a minute. Your full results will appear here once it is on.";
+export const PLAN_ON = "Plan active. Every match is open now.";
+export const PLAN_LATE = labelled("Plan not on yet", "Your plan hasn't switched on yet. If you paid, reload the page in a minute, or email ren@solutionsbyrich.com.");
+export const problem = (text: string) => labelled("Payment problem", text);
+export const PAST_DUE = problem("Your last payment didn't go through. Update your card under Manage plan to keep your plan.");
+export const endsLine = (day: string) => labelled("Plan ending", `${day}. You can turn it back on under Manage plan before then.`);
+export const renewsLine = (day: string, changeBooked: boolean) => labelled("Next renewal", `${day}.${changeBooked ? " A plan change you booked starts then." : ""}`);
+export const noChargeLine = (name: string) => labelled("Plan", `${name}, at no charge.`);
+export function planLine(name: string, interval: Interval | null, cents: number | null, currency: string, founding: boolean): string {
+  const how = interval ? `billed ${interval === "year" ? "yearly" : "monthly"}` : "";
+  const per = interval === "year" ? "a year" : "a month";
+  const cost = cents !== null ? `${(cents / 100).toLocaleString("en-US", { style: "currency", currency: currency.toUpperCase(), minimumFractionDigits: cents % 100 ? 2 : 0 })} ${per}${founding ? " with your founding price" : ""}` : "";
+  return labelled("Plan", `${name}${how ? `, ${how}` : ""}${cost ? `: ${cost}` : ""}.`);
+}
+
+// ---------- sign-in code ----------
+export const CODE_HELP = "It can take a minute to arrive. Check your spam folder.";
+export const CODE_BAD = "That code didn't work. If the code stops working, send a new one.";
+export const CODE_ENTER = "Enter the code from the email, numbers only.";
+export const RESEND = "Send a new code";
+export const RESEND_NOW = "You can send a new code now.";
+export const RESENT = "A new code is on its way.";
+export const RESEND_AFTER_MS = 60_000;
+export const COOLDOWN = "Too many codes were asked for. Wait a minute, then try again.";
+
+// ---------- small hints ----------
+export const MISSION_HINT = "Don't type names or details about the people you serve.";
+export const POST_PRIVACY = "Your contact email stays private. Only the Grant Matcher team sees it, and we clear it 90 days after we decide on your posting.";
+
+/** What the Plans view's table says for each yes or no. Always words, never an icon alone. */
+export const YES = "Yes";
+export const NO = "Not included";
+
+// ---------- the Plans view ----------
+export const PLANS_CAPTION = "Plans and prices. Each paid plan renews until you cancel. Yearly prices are listed first.";
+export const PLANS_NOTE_CONSULTANT = "Consultant is monthly only for now.";
+export const POSTED_FREE = "Posted calls are shown in full to everyone, with or without an account. A free account also gets community foundation cycles and your county's programs.";
+
+export interface PlanRow {
+  id: string;
+  name: string;
+  plan: PaidPlan | null;
+  interval: Interval | null;
+  /** The price as one phrase: the yearly total comes first on a yearly row. */
+  price: string;
+  billed: string;
+  shows: string;
+  /** Yes or Not included, as words. */
+  tools: string;
+  email: string;
+  saved: string;
+  clients: string;
+  /** On a paid row, the renewal sentence and the cancel sentence. A free row says nothing renews. */
+  renewal: string;
+  founding: string | null;
+}
+const yn = (b: boolean) => (b ? YES : NO);
+/** The rows of the Plans table, yearly before monthly. `showFounding` is Ren's flag for the founding codes. */
+export function planRows(showFounding: boolean = SHOW_FOUNDING): PlanRow[] {
+  const free = (id: string, name: string, shows: string): PlanRow => ({
+    id, name, plan: null, interval: null, price: "$0", billed: "No payment.", shows, tools: NO, email: NO, saved: NO, clients: NO,
+    renewal: "No payment, so nothing renews.", founding: null,
+  });
+  return [
+    free("none", "No account", `The ${VISITOR_SHOWN} best matches`),
+    free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs`),
+    ...PRICES.map((o): PlanRow => ({
+      id: `${o.plan}-${o.interval}`, name: `${PLAN_NAME[o.plan]}, ${o.interval === "year" ? "yearly" : "monthly"}`, plan: o.plan, interval: o.interval,
+      price: o.interval === "year" ? `${money(o.cents)} a year in total` : priceLine(o), billed: billedLine(o.interval),
+      shows: "Every match", tools: yn(true), email: yn(true), saved: yn(true), clients: yn(o.plan === "consultant"),
+      renewal: `${RENEWAL} ${CANCEL}`,
+      founding: showFounding && o.interval === "month" ? foundingLine(o.plan) : null,
+    })),
+  ];
+}
+export const chooseLabel = (r: PlanRow) => `Choose ${r.name}`;

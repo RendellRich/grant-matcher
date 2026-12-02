@@ -170,8 +170,7 @@ export function EntryView(p: {
       <div class="entry-actions">
         {p.action ? (
           // Sending can't be undone from here, so this is a plain button that stops once the grant is in the pipeline.
-          <button type="button" class={`mark-btn${p.marked ? " on" : ""}`} disabled={p.marked || p.action.busy?.has(e.key)}
-                  onClick={() => p.onMark(e)}>
+          <button type="button" class={`mark-btn${p.marked ? " on" : ""}`} {...busyBtn(p.marked || p.action.busy?.has(e.key), () => p.onMark(e))}>
             <IconMark on={p.marked} />{p.action.busy?.has(e.key) ? "Sending" : p.action.label(e, p.marked)}
             <span class="sr-only">: {e.title}</span>
           </button>
@@ -500,3 +499,11 @@ export function TasteNote(p: {
     </div>
   );
 }
+
+/** Props for a button that is busy or unavailable. It stays in the tab order and keeps keyboard focus (aria-disabled,
+ *  never `disabled`, which drops focus to the page), says it is busy, and ignores presses until it is free. */
+export const busyBtn = (busy: unknown, onClick?: () => void) => ({
+  "aria-disabled": busy ? ("true" as const) : undefined,
+  "aria-busy": busy ? ("true" as const) : undefined,
+  onClick: (e: Event) => { if (busy) { e.preventDefault(); return; } onClick?.(); },
+});

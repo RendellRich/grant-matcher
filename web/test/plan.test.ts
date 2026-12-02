@@ -29,13 +29,14 @@ describe("plan line", () => {
   it("words it plainly", () => {
     const view = planView(sub({ items: [monthly], coupons: ["FOUNDING_PRO"] }));
     expect(planLines({ plan: "pro", status: "active", billing: view }).map((l) => l.text)).toEqual([
-      "Pro, billed monthly: $29 a month with your founding price.", "Renews on November 20, 2027.",
+      "Plan: Pro, billed monthly: $29 a month with your founding price.", "Next renewal: November 20, 2027.",
     ]);
-    expect(planLines({ plan: "pro", status: "active", billing: planView(sub()) })[0].text).toBe("Pro, billed yearly: $390 a year.");
+    expect(planLines({ plan: "pro", status: "active", billing: planView(sub()) })[0].text).toBe("Plan: Pro, billed yearly: $390 a year.");
     const ending = planLines({ plan: "pro", status: "active", billing: planView(sub({ cancel_at_period_end: true })) });
-    expect(ending[1].text).toMatch(/^Ends on November 20, 2027\./);
+    expect(ending[1].text).toMatch(/^Plan ending: November 20, 2027\./);
     const late = planLines({ plan: "pro", status: "past_due", billing: planView(sub()) });
     expect(late[1]).toMatchObject({ warn: true });
-    expect(planLines({ plan: "consultant", status: "active", billing: null })[0].text).toBe("Consultant plan, at no charge.");
+    expect(late[1].text).toMatch(/^Payment problem: /);
+    expect(planLines({ plan: "consultant", status: "active", billing: null })[0].text).toBe("Plan: Consultant, at no charge.");
   });
 });

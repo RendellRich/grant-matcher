@@ -8,7 +8,7 @@
 // The plan itself only changes when Stripe tells stripe-webhook that a subscription started or changed.
 // Secrets: STRIPE_SECRET_KEY (a restricted key). Prices are found by lookup key (_shared/billing-core.ts).
 import Stripe from "npm:stripe@23";
-import { CHECKOUT_LABEL, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed } from "../_shared/billing-core.ts";
+import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed } from "../_shared/billing-core.ts";
 import { bump, checkoutEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
@@ -38,6 +38,10 @@ const reply = (origin: string | null, status: number, body: unknown) =>
 const siteFor = (origin: string | null) => `${origin && ORIGINS.includes(origin) ? origin : ORIGINS[0]}/grant-matcher/`;
 
 interface Account { id: string; plan: string; status: string; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_tester: boolean }
+
+/** Stripe's Terms checkbox at checkout. Off until Ren has set the Terms link in the Stripe dashboard and set CHECKOUT_TERMS_CONSENT=on
+ *  in the function's secrets: Stripe refuses a session that asks for it with no Terms link set. */
+const TERMS_CONSENT = Deno.env.get("CHECKOUT_TERMS_CONSENT") === "on";
 
 /** A test key takes no real money, so with one in place only tester accounts may check out. */
 const TEST_MODE = /^(rk|sk)_test_/.test(KEY);
@@ -131,8 +135,7 @@ Deno.serve(async (req) => {
       line_items: [{ price: price.id, quantity: 1 }],
       allow_promotion_codes: promoCodesAllowed(interval),
       subscription_data: { metadata: { account_id: acct.id } },
-      success_url: `${site}?upgraded=1`,
-      cancel_url: site,
+      ...checkoutExtras(site, body.from, TERMS_CONSENT),
       integration_identifier: CHECKOUT_LABEL,
     } as Stripe.Checkout.SessionCreateParams);
     if (!TEST_MODE) await bump(BASE, SERVICE, checkoutEvent(body.from));

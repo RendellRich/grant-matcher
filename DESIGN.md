@@ -260,7 +260,7 @@ All three are SIL OFL, self-hosted from Fontsource (`web/src/fonts.css`), Latin 
 - **Answer count** (Source Serif 4, 600, clamp 2.75rem to 4.25rem, 1): the number of strong matches in the band, followed by "strong matches" in the serif at 500 and headline size.
 - **Headline** (400, clamp 1.5rem to 2.125rem, 1.15): the band's other answers ("Reading Florida foundations' tax returns against your mission.", "No strong matches yet"). Max 36ch.
 - **Figure** (IBM Plex Mono 500, tabular): the ledger figure at 2rem (1.5rem on phones), deadlines and typical grants at 0.875rem, counts in chips and tabs, catalog numbers, the figures line at 0.8125rem.
-- **Title** (400, 1.5rem, 1.25): the tally above each list ("18 strong, 30 possible") with counts in 700; also checklist headings. Section heads like "Long shots" use 400 at 1.375rem.
+- **Title** (400, 1.5rem, 1.25): the tally above each list ("18 strong foundations, 30 more worth a look") with counts in 700; also checklist headings. Section heads like "Long shots" use 400 at 1.375rem.
 - **Wordmark** (700, 1.3125rem, 1.2): the product name in the band.
 - **Entry name** (Source Serif 4, 600, 1.25rem, 1.3; 1.125rem at 560px and below): funder, program and grant names only.
 - **Group title** (650, 1.125rem, 1.3): the form title and the "Getting ready to apply" summary (1.25rem there); fieldset legends at 1rem.
@@ -318,7 +318,7 @@ Plain and firm.
 
 ### Chips
 - **Tier chips:** Strong is a strong-tint fill; Possible is an accent 1px inset outline on ground; Long shot is a grey tint. 0.8125rem, 700, pill.
-- **Tab count:** the strong count in figures as the tab's main number, then "+N" possible in muted figures (on-cloth-muted on the selected tab). Screen readers hear "Foundations, 6 strong, 158 possible".
+- **Tab count:** the strong count in figures as the tab's main number, then "+N" possible in muted figures (on-cloth-muted on the selected tab). Screen readers hear "Foundations, 6 strong, 158 more worth a look".
 
 ### Inputs / Fields
 - **Style:** ground fill, 1px control-edge border, 6px corners, 44px minimum height, 1rem text.
@@ -332,7 +332,7 @@ Plain and firm.
 - **Band:** cloth fill, wordmark left, shortlist count right, focus ring switches to on-cloth inside the band.
 
 ### Answer band
-The count of strong matches in the serif at answer-count size, then "strong matches" in the serif, then a muted line saying for whom ("for the youth reading program sample in Florida", "for your profile in Ohio"). Under it, one chip per source, in tab order: a 44px button with the source's name, its strong count in band teal figures, a middle dot and its possible count, and a chevron; it opens that tab and moves focus to it. The count line is the only live region; its digits count up for the eye while a screen reader hears the final number once. While ranking it reads "Reading 5,197 Florida foundations' tax returns against your mission." The first model download shows a determinate progress bar drawn like the score rule: "Getting the matching model ready: 41 of 67 MB. This happens only the first time."
+The count of strong matches in the serif at answer-count size, then "strong matches" in the serif, then a muted line saying for whom ("for the youth reading program sample in Florida", "for your profile in Ohio"). Under it, one chip per source, in tab order: a 44px button with the source's name, its strong count in band teal figures, a middle dot and its "more worth a look" count, and a chevron; it opens that tab and moves focus to it. The count line is the answer's live region (a separate hidden live region in `index.html` says each billing message once); its digits count up for the eye while a screen reader hears the final number once. While ranking it reads "Reading 5,197 Florida foundations' tax returns against your mission." The first model download shows a determinate progress bar drawn like the score rule: "Getting the matching model ready: 41 of 67 MB. This happens only the first time."
 
 ### First-run prompt
 With a blank profile the band asks "Which grants fit your work?": one large textarea labelled "What does your organization do, and where?", a State select, a "Find grants" button in band teal, "Or try an example:" with a chip per example that applies it at once, and "Nothing you type is saved on our server." with a "Use the full profile form" button. Below the band, "How matching works" in three numbered ruled rows.
@@ -381,10 +381,19 @@ While a list loads, its tab shows the words of what is happening ("Opening the F
 A tab with possible matches but no strong ones opens with "No strong matches yet. These 3 came closest, and here's what held each back.": the three closest by name and score, each with its first "Check first" line (or caution) after the amber triangle. Then a line on what to try, with up to three chips that add a focus area of the profile's type of organization to the draft profile ("Add tutoring and academic support"); Update matches applies them.
 
 ### Lock
-What a preview holds back is a ruled row under a 2px cloth rule, never a box or placeholder bars: "You're seeing 3 of 184 foundations that fit." then "A free account shows the top 10 in each list. No password: we email you a code." and the two actions.
+What a preview holds back is a ruled row under a 2px cloth rule, never a box or placeholder bars: "3 strong foundations, 184 more worth a look. This list shows 10." (the Strong count first, never "fit" for the rest), then "A free account shows the 10 best matches in each list, plus community foundation cycles and your county's programs. No password: we email you a code." and the two actions. All of these sentences live in `web/src/plancopy.ts`.
 
 ### Sources table
 "What the data covers" in the footer opens with a table: Source, What it is, Refreshes, Last refreshed (Grants.gov API, IRS e-file returns, state catalogs and lists, pages read by hand, HUD and the Census Bureau), then a State select that shows where that state's own list comes from, then the state-by-state foundation counts. The Grants.gov notice stays verbatim in the band and the footer.
+
+### Payment step
+Pressing Upgrade, a plan on the Plans view or a `?upgrade=` link opens a note at the top of the results, never a redirect: "Next: pay on Stripe's secure page." (an h2 that takes focus), "You'll come back here after.", then the plan, price, billing period, "Renews automatically until you cancel." and "Cancel any time in Manage plan." as a short list, a 44px "Go to payment" button and a "Not now" text button that returns focus to what opened the step. A busy button uses `aria-disabled` and `aria-busy`, never `disabled`, so focus never falls to the page. After a payment, a cancel or a late plan, focus goes to the "Your plan" heading and the message sits under it ("Payment cancelled. Nothing was charged. Your free account still works.").
+
+### Plans view
+`#/plans` is a page like the posting rules. A real table with a caption, column headers and a row header for each plan, "Yes" or "Not included" in words, yearly rows before monthly ones, and the renewal and cancel sentences on every paid row. Below 48rem each plan stacks into its own block with each cell labelled; the headers stay in the accessibility tree. Founding codes show only while the flag in `plancopy.ts` is on.
+
+### No matching model
+With no model loaded the page says "Matched by key words only." in a note with a 44px button: "Strong matches need the full match (67 MB, once)". The button loads the model for the profile on screen; a failure is announced once.
 
 ## Motion
 

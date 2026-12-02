@@ -1,0 +1,14 @@
+{
+  "note": "One pinned list for the program count. grantmatch/export_web.py counted() and web/src/coveragegen.ts programPool must both give `expected` (tests/test_top_line_counts.py and web/test/coveragegen.test.ts). A program counts when it is open to nonprofits, is not an earmark, and says who may apply.",
+  "rows": [
+    {"id": "named", "nonprofit_eligible": true, "earmark": false, "applicant_types": "Nonprofit organizations", "counts": true},
+    {"id": "mixed", "nonprofit_eligible": true, "earmark": false, "applicant_types": "State governments; Non-Profit", "counts": true},
+    {"id": "no-field", "nonprofit_eligible": true, "earmark": false, "counts": true},
+    {"id": "earmark", "nonprofit_eligible": true, "earmark": true, "applicant_types": "Nonprofit organizations", "counts": false},
+    {"id": "not-eligible", "nonprofit_eligible": false, "earmark": false, "applicant_types": "State governments", "counts": false},
+    {"id": "nj-style", "nonprofit_eligible": true, "earmark": false, "applicant_types": "Who may apply isn't stated on the state's listing; read the notice", "counts": false},
+    {"id": "mo-style", "nonprofit_eligible": true, "earmark": false, "applicant_types": "Not stated on the agency's page; read the notice", "counts": false},
+    {"id": "whether", "nonprofit_eligible": true, "earmark": false, "applicant_types": "Cities and towns. Whether nonprofits can apply isn't stated.", "counts": false}
+  ],
+  "expected": 3
+}

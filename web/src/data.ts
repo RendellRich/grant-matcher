@@ -30,6 +30,10 @@ export interface Meta {
   states: string[];
   federal?: string;
   florida?: string;
+  /** How many programs Florida's file holds (the page's top line, web/src/coveragegen.ts). */
+  florida_count?: number;
+  /** When Florida's file was read. */
+  florida_updated?: string;
   /** Why reading Florida's catalog is paused (grantmatch/states.py), while it is. */
   florida_paused?: string;
   /** Florida's state catalog is off the site until the Department of Financial Services gives written permission
@@ -40,7 +44,7 @@ export interface Meta {
    *  who_listed is false when the state's list never says who may apply. local_only is true for a state with no
    *  state catalog whose file holds only hand-kept county and city programs; local is true when any state's file
    *  holds some of those; mixed is true for a local_only list that also holds statewide or other programs. paused says why while reading that state's list is paused (grantmatch/states.py). */
-  programs?: Record<string, { file: string; source: string; updated?: string; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: string }>;
+  programs?: Record<string, { file: string; source: string; updated?: string; count?: number; who_listed?: boolean; local_only?: boolean; local?: boolean; mixed?: boolean; paused?: string }>;
   /** Every state's catalog status from grantmatch/states.py: built, next, decide, html, blocked, none or unchecked. */
   catalogs?: Record<string, { status: string; source: string }>;
   /** How many facts-only listings each state has in nc-ST.json (ncstubs.tsx). */

@@ -7,7 +7,8 @@ export const PAGE_EVENTS = ["save_first", "signup_started", "code_verified", "ca
 
 /** Where a checkout was started from; anything else counts as "other". */
 export const TRIGGERS = ["lock", "header", "plans", "link"];
-export const checkoutEvent = (from: unknown) => `checkout_started:${typeof from === "string" && TRIGGERS.includes(from) ? from : "other"}`;
+export const triggerOf = (from: unknown): string => (typeof from === "string" && TRIGGERS.includes(from) ? from : "other");
+export const checkoutEvent = (from: unknown) => `checkout_started:${triggerOf(from)}`;
 
 /** Adds one. A failed or slow count never fails the request it rides on.
  *  shortcut: the page's events need no sign-in, so someone could inflate them; add a rate limit if the numbers look wrong. */

@@ -1,4 +1,6 @@
 import { useRef, useState } from "preact/hooks";
+import { MISSION_HINT } from "./plancopy";
+import { busyBtn } from "./ui";
 import type { Example } from "./data";
 import { download } from "./exports";
 import {
@@ -146,7 +148,7 @@ export function ProfileFormView(p: FormProps) {
         </div>
         <div class="field">
           <label for={id("mission")}>Mission and programs</label>
-          <p class="hint" id={id("mission-hint")}>Two or three sentences: who you serve, where, and what you do for them. This counts most.</p>
+          <p class="hint" id={id("mission-hint")}>Two or three sentences: who you serve, where, and what you do for them. This counts most. {MISSION_HINT}</p>
           <textarea id={id("mission")} rows={6} aria-describedby={id("mission-hint")} value={draft.mission}
                     onInput={(e) => set("mission", (e.target as HTMLTextAreaElement).value)} />
         </div>
@@ -309,7 +311,7 @@ export function ProfileFormView(p: FormProps) {
           <legend>Keep this profile</legend>
           <p class="hint">Saves the profile above to Exceed the Odds, so it loads here next time for every admin.</p>
           <div class="keep-actions">
-            <button type="button" class="btn" disabled={p.parent.saving} onClick={p.parent.onSave}>
+            <button type="button" class="btn" {...busyBtn(p.parent.saving, p.parent.onSave)}>
               {p.parent.saving ? "Saving" : "Save profile to ETO"}
             </button>
           </div>

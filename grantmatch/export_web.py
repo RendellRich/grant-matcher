@@ -356,7 +356,7 @@ def write_local_only(out: Path, meta: dict, links: dict[str, dict] | None = None
         stamp(records, "", links)
         ids, vecs = program_vectors(records, None)
         write(out, f"programs-{state}", {"fetched_at": newest, "state": state, "records": records}, ids, vecs)
-        meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "updated": newest, "local_only": True,
+        meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "updated": newest, "local_only": True, "count": counted(records),
                                                   "local": has_local(records), "mixed": is_mixed(records),
                                                   "source": ("programs" if is_mixed(records) else
                                                              f"{'county and city' if has_local(records) else 'state'} programs")
@@ -384,6 +384,15 @@ def write_funders(out: Path, meta: dict, path: Path | None = None) -> None:
                        "census_page": census["page"], "census_as_of": census["as_of"]}
     size = sum((out / f"funders-{s}.json").stat().st_size for s in states)
     print(f"funders: {len(data['funders'])} in {len(states)} states, {size / 1e3:.0f} kB")
+
+
+def counted(records: list[dict]) -> int:
+    """How many programs the top line counts: open to nonprofits, not set aside by the Legislature for a named
+    organization, and saying who may apply. A list that never says who may apply (NJ, DC, parts of NC) is not counted as
+    "open to nonprofits". The same rule is web/src/coveragegen.ts programPool; tests/fixtures/program-pool.json pins both."""
+    from .rank_more import ELIGIBILITY_UNSTATED
+    return sum(1 for r in records if r.get("nonprofit_eligible") and not r.get("earmark")
+               and not ELIGIBILITY_UNSTATED.search(str(r.get("applicant_types") or "")))
 
 
 def florida_records(payload: dict) -> tuple[list[dict], list[dict]]:
@@ -453,6 +462,8 @@ def main() -> None:
         write(out, "florida", {"fetched_at": fetched, "fiscal_year": payload.get("fiscal_year", ""),
                                "records": records}, ids, vecs)
         meta["florida"] = payload.get("fiscal_year", "") or "held"
+        meta["florida_count"] = counted(records)  # the top line's "N programs" (web/src/coveragegen.ts)
+        meta["florida_updated"] = fetched  # and the date those were read
         if hold:
             meta["florida_held"] = {"why": hold["why"], "since": hold["since"]}
         elif STATES["FL"].get("paused"):
@@ -483,7 +494,7 @@ def main() -> None:
         ids, vecs = program_vectors(records, fetch(f"{spec['file']}.npz"))
         write(out, f"programs-{state}", {"fetched_at": payload.get("fetched_at", ""), "state": state, "records": records}, ids, vecs)
         meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "source": spec["source"],
-                                                  "updated": payload.get("fetched_at", ""),
+                                                  "updated": payload.get("fetched_at", ""), "count": counted(records),
                                                   # a list that never says who may apply (grantmatch/states.py)
                                                   **({"who_listed": False} if spec.get("who_listed") is False else {}),
                                                   # reads paused (grantmatch/states.py): the tab says so, with the date

@@ -1,5 +1,6 @@
 // Keeps the profile and shortlist the same on every device a paid account signs in on (sync.ts has the rules),
 // and on Consultant switches between client profiles, each with its own shortlist.
+import { busyBtn } from "./ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { addClient, deleteClient, myWorkspace, renameClient, saveProfileRemote, saveShortlistRemote, setSync } from "./access";
 import { parseProfile, type ProfileForm } from "./profile";
@@ -263,11 +264,11 @@ export function SyncNote(p: { ws: Workspace | null; turn: (on: boolean) => Promi
       {p.ws.on && line ? <p class={line.warn ? "warn-text" : "quiet"} role="status">{line.text}</p> : null}
       <div class="weekly-actions">
         {!p.ws.on
-          ? <button type="button" class="btn" disabled={busy} onClick={() => void run(true)}>Save to my account</button>
+          ? <button type="button" class="btn" {...busyBtn(busy, () => void run(true))}>Save to my account</button>
           : !many
-            ? <button type="button" class="btn" disabled={busy} onClick={() => void run(false)}>Stop saving and delete the account copy</button>
+            ? <button type="button" class="btn" {...busyBtn(busy, () => void run(false))}>Stop saving and delete the account copy</button>
             : !confirm
-              ? <button type="button" class="btn" disabled={busy} onClick={() => setConfirm(true)}>Stop saving and delete the account copy</button>
+              ? <button type="button" class="btn" {...busyBtn(busy, () => setConfirm(true))}>Stop saving and delete the account copy</button>
               : null}
       </div>
       {confirm ? (
@@ -275,7 +276,7 @@ export function SyncNote(p: { ws: Workspace | null; turn: (on: boolean) => Promi
           <p>This deletes all {p.ws.clients.length} clients' saved profiles and shortlists from your account. This browser keeps only the client open now.</p>
           <div class="guard-actions">
             <button type="button" class="btn" onClick={() => setConfirm(false)}>Keep them</button>
-            <button type="button" class="btn" disabled={busy} onClick={() => void run(false)}>Delete them</button>
+            <button type="button" class="btn" {...busyBtn(busy, () => void run(false))}>Delete them</button>
           </div>
         </div>
       ) : null}

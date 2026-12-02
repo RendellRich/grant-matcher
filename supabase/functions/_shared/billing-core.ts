@@ -1,5 +1,6 @@
 // The parts of billing that don't talk to Stripe or the database, so they can be tested on their own
 // (web/test/billing.test.ts). Used by supabase/functions/billing and supabase/functions/stripe-webhook.
+import { triggerOf } from "./funnel.ts";
 
 /** Each plan's monthly and yearly prices, found in Stripe by lookup key so test and live mode need no settings. */
 export const LOOKUP_KEYS = {
@@ -115,5 +116,18 @@ export function planView(sub: PlanSource): PlanView {
     renewsAt: ending ? null : periodEnd,
     endsAt: ending ? (iso(sub.cancel_at) ?? periodEnd) : null,
     changeBooked: Boolean(sub.schedule) && !ending,
+  };
+}
+
+/** What a Checkout session carries besides the price: where Stripe sends people back (a cancelled payment says so, with
+ *  ?checkout=cancelled), which button started it (Checkout metadata `from`, one of funnel.ts TRIGGERS) and, only while
+ *  the TERMS_CONSENT switch is on, the Terms checkbox. Stripe refuses that checkbox until a Terms link is set in the
+ *  dashboard, so it stays off until Ren has set one. */
+export function checkoutExtras(site: string, from: unknown, termsConsent: boolean) {
+  return {
+    success_url: `${site}?upgraded=1`,
+    cancel_url: `${site}?checkout=cancelled`,
+    metadata: { from: triggerOf(from) },
+    ...(termsConsent ? { consent_collection: { terms_of_service: "required" as const } } : {}),
   };
 }
