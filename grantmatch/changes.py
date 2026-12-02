@@ -13,8 +13,15 @@ time, and writes a new one:
 
 Events kept for 60 days: moved, set and cleared (a deadline), posted (a federal forecast now takes
 applications), closed and reopened (a funder's or county program's website), gone (a federal notice left
-Grants.gov). County and city programs ("fl:local-...") carry the closing date entered by hand.
-A record that drops out of the data for a day and comes back makes no event.
+Grants.gov), and the dated diff's other kinds: added (a record that was not there), removed (a state or county program
+that left the data; a federal one is "gone"), link_failed (its link or its funder's website stopped opening), invitation_only
+(it now says it takes invited applicants only) and merged (the export dedup folded it into another record: "to" is that
+record's key, grantmatch/dedup.py). County and city programs ("fl:local-...") carry the closing date entered by hand; state
+programs ("st:<id>") carry theirs. A record that drops out of the data for a day and comes back makes no event.
+
+Each run also writes "diffs", one line of counts per day for the last 60 days (added, removed, moved, link_failed,
+invitation_only, and what the dedup removed that day), "dedup" (the last export's removals by rule, with their keys) and
+"sources" (the HTTP statuses the refresh jobs already got). Counts, dates and record keys only: no names, no text.
 
 Run after export_web:
   python -m grantmatch.changes web/public/data --previous https://rendellrich.github.io/grant-matcher/data/changes.json
@@ -35,6 +42,8 @@ GONE_DAYS = 2  # a federal notice missing this many days counts as gone; refresh
 FORGET_DAYS = 10  # a funder website missing longer than this (the check is weekly) is dropped quietly
 PARTIAL = 0.5  # a source with under half its previous records is treated as a failed fetch and carried over
 WEBSITE = ("open", "deadline", "closed")
+DIFF_KINDS = {"added": "added", "removed": "removed", "gone": "removed", "moved": "moved", "link_failed": "link_failed",
+              "invitation_only": "invitation_only"}
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -45,6 +54,23 @@ def day(value) -> str | None:
 
 def read_gz(path: Path) -> dict:
     return json.loads(gzip.decompress(path.read_bytes()))
+
+
+def invited(r: dict) -> bool:
+    """A record that takes invited applicants only: a hand-kept program marked so, or a funder whose return or website
+    says it gives to preselected groups only or takes no unsolicited requests."""
+    from .rank_more import NO_UNSOLICITED
+    return bool(r.get("by_invitation") is True or r.get("preselected_only")
+                or NO_UNSOLICITED.search(str((r.get("_apply") or {}).get("restrictions") or "")))
+
+
+def flags(value: dict, r: dict) -> dict:
+    """The change flags of a record, only when set: "l" its link (or its funder's website) isn't opening, "i" invitation only."""
+    if r.get("_link") == "dead" or r.get("_site_http") is not None:
+        value["l"] = 1
+    if invited(r):
+        value["i"] = 1
+    return value
 
 
 def current(out: Path) -> dict[str, dict | None]:
@@ -62,10 +88,11 @@ def current(out: Path) -> dict[str, dict | None]:
         for f in fdn_files:
             for r in read_gz(f).get("records", []):
                 c = r.get("_cycle")
-                if isinstance(c, dict) and c.get("s") in WEBSITE and r.get("ein"):
-                    fdn[f"fdn:{r['ein']}"] = {"d": day(c.get("d")), "s": c["s"]}
+                ok = isinstance(c, dict) and c.get("s") in WEBSITE
+                if r.get("ein") and (ok or r.get("_site_http") is not None):
+                    fdn[f"fdn:{r['ein']}"] = flags({"d": day(c.get("d")) if ok else None, "s": c["s"] if ok else ""}, r)
     # County and city programs (grantmatch/local.py): the window's closing date entered by hand, else what
-    # their page said at the weekly check. State programs have no dates, so they are left out.
+    # their page said at the weekly check. Florida's catalog has no dates, so it is left out.
     fl_file = out / "florida.json.gz"
     fl = None
     if fl_file.exists():
@@ -75,11 +102,32 @@ def current(out: Path) -> dict[str, dict | None]:
                 continue
             c = r.get("_cycle") if isinstance(r.get("_cycle"), dict) else {}
             s = c.get("s") if c.get("s") in WEBSITE else ""
-            fl[f"fl:{r['id']}"] = {"d": day(r.get("closes")) or day(c.get("d")), "s": s}
-    return {"fed": fed, "fdn": fdn, "fl": fl}
+            fl[f"fl:{r['id']}"] = flags({"d": day(r.get("closes")) or day(c.get("d")), "s": s}, r)
+    # Every other state's programs (grantmatch/states.py): the call's closing date, and whether its link opens.
+    st_files = [f for f in sorted(out.glob("programs-*.json.gz")) if not f.name.endswith(".slim.json.gz")]
+    st = None
+    if st_files:
+        st = {f"st:{r['id']}": flags({"d": day(r.get("closes")), "s": ""}, r)
+              for f in st_files for r in read_gz(f).get("records", []) if r.get("id") is not None}
+    return {"fed": fed, "fdn": fdn, "fl": fl, "st": st}
 
 
-def events_for(key: str, before: dict, now: dict, today: str) -> list[dict]:
+def merged_into(out: Path) -> dict[str, str]:
+    """The records the export's dedup folded into another (grantmatch/dedup.py): the removed record's key -> the kept
+    record's key. Funders are left out: they share one key, so nothing goes missing."""
+    found: dict[str, str] = {}
+    files = [("federal", "fed"), ("florida", "fl")] + [
+        (f.name[:-8], "st") for f in sorted(out.glob("programs-*.json.gz")) if not f.name.endswith(".slim.json.gz")]
+    for name, prefix in files:
+        path = out / f"{name}.json.gz"
+        if path.exists():
+            for r in read_gz(path).get("records", []):
+                for a in r.get("_also") or []:
+                    found[a["k"]] = f"{prefix}:{r['id']}"
+    return found
+
+
+def events_for(key: str, before: dict, now: dict, today: str, flagged: bool = True) -> list[dict]:
     out = []
     a, b = before.get("d"), now.get("d")
     if a and b and a != b:
@@ -91,6 +139,10 @@ def events_for(key: str, before: dict, now: dict, today: str) -> list[dict]:
     sa, sb = before.get("s"), now.get("s")
     if key.startswith("fed:") and sa == "forecasted" and sb == "posted":
         out.append({"k": key, "kind": "posted", "from": sa, "to": sb, "at": today})
+    if flagged and now.get("l") and not before.get("l"):
+        out.append({"k": key, "kind": "link_failed", "from": None, "to": None, "at": today})
+    if flagged and now.get("i") and not before.get("i"):
+        out.append({"k": key, "kind": "invitation_only", "from": None, "to": None, "at": today})
     if key.startswith(("fdn:", "fl:")):
         if sb == "closed" and sa in ("open", "deadline"):
             out.append({"k": key, "kind": "closed", "from": sa, "to": sb, "at": today})
@@ -99,13 +151,19 @@ def events_for(key: str, before: dict, now: dict, today: str) -> list[dict]:
     return out
 
 
-def update(previous: dict | None, now: dict[str, dict | None], today: date) -> dict:
+def update(previous: dict | None, now: dict[str, dict | None], today: date, merged: dict[str, str] | None = None,
+           dedup: dict | None = None, sources: dict | None = None) -> dict:
     """The next changes.json from the last one and the data now. With no usable last one, this run is the
-    baseline: it records the data and reports no events."""
+    baseline: it records the data and reports no events. `merged` is merged_into(); `dedup` and `sources` are the
+    export's own account of what it removed and what the refresh jobs' requests answered (meta.json)."""
     t = today.isoformat()
+    merged = merged or {}
+    # The first file written after the link and invitation flags existed has none to compare with: it sets them, no events.
+    flagged = bool(previous and previous.get("flags"))
     if not previous or not isinstance(previous.get("records"), dict):
         records = {k: v for src in now.values() if src for k, v in src.items()}
-        return {"updated_at": t, "baseline": True, "records": dict(sorted(records.items())), "events": []}
+        return {"updated_at": t, "baseline": True, "records": dict(sorted(records.items())), "events": [], "flags": True,
+                **tail([], None, t, dedup, sources)}
 
     old = previous["records"]
     records: dict[str, dict] = {}
@@ -119,24 +177,51 @@ def update(previous: dict | None, now: dict[str, dict | None], today: date) -> d
         for key, rec in src.items():
             prev = before.get(key)
             if prev:
-                events += events_for(key, prev, rec, t)
+                events += events_for(key, prev, rec, t, flagged)
+            elif before and prefix in ("fed", "st", "fl"):  # a source with nothing before is a baseline, not all new
+                events.append({"k": key, "kind": "added", "from": None, "to": rec.get("d"), "at": t})
             records[key] = rec
         for key, prev in before.items():
             if key in src:
                 continue
+            if key in merged:  # folded into another record by the export: a merge, not a removal
+                events.append({"k": key, "kind": "merged", "from": None, "to": merged[key], "at": t})
+                continue
             missing = day(prev.get("m")) or t
             days = (today - date.fromisoformat(missing)).days
-            if prefix == "fed" and days >= GONE_DAYS:
-                events.append({"k": key, "kind": "gone", "from": prev.get("d"), "to": None, "at": t})
-            elif prefix in ("fdn", "fl") and days > FORGET_DAYS:
+            if prefix in ("fed", "st", "fl") and days >= GONE_DAYS:
+                events.append({"k": key, "kind": "gone" if prefix == "fed" else "removed", "from": prev.get("d"), "to": None, "at": t})
+            elif prefix == "fdn" and days > FORGET_DAYS:
                 pass
             else:
                 records[key] = {**{k: v for k, v in prev.items() if k != "m"}, "m": missing}
 
     cutoff = (today - timedelta(days=KEEP_DAYS)).isoformat()
     kept = [e for e in previous.get("events") or [] if isinstance(e, dict) and str(e.get("at", "")) >= cutoff]
-    return {"updated_at": t, "baseline": False, "records": dict(sorted(records.items())),
-            "events": sorted(kept + events, key=lambda e: (e["at"], e["k"], e["kind"]))}
+    events = sorted(kept + events, key=lambda e: (e["at"], e["k"], e["kind"]))
+    return {"updated_at": t, "baseline": False, "records": dict(sorted(records.items())), "events": events, "flags": True,
+            **tail(events, previous.get("diffs"), t, dedup, sources)}
+
+
+def tail(events: list[dict], earlier: list | None, t: str, dedup: dict | None, sources: dict | None) -> dict:
+    """The dated diff beside the events: counts per day from the events, each earlier day's dedup count carried over from
+    the last file, today's from this export, and the last export's removed record keys and the refresh jobs' HTTP statuses."""
+    days: dict[str, dict] = {d["at"]: {"dedup": d["dedup"]} for d in earlier or [] if isinstance(d, dict) and d.get("dedup")}
+    for e in events:
+        kind = DIFF_KINDS.get(e["kind"])
+        if kind:
+            row = days.setdefault(e["at"], {})
+            row[kind] = row.get(kind, 0) + 1
+    if dedup:
+        days.setdefault(t, {})["dedup"] = {"removed": dedup.get("removed", 0), "by_rule": dedup.get("by_rule", {})}
+    cutoff = (date.fromisoformat(t) - timedelta(days=KEEP_DAYS)).isoformat()
+    out: dict = {"diffs": [{"at": at, **{k: row.get(k, 0) for k in sorted(set(DIFF_KINDS.values()))}, "dedup": row.get("dedup")}
+                           for at, row in sorted(days.items(), reverse=True) if at >= cutoff]}
+    if dedup:
+        out["dedup"] = {"at": t, **dedup}
+    if sources:
+        out["sources"] = sources
+    return out
 
 
 def load_previous(where: str | None) -> dict | None:
@@ -156,12 +241,22 @@ def load_previous(where: str | None) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+def read_meta(out: Path) -> dict:
+    try:
+        meta = json.loads((out / "meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", type=Path, help="the folder export_web wrote")
     ap.add_argument("--previous", help="URL or file of the last published changes.json")
     args = ap.parse_args()
-    result = update(load_previous(args.previous), current(args.out), date.today())
+    meta = read_meta(args.out)
+    result = update(load_previous(args.previous), current(args.out), date.today(), merged_into(args.out),
+                    meta.get("dedup"), meta.get("http"))
     (args.out / "changes.json").write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
     print(f"changes: {len(result['records'])} records, {len(result['events'])} events"
           f"{' (baseline: no earlier file)' if result['baseline'] else ''}")

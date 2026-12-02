@@ -88,7 +88,7 @@ def test_reads_the_exported_files(tmp_path):
     now = current(tmp_path)
     assert now["fed"] == {"fed:9": {"d": "2027-02-01", "s": "posted"}, "fed:8": {"d": None, "s": "forecasted"}}
     assert now["fdn"] == {"fdn:11": {"d": "2027-01-15", "s": "deadline"}}
-    assert current(tmp_path / "nothing") == {"fed": None, "fdn": None, "fl": None}
+    assert current(tmp_path / "nothing") == {"fed": None, "fdn": None, "fl": None, "st": None}
 
 
 def test_previous_file_that_cannot_be_read_is_none(tmp_path):
@@ -97,3 +97,78 @@ def test_previous_file_that_cannot_be_read_is_none(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text("not json", encoding="utf-8")
     assert load_previous(str(bad)) is None
+
+
+# ---------------- the dated diff: added, removed, deadline moved, link failed, now invitation-only, merged ----------------
+
+def st(**recs):
+    return {f"st:{k}": v for k, v in recs.items()}
+
+
+def flagged_baseline(now):
+    return update(update(None, now, D1), now, D1)  # a second file, so the flags exist and the next run compares them
+
+
+def test_added_removed_moved_link_failed_and_invitation_only_are_counted_by_day():
+    before = {"st": st(a={"d": "2027-01-10", "s": ""}, b={"d": None, "s": ""}, c={"d": None, "s": ""}, d={"d": None, "s": ""}), "fed": None}
+    prev = flagged_baseline(before)
+    now = {"st": st(a={"d": "2027-02-10", "s": ""}, b={"d": None, "s": "", "l": 1}, c={"d": None, "s": "", "i": 1}, e={"d": None, "s": ""}), "fed": None}
+    day2 = update(prev, now, D2)  # d is missing for one day only
+    assert sorted(kinds(day2)) == sorted([("st:a", "moved", "2027-01-10", "2027-02-10"), ("st:b", "link_failed", None, None),
+                                          ("st:c", "invitation_only", None, None), ("st:e", "added", None, None)])
+    day3 = update(day2, now, D3)
+    assert ("st:d", "removed", None, None) not in kinds(day3)
+    day4 = update(day3, now, D4)  # d has now been gone two days
+    assert ("st:d", "removed", None, None) in kinds(day4) and "st:d" not in day4["records"]
+    assert day4["diffs"][0] == {"at": "2026-11-20", "added": 0, "invitation_only": 0, "link_failed": 0, "moved": 0, "removed": 1, "dedup": None}
+    assert day4["diffs"][1] == {"at": "2026-11-18", "added": 1, "invitation_only": 1, "link_failed": 1, "moved": 1, "removed": 0, "dedup": None}
+
+
+def test_a_link_that_stays_dead_or_a_program_that_stays_invitation_only_is_said_once():
+    now = {"st": st(a={"d": None, "s": "", "l": 1, "i": 1}), "fed": None}
+    prev = flagged_baseline({"st": st(a={"d": None, "s": ""}), "fed": None})
+    first = update(prev, now, D2)
+    assert [e["kind"] for e in first["events"]] == ["invitation_only", "link_failed"]
+    assert update(first, now, D3)["events"] == first["events"]
+
+
+def test_the_first_file_with_flags_sets_them_without_events():
+    old = {"records": {"st:a": {"d": None, "s": ""}}, "events": []}  # written before the flags existed
+    r = update(old, {"st": st(a={"d": None, "s": "", "l": 1, "i": 1}), "fed": None}, D2)
+    assert r["events"] == [] and r["flags"] is True and r["records"]["st:a"]["l"] == 1
+
+
+def test_a_source_with_nothing_before_it_is_a_baseline_not_all_new():
+    old = {"records": {"fed:1": {"d": None, "s": "posted"}}, "events": [], "flags": True}
+    r = update(old, {"fed": {"fed:1": {"d": None, "s": "posted"}}, "st": st(a={"d": None, "s": ""}), "fdn": None}, D2)
+    assert r["events"] == [] and "st:a" in r["records"]
+
+
+def test_a_federal_forecast_the_export_folded_into_its_posting_is_a_merge_not_a_gone_notice():
+    both = fed(f=(None, "forecasted"), p=("2027-03-01", "posted"), **{str(i): (None, "posted") for i in range(10)})
+    prev = update(None, {"fed": both, "fdn": None}, D1)
+    after = {k: v for k, v in both.items() if k != "fed:f"}
+    r = update(prev, {"fed": after, "fdn": None}, D2, {"fed:f": "fed:p"})
+    assert kinds(r) == [("fed:f", "merged", None, "fed:p")] and "fed:f" not in r["records"]
+    assert update(r, {"fed": after, "fdn": None}, D3)["events"] == r["events"]  # and nothing more later
+
+
+def test_the_dedup_count_of_each_day_is_kept_with_the_days_diff_and_the_last_runs_keys():
+    dedup = {"removed": 5, "by_rule": {"fed": 5}, "by_file": {"federal": 5}, "keys": ["fed:1", "fed:2"]}
+    day1 = update(None, {"fed": fed(a=(None, "posted"))}, D1, dedup=dedup, sources={"federal": {"search2": {"200": 4}}})
+    day2 = update(day1, {"fed": fed(a=(None, "posted"))}, D2, dedup={**dedup, "removed": 4, "by_rule": {"fed": 4}, "keys": ["fed:1"]})
+    assert [(d["at"], d["dedup"]) for d in day2["diffs"]] == [("2026-11-18", {"removed": 4, "by_rule": {"fed": 4}}),
+                                                               ("2026-11-17", {"removed": 5, "by_rule": {"fed": 5}})]
+    assert day2["dedup"]["keys"] == ["fed:1"] and day1["sources"] == {"federal": {"search2": {"200": 4}}}
+
+
+def test_the_export_flags_become_the_changes_flags(tmp_path):
+    (tmp_path / "programs-OH.json.gz").write_bytes(gzip.compress(json.dumps({"records": [
+        {"id": "oh-1", "closes": "2027-02-01", "_link": "dead"}, {"id": "local-oh-2", "by_invitation": True},
+        {"id": "oh-3", "_apply": {"restrictions": "Does not accept unsolicited requests."}}, {"id": "oh-4"}]}).encode()))
+    (tmp_path / "foundations-OH.json.gz").write_bytes(gzip.compress(json.dumps({"records": [
+        {"ein": "1", "_site_http": 404}, {"ein": "2", "preselected_only": True}, {"ein": "3", "_cycle": {"s": "open"}}]}).encode()))
+    now = current(tmp_path)
+    assert now["st"] == {"st:oh-1": {"d": "2027-02-01", "s": "", "l": 1}, "st:local-oh-2": {"d": None, "s": "", "i": 1},
+                         "st:oh-3": {"d": None, "s": "", "i": 1}, "st:oh-4": {"d": None, "s": ""}}
+    assert now["fdn"] == {"fdn:1": {"d": None, "s": "", "l": 1}, "fdn:3": {"d": None, "s": "open"}}  # a funder is followed once its site is

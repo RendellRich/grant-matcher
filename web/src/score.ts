@@ -358,6 +358,11 @@ export interface Stamps {
   _checked?: string; // yyyy-mm-dd, or the data file's full fetched_at
   _link?: string; // "ok" or "dead"
   _link_at?: string; // yyyy-mm-dd, when the link was last checked
+  _old_after?: number; // days after which the source counts as old (docs/freshness.md); the email guard reads it
+  /** The export's cluster key (grantmatch/dedup.py): the same grant has the same key wherever it is listed. The meter keys on it. */
+  cluster?: string;
+  /** The other records the export folded into this one: a fixed label ("Grants.gov forecast") and the removed record's key. */
+  _also?: { s: string; k: string }[];
 }
 
 export interface FederalRec extends Stamps {

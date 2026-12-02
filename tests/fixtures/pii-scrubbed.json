@@ -87,7 +87,9 @@
     "listed": "1",
     "dropped": "1"
    },
-   "_site": ""
+   "_site": "",
+   "_old_after": 45,
+   "cluster": "ein:999999999"
   }
  ],
  "programs-FL": [
@@ -103,14 +105,18 @@
    "award": "Up to $5,000",
    "applicant_types": "Nonprofits",
    "deadlines": "",
-   "restrictions": ""
+   "restrictions": "",
+   "_old_after": 10,
+   "cluster": "lnk:eb8640f9d33e"
   }
  ],
  "federal": [
   {
    "id": "1",
    "title": "Reading research",
-   "description": "Studies of reading."
+   "description": "Studies of reading.",
+   "_old_after": 3,
+   "cluster": "rec:1"
   }
  ]
 }

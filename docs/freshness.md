@@ -2,6 +2,8 @@
 
 One weekly check of how old the data behind the master list is, and whether the links it can check still open (see [what isn't link-checked](#not-link-checked)). It runs at the end of the page watch (`.github/workflows/watch-pages.yml`, Thursdays at 11:41 UTC), through the command that job already runs (`python -m grantmatch.watch`), so there is no new job and no workflow change. The code is `grantmatch/freshness.py`.
 
+Three more things happen on the refresh side, with no new job and no workflow change: each refresh keeps the HTTP status its requests already got ([Link and API status](#link-and-api-status)), the export merges the same grant listed twice into one record with one stable key ([One dedup pass and the cluster key](#one-dedup-pass-and-the-cluster-key)), and the site build writes a dated diff of what changed ([The dated diff](#the-dated-diff)).
+
 The page watch writes its own report and readings first. If the freshness check then fails, those are kept, the report says the check did not finish, and last week's freshness results stay as they were.
 
 ## What is checked
@@ -47,9 +49,9 @@ Every request goes through the project's crawling rule (`off_limits` in `grantma
 
 ### Not link-checked
 
-- **Federal grant links.** No job opens them: the Grants.gov refresh reads the API, not the grant pages.
-- **Florida catalog links.** No link result is recorded. The weekly Florida refresh reads the catalog pages (paused 2026-11-29, resumed 2026-12-01).
-- **Foundation websites.** The weekly website check reads them, but no link result is recorded.
+- **Federal grant links.** No job opens them: the Grants.gov refresh reads the API, not the grant pages. The API's own answers are recorded ([Link and API status](#link-and-api-status)).
+- **Florida catalog links.** No card gets a link result. The weekly Florida refresh reads the catalog pages (paused 2026-11-29, resumed 2026-12-01) and records the status of each page it read, as counts.
+- **Foundation websites.** The weekly website check reads them and records the status each answered with. A site that is gone or down (404, 410, a server error, no answer) reads as "link failed" in the dated diff, after one check; it is not part of the two-checks rule above, and no card shows it.
 - **Local funder directory websites.** About 1,200 government sites. Nothing opens them: checking them every week would lengthen the paid weekly job. Only the directory's two source pages are checked, which adds 2 pages to a run.
 - **Off-limits hosts**, and pages that turn scripts away.
 
@@ -60,6 +62,69 @@ The export stamps each record with when its source was read: a hand-kept entry's
 A foundation's "Last checked" is the date the IRS data was read, not a look at the foundation's website, so its card says "IRS data last checked <date>".
 
 A company program's page that didn't open is noted in the card's details. The fields start with `_`, are display only and never change a score, and Florida's catalog data and scores are as before. In a local export of the data in `data/` (8,187 records), the stamps added 11 KB of gzipped JSON (0.12%).
+
+## Link and API status
+
+The jobs that already ask for a page keep the HTTP status they got. They make no extra request, and nothing here is a new job.
+
+| Job | Where the status goes | Shape |
+|---|---|---|
+| Funder website check (`refresh-websites.yml`, `grantmatch/cycles.py`) | `cycles.json.gz`, each site's result | `"h": 404`. `0` means nothing answered; no `h` when the site was off limits and not asked. It is the home page's status, not the second page's |
+| Florida refresh (`refresh-florida.yml`, `grantmatch/florida.py`) | `florida.json.gz` | `"http": {"list": 200, "detail": {"200": 1290, "404": 3}}` |
+| Grants.gov refresh (`refresh-data.yml`, `grantmatch/fetch.py`) | `opportunities.json.gz` | `"api_status": {"search2": {"200": 14}, "fetchOpportunity": {"200": 1362, "429": 2}}`, every attempt counted, `"0"` for no answer |
+
+The export copies them into `meta.json` under `"http"` as counts (`federal`, `florida`, and `websites` by class: `2xx`, `4xx`, `5xx`, `none`), and `changes.json` carries the same under `"sources"`. A funder whose site answered 404, 410, 5xx or nothing gets `_site_http` on its record (display never reads it; `grantmatch/changes.py` does). 401, 403, 429 and the like are a site turning the check away, so they are not counted as a failed link.
+
+## The dated diff
+
+`grantmatch/changes.py` runs after the export in the site build (`deploy-site.yml`, the step that already runs it, after every refresh) and writes `changes.json`. Besides the deadline and status events it always had, each run now adds, with their dates:
+
+| Event | When |
+|---|---|
+| `added` | a federal notice, state program or county or city program that was not in the data before |
+| `removed` | a state or county program that left the data and stayed out for 2 days (a federal notice is `gone`, as before) |
+| `moved` | its closing date changed (also `set` and `cleared`) |
+| `link_failed` | its link was found dead by the weekly freshness check (`_link: "dead"`), or its funder's website stopped opening (`_site_http`) |
+| `invitation_only` | it now says it takes invited applicants only: a hand-kept program marked `by_invitation`, or a funder whose return says preselected only or no unsolicited requests, or whose website says so |
+| `merged` | the export's dedup folded it into another record; `to` is that record's key. It is a merge, not a removal |
+
+`"diffs"` is one line per day for the last 60 days: `{"at": "2026-12-02", "added": 3, "removed": 0, "moved": 2, "link_failed": 1, "invitation_only": 0, "dedup": {"removed": 5, "by_rule": {"fed": 5}}}`. `"dedup"` is the last export's removals by rule with their record keys (at most 200). Everything in it is a date, a count or a record key such as `fed:356975` or `st:ca-1044`: no title, name, email, phone or address, so it needs no scrub beyond what the export already did (`tests/test_dedup.py` plants contacts and checks).
+
+Limits:
+
+- A source with nothing in the earlier file is a baseline, not "all new". The first run after the flags existed sets `l` and `i` on every record without events (`"flags": true` in the file marks it).
+- Foundations are followed only when their website has been read or has failed. A foundation's IRS "preselected only" flag changes with the monthly filings, and about a seventh of funders carry it, so it is not listed one by one.
+- A record that drops out for a day and comes back makes no event, as before.
+- `added`, `removed` and `merged` are new kinds in `events`. ETO's CRM reads this file; it should ignore kinds it does not know.
+
+## One dedup pass and the cluster key
+
+`grantmatch/dedup.py`, called from `grantmatch/export_web.py` once, after every file is read and before any is written. Every exported record carries `cluster`; a record that absorbed others carries `_also`, the "Also listed under" line (the card shows it as one more fact: "Also listed under Grants.gov forecast").
+
+| Records | Rule | Key | Kept |
+|---|---|---|---|
+| Funders (every foundation, community and public foundation, company program) | the same EIN twice in one state's files | `ein:<EIN>` | the last, as the vectors already do |
+| Grants.gov notices | one posting and its forecast(s): same agency code, same ALN list, same cleaned title | `fed:<12 hex>` | the posting |
+| Everything else (state and hand-kept programs) | same cleaned link, cleaned title and cleaned agency, in one list | `lnk:<12 hex>` | the one with a closing date, then the fuller one, then the lower id |
+| A record with no link | none | `rec:<id>` | |
+
+The cleaned title is lower case with `&` read as "and" and everything but letters and digits dropped. The cleaned link drops the scheme, `www.`, a trailing slash and the fragment, and keeps the query, because the Florida catalog's `?id=` is what tells its programs apart. The agency is a guard, not a match: on November 30 two Michigan community foundations shared a page and the title "Community Impact Grants", and they are different funders.
+
+**The key contract for the meter (M4, `free_opens(account_id, month, grant_key)`).**
+
+- It is the string in `cluster`, on every record of every exported file, produced by the one function in `grantmatch/dedup.py`. Nothing else makes a key.
+- It does not depend on the order of the files or records, on the day, or on the scorer. The same grant gives the same key each run.
+- A forecast and its posting have different Grants.gov ids and one key, so opening one counts as opening both. A funder keeps its key across the state files it is in.
+- Postings that share a title but are different competitions (the same agency, ALN and title, different opportunity numbers: service areas or rounds) stay separate records: `fed:<12 hex>.<opportunity number>`. A lone forecast is `fed:<12 hex>`; if a second posting with its title appears, the keys of all of them gain the number, so a key can change when a cluster's members do. The meter's two-month cap bounds what that can cost.
+- Keys are public. They hold no name, number or address (the digits are a hash).
+- A key is not an id: the record's `id` still names the record in the page, the shortlist and `changes.json` (`fed:<id>`, `st:<id>`, `fdn:<EIN>`).
+
+The log: each run prints `dedup: removed N duplicate records {...}`, writes the counts and removed record keys to `meta.json` (`"dedup"`) and puts the counts in that day's line of `changes.json`. Public counts that follow the data (the top line, the state tabs) are generated from `meta.json`, which is written after the pass, so they already count what ships. Foundation counts in the Plans view come from `coverage.json`, which the monthly foundation job writes before this pass; they are not recounted here.
+
+## For the email guard (M2): `foundation-states.json` and `_old_after`
+
+- `foundation-states.json`, written by `grantmatch/export_web.py` into the export folder with the other small public files (`server_data.PUBLIC`, so it is copied into the site and, like every file there, uploaded to the bucket): `{"591234567": "FL", ...}`, the state of every exported foundation record, one pair per EIN. Only a nine-digit EIN and a two-letter state are written, so it can hold no name, contact or address. A company program that is shown in several states' files is listed once, under its own state.
+- `_old_after` on every exported record: the days after which its source counts as old, from the limits in the first table of this page (`freshness.MAX_DAYS`, read by `export_web.old_after`): Grants.gov 3, a state's list by its refresh job (daily 3, weekly 10, no job yet 14), Florida's catalog 10, a funder 45, a hand-kept entry 90. It is display only, like `_checked`; no score reads it.
 
 ## What to do with the report
 

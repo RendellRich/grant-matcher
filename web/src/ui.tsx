@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { seen, SideFigure, Spark, useFlip } from "./live";
 import { track } from "./access";
 import { checkedLabel, DEAD_LINK, type Entry } from "./entries";
+import { AlsoListed } from "./listed";
 import { fitView } from "./fit";
 import { readySummary, type ReadyCheck } from "./ready";
 import { noticesFor } from "./disclaimers";
@@ -139,6 +140,7 @@ export function EntryView(p: {
         <span class="catalog">{e.catalog}</span>
         {e.facts.map((f) => <span class="fact" key={f}><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{f}</span>)}
         {e.checked ? <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{checkedLabel(e)} {e.checked}</span> : null}
+        <AlsoListed listed={e.listed} />
       </p>
       <Figures e={e} typical={dated && e.source === "fdn"} />
       {e.notice ? (

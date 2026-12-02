@@ -61,6 +61,8 @@ export interface Entry {
   newHere?: boolean; // its first grants to one of the person's places came in its latest year
   checked?: string; // when its source was last read, as shown on the card ("Nov 25, 2026")
   dead?: boolean; // its link didn't open at the last freshness check
+  cluster?: string; // the export's cluster key: one grant, one key, wherever it is listed (grantmatch/dedup.py)
+  listed?: string[]; // "Also listed under": where else the same grant was listed, before the export merged them
   reach?: "national" | "state" | ""; // a foundation that gives in 5 or more states, or mostly in the person's state
   forecast?: boolean; // a federal forecast, not open yet
   ready?: ReadyCheck[]; // "Can we apply?": the facts that stop a small nonprofit, checked against the profile
@@ -135,12 +137,14 @@ export const DEAD_LINK = "Link didn't open when last checked";
 export const checkedLabel = (e: Pick<Entry, "source" | "entryKind">) => (e.source === "fdn" ? "IRS data last checked" : e.entryKind === "cf_cycle" ? "Checked on" : "Last checked");
 
 /** The card's "Last checked" date and dead-link flag, from the export's stamps. */
-export function lastChecked(r: Stamps): { checked?: string; dead?: boolean } {
+export function lastChecked(r: Stamps): { checked?: string; dead?: boolean; cluster?: string; listed?: string[] } {
   const s = r._checked ?? "";
   const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? ymdDate(s) : new Date(s);
   return {
     ...(s && !Number.isNaN(d.getTime()) ? { checked: fmtDate(d) } : {}),
     ...(r._link === "dead" ? { dead: true } : {}),
+    ...(r.cluster ? { cluster: r.cluster } : {}),
+    ...(r._also?.length ? { listed: [...new Set(r._also.map((a) => a.s))].sort() } : {}),
   };
 }
 

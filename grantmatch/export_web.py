@@ -14,13 +14,14 @@ import json
 import argparse
 import re
 import zlib
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
 import numpy as np
 import requests
 
-from . import embed
+from . import dedup, embed
 from . import corporate
 from . import funders, noncommercial, peerorgs
 from .privacy import (EMAIL_IN_TEXT, HONORIFIC, MAILING, PHONE_IN_TEXT, REACH, STREET, _holds_contact, _place,
@@ -90,20 +91,49 @@ def foundation_states() -> list[str]:
     return sorted(listed | local)
 
 
+def website_sites() -> dict:
+    """The weekly funder website check's file (grantmatch/cycles.py): {"checked_at", "sites": {EIN or entry id: result}}.
+    Empty when there is none. Read once a run: main() keeps it in SITES."""
+    if SITES:
+        return SITES[0]
+    raw = None if LOCAL_ONLY else fetch("cycles.json.gz")
+    try:
+        payload = json.loads(gzip.decompress(raw)) if raw else {}
+    except (OSError, ValueError):
+        payload = {}
+    return payload if isinstance(payload, dict) else {}
+
+
+SITES: list[dict] = []  # one read of the file for the whole run, set by main()
+
+
 def website_cycles() -> dict[str, dict]:
     """What each foundation's website said at the last weekly check (grantmatch.cycles), by EIN, with the
     check's date as "at". Display only: scores never read it. Sites that said nothing or couldn't be
     reached are left out."""
-    raw = None if LOCAL_ONLY else fetch("cycles.json.gz")
-    if not raw:
-        return {}
-    try:
-        payload = json.loads(gzip.decompress(raw))
-    except (OSError, ValueError):
-        return {}
+    payload = website_sites()
     at = str(payload.get("checked_at", ""))[:10]
-    return {ein: {**r, "at": at} for ein, r in (payload.get("sites") or {}).items()
+    return {ein: {**{k: v for k, v in r.items() if k != "h"}, "at": at} for ein, r in (payload.get("sites") or {}).items()
             if isinstance(r, dict) and r.get("s") in ("open", "deadline", "closed", "apply")}
+
+
+def website_failures() -> dict[str, int]:
+    """The funder websites that didn't answer at the last weekly check, with the HTTP status (0: nothing answered): a page
+    that is gone (404, 410), a server error or no answer. 401, 403, 429 and the like are a site turning the check away, not
+    a broken link, so they are left out, as the freshness check counts them (docs/freshness.md)."""
+    return {ein: r["h"] for ein, r in (website_sites().get("sites") or {}).items()
+            if isinstance(r, dict) and isinstance(r.get("h"), int) and (r["h"] in (404, 410) or r["h"] == 0 or r["h"] >= 500)}
+
+
+def website_http() -> dict:
+    """How the funder websites answered at the last weekly check, as counts by class ("2xx", "4xx", "5xx"; "none": nothing
+    answered), with the check's date. For meta.json and changes.json; empty when the file has no statuses yet."""
+    payload = website_sites()
+    seen = Counter()
+    for r in (payload.get("sites") or {}).values():
+        if isinstance(r, dict) and isinstance(r.get("h"), int):
+            seen["none" if r["h"] == 0 else f"{r['h'] // 100}xx"] += 1
+    return {"checked_at": str(payload.get("checked_at", ""))[:10], **dict(sorted(seen.items()))} if seen else {}
 
 
 def link_checks() -> dict[str, dict]:
@@ -282,7 +312,8 @@ BMF_NAMES: set[str] = set()
 FILE_VERSION = 2  # 2: personal data is taken out before the files are written
 
 
-def write(out: Path, name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> None:
+def prepare(name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> tuple[dict, list[str], np.ndarray]:
+    """One file's records as they may be shipped: personal data taken out, non-commercial listings split off."""
     # Every record file goes through here, so none is shipped without the scrub or the non-commercial split.
     eins, rows = suppressed()
     records = [r for r in payload.get("records", []) if str(r.get("id", "")) not in rows]
@@ -298,13 +329,102 @@ def write(out: Path, name: str, payload: dict, ids: list[str], vecs: np.ndarray)
     if gone and len(ids):
         keep = [i for i, v in enumerate(ids) if v not in gone]
         ids, vecs = [ids[i] for i in keep], vecs[keep]
-    payload = {**payload, "records": records, "v": FILE_VERSION, "vec_ids": ids, "dim": int(vecs.shape[1]) if len(ids) else 384}
+    for r in records:
+        r["_old_after"] = old_after(name, r)
+    return {**payload, "records": records, "v": FILE_VERSION}, ids, vecs
+
+
+def old_after(name: str, rec: dict) -> int:
+    """Days after which the record's source counts as old, the limits docs/freshness.md lists (freshness.MAX_DAYS): a hand-kept
+    entry 90, a funder 45 (monthly IRS files), Grants.gov 3, and a state's list by how often its refresh runs (a state with
+    no refresh job, 14). Display and the email guard read it; no score does."""
+    from .freshness import MAX_DAYS
+    if str(rec.get("id", "")).startswith("local-"):
+        return MAX_DAYS["by hand"]
+    if "ein" in rec:
+        return MAX_DAYS["monthly"]
+    if name == "federal":
+        return MAX_DAYS["twice a day"]
+    state = "FL" if name == "florida" else name.removeprefix("programs-")
+    return MAX_DAYS[(STATES.get(state, {}).get("refresh")) or "no job yet"]
+
+
+def emit(out: Path, name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> None:
+    payload = {**payload, "vec_ids": ids, "dim": int(vecs.shape[1]) if len(ids) else 384}
     # Stored gzipped: with every state's foundations the plain JSON would pass GitHub Pages' 1 GB limit.
     # The browser unpacks it (data.ts); mtime=0 keeps the bytes the same when the data hasn't changed.
     text = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     (out / f"{name}.json.gz").write_bytes(gzip.compress(text, compresslevel=9, mtime=0))
     (out / f"{name}.f16").write_bytes(np.ascontiguousarray(vecs, dtype="<f2").tobytes())
     print(f"{name}: {len(payload.get('records', []))} records, {len(ids)} vectors")
+
+
+def write(out: Path, name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> None:
+    payload, ids, vecs = prepare(name, payload, ids, vecs)
+    for r in payload["records"]:
+        r.setdefault("cluster", dedup.fallback(r))  # every record carries its cluster key, even through a direct write
+    emit(out, name, payload, ids, vecs)
+
+
+# The files that share a profile's results beside the funders (Grants.gov and the programs files) wait here until every
+# one has been read, so the one dedup pass (grantmatch/dedup.py) sees them together. Foundations are merged by EIN as each
+# state's file is built, and nothing about a funder depends on another file.
+QUEUE: list[dict] = []
+DEDUPED: dict[str, Counter] = {"rule": Counter(), "file": Counter()}
+REMOVED: list[str] = []
+
+
+def queue(name: str, kind: str, payload: dict, ids: list[str], vecs: np.ndarray, label: str = "", fix=None) -> None:
+    payload, ids, vecs = prepare(name, payload, ids, vecs)
+    QUEUE.append({"name": name, "kind": kind, "payload": payload, "ids": ids, "vecs": vecs, "label": label, "fix": fix})
+
+
+def drop(name: str, merged: list[tuple[str, dict, dict]], prefix: str) -> set[str]:
+    """Counts the merges for the log and returns the removed records' ids."""
+    for rule, removed, _ in merged:
+        DEDUPED["rule"][rule] += 1
+        DEDUPED["file"][name] += 1
+        REMOVED.append(f"{prefix}:{removed.get('ein') or removed['id']}")
+    return {str(r.get("ein") or r["id"]) for _, r, _ in merged}
+
+
+def flush(out: Path) -> None:
+    """The one dedup pass over the queued files, then every file written. A fix runs on the records that are left, so
+    the counts in meta.json are those of what ships."""
+    for q in QUEUE:
+        payload, ids, vecs = q["payload"], q["ids"], q["vecs"]
+        records = payload["records"]
+        prefix = "fed" if q["kind"] == "federal" else "fl" if q["name"] == "florida" else "st"  # changes.json's keys
+        merged = dedup.federal(records) if prefix == "fed" else dedup.programs(records, q["label"], prefix)
+        gone = drop(q["name"], merged, prefix)
+        if gone:
+            payload["records"] = records = [r for r in records if str(r["id"]) not in gone]
+            keep = [i for i, v in enumerate(ids) if v not in gone]
+            ids, vecs = [ids[i] for i in keep], vecs[keep]
+        if q["fix"]:
+            q["fix"](records)
+        emit(out, q["name"], payload, ids, vecs)
+    QUEUE.clear()
+
+
+FOUNDATION_STATES: dict[str, str] = {}  # EIN -> state of every foundation record shipped
+
+
+def write_foundation_states(out: Path) -> int:
+    """foundation-states.json: EIN to state, one pair per exported foundation record, nothing else (the email guard, M2, looks a
+    funder up by EIN). Only a nine-digit EIN and a two-letter state are kept, so no name, contact or address can be in it."""
+    pairs = {e: s for e, s in FOUNDATION_STATES.items() if re.fullmatch(r"\d{9}", e) and re.fullmatch(r"[A-Z]{2}", s)}
+    (out / "foundation-states.json").write_text(json.dumps(dict(sorted(pairs.items())), separators=(",", ":")), encoding="utf-8")
+    return len(pairs)
+
+
+def dedup_summary() -> dict:
+    """What the pass removed, for meta.json and changes.json: counts and record keys only."""
+    return {"removed": sum(DEDUPED["rule"].values()), "by_rule": dict(sorted(DEDUPED["rule"].items())),
+            "by_file": dict(sorted(DEDUPED["file"].items())), "keys": sorted(REMOVED)[:KEYS_LOGGED]}
+
+
+KEYS_LOGGED = 200
 
 
 def still_open(records: list[dict], today: date) -> tuple[list[dict], int]:
@@ -345,6 +465,18 @@ def local_only_states() -> list[str]:
     return [s for s in local_programs.states() if s != "FL" and s not in STATE_PROGRAMS]
 
 
+def state_label(state: str) -> str:
+    from .match import STATE_NAMES
+    return f"{STATE_NAMES.get(state, state)} programs"
+
+
+def count_fix(entry: dict, key: str = "count"):
+    """Sets a meta.json count from the records that are left after the dedup pass."""
+    def fix(records: list[dict]) -> None:
+        entry[key] = counted(records)
+    return fix
+
+
 def write_local_only(out: Path, meta: dict, links: dict[str, dict] | None = None) -> None:
     """A programs file for each state with hand-kept programs but no state catalog, marked local_only so the
     site says that is all it holds; "local" tells county and city programs from state ones."""
@@ -355,12 +487,13 @@ def write_local_only(out: Path, meta: dict, links: dict[str, dict] | None = None
         newest = f"{max(r['checked'] for r in records)}T12:00+00:00"  # noon, so no US time zone shows the day before
         stamp(records, "", links)
         ids, vecs = program_vectors(records, None)
-        write(out, f"programs-{state}", {"fetched_at": newest, "state": state, "records": records}, ids, vecs)
         meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "updated": newest, "local_only": True, "count": counted(records),
                                                   "local": has_local(records), "mixed": is_mixed(records),
                                                   "source": ("programs" if is_mixed(records) else
                                                              f"{'county and city' if has_local(records) else 'state'} programs")
                                                             + " entered by hand"}
+        queue(f"programs-{state}", "programs", {"fetched_at": newest, "state": state, "records": records}, ids, vecs,
+              state_label(state), count_fix(meta["programs"][state]))
 
 
 FUNDER_FIELDS = ("id", "name", "level", "kind", "counties", "area", "programs", "home_consortium", "website")
@@ -424,6 +557,13 @@ def main() -> None:
     args = ap.parse_args()
     LOCAL_ONLY = args.local
     STUBS.clear()
+    QUEUE.clear()
+    SITES.clear()
+    SITES.append(website_sites())  # the weekly website check's file, read once for the run
+    DEDUPED["rule"].clear()
+    DEDUPED["file"].clear()
+    REMOVED.clear()
+    FOUNDATION_STATES.clear()
     noncommercial.check_register(noncommercial.load())
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -437,8 +577,10 @@ def main() -> None:
         ids, vecs = vectors(fetch("embeddings.npz"))
         records = [{**r, "_title": fix_title(r.get("title"))} for r in payload["opportunities"]]
         stamp(records, payload.get("fetched_at", ""))
-        write(out, "federal", {"fetched_at": payload.get("fetched_at", ""), "records": records}, ids, vecs)
+        queue("federal", "federal", {"fetched_at": payload.get("fetched_at", ""), "records": records}, ids, vecs)
         meta["federal"] = payload.get("fetched_at", "")
+        if payload.get("api_status"):  # what Grants.gov's API answered at the last refresh (grantmatch/fetch.py)
+            meta.setdefault("http", {})["federal"] = payload["api_status"]
 
     # While Florida's catalog is held (grantmatch/states.py; off since 2026-12-01) it is not even downloaded, nothing from it is written, and the
     # file keeps its name but holds only the hand-entered programs (data/local-FL.json), so the page, the search
@@ -459,10 +601,12 @@ def main() -> None:
         if hold and records:
             fetched = f"{max(r['checked'] for r in records)}T12:00+00:00"  # noon, so no US time zone shows the day before
         stamp(records, fetched, links)
-        write(out, "florida", {"fetched_at": fetched, "fiscal_year": payload.get("fiscal_year", ""),
-                               "records": records}, ids, vecs)
         meta["florida"] = payload.get("fiscal_year", "") or "held"
         meta["florida_count"] = counted(records)  # the top line's "N programs" (web/src/coveragegen.ts)
+        queue("florida", "programs", {"fetched_at": fetched, "fiscal_year": payload.get("fiscal_year", ""),
+                                      "records": records}, ids, vecs, state_label("FL"), count_fix(meta, "florida_count"))
+        if payload.get("http"):  # what the catalog answered at the last refresh (grantmatch/florida.py)
+            meta.setdefault("http", {})["florida"] = payload["http"]
         meta["florida_updated"] = fetched  # and the date those were read
         if hold:
             meta["florida_held"] = {"why": hold["why"], "since": hold["since"]}
@@ -492,7 +636,6 @@ def main() -> None:
         records += extra
         stamp(records, payload.get("fetched_at", ""), links)
         ids, vecs = program_vectors(records, fetch(f"{spec['file']}.npz"))
-        write(out, f"programs-{state}", {"fetched_at": payload.get("fetched_at", ""), "state": state, "records": records}, ids, vecs)
         meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "source": spec["source"],
                                                   "updated": payload.get("fetched_at", ""), "count": counted(records),
                                                   # a list that never says who may apply (grantmatch/states.py)
@@ -500,12 +643,18 @@ def main() -> None:
                                                   # reads paused (grantmatch/states.py): the tab says so, with the date
                                                   **({"paused": STATES[state]["paused"]["why"]} if STATES[state].get("paused") else {}),
                                                   **({"local": True} if has_local(extra) else {})}
+        queue(f"programs-{state}", "programs", {"fetched_at": payload.get("fetched_at", ""), "state": state, "records": records},
+              ids, vecs, state_label(state), count_fix(meta["programs"][state]))
 
     write_local_only(out, meta, links)
+    flush(out)  # the one dedup pass over Grants.gov and every programs file, then they are written
 
     # Foundations: private (990-PF) and community/public (Schedule I), one file per state.
     states = foundation_states()
     cycles = website_cycles()
+    failed = website_failures()
+    if website_http():
+        meta.setdefault("http", {})["websites"] = website_http()
     corp = corporate.load()
     extra = national_programs(corp, cycles)
     # Which recipients may be shown as peer organizations needs every state's grant lists (grantmatch/peerorgs.py), so read them all first.
@@ -541,6 +690,8 @@ def main() -> None:
                 found = cycles.get(str(rec.get("ein")))
                 if found:
                     rec["_cycle"] = found
+                if str(rec.get("ein")) in failed:
+                    rec["_site_http"] = failed[str(rec.get("ein"))]  # its website didn't open at the last check
                 if str(rec.get("ein")) in corp:
                     rec["_corp"] = corporate.overlay(corp[str(rec.get("ein"))], state)
             records += stamp(payload["foundations"], payload.get("fetched_at", ""))
@@ -552,6 +703,12 @@ def main() -> None:
             corporate.add_national(state, records, all_ids, all_vecs, extra, corp)
         stamp_company_links(records, links)
         if records:
+            same = dedup.funders(records)
+            gone = {id(r) for _, r, _ in same}
+            drop(f"foundations-{state}", same, "fdn")
+            records = [r for r in records if id(r) not in gone]
+            for r in records:
+                FOUNDATION_STATES[str(r.get("ein")).strip()] = str(r.get("state") or state).upper()
             # Later files win for a repeated EIN, as dict.update does in the Streamlit app.
             index = {e: i for i, e in enumerate(all_ids)}
             stacked = np.concatenate(all_vecs) if all_vecs else np.zeros((0, 384), dtype=np.float16)
@@ -586,6 +743,10 @@ def main() -> None:
         (out / f"nc-{state}.json").write_text(json.dumps(stubs, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     if STUBS:
         meta["nc"] = {state: len(stubs) for state, stubs in sorted(STUBS.items())}
+    SITES.clear()
+    print(f"foundation-states: {write_foundation_states(out)} funders")
+    meta["dedup"] = dedup_summary()
+    print(f"dedup: removed {meta['dedup']['removed']} duplicate records {meta['dedup']['by_rule']}")
     (out / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
     total = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
     print(f"data folder: {total / 1e6:.0f} MB")
