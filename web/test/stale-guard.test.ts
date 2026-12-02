@@ -60,6 +60,51 @@ describe("what the export says about a record", () => {
   });
 });
 
+describe("a record merged into another (_also)", () => {
+  const also = (...k: string[]) => ({ _also: k.map((x) => ({ s: "Grants.gov forecast", k: x })) });
+  const merged = lookupFrom({
+    fed: [fed("10", { close_date: "2026-12-20", ...also("fed:9", "fed:8") }), fed("20", { close_date: "2026-12-01", ...also("fed:19") }),
+      fed("30", { _link: "dead", ...also("fed:29") }), fed("40", { status: "forecasted", close_date: "2026-12-30", ...also("fed:39") })],
+    fl: [call("ca-1", { ...also("st:ca-0") }), call("fl-7", { ...also("fl:fl-6") })],
+  }, now);
+
+  it("answers a forecast's key with the posting it was merged into", () => {
+    expect(merged("fed:9")).toMatchObject({ close: "2026-12-20", dead: false, checked: "2026-12-01", source: "Grants.gov" });
+    expect(merged("fed:8")).toEqual(merged("fed:10")); // a cluster can name several
+    expect(guard([item("fed:9", "2026-12-20")], merged, now).counts).toMatchObject({ kept: 1, dropped: { unlisted: 0 } });
+  });
+  it("still finds a key that is in no _also not listed", () => {
+    expect(merged("fed:11")).toBeNull();
+    expect(guard([item("fed:11")], merged, now).dropped[0].reason).toBe("unlisted");
+  });
+  it("drops a resolved key for what the merged record is: closed, or its link dead", () => {
+    expect(guard([item("fed:19", "2026-12-25")], merged, now).dropped[0].reason).toBe("expired");
+    expect(guard([item("fed:29")], merged, now).dropped[0].reason).toBe("dead");
+  });
+  it("never moves a date to an estimate: a merged record that is itself a forecast gives none", () => {
+    const g = guard([item("fed:39", "2026-12-15")], merged, now);
+    expect(g.kept[0].due).toBe("2026-12-15");
+    expect(g.kept[0].moved).toBeUndefined();
+    // the usual case: the forecast's own estimated date becomes the posting's firm one, said with where it came from
+    const g2 = guard([item("fed:9", "2026-12-10")], merged, now);
+    expect(g2.kept[0]).toMatchObject({ due: "2026-12-20", moved: { from: "2026-12-10", to: "2026-12-20", source: "Grants.gov" } });
+  });
+  it("reads a program file's _also, which names its removed records st: or fl:, by the page's fl: key", () => {
+    expect(merged("fl:ca-0")?.close).toBe("2026-12-20");
+    expect(merged("fl:fl-6")?.close).toBe("2026-12-20");
+    expect(merged("fl:ca-9")).toBeNull();
+  });
+  it("builds the index once per source, on the first key no record carries, not once per key", () => {
+    let reads = 0;
+    const counted = Array.from({ length: 3 }, (_, i) => ({ ...fed(String(i)), get _also() { reads++; return [{ s: "x", k: `fed:f${i}` }]; } }));
+    const look = lookupFrom({ fed: counted }, now);
+    for (const k of ["fed:0", "fed:1", "fed:2"]) look(k);
+    expect(reads).toBe(0); // keys the records carry never look at _also
+    for (const k of ["fed:f0", "fed:f1", "fed:f2", "fed:nope", "fed:nope2"]) look(k);
+    expect(reads).toBe(3); // one read of each record
+  });
+});
+
 describe("the guard", () => {
   it("drops an item that is no longer listed, dead, expired or from stale data, and says why", () => {
     const items = ["fed:1", "fed:gone", "fed:dead", "fed:closed", "fed:old", "fed:nodate", "fl:local-tx-a", "fl:local-tx-b", "fdn:111", "fdn:222"].map((k) => item(k));

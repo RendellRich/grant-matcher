@@ -74,13 +74,33 @@ export function currentOf(key: string, r: Rec, now: Date): Current {
 type Records = Partial<Record<"fed" | "fdn" | "fl", Rec[] | null | undefined>>;
 const ID: Record<string, string> = { fed: "id", fdn: "ein", fl: "id" };
 
-/** A lookup over the records of the sources that were loaded; a key whose source wasn't loaded can't be re-checked. */
+/** A lookup over the records of the sources that were loaded; a key whose source wasn't loaded can't be re-checked. A key no
+ *  record carries is looked for in the other records' `_also` (grantmatch/dedup.py: a forecast merged into its posting, or a
+ *  program into the one it duplicates, keeps the removed record's key as `_also[].k`) before it counts as not listed. Such a
+ *  key is answered with the record it was merged into, which is a posting with its own firm date, never the forecast's. */
 export function lookupFrom(src: Records, now: Date): Lookup {
   const idx = new Map<string, Rec>();
   for (const kind of ["fed", "fdn", "fl"] as const) for (const r of src[kind] ?? []) idx.set(`${kind}:${r[ID[kind]]}`, r);
+  // Built once, on the first key that no record carries. _also names a program file's removed records "st:" or "fl:"; the
+  // page's key for any program is "fl:".
+  let merged: Map<string, string> | undefined;
+  const mergedInto = (key: string) => {
+    if (!merged) {
+      merged = new Map();
+      for (const kind of ["fed", "fdn", "fl"] as const) {
+        for (const r of src[kind] ?? []) {
+          const also = r._also;
+          for (const a of Array.isArray(also) ? (also as { k?: unknown }[]) : []) if (typeof a?.k === "string") merged.set(a.k.replace(/^st:/, "fl:"), `${kind}:${r[ID[kind]]}`);
+        }
+      }
+    }
+    return merged.get(key);
+  };
   return (key) => {
     const r = idx.get(key);
     if (r) return currentOf(key, r, now);
+    const kept = mergedInto(key);
+    if (kept && idx.has(kept)) return currentOf(kept, idx.get(kept)!, now);
     return src[key.slice(0, key.indexOf(":")) as "fed"] ? null : undefined;
   };
 }
