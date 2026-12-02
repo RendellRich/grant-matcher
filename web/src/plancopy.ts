@@ -93,9 +93,9 @@ export const labelled = (label: string, text: string) => `${label}: ${text}`;
 export const CANCELLED = "Payment cancelled. Nothing was charged. Your free account still works.";
 /** The same note for someone who has no sign-in on this page, who has no account to speak of. */
 export const CANCELLED_SIGNED_OUT = "Payment cancelled. Nothing was charged.";
-export const PAID_WAIT = "Payment received. Your full results will appear here in a few seconds.";
+export const PAID_WAIT = "Checking your plan. This can take a minute. Your full results will appear here once it is on.";
 export const PLAN_ON = "Plan active. Every match is open now.";
-export const PLAN_LATE = labelled("Plan not on yet", "Your payment went through, but your plan hasn't switched on yet. Reload the page in a minute, or email ren@solutionsbyrich.com.");
+export const PLAN_LATE = labelled("Plan not on yet", "Your plan hasn't switched on yet. If you paid, reload the page in a minute, or email ren@solutionsbyrich.com.");
 export const problem = (text: string) => labelled("Payment problem", text);
 export const PAST_DUE = problem("Your last payment didn't go through. Update your card under Manage plan to keep your plan.");
 export const endsLine = (day: string) => labelled("Plan ending", `${day}. You can turn it back on under Manage plan before then.`);

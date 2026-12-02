@@ -5,6 +5,7 @@ import { announce } from "./announce";
 import { LegalLinks } from "./legallinks";
 import { cleanCode, googleEnabled, sendCode, signInWithGoogle, verifyCode } from "./access";
 import { CODE_ENTER, CODE_HELP, RESEND, RESEND_AFTER_MS, RESEND_NOW, RESENT, SIGNIN_NOTE } from "./plancopy";
+import { onRestoredFromCache } from "./pageshow";
 
 // `embedded` (inside ETO's page) leaves the Google button out: Google refuses to sign in inside a frame.
 export function SignIn({ open, onClose, embedded = false }: { open: boolean; onClose: () => void; embedded?: boolean }) {
@@ -25,6 +26,7 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
     if (!open && d.open) d.close();
   }, [open]);
   useEffect(() => { if (step === "code") codeRef.current?.focus(); }, [step]);
+  useEffect(() => onRestoredFromCache(() => setBusy(false)), []); // Back from Google can restore the dialog mid-redirect
   // "Send a new code" shows 60 seconds after a code went out, and is announced once when it appears.
   const [canResend, setCanResend] = useState(false);
   const [sentAt, setSentAt] = useState(0);

@@ -63,8 +63,8 @@ describe("the top line", () => {
 // The Florida tab counts what scoreFlorida ranks: open to nonprofits and not an earmark. The top line says that number.
 const florida = new URL("florida.json.gz", DIR);
 describe.skipIf(!have || !existsSync(florida))("the count agrees with the Florida tab, on the test data", () => {
-  const records = (JSON.parse(gunzipSync(readFileSync(florida)).toString("utf8")) as { records: FloridaRec[] }).records;
   it("is the programs the tab ranks that say who may apply, not every program in the file", () => {
+    const records = (JSON.parse(gunzipSync(readFileSync(florida)).toString("utf8")) as { records: FloridaRec[] }).records;
     const ranked = scoreFlorida(records, toProfile({ ...BLANK, mission: "youth reading" }), null).length;
     const unstated = scoreFlorida(records.filter((r) => ELIGIBILITY_UNSTATED.test(r.applicant_types ?? "")), toProfile({ ...BLANK, mission: "youth reading" }), null).length;
     expect(programPool(records) + unstated).toBe(ranked);
@@ -91,5 +91,14 @@ describe.skipIf(!have)("what we cover in a state, on the test data", () => {
   });
   it("totals what a paid plan opens", () => {
     expect(totalsLine(meta, cov)).toMatch(/^Pro and Consultant open every match: federal grants, [\d,]+ foundations in \d+ states and territories, and programs in \d+ states\.$/);
+  });
+});
+
+describe("the totals line", () => {
+  it("counts only states with programs the page counts", () => {
+    const m: Meta = { states: [], florida: "2026-2027", florida_count: 247, programs: {
+      OH: { file: "programs-OH", source: "x", count: 87 }, NJ: { file: "programs-NJ", source: "x", count: 0 }, DC: { file: "programs-DC", source: "x", count: 0 },
+      CA: { file: "programs-CA", source: "x" } } }; // CA: an older export with no count
+    expect(totalsLine(m, null)).toBe("Pro and Consultant open every match: federal grants, foundations in every state, and programs in 3 states.");
   });
 });

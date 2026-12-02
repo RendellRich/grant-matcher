@@ -92,7 +92,11 @@ export function coverSentences(f: Facts, cov: Coverage | null): string[] {
 
 /** What a paid plan opens, in numbers: used by the Plans view. */
 export function totalsLine(meta: Meta | null, cov: Coverage | null): string {
-  const states = new Set([...(meta?.florida ? ["FL"] : []), ...Object.keys(meta?.programs ?? {})]).size;
+  // only states with programs the page counts; an unknown count (an older export) is not held against a state
+  const states = new Set([
+    ...(meta?.florida && (meta.florida_count ?? 1) > 0 ? ["FL"] : []),
+    ...Object.entries(meta?.programs ?? {}).filter(([, p]) => (p.count ?? 1) > 0).map(([s]) => s),
+  ]).size;
   const fdn = cov ? `${count(cov.national.private.listed + cov.national.community.listed)} foundations in ${cov.national.states_with_data} states and territories, ` : "foundations in every state, ";
   return `Pro and Consultant open every match: federal grants, ${fdn}and programs in ${states} ${states === 1 ? "state" : "states"}.`;
 }

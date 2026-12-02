@@ -5,6 +5,7 @@ import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
 import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, takeCancelledParam, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import { announce } from "./announce";
+import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
 import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
@@ -196,6 +197,8 @@ export function App() {
     setBillNote(null);
     setPayStep({ plan, interval, from });
   }
+  // Back from Stripe can restore this page from the browser's cache with the payment button still busy.
+  useEffect(() => onRestoredFromCache(() => setBillBusy(false)), []);
   async function goToPayment() {
     if (!payStep || billBusy) return;
     setBillBusy(true); setBillNote(null);
