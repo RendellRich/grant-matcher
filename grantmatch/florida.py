@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -75,11 +76,15 @@ def fiscal_year_code(today: datetime | None = None) -> tuple[str, str]:
     return str(end % 100), f"{end - 1}-{end}"
 
 
+LIST_STATUS: list[int] = []  # the HTTP status of the catalog's list page this run, for the data file's "http"
+
+
 def list_ids(year_code: str) -> list[str]:
     form = {k: "" for k in ("agency_str", "subject_str", "apptype_str", "project_name_like_str",
                             "cfa_code_str", "project_name_str")}
     form["year_str"] = year_code
     r = session.post(BASE + "searchCatalogResults.aspx?SearchCat=1", data=form, timeout=120)
+    LIST_STATUS[:] = [r.status_code]
     r.raise_for_status()
     return sorted(set(re.findall(r"searchCatalogResultsDetail\.aspx\?id=(\d+)", r.text)))
 
@@ -141,19 +146,24 @@ def build(out: Path, limit: int | None = None) -> int:
     if STATES["FL"].get("paused"):
         return keep_published(out, state="FL")
     code, label = fiscal_year_code()
+    LIST_STATUS.clear()
     ids = list_ids(code)
     if limit:
         ids = ids[:limit]
     print(f"{len(ids)} Florida state projects for FY {label}", flush=True)
     records, failures = [], 0
+    answered = Counter()  # the HTTP status of each detail page ("0": no answer)
     for i, pid in enumerate(ids, 1):
+        status = 0
         try:
             r = session.get(f"{BASE}searchCatalogResultsDetail.aspx?id={pid}", timeout=60)
+            status = r.status_code
             r.raise_for_status()
             records.append(normalize(pid, parse_detail(r.text), label))
         except Exception as exc:
             failures += 1
             print(f"skip {pid}: {exc}", file=sys.stderr)
+        answered[str(status)] += 1
         if i % 100 == 0:
             print(f"  {i}/{len(ids)}", flush=True)
         time.sleep(PAUSE_SECONDS)
@@ -164,6 +174,7 @@ def build(out: Path, limit: int | None = None) -> int:
         "source": "Florida Catalog of State Financial Assistance (apps.fldfs.com/fsaa)",
         "fiscal_year": label,
         "count": len(records),
+        "http": {"list": LIST_STATUS[0] if LIST_STATUS else 0, "detail": dict(sorted(answered.items()))},
         "programs": records,
     }
     out.parent.mkdir(parents=True, exist_ok=True)

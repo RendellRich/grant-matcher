@@ -312,6 +312,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     assert export_web.local_only_states() == states
     meta = {}
     export_web.write_local_only(tmp_path, meta)
+    export_web.flush(tmp_path)  # the files wait for the one dedup pass
     assert sorted(meta["programs"]) == states
     # A mix of state calls and local ones is local and mixed (web/src words it as state or local programs).
     mixed = ("AK", "AL", "AZ", "CO", "DE", "GA", "HI", "ID", "IN", "KS", "LA", "MA", "MS", "ND", "NH", "NM", "NV", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "VA", "VT")
