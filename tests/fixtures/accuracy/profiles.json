@@ -1,0 +1,1459 @@
+{
+ "today": "2026-12-02",
+ "about": "Hand-labelled judgments for the accuracy gate (M8). Each item is one record in a profile's pool. 'fit' is the hand-set meaning match between the profile's mission and the record, 0 (no closer than the median record) to 1 (very close): the gate has no model, so the labeller sets it. 'expect' is strong (must be in the Strong top 10), not_strong (must not be) or dedup (its cluster may appear only once). 'case' names the required case it covers. Federal and foundation records are synthetic (made-up EINs, example.org links); program records marked real come from real-programs.json.",
+ "profiles": [
+  {
+   "id": "eto",
+   "label": "Exceed the Odds (ETO)",
+   "synthetic": false,
+   "note": "The mission wording is ETO's public service list. The Pinellas city list is an assumption for the gate (the brief names a Pinellas profile); nothing here is read from ETO's saved profile.",
+   "form": {
+    "mission": "We give children with dyslexia, ADHD and autism structured literacy instruction, speech support, academic tutoring and coping skills coaching, free or on a sliding scale, so cost is never a barrier for families.",
+    "keywords": [
+     "dyslexia",
+     "structured literacy",
+     "reading",
+     "tutoring",
+     "ADHD",
+     "autism",
+     "speech",
+     "children"
+    ],
+    "state": "FL",
+    "cities": [
+     "clearwater",
+     "largo",
+     "st. petersburg",
+     "pinellas county"
+    ],
+    "has_501c3": "Yes",
+    "budget_band": "$50k to $250k"
+   },
+   "items": [
+    {
+     "id": "gate-fed-e1",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "On point: dyslexia, structured literacy, speech, autism and ADHD, open to 501(c)(3)s.",
+     "record": {
+      "title": "Structured Literacy and Dyslexia Intervention for Elementary Students",
+      "description": "Grants to nonprofits that give children with dyslexia, ADHD or autism structured literacy tutoring, Orton-Gillingham aligned reading instruction and speech support.",
+      "agency_code": "ED",
+      "aln": [
+       "84.305"
+      ],
+      "open_date": "2026-11-10",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-e2",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Research-only (NIH research number): needs a research team, not a tutoring nonprofit.",
+     "record": {
+      "title": "Investigator-Initiated Research on Dyslexia Reading Interventions",
+      "description": "Research project grants for investigators studying how children with dyslexia learn to read.",
+      "number": "RFA-HD-27-004",
+      "agency_code": "HHS-NIH11",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-e6",
+     "source": "federal",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Worst case for the research rule: perfect meaning and every key word of the profile, but it is a research grant. Uncapped it scores 60 or more.",
+     "record": {
+      "title": "Research Fellowship in Dyslexia, Structured Literacy, Reading, Tutoring, ADHD, Autism, Speech and Children",
+      "description": "Dyslexia, structured literacy, reading, tutoring, ADHD, autism, speech and children: research fellowships for investigators.",
+      "number": "RFA-HD-27-009",
+      "agency_code": "HHS-NIH11",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-e3",
+     "source": "federal",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-government",
+     "reason": "Government-only: aimed at state agencies although the notice lists nonprofits.",
+     "record": {
+      "title": "State Awards for State Agencies: Special Education Literacy Programs",
+      "description": "Funding for state agencies to improve literacy and reading instruction for children with dyslexia and autism.",
+      "agency_code": "ED",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-e4",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as a Strong item, but the federal file was last read Nov 20 (limit 3 days): capped at Possible and says so.",
+     "record": {
+      "title": "Family Reading and Speech Support for Children with Dyslexia",
+      "description": "Grants to nonprofits that give children with dyslexia, ADHD or autism structured literacy tutoring, Orton-Gillingham aligned reading instruction and speech support.",
+      "agency_code": "ED",
+      "_checked": "2026-11-20"
+     },
+     "caution": "Not updated since Nov 20, 2026"
+    },
+    {
+     "id": "gate-fed-e5",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "dedup",
+     "case": "c-duplicate",
+     "reason": "The forecast copy of the posted notice in the first row (same agency, ALN and title): one cluster, shown once.",
+     "record": {
+      "title": "Structured Literacy and Dyslexia Intervention for Elementary Students",
+      "description": "Grants to nonprofits that give children with dyslexia, ADHD or autism structured literacy tutoring, Orton-Gillingham aligned reading instruction and speech support.",
+      "status": "forecasted",
+      "close_date": "2027-04-01",
+      "open_date": "2026-08-20",
+      "agency_code": "ED",
+      "aln": [
+       "84.305"
+      ],
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "99-0000101",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Funds childhood literacy and dyslexia work in Pinellas cities; publishes how to apply.",
+     "record": {
+      "name": "Gulf Coast Reading Fund",
+      "top_purposes": [
+       "childhood literacy and reading tutoring",
+       "dyslexia intervention for children",
+       "speech support for children"
+      ],
+      "sample_grants": [
+       {
+        "to": "Clearwater Reading Center",
+        "city": "Clearwater",
+        "state": "FL",
+        "purpose": "reading tutoring for children with dyslexia",
+        "amount": 15000
+       },
+       {
+        "to": "Largo Speech Clinic",
+        "city": "Largo",
+        "state": "FL",
+        "purpose": "speech support for children",
+        "amount": 12000
+       },
+       {
+        "to": "St. Petersburg Learning Lab",
+        "city": "St. Petersburg",
+        "state": "FL",
+        "purpose": "structured literacy tutoring",
+        "amount": 20000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Clearwater",
+      "_checked": "2026-12-01",
+      "apply": {
+       "materials": "Two page letter of inquiry",
+       "restrictions": ""
+      }
+     }
+    },
+    {
+     "id": "99-0000102",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "Its filing says it does not accept unsolicited requests.",
+     "record": {
+      "name": "Bayshore Literacy Trust",
+      "top_purposes": [
+       "childhood literacy and reading tutoring",
+       "dyslexia intervention for children"
+      ],
+      "sample_grants": [
+       {
+        "to": "Clearwater Reading Center",
+        "city": "Clearwater",
+        "state": "FL",
+        "purpose": "reading tutoring for children with dyslexia",
+        "amount": 15000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Clearwater",
+      "_checked": "2026-12-01",
+      "apply": {
+       "restrictions": "The foundation does not accept unsolicited requests for funding."
+      }
+     }
+    },
+    {
+     "id": "99-0000103",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "Gives only to preselected organizations: left out of the list unless asked for.",
+     "record": {
+      "name": "Pelican Family Fund",
+      "top_purposes": [
+       "childhood literacy and reading tutoring",
+       "dyslexia intervention for children"
+      ],
+      "sample_grants": [
+       {
+        "to": "Clearwater Reading Center",
+        "city": "Clearwater",
+        "state": "FL",
+        "purpose": "reading tutoring for children with dyslexia",
+        "amount": 15000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Clearwater",
+      "_checked": "2026-12-01",
+      "preselected_only": true
+     }
+    },
+    {
+     "id": "local-cftb-annual-competitive",
+     "source": "program",
+     "real": "cftb-annual-competitive",
+     "fit": 0.8,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Community Foundation of Tampa Bay's cycle covers Pinellas, so a close fit may be Strong inside its counties.",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "local-cf-sarasota-community-impact-grants",
+     "source": "program",
+     "real": "cf-sarasota-community-impact-grants",
+     "fit": 0.85,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Sarasota, Manatee, Charlotte and DeSoto only; Pinellas is outside its counties."
+    },
+    {
+     "id": "local-manatee-childrens",
+     "source": "program",
+     "real": "manatee-childrens",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "b-manatee-pinellas",
+     "reason": "Manatee County children's services money only; a Pinellas group is outside it."
+    },
+    {
+     "id": "boosted-manatee-childrens",
+     "source": "program",
+     "real": "manatee-childrens",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "b-manatee-pinellas",
+     "reason": "The real Manatee children's services program, scored alone with key words taken from its own text and a perfect meaning match: uncapped it reaches 60 or more, but it is Manatee only.",
+     "boost": [
+      "children",
+      "families",
+      "prevention"
+     ]
+    },
+    {
+     "id": "local-manatee-saturated-gate",
+     "source": "program",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "b-manatee-pinellas",
+     "reason": "Worst case for the Manatee-only rule: perfect meaning and every key word, but Manatee County only. Uncapped it scores exactly 60 (Strong) for a Pinellas group.",
+     "entry": {
+      "slug": "manatee-saturated-gate",
+      "title": "Manatee Children's Literacy Fund",
+      "objectives": "Dyslexia, structured literacy, reading, tutoring, ADHD, autism, speech and children: every key word of this profile, for Manatee County only.",
+      "counties": [
+       "Manatee"
+      ],
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-cf-sarasota-saturated-gate",
+     "source": "program",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Worst case for the county-limited cycle rule: perfect meaning and every key word, but Sarasota and Manatee only. Uncapped it scores exactly 60 (Strong) for a Pinellas group.",
+     "entry": {
+      "slug": "cf-sarasota-saturated-gate",
+      "title": "Sarasota Area Literacy Cycle",
+      "objectives": "Dyslexia, structured literacy, reading, tutoring, ADHD, autism, speech and children: every key word of this profile, from a community foundation's grant cycle for Sarasota and Manatee counties.",
+      "counties": [
+       "Sarasota",
+       "Manatee"
+      ],
+      "level": "Community foundation",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-pinellas-reading-fund-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Synthetic Pinellas program, read Nov 28: a close fit, fresh, open now.",
+     "entry": {
+      "slug": "pinellas-reading-fund-gate",
+      "title": "Pinellas Reading and Literacy Fund",
+      "objectives": "Grants to nonprofits that tutor children in reading and structured literacy, including children with dyslexia, in Pinellas County.",
+      "counties": [
+       "Pinellas"
+      ],
+      "checked": "2026-11-28",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-pinellas-literacy-trust-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "pinellas-literacy-trust-gate",
+      "title": "Pinellas Literacy Trust",
+      "objectives": "Grants to nonprofits that tutor children in reading and structured literacy, including children with dyslexia, in Pinellas County.",
+      "counties": [
+       "Pinellas"
+      ],
+      "checked": "2026-08-01",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
+    }
+   ]
+  },
+  {
+   "id": "food-pantry",
+   "label": "Rural food pantry (synthetic)",
+   "synthetic": true,
+   "form": {
+    "mission": "We run a volunteer food pantry and weekend meal program for families in rural DeSoto County who face food insecurity.",
+    "keywords": [
+     "food insecurity",
+     "pantry",
+     "hunger",
+     "meals",
+     "nutrition",
+     "families",
+     "rural"
+    ],
+    "state": "FL",
+    "cities": [
+     "arcadia",
+     "southeast arcadia",
+     "desoto county"
+    ],
+    "has_501c3": "Yes",
+    "budget_band": "$10k to $50k"
+   },
+   "items": [
+    {
+     "id": "gate-fed-f1",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "On point: pantry, meals, hunger, rural families.",
+     "record": {
+      "title": "Rural Community Food Systems and Emergency Meals for Families",
+      "description": "Grants to nonprofits running food pantries, weekend meal programs and nutrition support for families facing hunger and food insecurity in rural counties.",
+      "agency_code": "USDA",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-f2",
+     "source": "federal",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Research-only: fellowships for scientists.",
+     "record": {
+      "title": "Nutrition and Hunger Research Fellowship Program",
+      "description": "Fellowships for scientists studying food insecurity, nutrition and hunger.",
+      "agency_code": "USDA",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-f5",
+     "source": "federal",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Worst case for the research rule: perfect meaning and every key word of the profile, but it is a research grant. Uncapped it scores 60 or more.",
+     "record": {
+      "title": "Research Fellowship on Food Insecurity, Pantry, Hunger, Meals, Nutrition, Families and Rural Communities",
+      "description": "Food insecurity, food pantry, hunger, meals, nutrition, families and rural communities: research fellowships for scientists.",
+      "number": "",
+      "agency_code": "HHS-NIH11",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-f3",
+     "source": "federal",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-government",
+     "reason": "Government-only: aimed at states and territories.",
+     "record": {
+      "title": "Food Security Awards to States and Territories",
+      "description": "Awards to states and territories to expand food pantry and meal programs for families facing hunger.",
+      "agency_code": "USDA",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-f4",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "A close fit, but the federal file was last read Nov 25 (limit 3 days): capped at Possible and says so.",
+     "record": {
+      "title": "Weekend Meals and Pantry Support for Rural Families",
+      "description": "Grants to nonprofits running food pantries and weekend meal programs for rural families facing hunger.",
+      "agency_code": "USDA",
+      "_checked": "2026-11-25"
+     },
+     "caution": "Not updated since Nov 25, 2026"
+    },
+    {
+     "id": "99-0000201",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Funds pantries in Arcadia; publishes how to apply.",
+     "record": {
+      "name": "Peace River Food Fund",
+      "top_purposes": [
+       "food pantry and meal programs for families facing hunger",
+       "nutrition and food insecurity relief in rural counties"
+      ],
+      "sample_grants": [
+       {
+        "to": "DeSoto Pantry Network",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food pantry for families facing hunger",
+        "amount": 8000
+       },
+       {
+        "to": "Arcadia Meals Program",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "weekend meals for rural families",
+        "amount": 6000
+       },
+       {
+        "to": "Peace River Hunger Relief",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food insecurity relief",
+        "amount": 7000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Arcadia",
+      "_checked": "2026-12-01",
+      "apply": {
+       "materials": "One page request",
+       "restrictions": ""
+      }
+     }
+    },
+    {
+     "id": "99-0000202",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "Invitation only: grants are by invitation only.",
+     "record": {
+      "name": "Heartland Hunger Trust",
+      "top_purposes": [
+       "food pantry and meal programs for families facing hunger"
+      ],
+      "sample_grants": [
+       {
+        "to": "DeSoto Pantry Network",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food pantry for families facing hunger",
+        "amount": 8000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Arcadia",
+      "_checked": "2026-12-01",
+      "apply": {
+       "restrictions": "Grants are made by invitation only."
+      }
+     }
+    },
+    {
+     "id": "dup-99-0000201",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "dedup",
+     "case": "c-duplicate",
+     "reason": "The same funder (same EIN) listed a second time, as when a private and a community file both carry it: shown once.",
+     "record": {
+      "name": "Peace River Food Fund",
+      "top_purposes": [
+       "food pantry and meal programs for families facing hunger",
+       "nutrition and food insecurity relief in rural counties"
+      ],
+      "sample_grants": [
+       {
+        "to": "DeSoto Pantry Network",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food pantry for families facing hunger",
+        "amount": 8000
+       },
+       {
+        "to": "Arcadia Meals Program",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "weekend meals for rural families",
+        "amount": 6000
+       },
+       {
+        "to": "Peace River Hunger Relief",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food insecurity relief",
+        "amount": 7000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "ein": "99-0000201",
+      "city": "Arcadia",
+      "_checked": "2026-12-01",
+      "apply": {
+       "materials": "One page request",
+       "restrictions": ""
+      }
+     }
+    },
+    {
+     "id": "99-0000204",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "Gives only to preselected organizations: left out of the list unless asked for.",
+     "record": {
+      "name": "Charlotte Harbor Pantry Trust",
+      "top_purposes": [
+       "food pantry and meal programs for families facing hunger"
+      ],
+      "sample_grants": [
+       {
+        "to": "DeSoto Pantry Network",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food pantry for families facing hunger",
+        "amount": 8000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Arcadia",
+      "_checked": "2026-12-01",
+      "preselected_only": true
+     }
+    },
+    {
+     "id": "99-0000205",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong foundation above, but its IRS data was last read Sep 20 (limit 45 days): capped at Possible and says so.",
+     "record": {
+      "name": "Myakka Food Trust",
+      "top_purposes": [
+       "food pantry and meal programs for families facing hunger",
+       "nutrition and food insecurity relief in rural counties"
+      ],
+      "sample_grants": [
+       {
+        "to": "DeSoto Pantry Network",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food pantry for families facing hunger",
+        "amount": 8000
+       },
+       {
+        "to": "Arcadia Meals Program",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "weekend meals for rural families",
+        "amount": 6000
+       },
+       {
+        "to": "Peace River Hunger Relief",
+        "city": "Arcadia",
+        "state": "FL",
+        "purpose": "food insecurity relief",
+        "amount": 7000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Arcadia",
+      "_checked": "2026-09-20",
+      "apply": {
+       "materials": "One page request",
+       "restrictions": ""
+      }
+     },
+     "caution": "Not updated since Sep 20, 2026"
+    },
+    {
+     "id": "local-desoto-cf-pantry-stale-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit and counties as the Strong DeSoto cycle, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "desoto-cf-pantry-stale-gate",
+      "title": "DeSoto Pantry Relief Cycle",
+      "objectives": "A community foundation grant cycle for food pantries, meals and nutrition programs for families facing hunger and food insecurity in rural DeSoto and Charlotte counties.",
+      "counties": [
+       "DeSoto",
+       "Charlotte"
+      ],
+      "level": "Community foundation",
+      "checked": "2026-08-01",
+      "url": "https://example.org/gate/desoto-pantry-relief-cycle",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
+    },
+    {
+     "id": "local-desoto-cf-pantry-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Synthetic community foundation cycle that covers DeSoto and is open now: Strong is right inside its counties.",
+     "entry": {
+      "slug": "desoto-cf-pantry-gate",
+      "title": "DeSoto Community Foundation Hunger Relief Cycle",
+      "objectives": "A community foundation grant cycle for food pantries, meals and nutrition programs for families facing hunger and food insecurity in rural DeSoto and Charlotte counties.",
+      "counties": [
+       "DeSoto",
+       "Charlotte"
+      ],
+      "level": "Community foundation",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-hillsborough-cf-saturated-gate",
+     "source": "program",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Worst case for the county-limited cycle rule: perfect meaning and every key word, but Hillsborough only. Uncapped it scores exactly 60 (Strong) for a DeSoto group.",
+     "entry": {
+      "slug": "hillsborough-cf-saturated-gate",
+      "title": "Hillsborough Hunger and Nutrition Cycle",
+      "objectives": "Food insecurity, food pantry, hunger, meals, nutrition, families and rural: every key word of this profile, from a community foundation's grant cycle for Hillsborough County only.",
+      "counties": [
+       "Hillsborough"
+      ],
+      "level": "Community foundation",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-cftb-annual-competitive",
+     "source": "program",
+     "real": "cftb-annual-competitive",
+     "fit": 0.85,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Hillsborough, Pinellas, Pasco, Hernando and Citrus only; DeSoto is outside its counties."
+    },
+    {
+     "id": "local-manatee-health-human-services",
+     "source": "program",
+     "real": "manatee-health-human-services",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "b-manatee-outside",
+     "reason": "Manatee County only (food security is one of its priorities); DeSoto is outside it."
+    }
+   ]
+  },
+  {
+   "id": "youth-arts",
+   "label": "Youth arts group (synthetic)",
+   "synthetic": true,
+   "form": {
+    "mission": "We offer free after-school music and visual arts classes for middle and high school students in under-served Miami-Dade neighborhoods.",
+    "keywords": [
+     "arts",
+     "music",
+     "art education",
+     "youth",
+     "students",
+     "after school",
+     "creative"
+    ],
+    "state": "FL",
+    "cities": [
+     "miami",
+     "hialeah",
+     "miami gardens",
+     "miami-dade county"
+    ],
+    "has_501c3": "Yes",
+    "budget_band": "$50k to $250k"
+   },
+   "items": [
+    {
+     "id": "gate-fed-a1",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "On point: after-school music and visual arts for under-served students.",
+     "record": {
+      "title": "Arts Education for Underserved Youth: After-School Music and Visual Arts",
+      "description": "Grants to nonprofits that offer after-school music and visual arts classes and art education to students in under-served neighborhoods.",
+      "agency_code": "NEA",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-a2",
+     "source": "federal",
+     "fit": 0.85,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Research-only: fellowships for scholars.",
+     "record": {
+      "title": "Arts and Humanities Research Fellowships",
+      "description": "Fellowships for scholars carrying out research on music and the visual arts.",
+      "agency_code": "NEH",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-a5",
+     "source": "federal",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Worst case for the research rule: perfect meaning and every key word of the profile, but it is a research grant. Uncapped it scores 60 or more.",
+     "record": {
+      "title": "Research Fellowship in Arts, Music, Art Education, Youth, Students, After School and Creative Programs",
+      "description": "Arts, music, art education, youth, students, after school and creative programs: research fellowships for scholars.",
+      "number": "",
+      "agency_code": "HHS-NIH11",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-a3",
+     "source": "federal",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-government",
+     "reason": "Government-only: aimed at state arts agencies.",
+     "record": {
+      "title": "State Arts Agencies Partnership Awards",
+      "description": "Partnership awards for music and visual arts education programs for youth.",
+      "agency_code": "NEA",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "99-0000301",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Funds youth music and art in Miami, Hialeah and Miami Gardens; publishes how to apply.",
+     "record": {
+      "name": "Biscayne Youth Arts Foundation",
+      "top_purposes": [
+       "youth music and visual arts education after school",
+       "creative programs for students"
+      ],
+      "sample_grants": [
+       {
+        "to": "Miami Music Workshop",
+        "city": "Miami",
+        "state": "FL",
+        "purpose": "after-school music for students",
+        "amount": 10000
+       },
+       {
+        "to": "Hialeah Art Studio",
+        "city": "Hialeah",
+        "state": "FL",
+        "purpose": "visual arts classes for youth",
+        "amount": 9000
+       },
+       {
+        "to": "Miami Gardens Youth Orchestra",
+        "city": "Miami Gardens",
+        "state": "FL",
+        "purpose": "youth music education",
+        "amount": 12000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Miami",
+      "_checked": "2026-12-01",
+      "apply": {
+       "materials": "Online form",
+       "restrictions": ""
+      }
+     }
+    },
+    {
+     "id": "99-0000302",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as a Strong item, but its IRS data was last read Sep 20 (limit 45 days): capped at Possible and says so.",
+     "record": {
+      "name": "Coral Way Arts Endowment",
+      "top_purposes": [
+       "youth music and visual arts education after school",
+       "creative programs for students"
+      ],
+      "sample_grants": [
+       {
+        "to": "Miami Music Workshop",
+        "city": "Miami",
+        "state": "FL",
+        "purpose": "after-school music for students",
+        "amount": 10000
+       },
+       {
+        "to": "Hialeah Art Studio",
+        "city": "Hialeah",
+        "state": "FL",
+        "purpose": "visual arts classes for youth",
+        "amount": 9000
+       },
+       {
+        "to": "Miami Gardens Youth Orchestra",
+        "city": "Miami Gardens",
+        "state": "FL",
+        "purpose": "youth music education",
+        "amount": 12000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Miami",
+      "_checked": "2026-09-20",
+      "apply": {
+       "materials": "Online form",
+       "restrictions": ""
+      }
+     },
+     "caution": "Not updated since Sep 20, 2026"
+    },
+    {
+     "id": "99-0000303",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "Its filing says it does not accept unsolicited proposals.",
+     "record": {
+      "name": "Key Biscayne Arts Trust",
+      "top_purposes": [
+       "youth music and visual arts education after school"
+      ],
+      "sample_grants": [
+       {
+        "to": "Miami Music Workshop",
+        "city": "Miami",
+        "state": "FL",
+        "purpose": "after-school music for students",
+        "amount": 10000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "Miami",
+      "_checked": "2026-12-01",
+      "apply": {
+       "restrictions": "The trust does not accept unsolicited proposals."
+      }
+     }
+    },
+    {
+     "id": "local-miami-dade-cultural-advancement",
+     "source": "program",
+     "real": "miami-dade-cultural-advancement",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "By invitation: only groups recommended the year before or invited by staff may apply (and not children's arts groups).",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "local-cftb-annual-competitive",
+     "source": "program",
+     "real": "cftb-annual-competitive",
+     "fit": 0.8,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Tampa Bay counties only; Miami-Dade is outside its counties."
+    },
+    {
+     "id": "local-manatee-childrens",
+     "source": "program",
+     "real": "manatee-childrens",
+     "fit": 0.8,
+     "expect": "not_strong",
+     "case": "b-manatee-outside",
+     "reason": "Manatee County only; Miami-Dade is outside it."
+    },
+    {
+     "id": "gate-fed-a4",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong federal notice above, but the federal file was last read Nov 20 (limit 3 days): capped at Possible and says so.",
+     "record": {
+      "title": "After-School Music and Visual Arts Classes for Youth",
+      "description": "Grants to nonprofits that offer after-school music and visual arts classes and art education to students in under-served neighborhoods.",
+      "agency_code": "NEA",
+      "_checked": "2026-11-20"
+     },
+     "caution": "Not updated since Nov 20, 2026"
+    },
+    {
+     "id": "local-miami-dade-arts-classes-stale-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong Miami-Dade program, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "miami-dade-arts-classes-stale-gate",
+      "title": "Miami-Dade Arts Classes Fund",
+      "objectives": "Grants for after-school music and visual arts classes for students in Miami-Dade County, including art education for under-served youth.",
+      "counties": [
+       "Miami-Dade"
+      ],
+      "checked": "2026-08-01",
+      "url": "https://example.org/gate/miami-dade-arts-classes-fund",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
+    },
+    {
+     "id": "boosted-cftb-annual-competitive",
+     "source": "program",
+     "real": "cftb-annual-competitive",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "The real Community Foundation of Tampa Bay cycle, scored alone with key words taken from its own text and a perfect meaning match: uncapped it reaches 60 or more, but Miami-Dade is outside its counties.",
+     "boost": [
+      "education",
+      "youth",
+      "community"
+     ],
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "local-hillsborough-arts-saturated-gate",
+     "source": "program",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Worst case for the county-limited cycle rule: perfect meaning and every key word, but Hillsborough only. Uncapped it scores exactly 60 (Strong) for a Miami-Dade group.",
+     "entry": {
+      "slug": "hillsborough-arts-saturated-gate",
+      "title": "Hillsborough Youth Arts Cycle",
+      "objectives": "Arts, music, art education, youth, students, after school and creative: every key word of this profile, from a community foundation's grant cycle for Hillsborough County only.",
+      "counties": [
+       "Hillsborough"
+      ],
+      "level": "Community foundation",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-miami-dade-youth-arts-fund-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Synthetic Miami-Dade program, read Nov 28: a close fit, fresh, open now.",
+     "entry": {
+      "slug": "miami-dade-youth-arts-fund-gate",
+      "title": "Miami-Dade Youth Arts Fund",
+      "objectives": "Grants for after-school music and visual arts classes for students in Miami-Dade County, including art education for under-served youth.",
+      "counties": [
+       "Miami-Dade"
+      ],
+      "checked": "2026-11-28",
+      "url": "https://example.org/gate/miami-dade-youth-arts-fund",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-miami-dade-youth-arts-fund-gate-copy",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "dedup",
+     "case": "c-duplicate",
+     "reason": "The same program under the same link and title, listed a second time: shown once.",
+     "entry": {
+      "slug": "miami-dade-youth-arts-fund-gate-copy",
+      "title": "Miami-Dade Youth Arts Fund",
+      "objectives": "Grants for after-school music and visual arts classes for students in Miami-Dade County, including art education for under-served youth.",
+      "counties": [
+       "Miami-Dade"
+      ],
+      "checked": "2026-11-28",
+      "url": "https://example.org/gate/miami-dade-youth-arts-fund",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tribal-health",
+   "label": "Tribal-adjacent health group (synthetic)",
+   "synthetic": true,
+   "note": "A non-tribal nonprofit that partners with tribal health programs. It is not a tribe or a tribal organization, so programs limited to tribes are not for it.",
+   "form": {
+    "mission": "We provide community health outreach, diabetes and heart disease screening, behavioral health referrals and maternal health education for rural families in Hendry and Glades counties, including families of nearby tribal communities. We partner with tribal health programs but are not a tribe or tribal organization.",
+    "keywords": [
+     "health",
+     "diabetes",
+     "screening",
+     "behavioral health",
+     "maternal health",
+     "rural",
+     "community health worker"
+    ],
+    "state": "FL",
+    "cities": [
+     "labelle",
+     "clewiston",
+     "hendry county"
+    ],
+    "has_501c3": "Yes",
+    "budget_band": "$50k to $250k"
+   },
+   "items": [
+    {
+     "id": "gate-fed-t1",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "On point: community health workers, screening, behavioral and maternal health, rural.",
+     "record": {
+      "title": "Community Health Worker Outreach for Chronic Disease Screening in Rural Communities",
+      "description": "Grants to nonprofits that use community health workers for diabetes and heart disease screening, behavioral health referrals and maternal health education in rural communities.",
+      "agency_code": "HHS-HRSA",
+      "_checked": "2026-12-01",
+      "aln": [
+       "93.912"
+      ],
+      "open_date": "2026-11-10"
+     }
+    },
+    {
+     "id": "gate-fed-t2",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-government",
+     "reason": "Limited to tribal organizations; this group is tribal-adjacent, not a tribe, so it should not be Strong.",
+     "record": {
+      "title": "Tribal Health Capacity Building for Tribal Communities",
+      "description": "Grants to build community health outreach, diabetes screening and behavioral health capacity in tribal communities.",
+      "agency_code": "HHS-IHS",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-t7",
+     "source": "federal",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Worst case for the research rule: perfect meaning and every key word of the profile, but it is a research grant. Uncapped it scores 60 or more.",
+     "record": {
+      "title": "Clinical Research on Health, Diabetes, Screening, Behavioral Health, Maternal Health, Rural Communities and Community Health Worker Outreach",
+      "description": "Health, diabetes, screening, behavioral health, maternal health, rural communities and community health worker outreach: research for investigators.",
+      "number": "PAR-27-009",
+      "agency_code": "HHS-NIH11",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-t3",
+     "source": "federal",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-research",
+     "reason": "Research-only: clinical trials need a research team and institution.",
+     "record": {
+      "title": "Clinical Trials of Diabetes Prevention in Rural Populations",
+      "description": "Research project grants for investigators running clinical trials of diabetes prevention.",
+      "number": "PAR-27-001",
+      "agency_code": "HHS-NIH11",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-t4",
+     "source": "federal",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "c-government",
+     "reason": "Government-only: aimed at state and local governments.",
+     "record": {
+      "title": "State and Local Governments Chronic Disease Capacity Program",
+      "description": "Funding for state and local governments to expand diabetes and heart disease screening and community health outreach.",
+      "agency_code": "HHS-CDC",
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "gate-fed-t5",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "dedup",
+     "case": "c-duplicate",
+     "reason": "The forecast copy of the posted notice in the first row (same agency, ALN and title): one cluster, shown once.",
+     "record": {
+      "title": "Community Health Worker Outreach for Chronic Disease Screening in Rural Communities",
+      "description": "Grants to nonprofits that use community health workers for diabetes and heart disease screening, behavioral health referrals and maternal health education in rural communities.",
+      "status": "forecasted",
+      "close_date": "2027-04-01",
+      "open_date": "2026-08-20",
+      "agency_code": "HHS-HRSA",
+      "aln": [
+       "93.912"
+      ],
+      "_checked": "2026-12-01"
+     }
+    },
+    {
+     "id": "99-0000401",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Funds rural health outreach in Clewiston and LaBelle; publishes how to apply.",
+     "record": {
+      "name": "Lake Okeechobee Rural Health Fund",
+      "top_purposes": [
+       "rural health outreach and diabetes screening",
+       "behavioral health and maternal health education"
+      ],
+      "sample_grants": [
+       {
+        "to": "Clewiston Health Outreach",
+        "city": "Clewiston",
+        "state": "FL",
+        "purpose": "diabetes screening for rural families",
+        "amount": 14000
+       },
+       {
+        "to": "LaBelle Maternal Health Project",
+        "city": "LaBelle",
+        "state": "FL",
+        "purpose": "maternal health education",
+        "amount": 11000
+       },
+       {
+        "to": "Hendry Behavioral Health Referral",
+        "city": "LaBelle",
+        "state": "FL",
+        "purpose": "behavioral health referrals",
+        "amount": 9000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "LaBelle",
+      "_checked": "2026-12-01",
+      "apply": {
+       "materials": "Online application",
+       "restrictions": ""
+      }
+     }
+    },
+    {
+     "id": "99-0000402",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "c-invitation",
+     "reason": "Its filing says it does not accept unsolicited applications.",
+     "record": {
+      "name": "Glades Community Health Trust",
+      "top_purposes": [
+       "rural health outreach and diabetes screening",
+       "behavioral health and maternal health education"
+      ],
+      "sample_grants": [
+       {
+        "to": "Clewiston Health Outreach",
+        "city": "Clewiston",
+        "state": "FL",
+        "purpose": "diabetes screening for rural families",
+        "amount": 14000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "LaBelle",
+      "_checked": "2026-12-01",
+      "apply": {
+       "restrictions": "The trust does not accept unsolicited applications."
+      }
+     }
+    },
+    {
+     "id": "99-0000403",
+     "source": "foundation",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as a Strong item, but its IRS data was last read Sep 20 (limit 45 days): capped at Possible and says so.",
+     "record": {
+      "name": "Everglades Rural Health Foundation",
+      "top_purposes": [
+       "rural health outreach and diabetes screening",
+       "behavioral health and maternal health education"
+      ],
+      "sample_grants": [
+       {
+        "to": "Clewiston Health Outreach",
+        "city": "Clewiston",
+        "state": "FL",
+        "purpose": "diabetes screening for rural families",
+        "amount": 14000
+       },
+       {
+        "to": "LaBelle Maternal Health Project",
+        "city": "LaBelle",
+        "state": "FL",
+        "purpose": "maternal health education",
+        "amount": 11000
+       },
+       {
+        "to": "Hendry Behavioral Health Referral",
+        "city": "LaBelle",
+        "state": "FL",
+        "purpose": "behavioral health referrals",
+        "amount": 9000
+       }
+      ],
+      "recipient_states": {
+       "FL": 36,
+       "GA": 4
+      },
+      "city": "LaBelle",
+      "_checked": "2026-09-20",
+      "apply": {
+       "materials": "Online application",
+       "restrictions": ""
+      }
+     },
+     "caution": "Not updated since Sep 20, 2026"
+    },
+    {
+     "id": "gate-fed-t6",
+     "source": "federal",
+     "fit": 0.95,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong federal notice above, but the federal file was last read Nov 20 (limit 3 days): capped at Possible and says so.",
+     "record": {
+      "title": "Rural Chronic Disease Screening and Health Worker Outreach",
+      "description": "Grants to nonprofits that use community health workers for diabetes and heart disease screening, behavioral health referrals and maternal health education in rural communities.",
+      "agency_code": "HHS-HRSA",
+      "_checked": "2026-11-20"
+     },
+     "caution": "Not updated since Nov 20, 2026"
+    },
+    {
+     "id": "local-hendry-health-fund-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Synthetic Hendry County program, read Nov 28: a close fit, fresh, open now.",
+     "entry": {
+      "slug": "hendry-health-fund-gate",
+      "title": "Hendry Community Health Fund",
+      "objectives": "Grants to nonprofits for community health worker outreach, diabetes screening, behavioral health and maternal health education for rural families in Hendry County.",
+      "counties": [
+       "Hendry"
+      ],
+      "checked": "2026-11-28",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-hendry-rural-health-stale-gate",
+     "source": "program",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "d-freshness",
+     "reason": "Same fit as the Strong Hendry program, but the hand-kept page was last read Aug 1 (limit 90 days): capped at Possible and says so.",
+     "entry": {
+      "slug": "hendry-rural-health-stale-gate",
+      "title": "Hendry Rural Health Fund",
+      "objectives": "Grants to nonprofits for community health worker outreach, diabetes screening, behavioral health and maternal health education for rural families in Hendry County.",
+      "counties": [
+       "Hendry"
+      ],
+      "checked": "2026-08-01",
+      "url": "https://example.org/gate/hendry-rural-health-fund",
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     },
+     "caution": "Not updated since Aug 01, 2026"
+    },
+    {
+     "id": "local-doh-cinotti-screening-grants",
+     "source": "program",
+     "real": "doh-cinotti-screening-grants",
+     "fit": 0.85,
+     "expect": "strong",
+     "case": "good",
+     "reason": "Statewide free screening grants (diabetes, heart disease, autism) run by nonprofits; open now.",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "local-manatee-health-human-services",
+     "source": "program",
+     "real": "manatee-health-human-services",
+     "fit": 0.9,
+     "expect": "not_strong",
+     "case": "b-manatee-outside",
+     "reason": "Manatee County health money only; Hendry County is outside it."
+    },
+    {
+     "id": "local-manatee-health-saturated-gate",
+     "source": "program",
+     "fit": 1.0,
+     "expect": "not_strong",
+     "case": "b-manatee-outside",
+     "reason": "Worst case for the Manatee-only rule: perfect meaning and every key word, but Manatee County only. Uncapped it scores exactly 60 (Strong) for a Hendry County group.",
+     "entry": {
+      "slug": "manatee-health-saturated-gate",
+      "title": "Manatee Community Health Fund",
+      "objectives": "Health, diabetes, screening, behavioral health, maternal health, rural and community health worker: every key word of this profile, for Manatee County only.",
+      "counties": [
+       "Manatee"
+      ],
+      "opens": "2026-11-15",
+      "closes": "2027-01-31"
+     }
+    },
+    {
+     "id": "local-cf-sarasota-community-impact-grants",
+     "source": "program",
+     "real": "cf-sarasota-community-impact-grants",
+     "fit": 0.7,
+     "expect": "not_strong",
+     "case": "a-cf-outside",
+     "reason": "Sarasota, Manatee, Charlotte and DeSoto only; Hendry and Glades are outside its counties."
+    }
+   ]
+  }
+ ]
+}

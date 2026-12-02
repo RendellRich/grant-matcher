@@ -9,6 +9,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from .states import STATES
 from .synonyms import SYNONYM_WEIGHT, group_hit, group_of, stem
 
 BUDGET_BANDS = {
@@ -20,6 +21,32 @@ BUDGET_BANDS = {
 }
 # Band names saved in profiles before the small bands were split, mapped to the band that took their place.
 OLD_BUDGET_BANDS = {"Under $50k": "$10k to $50k"}
+
+
+# An item that is not for this person is held at the top of Possible, whatever its meaning and key word points say:
+# a research program, one aimed at governments or tribes, an invitation-only program, one for other
+# counties, or one whose source has gone unread too long. Same as score.ts.
+POSSIBLE_TOP = 59
+# Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at (MAX_DAYS).
+STALE_FEDERAL = 3
+STALE_FOUNDATIONS = 45
+STALE_HAND_KEPT = 90
+STALE_PROGRAMS = {"daily": 3, "weekly": 10}  # a state's list, by its refresh job in states.py; no job: STALE_NO_JOB
+STALE_NO_JOB = 14
+
+
+def program_stale_days(state: str) -> int:
+    return STALE_PROGRAMS.get((STATES.get(state) or {}).get("refresh"), STALE_NO_JOB)
+
+
+def not_updated(stamp, today: date, limit: int) -> str | None:
+    """"Not updated since Nov 20, 2026" when the source was read more than `limit` days before today; None when it is
+    fresh or carries no readable date (a live export has no stamps, so nothing is capped then)."""
+    try:
+        read = date.fromisoformat(str(stamp)[:10])
+    except ValueError:
+        return None
+    return f"Not updated since {read:%b %d, %Y}" if (today - read).days > limit else None
 
 
 def current_band(name):
@@ -254,6 +281,7 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
         coverage = _coverage(matched, related, weights, best3)
         points = 100 * (0.70 * sim + 0.30 * coverage)
         reasons, cautions = [], []
+        capped = False
 
         if matched:
             reasons.append("Mentions " + ", ".join(matched[:5]))
@@ -307,6 +335,7 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
         nih = RESEARCH_NUMBER.match(r["number"] or "") and str(r["agency_code"]).startswith("HHS-NIH")
         if nih or RESEARCH_TITLE.search(r["title"]) or str(r["agency_code"]) == "NSF":
             points -= 35
+            capped = True
             cautions.append("Research grant; usually needs a research team and institution")
         elif "ST" in r["categories"] and len(r["categories"]) == 1:
             points -= 8
@@ -315,6 +344,7 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
         for pattern, note, penalty in TARGETED:
             if pattern.search(r["title"]):
                 points -= penalty
+                capped = True
                 cautions.append(note)
                 break
         places = other_places(r["title"], p.state)
@@ -330,7 +360,14 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
         elif r["days_left"] is None:
             cautions.append("No close date listed; check the notice")
 
+        old = not_updated(r.get("_checked"), today, STALE_FEDERAL)
+        if old:
+            capped = True
+            cautions.append(old)
+
         final = max(0.0, min(100.0, points))
+        if capped:
+            final = min(final, POSSIBLE_TOP)
         shown = round(final)  # the tier follows the score people see, so "Score 35" is never a long shot
         tier = "Strong" if shown >= 60 else "Possible" if shown >= 35 else "Long shot"
         rows.append({

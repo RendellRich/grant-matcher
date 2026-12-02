@@ -7,7 +7,8 @@ from statistics import median
 
 import pandas as pd
 
-from .match import BUDGET_BANDS, MINOR_WEIGHT, SEMANTIC_SPREAD, current_band, Profile, _coverage, _keyword_hits, _keyword_matches, _money, _related_names
+from .match import (BUDGET_BANDS, MINOR_WEIGHT, POSSIBLE_TOP, SEMANTIC_SPREAD, STALE_FOUNDATIONS, STALE_HAND_KEPT, current_band,
+                    not_updated, program_stale_days, Profile, _coverage, _keyword_hits, _keyword_matches, _money, _related_names)
 
 NO_UNSOLICITED = re.compile(
     r"(no|not accept\w*|does not (accept|consider)|do not (accept|consider)) unsolicited|unsolicited (requests|applications|proposals) (are )?not"
@@ -82,12 +83,14 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
     fit = _scale(semantic, df["ein"])
     budget = BUDGET_BANDS.get(current_band(p.budget_band), 250_000)
     city_set = {c.strip().lower() for c in cities if c.strip()}
+    today = p.today or date.today()
 
     rows = []
     for i, r in df.iterrows():
         apply = r.get("apply") if isinstance(r.get("apply"), dict) else {}
         restrictions = (apply or {}).get("restrictions", "")
         reasons, cautions = [], []
+        capped = False
         matched, related = _keyword_matches(p.keywords, r["purpose_text"])
         coverage = _coverage(matched, related, weights, best3)
         points = 60 * fit.loc[i] + 15 * coverage
@@ -154,9 +157,11 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
             if not show_preselected:
                 continue
             points -= 25
+            capped = True
             cautions.append("Says it only funds preselected organizations; an introduction letter may still be read")
         if NO_UNSOLICITED.search(restrictions):
             points -= 30
+            capped = True
             cautions.append("Says it does not accept unsolicited requests")
         if apply and (apply.get("materials") or apply.get("contact") or apply.get("listed")):
             reasons.append("Publishes how to apply")
@@ -183,10 +188,17 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
             points += pts
             reasons += more_reasons
             cautions += more_cautions
+            capped = capped or outside(corp["places"], city_set)
+        old = not_updated(r.get("_checked"), today, STALE_FOUNDATIONS)
+        if old:
+            capped = True
+            cautions.append(old)
 
         if n < 3:
             points = min(points, 55)  # too little history to call it a strong match
         final = max(0.0, min(100.0, points))
+        if capped:
+            final = min(final, POSSIBLE_TOP)
         rows.append({**r.drop(labels=["purpose_text"]).to_dict(), "score": round(final), "tier": _tier(round(final)),
                      "reasons": reasons, "cautions": cautions, "matched": matched, "in_state": in_state})
     out = pd.DataFrame(rows)
@@ -216,6 +228,11 @@ REQUIRES_501C3_CAUTION = {
     "No": "Requires 501(c)(3) status",
 }
 REQUIRES_501C3_SPONSOR = "Requires 501(c)(3) status; ask whether you can apply through your fiscal sponsor"
+
+
+def outside(places: list[str], city_set: set[str]) -> bool:
+    """True when the profile names where it works and none of it is in the program's places."""
+    return bool(city_set) and not city_set & set(places)
 
 
 def place_checks(places: list[str], area: str, city_set: set[str]) -> tuple[int, list[str], list[str]]:
@@ -336,13 +353,21 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         points += extra
         reasons += more_reasons
         cautions += more_cautions
+        capped = bool(r.get("by_invitation") is True or (isinstance(r.get("places"), list) and r["places"]
+                                                          and outside(r["places"], city_set)))
         extra, more_cautions = call_checks(r.to_dict(), p)
         points += extra
         cautions += more_cautions
         if between_rounds(r.to_dict(), today):
             points -= BETWEEN_ROUNDS_PENALTY
             cautions.append(BETWEEN_ROUNDS)
+        old = not_updated(r.get("_checked"), today, STALE_HAND_KEPT if str(r["id"]).startswith("local-") else program_stale_days(p.state))
+        if old:
+            capped = True
+            cautions.append(old)
         final = max(0.0, min(100.0, points))
+        if capped:
+            final = min(final, POSSIBLE_TOP)
         rows.append({**r.to_dict(), "score": round(final), "tier": _tier(round(final)),
                      "reasons": reasons, "cautions": cautions, "matched": matched})
     out = pd.DataFrame(rows)
