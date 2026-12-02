@@ -1,5 +1,6 @@
 // The "Recurring local government programs" tab (localprograms.ts). Not open calls: no deadline, no countdown.
 import { type FundersMeta } from "./funders";
+import { tierLine } from "./plancopy";
 import { LOCAL_TITLE, RECURRING_LABEL, countTier, publicServicesCeiling, type LocalProgram } from "./localprograms";
 
 const dollars = (v: number) => `$${v.toLocaleString("en-US")}`;
@@ -47,7 +48,7 @@ export function LocalProgramsView({ list, info, state, stateName }: { list: Loca
         not listed, since HOME mostly funds housing developers.
       </p>
       <p class="quiet" role="status">
-        {strong.toLocaleString("en-US")} strong and {possible.toLocaleString("en-US")} possible in the places you listed
+        {tierLine(strong, possible)} in the places you listed
         {elsewhere.length ? ` (${elsewhere.length.toLocaleString("en-US")} more in ${stateName} are not in a place you listed and are not counted)` : ""}.
       </p>
       {counted.length ? (

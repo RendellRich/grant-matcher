@@ -52,6 +52,11 @@ describe("the copy source", () => {
     }
   });
 
+  it("pins the exact renewal and cancel sentences", () => {
+    expect(copy.RENEWAL).toBe("Renews automatically until you cancel.");
+    expect(copy.CANCEL).toBe("Cancel any time in Manage plan.");
+  });
+
   it("puts the renewal and cancel sentences on every paid row and in the payment step", () => {
     const rows = copy.planRows(true);
     const paid = rows.filter((r) => r.plan);
@@ -96,6 +101,11 @@ describe("the copy source", () => {
     expect(copy.lockHeading(3, 184, "foundations", 10)).toBe("3 strong foundations, 184 more worth a look. This list shows 10.");
     expect(copy.lockHeading(0, 4, "federal grants", 0)).toBe("0 strong federal grants, 4 more worth a look.");
     expect(copy.lockHeading(3, 184, "foundations", 10)).not.toMatch(/\bfit/);
+  });
+
+  it("never calls the second tier a total of possible matches", () => {
+    expect(read(join(WEB, "src", "localprogramlist.tsx"))).toContain("tierLine(strong, possible)");
+    expect(copy.POSTED_FREE).not.toMatch(/free to everyone/);
   });
 
   it("words the meter the same everywhere (M4)", () => {
@@ -152,10 +162,34 @@ describe("the sign-in code", () => {
 });
 
 describe("busy buttons", () => {
-  it("never use the disabled attribute on a button, so keyboard focus stays", () => {
-    for (const f of srcFiles()) {
-      const text = read(f);
-      for (const m of text.matchAll(/<button\b[^>]*?\bdisabled=/g)) expect.fail(`${f}: a button with disabled= (${m[0].slice(0, 60)})`);
+  /** Every <button ...> opening tag, read to its closing ">" outside braces, so an arrow function inside a prop can't end it early. */
+  const buttonTags = (text: string): string[] => {
+    const tags: string[] = [];
+    for (let i = text.indexOf("<button"); i >= 0; i = text.indexOf("<button", i + 1)) {
+      let depth = 0, j = i;
+      for (; j < text.length; j++) {
+        const c = text[j];
+        if (c === "{") depth++;
+        else if (c === "}") depth--;
+        else if (c === ">" && depth === 0) break;
+      }
+      tags.push(text.slice(i, j + 1));
     }
+    return tags;
+  };
+  it("never use the disabled attribute on a button, so keyboard focus stays", () => {
+    const bad = buttonTags('<button a={() => 1} disabled={x}>'); // an arrow function inside the tag must not hide it
+    expect(bad.length).toBe(1);
+    expect(/(^|[\s])disabled=/.test(bad[0])).toBe(true);
+    for (const f of srcFiles()) {
+      for (const tag of buttonTags(read(f))) expect(/(^|[\s])disabled=/.test(tag), `${f}: ${tag.slice(0, 80)}`).toBe(false);
+    }
+  });
+  it("moves focus to the results when the model button's note goes away", () => {
+    const app = read(join(WEB, "src", "app.tsx"));
+    const at = app.indexOf("async function getModel()");
+    const body = app.slice(at, app.indexOf("loaded) window", at) + 200);
+    expect(body).toContain('document.getElementById("results")?.focus()');
+    expect(body).toContain("if (loaded)");
   });
 });

@@ -1,12 +1,16 @@
 // The one coverage generator: meta.json and coverage.json in, the page's top line, "What we cover in [state]" and the
 // Plans view's counts out. Paused and thin states are named plainly.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { coverageFacts, coverSentences, heroLine, totalsLine } from "../src/coveragegen";
 import type { Coverage, Meta } from "../src/data";
 
-const meta = JSON.parse(readFileSync(new URL("../test-data/meta.json", import.meta.url), "utf8")) as Meta;
-const cov = JSON.parse(readFileSync(new URL("../test-data/coverage.json", import.meta.url), "utf8")) as Coverage;
+// web/test-data is made by grantmatch/export_web.py and is not in git, so the tests that read it skip when it is missing.
+const DIR = new URL("../test-data/", import.meta.url);
+const have = existsSync(new URL("meta.json", DIR)) && existsSync(new URL("coverage.json", DIR));
+const load = <T>(name: string) => (have ? (JSON.parse(readFileSync(new URL(name, DIR), "utf8")) as T) : (null as T));
+const meta = load<Meta>("meta.json");
+const cov = load<Coverage>("coverage.json");
 
 describe("the top line", () => {
   it("names the foundations and the state programs with their date", () => {
@@ -27,7 +31,7 @@ describe("the top line", () => {
   });
 });
 
-describe("what we cover in a state", () => {
+describe.skipIf(!have)("what we cover in a state, on the test data", () => {
   it("adds the foundation counts once coverage.json is read", () => {
     const f = coverageFacts(meta, "FL");
     expect(coverSentences(f, null).join(" ")).not.toMatch(/e-filed/);

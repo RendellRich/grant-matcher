@@ -160,6 +160,17 @@ export function App() {
   const [sessionKnown, setSessionKnown] = useState(false);
   const versions = useRef<Record<string, string>>({});
   useEffect(() => watchSession((e) => { setEmail(e); setSessionKnown(true); }), []);
+  // Signing in on this page replaces the Sign in button the dialog opened from with the account's buttons, so focus would fall
+  // to the page: put it on the results (only for a sign-in made here, never on page load).
+  const wasSignedOut = useRef(false);
+  useEffect(() => {
+    if (!sessionKnown) return;
+    if (!email) { wasSignedOut.current = true; return; }
+    if (!wasSignedOut.current) return;
+    wasSignedOut.current = false;
+    const t = window.setTimeout(() => { if (document.activeElement === document.body || !document.activeElement?.isConnected) document.getElementById("results")?.focus(); }, 150);
+    return () => window.clearTimeout(t);
+  }, [email, sessionKnown]);
   // Billing: a plan picked on the pricing page waits through sign-in; then a payment step says what happens next and
   // only a press on its button goes to Stripe. Coming back from Stripe, the page asks again a few times until the
   // webhook has switched the plan on.
@@ -172,6 +183,7 @@ export function App() {
   const cancelled = useRef(takeCancelledParam());
   const opener = useRef<Element | null>(null); // what had focus when the payment step opened, so Not now can return there
   const planHeading = useRef<HTMLHeadingElement>(null);
+  const loneNote = useRef<HTMLParagraphElement>(null); // the billing note when there is no signed-in account to hold "Your plan"
   const payHeading = useRef<HTMLHeadingElement>(null);
   const focusPlan = useRef(false); // move focus to "Your plan" once it is on screen
   const [emailOffLink] = useState(takeEmailOffParam);
@@ -231,10 +243,12 @@ export function App() {
     if (payStep) window.requestAnimationFrame(() => payHeading.current?.focus());
   }, [payStep]);
   useEffect(() => {
-    if (!focusPlan.current || !billNote || !planHeading.current) return;
+    if (!focusPlan.current || !billNote) return;
+    const target = planHeading.current ?? (sessionKnown && !email ? loneNote.current : null); // signed out on return: the note itself
+    if (!target) return;
     focusPlan.current = false;
-    planHeading.current.focus();
-  }, [billNote, email, planHeading.current]);
+    target.focus();
+  }, [billNote, email, sessionKnown, planHeading.current]);
 
   const [exampleKey, setExampleKey] = useState("literacy");
   const [loadedFrom, setLoadedFrom] = useState<LoadedFrom>("file");
@@ -623,8 +637,11 @@ export function App() {
   async function getModel() {
     if (busy) return;
     setBusy("Reading your mission");
-    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); } catch { setModelFailed(true); }
+    let loaded = false;
+    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); loaded = true; } catch { setModelFailed(true); }
     setBusy(""); setDl(null);
+    // The note and its button go away once the model is in, so keyboard focus moves to the results first (a failure keeps the button).
+    if (loaded) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("results")?.focus(); }, 80);
   }
   useEffect(() => { if (modelFailed) announce(MODEL_FAILED); }, [modelFailed]);
 
@@ -1043,7 +1060,7 @@ export function App() {
               </div>
             </section>
           ) : null}
-          {billNote && !(email && !embedded) ? <p class={`note${billNote.ok ? "" : " warn-note"}`}>{billNote.text}</p> : null}
+          {billNote && !(email && !embedded) ? <p class={`note${billNote.ok ? "" : " warn-note"}`} tabIndex={-1} ref={loneNote}>{billNote.text}</p> : null}
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
           {!embedded && email && (paidFor === email || billNote) ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}

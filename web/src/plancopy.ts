@@ -127,7 +127,7 @@ export const NO = "Not included";
 // ---------- the Plans view ----------
 export const PLANS_CAPTION = "Plans and prices. Each paid plan renews until you cancel. Yearly prices are listed first.";
 export const PLANS_NOTE_CONSULTANT = "Consultant is monthly only for now.";
-export const POSTED_FREE = "Posted calls, community foundation cycles and your county's programs stay free to everyone.";
+export const POSTED_FREE = "Posted calls are shown in full to everyone, with or without an account. A free account also gets community foundation cycles and your county's programs.";
 
 export interface PlanRow {
   id: string;

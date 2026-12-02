@@ -65,8 +65,6 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
     if (problem) { setError(problem); return; }
     setStep("email"); setCode("");
     onClose();
-    // the Sign in button this dialog was opened from is replaced by the account's buttons, so focus goes to the results
-    window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("results")?.focus(); }, 80);
   }
 
   return (
