@@ -196,7 +196,8 @@ def profile(ex):
 
 
 def duplicate_pairs(records):
-    """Every pair of records that is one grant listed twice, read straight from the records (not from dedup's own keys)."""
+    """Every pair of records that is one grant listed twice, read straight from the records: the same posting and forecast,
+    the same page, title and agency, or the same EIN. It does not read dedup's cluster keys."""
     def norm(s):
         return re.sub(r"[^a-z0-9]+", " ", str(s or "").lower().replace("&", " and ")).strip()
 
@@ -211,41 +212,118 @@ def duplicate_pairs(records):
             same_page = (a.get("url") and link(a["url"]) == link(b.get("url")) and norm(a.get("title")) == norm(b.get("title"))
                          and norm(a.get("agency")) == norm(b.get("agency")))
             same_funder = "ein" in a and str(a["ein"]) == str(b.get("ein"))
-            if same_notice or same_page or same_funder or (a.get("cluster") and a.get("cluster") == b.get("cluster")):
+            if same_notice or same_page or same_funder:
                 found.append((a.get("id") or a.get("ein"), b.get("id") or b.get("ein")))
     return found
 
 
-def top(df, records, key, n=15):
-    by = {str(r[key]): r for r in records}
-    return [by[str(i)] for i in df.head(n)[key]]
+_RAW = {}
 
 
-@pytest.mark.parametrize("name,ex", [("eto", ETO), *EXAMPLES.items()])
-def test_no_top_15_holds_a_duplicate_for_eto_and_the_three_example_profiles(name, ex):
+def raw(branch):
+    """The snapshot's records for a list, each with a "uid" so a copy can be told from its original."""
+    if branch not in _RAW:
+        if branch == "federal":
+            recs = gz(DATA / "opportunities.json.gz")["opportunities"]
+        elif branch == "foundations":
+            recs = [r for d in ("foundations", "community") for r in gz(DATA / d / "FL.json.gz")["foundations"]]
+        else:
+            recs = gz(DATA / "florida.json.gz")["programs"]
+        _RAW[branch] = recs
+    out = copy.deepcopy(_RAW[branch])
+    for i, r in enumerate(out):
+        r["uid"] = i
+    return out
+
+
+def ranked(branch, records, p):
+    if branch == "federal":
+        return score(load_frame(records), p)
+    if branch == "foundations":
+        return score_foundations(records, p, "FL", [])
+    return score_florida(records, p, None, False, [])
+
+
+def twin_of(branch, rec):
+    """The top-ranked record listed a second time the way the rules call a duplicate, under a new identity."""
+    twin = {**copy.deepcopy(rec), "uid": 10**6}
+    if branch == "federal":  # its forecast or its posting, another opportunity number
+        twin.update(id="990001", number="DUP-1", status="forecasted" if rec["status"] == "posted" else "posted")
+    elif branch == "programs":
+        twin["id"] = "fl-990001"
+    return twin  # a funder's twin keeps its EIN
+
+
+FUNCTIONS = {"federal": "federal", "foundations": "funders", "programs": "programs"}
+
+
+def top15(branch, ex, monkeypatch, enabled):
     p = profile(ex)
-    federal = gz(DATA / "opportunities.json.gz")["opportunities"]
-    fed_all = copy.deepcopy(federal)
-    removed = dedup.federal(fed_all)
-    kept = [r for r in fed_all if r["id"] not in {x["id"] for _, x, _ in removed}]
-    assert len(kept) == len(fed_all) - len(removed) and removed, "the snapshot holds forecast and posting pairs"
-    assert duplicate_pairs(top(score(load_frame(kept), p), kept, "id")) == []
+    records = raw(branch)
+    top_uid = ranked(branch, records, p).iloc[0]["uid"]
+    records.append(twin_of(branch, next(r for r in records if r["uid"] == top_uid)))
+    if not enabled:
+        monkeypatch.setattr(dedup, FUNCTIONS[branch], lambda *a, **k: [])
+    merged = (dedup.federal(records) if branch == "federal" else dedup.funders(records) if branch == "foundations"
+              else dedup.programs(records, "Florida programs", "fl"))
+    gone = {id(r) for _, r, _ in merged}
+    records = [r for r in records if id(r) not in gone]
+    by = {r["uid"]: r for r in records}
+    return [by[u] for u in ranked(branch, records, p).head(15)["uid"]]
 
-    foundations = [r for d in ("foundations", "community") for r in gz(DATA / d / "FL.json.gz")["foundations"]]
-    dedup.funders(foundations)
-    f15 = top(score_foundations(foundations, p, "FL", []), foundations, "ein")
-    assert len(f15) == 15 and duplicate_pairs(f15) == []
 
-    programs = copy.deepcopy(gz(DATA / "florida.json.gz")["programs"])
-    dedup.programs(programs, "Florida programs", "fl")
-    p15 = top(score_florida(programs, p, None, False, []), programs, "id")
-    assert len(p15) == 15 and duplicate_pairs(p15) == []
+CASES = [("eto", ETO), *EXAMPLES.items()]
+
+
+@pytest.mark.parametrize("branch", ["federal", "foundations", "programs"])
+@pytest.mark.parametrize("name,ex", CASES)
+def test_no_top_15_holds_a_duplicate_for_eto_and_the_three_example_profiles(name, ex, branch, monkeypatch):
+    """The top-ranked record of each list is added a second time (a forecast for a posting, a funder again, a program under a
+    new id), so a duplicate is in every top 15 unless the pass takes it out."""
+    got = top15(branch, ex, monkeypatch, True)
+    assert len(got) == 15 and duplicate_pairs(got) == []
+
+
+@pytest.mark.parametrize("branch", ["federal", "foundations", "programs"])
+@pytest.mark.parametrize("name,ex", CASES)
+def test_the_same_check_fails_when_that_lists_dedup_is_switched_off(name, ex, branch, monkeypatch):
+    got = top15(branch, ex, monkeypatch, False)
+    assert duplicate_pairs(got), "the copy reaches the top 15, so the test above can fail"
+
+
+def test_a_funder_with_no_usable_ein_is_never_merged_or_keyed_on_junk():
+    odd = [{"name": "A FUND", "city": "TAMPA", "state": "FL", "kind": "x"}, {"name": "B FUND", "city": "TAMPA", "state": "FL", "ein": None},
+           {"name": "C FUND", "ein": ""}, {"name": "D FUND", "ein": "Jordan Sample 813-555-0147"}, {"name": "E FUND", "ein": "12345"}]
+    assert dedup.funders(odd) == []
+    keys = [r["cluster"] for r in odd]
+    assert len(set(keys)) == 5 and all(re.fullmatch(r"rec:[0-9a-f]{12}", k) for k in keys)
+    assert not planted(json.dumps(keys)) and "None" not in json.dumps(keys)
+
+
+def test_an_ein_written_with_a_dash_is_the_same_funder():
+    a, b = {"ein": "12-3456789", "kind": "Private foundation"}, {"ein": "123456789", "kind": "Community foundation"}
+    assert [(r["ein"], k["ein"]) for _, r, k in dedup.funders([a, b])] == [("12-3456789", "123456789")]
+    assert a["cluster"] == b["cluster"] == "ein:123456789" and b["_also"][0]["k"] == "fdn:123456789"
+
+
+def test_two_postings_with_one_number_still_get_two_keys():
+    a, b = notice(1, "posted", "P-1"), notice(2, "posted", "P-1")
+    assert dedup.federal([a, b]) == [] and a["cluster"] != b["cluster"]
+    assert a["cluster"].endswith(".p-1-1") and b["cluster"].endswith(".p-1-2")
+
+
+def test_the_same_program_in_two_states_keeps_both_records_and_one_key():
+    """A profile sees one state's list, so each state keeps its own record. The key is the same, so the meter counts one grant."""
+    oregon = [program("local-or-gorge", title="GCF Community Grants", agency="Gorge Community Foundation", url="https://gorgecf.org/grants")]
+    washington = [program("local-wa-gorge", title="GCF Community Grants", agency="Gorge Community Foundation", url="https://www.gorgecf.org/grants/")]
+    assert dedup.programs(oregon, "Oregon programs") == [] and dedup.programs(washington, "Washington programs") == []
+    assert oregon[0]["cluster"] == washington[0]["cluster"] and "_also" not in oregon[0] and "_also" not in washington[0]
 
 
 def test_the_check_would_notice_a_duplicate():
     pair = [notice(1, "forecasted", "FOR-1"), notice(2, "posted", "PAR-1")]
-    assert duplicate_pairs(pair) == [(("1"), ("2"))]
+    assert duplicate_pairs(pair) == [("1", "2")]
     dedup.federal(pair)
     assert duplicate_pairs([pair[1]]) == []
-    twin = [program("a"), program("b", url="http://example.org/grants")]
-    assert duplicate_pairs(twin) == [("a", "b")]
+    assert duplicate_pairs([program("a"), program("b", url="http://example.org/grants")]) == [("a", "b")]
+    assert duplicate_pairs([{"ein": "1"}, {"ein": "1"}]) == [("1", "1")]

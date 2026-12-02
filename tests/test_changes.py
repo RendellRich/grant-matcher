@@ -83,11 +83,11 @@ def test_reads_the_exported_files(tmp_path):
         (tmp_path / name).write_bytes(gzip.compress(json.dumps(payload).encode()))
     gz("federal.json.gz", {"records": [{"id": 9, "close_date": "2027-02-01T00:00:00", "status": "posted"}, {"id": 8, "close_date": "", "status": "forecasted"}]})
     gz("foundations-FL.json.gz", {"records": [
-        {"ein": "11", "_cycle": {"s": "deadline", "d": "2027-01-15", "q": "x", "at": "2026-11-15"}},
-        {"ein": "12", "_cycle": {"s": "apply", "u": "https://x"}}, {"ein": "13"}]})
+        {"ein": "111111111", "_cycle": {"s": "deadline", "d": "2027-01-15", "q": "x", "at": "2026-11-15"}},
+        {"ein": "121212121", "_cycle": {"s": "apply", "u": "https://x"}}, {"ein": "131313131"}]})
     now = current(tmp_path)
     assert now["fed"] == {"fed:9": {"d": "2027-02-01", "s": "posted"}, "fed:8": {"d": None, "s": "forecasted"}}
-    assert now["fdn"] == {"fdn:11": {"d": "2027-01-15", "s": "deadline"}}
+    assert now["fdn"] == {"fdn:111111111": {"d": "2027-01-15", "s": "deadline"}}
     assert current(tmp_path / "nothing") == {"fed": None, "fdn": None, "fl": None, "st": None}
 
 
@@ -167,8 +167,31 @@ def test_the_export_flags_become_the_changes_flags(tmp_path):
         {"id": "oh-1", "closes": "2027-02-01", "_link": "dead"}, {"id": "local-oh-2", "by_invitation": True},
         {"id": "oh-3", "_apply": {"restrictions": "Does not accept unsolicited requests."}}, {"id": "oh-4"}]}).encode()))
     (tmp_path / "foundations-OH.json.gz").write_bytes(gzip.compress(json.dumps({"records": [
-        {"ein": "1", "_site_http": 404}, {"ein": "2", "preselected_only": True}, {"ein": "3", "_cycle": {"s": "open"}}]}).encode()))
+        {"ein": "111111111", "_site_http": 404}, {"ein": "222222222", "preselected_only": True}, {"ein": "333333333", "_cycle": {"s": "open"}},
+        {"ein": "444444444", "_site_http": 503}, {"ein": "Jordan Sample 813-555-0147", "_site_http": 404}]}).encode()))
+    (tmp_path / "meta.json").write_text(json.dumps({"http": {"websites": {"checked_at": "2026-12-01"}}}), encoding="utf-8")
     now = current(tmp_path)
     assert now["st"] == {"st:oh-1": {"d": "2027-02-01", "s": "", "l": 1}, "st:local-oh-2": {"d": None, "s": "", "i": 1},
                          "st:oh-3": {"d": None, "s": "", "i": 1}, "st:oh-4": {"d": None, "s": ""}}
-    assert now["fdn"] == {"fdn:1": {"d": None, "s": "", "l": 1}, "fdn:3": {"d": None, "s": "open"}}  # a funder is followed once its site is
+    # a funder is followed once its site is read or has failed; a gone page (404) fails at once, a down one (503) is "u", the check's day
+    assert now["fdn"] == {"fdn:111111111": {"d": None, "s": "", "l": 1}, "fdn:333333333": {"d": None, "s": "open"},
+                          "fdn:444444444": {"d": None, "s": "", "u": "2026-12-01"}}  # and a funder with no usable EIN is not keyed
+
+
+def test_a_site_that_is_down_fails_only_at_a_second_check_on_another_day():
+    down = lambda day: {"fdn": {"fdn:444444444": {"d": None, "s": "", "u": day}}, "fed": None}
+    prev = flagged_baseline(down("2026-12-01"))
+    same_check = update(prev, down("2026-12-01"), D2)  # another run, the same weekly file
+    assert same_check["events"] == [] and "l" not in same_check["records"]["fdn:444444444"]
+    second = update(same_check, down("2026-12-08"), date(2026, 12, 8))
+    assert [e["kind"] for e in second["events"]] == ["link_failed"] and second["records"]["fdn:444444444"]["l"] == 1
+    third = update(second, down("2026-12-15"), date(2026, 12, 15))  # still down: said once, still failed
+    assert [e["kind"] for e in third["events"]] == ["link_failed"] and third["records"]["fdn:444444444"]["l"] == 1
+    back = update(third, {"fdn": {"fdn:444444444": {"d": None, "s": "open"}}, "fed": None}, date(2026, 12, 22))
+    assert "l" not in back["records"]["fdn:444444444"] and "u" not in back["records"]["fdn:444444444"]
+
+
+def test_a_page_that_is_gone_fails_at_once():
+    prev = flagged_baseline({"fdn": {"fdn:111111111": {"d": None, "s": "open"}}, "fed": None})
+    r = update(prev, {"fdn": {"fdn:111111111": {"d": None, "s": "", "l": 1}}, "fed": None}, D2)
+    assert [e["kind"] for e in r["events"]] == ["link_failed"]

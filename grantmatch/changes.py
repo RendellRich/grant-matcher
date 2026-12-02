@@ -14,7 +14,7 @@ time, and writes a new one:
 Events kept for 60 days: moved, set and cleared (a deadline), posted (a federal forecast now takes
 applications), closed and reopened (a funder's or county program's website), gone (a federal notice left
 Grants.gov), and the dated diff's other kinds: added (a record that was not there), removed (a state or county program
-that left the data; a federal one is "gone"), link_failed (its link or its funder's website stopped opening), invitation_only
+that left the data; a federal one is "gone"), link_failed (its link is dead, or its funder's website answered 404 or 410, or was down at two checks on different days), invitation_only
 (it now says it takes invited applicants only) and merged (the export dedup folded it into another record: "to" is that
 record's key, grantmatch/dedup.py). County and city programs ("fl:local-...") carry the closing date entered by hand; state
 programs ("st:<id>") carry theirs. A record that drops out of the data for a day and comes back makes no event.
@@ -36,6 +36,8 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import requests
+
+from .dedup import ein_of
 
 KEEP_DAYS = 60  # events older than this are dropped
 GONE_DAYS = 2  # a federal notice missing this many days counts as gone; refreshes run twice a day
@@ -64,10 +66,15 @@ def invited(r: dict) -> bool:
                 or NO_UNSOLICITED.search(str((r.get("_apply") or {}).get("restrictions") or "")))
 
 
-def flags(value: dict, r: dict) -> dict:
-    """The change flags of a record, only when set: "l" its link (or its funder's website) isn't opening, "i" invitation only."""
-    if r.get("_link") == "dead" or r.get("_site_http") is not None:
+def flags(value: dict, r: dict, checked: str = "") -> dict:
+    """The change flags of a record, only when set: "l" its link (or its funder's website) isn't opening, "i" invitation only.
+    A website that answered 404 or 410 is gone at once. One that gave no answer or a server error is only down once ("u", the
+    date of that check): it is "l" when a later check, on another day, finds it down again, as the freshness check counts."""
+    h = r.get("_site_http")
+    if r.get("_link") == "dead" or h in (404, 410):
         value["l"] = 1
+    elif h is not None:
+        value["u"] = checked
     if invited(r):
         value["i"] = 1
     return value
@@ -76,6 +83,7 @@ def flags(value: dict, r: dict) -> dict:
 def current(out: Path) -> dict[str, dict | None]:
     """What the exported data says now, by source: {"fed": {key: {"d", "s"}}, "fdn": {...}}.
     A source with no file this run is None, so its records are carried over instead of counted as missing."""
+    checked = str((read_meta(out).get("http") or {}).get("websites", {}).get("checked_at") or date.today().isoformat())
     fed_file = out / "federal.json.gz"
     fed = None
     if fed_file.exists():
@@ -89,8 +97,8 @@ def current(out: Path) -> dict[str, dict | None]:
             for r in read_gz(f).get("records", []):
                 c = r.get("_cycle")
                 ok = isinstance(c, dict) and c.get("s") in WEBSITE
-                if r.get("ein") and (ok or r.get("_site_http") is not None):
-                    fdn[f"fdn:{r['ein']}"] = flags({"d": day(c.get("d")) if ok else None, "s": c["s"] if ok else ""}, r)
+                if ein_of(r) and (ok or r.get("_site_http") is not None):
+                    fdn[f"fdn:{ein_of(r)}"] = flags({"d": day(c.get("d")) if ok else None, "s": c["s"] if ok else ""}, r, checked)
     # County and city programs (grantmatch/local.py): the window's closing date entered by hand, else what
     # their page said at the weekly check. Florida's catalog has no dates, so it is left out.
     fl_file = out / "florida.json.gz"
@@ -176,6 +184,8 @@ def update(previous: dict | None, now: dict[str, dict | None], today: date, merg
             continue
         for key, rec in src.items():
             prev = before.get(key)
+            if rec.get("u") and prev and (prev.get("l") or (prev.get("u") and prev["u"] < rec["u"])):
+                rec["l"] = 1  # down at an earlier check and again at this one, or already failed and still down
             if prev:
                 events += events_for(key, prev, rec, t, flagged)
             elif before and prefix in ("fed", "st", "fl"):  # a source with nothing before is a baseline, not all new

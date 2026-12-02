@@ -3,14 +3,15 @@
 Every record gets "cluster", a short stable key for "the same grant, wherever it is listed". The meter (M4, free_opens),
 change alerts and the weekly digest key on it, so it is deterministic and never depends on the order of the files.
 
-  ein:<EIN>        a funder (foundations, community and public foundations, company programs): its EIN.
+  ein:<EIN>        a funder (foundations, community and public foundations, company programs): its EIN, as nine digits.
+  rec:<digest>     a funder with no nine-digit EIN: its name, city and state. Never merged, and no junk becomes part of a key.
   fed:<digest>     a Grants.gov notice: the digest of agency code, ALN (Assistance Listing Number) list and cleaned title.
                    A forecast and its posting have different Grants.gov ids but the same digest, so they are one cluster.
                    Several postings with one digest are separate competitions (service areas, rounds): each gets
-                   "fed:<digest>.<opportunity number>" instead, and a forecast beside them is not merged into any.
+                   "fed:<digest>.<opportunity number>" ("-<id>" added if two share a number) instead, and a forecast beside them is not merged into any.
   lnk:<digest>     everything else: the digest of the cleaned link, cleaned title and cleaned agency. The agency is a guard,
                    not a match: two funders that share a page and a title ("Community Impact Grants") stay apart.
-  rec:<id>         a record with no link: its own id.
+  rec:<id>         a program with no link: its own id.
 
 A cluster with several records keeps one (the posting, else the fullest) and names the others on it as "_also":
 [{"s": "Grants.gov forecast", "k": "fed:356975"}]. "s" is a fixed label, never a name from the data; "k" is the removed
@@ -50,10 +51,22 @@ def federal_base(rec: dict) -> str:
                            clean_title(rec.get("title")))
 
 
+def ein_of(rec: dict) -> str | None:
+    """The record's EIN as nine digits ("12-3456789" is "123456789"), or None. Nothing else is ever made into a key."""
+    digits = re.sub(r"\D", "", str(rec.get("ein") or ""))
+    return digits if len(digits) == 9 and re.fullmatch(r"[0-9\- ]+", str(rec.get("ein"))) else None
+
+
+def funder_key(rec: dict) -> str:
+    """"ein:<EIN>", or for a funder with no usable EIN "rec:<digest of its name, city and state>": a record of its own, never merged."""
+    ein = ein_of(rec)
+    return f"ein:{ein}" if ein else "rec:" + digest(str(rec.get("name") or ""), str(rec.get("city") or ""), str(rec.get("state") or ""))
+
+
 def fallback(rec: dict) -> str:
     """A key for a record no pass has seen (a direct write): the same one the pass would give a record with no twin."""
     if "ein" in rec:
-        return f"ein:{str(rec['ein']).strip()}"
+        return funder_key(rec)
     return federal_base(rec) if "agency_code" in rec else link_key(rec)
 
 
@@ -100,8 +113,12 @@ def federal(records: list[dict]) -> list[tuple[str, dict, dict]]:
                 note(posted[0], r, "Grants.gov forecast", f"fed:{r['id']}")
                 merged.append(("fed", r, posted[0]))
         else:
-            for r in group:
-                r["cluster"] = base if len(group) == 1 else f"{base}.{re.sub(r'[^a-z0-9._-]+', '-', str(r.get('number') or r['id']).lower())}"
+            numbers = [str(r.get("number") or r["id"]).lower() for r in group]
+            for r, n in zip(group, numbers):
+                if len(group) == 1:
+                    r["cluster"] = base
+                else:  # the number, and the id too when two notices carry one number
+                    r["cluster"] = f"{base}.{re.sub(r'[^a-z0-9._-]+', '-', n)}" + (f"-{r['id']}" if numbers.count(n) > 1 else "")
     return merged
 
 
@@ -110,13 +127,13 @@ def funders(records: list[dict]) -> list[tuple[str, dict, dict]]:
     national program beside a state's own) the last is kept, as the vectors already do."""
     by_ein: dict[str, list[dict]] = defaultdict(list)
     for r in records:
-        by_ein[str(r.get("ein")).strip()].append(r)
+        r["cluster"] = funder_key(r)
+        if ein_of(r):  # a funder with no usable EIN is its own cluster and is never merged
+            by_ein[r["cluster"]].append(r)
     merged = []
-    for ein, group in by_ein.items():
-        for r in group:
-            r["cluster"] = f"ein:{ein}"
+    for key, group in by_ein.items():
         for r in group[:-1]:
-            note(group[-1], r, f"{r.get('kind') or 'Foundation'} list", f"fdn:{ein}")
+            note(group[-1], r, f"{r.get('kind') or 'Foundation'} list", f"fdn:{key.removeprefix('ein:')}")
             merged.append(("ein", r, group[-1]))
     return merged
 

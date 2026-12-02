@@ -384,8 +384,8 @@ def drop(name: str, merged: list[tuple[str, dict, dict]], prefix: str) -> set[st
     for rule, removed, _ in merged:
         DEDUPED["rule"][rule] += 1
         DEDUPED["file"][name] += 1
-        REMOVED.append(f"{prefix}:{removed.get('ein') or removed['id']}")
-    return {str(r.get("ein") or r["id"]) for _, r, _ in merged}
+        REMOVED.append(f"{prefix}:" + (removed["cluster"].removeprefix("ein:") if prefix == "fdn" else str(removed["id"])))
+    return {str(r["id"]) for _, r, _ in merged if "id" in r}
 
 
 def flush(out: Path) -> None:
@@ -708,7 +708,8 @@ def main() -> None:
             drop(f"foundations-{state}", same, "fdn")
             records = [r for r in records if id(r) not in gone]
             for r in records:
-                FOUNDATION_STATES[str(r.get("ein")).strip()] = str(r.get("state") or state).upper()
+                if dedup.ein_of(r):
+                    FOUNDATION_STATES[dedup.ein_of(r)] = str(r.get("state") or state).upper()
             # Later files win for a repeated EIN, as dict.update does in the Streamlit app.
             index = {e: i for i, e in enumerate(all_ids)}
             stacked = np.concatenate(all_vecs) if all_vecs else np.zeros((0, 384), dtype=np.float16)
