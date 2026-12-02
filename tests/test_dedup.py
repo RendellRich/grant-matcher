@@ -24,9 +24,9 @@ def gz(path: Path):
     return json.loads(gzip.decompress(path.read_bytes()))
 
 
-def notice(i, status, number, title="Reading Help for Children", aln=("93.137",), agency="HHS-OPHS", close="2027-03-01", **more):
+def notice(i, status, number, title="Reading Help for Children", aln=("93.137",), agency="HHS-OPHS", close="2027-03-01", opened="2026-01-01", **more):
     return {"id": str(i), "number": number, "title": title, "agency_code": agency, "agency": "Office of Health", "status": status,
-            "close_date": close, "aln": list(aln), "description": "Reading help.", "url": f"https://www.grants.gov/search-results-detail/{i}", **more}
+            "open_date": opened, "close_date": close, "aln": list(aln), "description": "Reading help.", "url": f"https://www.grants.gov/search-results-detail/{i}", **more}
 
 
 # ---------------- the keys ----------------
@@ -35,16 +35,58 @@ def test_a_forecast_and_its_posting_are_one_cluster_and_the_posting_is_kept():
     f, p = notice(1, "forecasted", "FOR-1", close=None), notice(2, "posted", "PAR-1")
     merged = dedup.federal([f, p])
     assert [(rule, r["id"], kept["id"]) for rule, r, kept in merged] == [("fed", "1", "2")]
-    assert f["cluster"] == p["cluster"] and re.fullmatch(r"fed:[0-9a-f]{12}", p["cluster"])
+    assert f["cluster"] == p["cluster"] and re.fullmatch(r"fed:[0-9a-f]{12}\.par-1", p["cluster"])
     assert p["_also"] == [{"s": "Grants.gov forecast", "k": "fed:1"}]
 
 
-def test_the_key_does_not_change_when_the_posting_joins_a_lone_forecast():
-    alone = notice(1, "forecasted", "FOR-1")
-    dedup.federal([alone])
-    both = [notice(1, "forecasted", "FOR-1"), notice(2, "posted", "PAR-1")]
-    dedup.federal(both)
-    assert both[0]["cluster"] == alone["cluster"]
+def test_a_forecast_opened_after_the_posting_is_a_later_notice_and_is_not_merged():
+    posting = notice(1, "posted", "PAR-25-444", opened="2025-11-26")
+    reissue = notice(2, "forecasted", "PAR-26-149", opened="2026-03-10")
+    assert dedup.federal([posting, reissue]) == [] and "_also" not in posting
+    assert reissue["cluster"] != posting["cluster"]
+    same_day = [notice(3, "posted", "P-1", title="X", opened="2026-02-01"), notice(4, "forecasted", "F-1", title="X", opened="2026-02-01")]
+    assert len(dedup.federal(same_day)) == 1  # on or before: the same day merges
+
+
+def test_a_notice_with_no_open_date_is_never_merged():
+    posting, forecast = notice(1, "posted", "P-1", opened=None), notice(2, "forecasted", "F-1", opened="2025-01-01")
+    assert dedup.federal([posting, forecast]) == []
+
+
+def test_a_postings_key_is_the_same_alone_with_a_forecast_or_with_a_sibling():
+    key = lambda recs: next(r["cluster"] for r in recs if r["id"] == "2")
+    alone = [notice(2, "posted", "PAR-1")]
+    dedup.federal(alone)
+    with_forecast = [notice(1, "forecasted", "FOR-1", opened="2025-01-01"), notice(2, "posted", "PAR-1")]
+    dedup.federal(with_forecast)
+    with_sibling = [notice(2, "posted", "PAR-1"), notice(3, "posted", "PAR-2")]
+    dedup.federal(with_sibling)
+    with_both = [notice(1, "forecasted", "FOR-1", opened="2025-01-01"), notice(2, "posted", "PAR-1"), notice(3, "posted", "PAR-2")]
+    dedup.federal(with_both)
+    assert key(alone) == key(with_forecast) == key(with_sibling) == key(with_both) and key(alone).endswith(".par-1")
+
+
+def test_a_lone_forecast_is_the_digest_alone_and_the_merged_cluster_takes_the_postings_key():
+    f = notice(1, "forecasted", "FOR-1")
+    dedup.federal([f])
+    assert re.fullmatch(r"fed:[0-9a-f]{12}", f["cluster"])
+    p = notice(2, "posted", "PAR-1", opened="2026-06-01")
+    f2 = notice(1, "forecasted", "FOR-1")
+    dedup.federal([f2, p])
+    assert f2["cluster"] == p["cluster"] and p["cluster"].startswith(f["cluster"] + ".")
+
+
+def test_the_real_pairs_the_data_audit_questioned():
+    """Ids from data/opportunities.json.gz. The two later notices (a drug-development reissue, a cancer-center reissue) were
+    forecasts opened after the posting, so they stay; the Teaching Health Center forecast was opened first and still merges."""
+    recs = {r["id"]: r for r in gz(DATA / "opportunities.json.gz")["opportunities"]}
+    for pair in (("357529", "363557"), ("360918", "361439"), ("363111", "363324")):
+        posting, forecast = (recs[i] for i in pair)
+        assert (posting["status"], forecast["status"]) == ("posted", "forecasted")
+        merged = dedup.federal([copy.deepcopy(posting), copy.deepcopy(forecast)])
+        assert len(merged) == (1 if pair[0] == "363111" else 0), pair
+    kept = {(f["id"], p["id"]) for _, f, p in dedup.federal(copy.deepcopy(list(recs.values())))}
+    assert kept == {("351252", "354573"), ("356975", "360006"), ("363324", "363111")}
 
 
 def test_postings_that_share_a_title_are_separate_competitions_with_their_own_keys():

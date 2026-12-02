@@ -6,9 +6,12 @@ change alerts and the weekly digest key on it, so it is deterministic and never 
   ein:<EIN>        a funder (foundations, community and public foundations, company programs): its EIN, as nine digits.
   rec:<digest>     a funder with no nine-digit EIN: its name, city and state. Never merged, and no junk becomes part of a key.
   fed:<digest>     a Grants.gov notice: the digest of agency code, ALN (Assistance Listing Number) list and cleaned title.
-                   A forecast and its posting have different Grants.gov ids but the same digest, so they are one cluster.
-                   Several postings with one digest are separate competitions (service areas, rounds): each gets
-                   "fed:<digest>.<opportunity number>" ("-<id>" added if two share a number) instead, and a forecast beside them is not merged into any.
+                   A posting is always "fed:<digest>.<opportunity number>" ("-<id>" added if two notices in the digest share a
+                   number), so its key never changes when a sibling notice appears: postings that share a digest are
+                   separate competitions (service areas, rounds). A forecast has a different Grants.gov id from its posting but
+                   the same digest; when it was opened on or before the one posting, it is merged into it and takes its key.
+                   A forecast opened after the posting is a later notice and stays its own record. A forecast on its own is
+                   "fed:<digest>" (or "fed:<digest>.<number>" beside other forecasts of the digest).
   lnk:<digest>     everything else: the digest of the cleaned link, cleaned title and cleaned agency. The agency is a guard,
                    not a match: two funders that share a page and a title ("Community Impact Grants") stay apart.
   rec:<id>         a program with no link: its own id.
@@ -18,9 +21,8 @@ A cluster with several records keeps one (the posting, else the fullest) and nam
 record's key in changes.json. Nothing here reads or writes free text from a record, so the scrub in privacy.py has nothing
 to add; tests/test_dedup.py checks that with planted contacts.
 
-A key can change when a cluster's membership does: a lone forecast is "fed:<digest>", and stays so when its posting joins it,
-but if a second posting with the same digest appears, each posting becomes "fed:<digest>.<number>". The meter's two-month
-cap bounds what that can cost.
+The one key that changes: a forecast on its own is "fed:<digest>", and when its posting arrives and it is merged, the cluster
+takes the posting's "fed:<digest>.<number>". The meter's two-month cap bounds what that can cost.
 """
 from __future__ import annotations
 
@@ -67,7 +69,9 @@ def fallback(rec: dict) -> str:
     """A key for a record no pass has seen (a direct write): the same one the pass would give a record with no twin."""
     if "ein" in rec:
         return funder_key(rec)
-    return federal_base(rec) if "agency_code" in rec else link_key(rec)
+    if "agency_code" in rec:  # a posting alone in its digest: the key the pass gives it
+        return f"{federal_base(rec)}.{number_slug(rec)}" if rec.get("status") == "posted" else federal_base(rec)
+    return link_key(rec)
 
 
 def link_key(rec: dict) -> str:
@@ -96,29 +100,45 @@ def note(kept: dict, removed: dict, label: str, key: str) -> None:
             also.sort(key=lambda x: (x["s"], x["k"]))
 
 
+def number_slug(rec: dict) -> str:
+    return re.sub(r"[^a-z0-9._-]+", "-", str(rec.get("number") or rec["id"]).lower())
+
+
 def federal(records: list[dict]) -> list[tuple[str, dict, dict]]:
-    """Gives every Grants.gov record its cluster key, and merges each forecast into the one posting that shares its
-    digest. Returns (rule, removed record, kept record) for each merge; the caller drops the removed ones."""
+    """Gives every Grants.gov record its cluster key, and merges a forecast into the one posting that shares its digest when
+    the forecast was opened on or before the posting. A forecast opened after a posting is a later notice (a reissue, a new
+    round): it stays a record of its own. Returns (rule, removed record, kept record) for each merge; the caller drops the
+    removed ones.
+
+    Keys: a posting is always "fed:<digest>.<number>" ("-<id>" added when two notices in the digest share a number), so it
+    never changes when a sibling notice appears. A forecast merged into a posting takes the posting's key. A forecast that
+    stands alone is "fed:<digest>", or "fed:<digest>.<number>" beside other forecasts of the same digest."""
     groups: dict[str, list[dict]] = defaultdict(list)
     for r in records:
         groups[federal_base(r)].append(r)
     merged = []
     for base, group in sorted(groups.items()):
+        numbers = [number_slug(r) for r in group]
+
+        def key(r: dict) -> str:
+            n = number_slug(r)
+            return f"{base}.{n}" + (f"-{r['id']}" if numbers.count(n) > 1 else "")
+
         posted = [r for r in group if r.get("status") == "posted"]
         forecast = [r for r in group if r.get("status") == "forecasted"]
-        if len(posted) == 1 and forecast:
-            for r in group:
-                r["cluster"] = base
-            for r in sorted(forecast, key=lambda r: str(r["id"])):
-                note(posted[0], r, "Grants.gov forecast", f"fed:{r['id']}")
-                merged.append(("fed", r, posted[0]))
-        else:
-            numbers = [str(r.get("number") or r["id"]).lower() for r in group]
-            for r, n in zip(group, numbers):
-                if len(group) == 1:
-                    r["cluster"] = base
-                else:  # the number, and the id too when two notices carry one number
-                    r["cluster"] = f"{base}.{re.sub(r'[^a-z0-9._-]+', '-', n)}" + (f"-{r['id']}" if numbers.count(n) > 1 else "")
+        for r in posted:
+            r["cluster"] = key(r)
+        folded = []
+        if len(posted) == 1:
+            opened = posted[0].get("open_date")
+            folded = [r for r in forecast if opened and r.get("open_date") and r["open_date"] <= opened]
+        for r in sorted(folded, key=lambda r: str(r["id"])):
+            r["cluster"] = posted[0]["cluster"]
+            note(posted[0], r, "Grants.gov forecast", f"fed:{r['id']}")
+            merged.append(("fed", r, posted[0]))
+        alone = [r for r in forecast if all(r is not f for f in folded)]
+        for r in alone:
+            r["cluster"] = base if len(alone) == 1 else key(r)
     return merged
 
 

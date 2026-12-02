@@ -57,11 +57,27 @@ def test_the_export_writes_ein_and_files_and_nothing_else(tmp_path, monkeypatch)
     assert not leaks(got, "foundation-states") and not planted(json.dumps(got))
 
 
-def test_the_file_is_one_of_the_small_public_files_and_goes_up_with_the_rest(tmp_path, monkeypatch):
+def test_the_file_goes_to_the_bucket_and_never_onto_the_public_site(tmp_path, monkeypatch):
     run_export(tmp_path, monkeypatch)
-    assert server_data.PUBLIC.match("foundation-states.json") and server_data.UPLOAD.match("foundation-states.json")
+    assert not server_data.PUBLIC.match("foundation-states.json") and server_data.UPLOAD.match("foundation-states.json")
     site = tmp_path / "site"
-    assert "foundation-states.json" in server_data.copy_public(tmp_path, site)
+    assert "foundation-states.json" not in server_data.copy_public(tmp_path, site) and not (site / "foundation-states.json").exists()
+    assert "meta.json" in server_data.copy_public(tmp_path, site)  # the small public files still go
+
+    sent = []
+
+    class Session:
+        def post(self, url, json=None, **kw):
+            sent.extend(json["names"])
+            return type("R", (), {"raise_for_status": lambda self: None, "json": lambda self: {"links": {n: n for n in json["names"]}}})()
+
+        def put(self, url, data=None, **kw):
+            return type("R", (), {"ok": True, "status_code": 200})()
+
+    server_data.upload(tmp_path, "https://ingest.example/x", "t", Session())
+    assert "foundation-states.json" in sent  # it is uploaded with the rest
+    workflow = (export_web.LOCAL.parent / ".github" / "workflows" / "deploy-site.yml").read_text(encoding="utf-8")
+    assert "foundation-states" not in workflow and "cp export" not in workflow  # no workflow line copies it by name or by wildcard
 
 
 def test_every_exported_record_says_after_how_many_days_its_source_is_old(tmp_path, monkeypatch):

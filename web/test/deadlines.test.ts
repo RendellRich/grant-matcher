@@ -44,6 +44,19 @@ describe("deadlines", () => {
     expect(deadline(items[2], listed)).toBeNull();
     expect(listedNow(items, null).size).toBe(0); // federal data not loaded yet: no claims either way
   });
+  it("does not call a saved forecast gone once the export merged it into its posting", () => {
+    const items = list(entry("fed:1", local(2026, 12, 1)), entry("fed:7", local(2026, 12, 1)));
+    // fed:1 was folded into fed:2 (its record says so in _also); fed:7 really left Grants.gov
+    const records = [{ id: "2", close: new Date(2026, 11, 20), also: [{ k: "fed:1" }] }];
+    const listed = listedNow(items, records);
+    expect(listed.get("fed:1")).toBe("2026-12-20");
+    expect(listed.get("fed:7")).toBe("gone");
+    expect(deadline(items[0], listed)).toMatchObject({ date: "2026-12-20", changedFrom: "2026-12-01" });
+    expect(deadline(items[0], listed)?.gone).toBeFalsy();
+    const noDate = listedNow(items, [{ id: "2", close: null, also: [{ k: "fed:1" }] }]);
+    expect(noDate.get("fed:1")).toBeNull(); // the kept record has no close date: that, not "gone"
+    expect(listedNow(items, [{ id: "2", close: new Date(2026, 11, 20) }]).get("fed:1")).toBe("gone"); // nothing names it
+  });
   it("lists what is coming up, soonest first, leaving out submitted ones and far dates", () => {
     let items = list(entry("fed:1", local(2026, 12, 10)), entry("fed:2", local(2026, 11, 18)), entry("fed:3", local(2027, 3, 1)),
       entry("fdn:4"), entry("fed:5", local(2026, 11, 20)));
