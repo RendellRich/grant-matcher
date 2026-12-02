@@ -3,3 +3,5 @@
 -- Server-only like the rest of the billing columns: the browser roles can read the row but update only `name`.
 -- Apply this before deploying the billing function with TRIALS=on.
 alter table public.accounts add column trial_used boolean not null default false;
+-- Anyone who has ever had a subscription (any status other than the default 'none') has already had their chance.
+update public.accounts set trial_used = true where status <> 'none' or stripe_subscription_id is not null;

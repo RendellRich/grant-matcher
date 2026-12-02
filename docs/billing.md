@@ -99,9 +99,10 @@ Nothing here has been done. Test mode first, then live. Do them in this order.
 
 ```sql
 alter table public.accounts add column trial_used boolean not null default false;
+update public.accounts set trial_used = true where status <> 'none' or stripe_subscription_id is not null;
 ```
 
-Check: `select column_name, data_type, column_default from information_schema.columns where table_schema = 'public' and table_name = 'accounts' and column_name = 'trial_used';` returns one row with default `false`. The same SQL is in `supabase/migrations/20261203120000_trial_used.sql`; if you apply migrations with the Supabase CLI instead, don't also paste it. Deploy the `billing` and `stripe-webhook` functions after this.
+Check: `select column_name, data_type, column_default from information_schema.columns where table_schema = 'public' and table_name = 'accounts' and column_name = 'trial_used';` returns one row with default `false`. The second statement marks every account that has ever had a subscription as having used its trial, so earlier customers don't get a free one. The same SQL is in `supabase/migrations/20261203120000_trial_used.sql`; if you apply migrations with the Supabase CLI instead, don't also paste it. Deploy the `billing` and `stripe-webhook` functions after this.
 
 **b. Create the Consultant yearly price** in Stripe. Sandbox first, then live:
 
@@ -123,7 +124,7 @@ Check: `select column_name, data_type, column_default from information_schema.co
 **d. Turn the trial on (later: Ren's checkpoint M5, not now).** Only after steps a and c in the sandbox and a test trial with a tester account (with a test key only `billing_tester` accounts can check out):
 
 1. Supabase, Edge Functions, Secrets: add `TRIALS` = `on`. Only the `billing` function reads it.
-2. Start a checkout with a tester account. It should offer a free trial and ask for no card. Then check that `select a.plan, a.status, a.trial_used from public.accounts a ...` shows `pro`, `trialing`, `true`, and that Your plan shows the trial end date.
+2. Start a checkout with a tester account. It should offer a free trial and ask for no card. Then check that `select a.plan, a.status, a.trial_used from public.accounts a join auth.users u on u.id = a.owner where u.email = '<tester email>'` shows `pro`, `trialing`, `true`, and that Your plan shows the trial end date.
 3. End the trial with no card (Stripe test clock, or end it on the sandbox subscription). The account goes to `free` with status `canceled`, `trial_used` stays `true`, and the saved profile and shortlist are still there. A second checkout from that account has no trial.
 4. To turn it off again, delete the `TRIALS` secret or set it to anything but `on`. Trials already started keep running.
 
