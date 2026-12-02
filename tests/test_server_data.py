@@ -63,3 +63,21 @@ def test_upload_sends_every_data_file_and_nothing_else(tmp_path):
     http = FakeHttp()
     assert server_data.upload(tmp_path, "https://gm.test/ingest", "synthetic-token", http) == 4
     assert sorted(u.rsplit("/", 1)[1] for u in http.puts) == ["federal.f16", "federal.json.gz", "foundations-CA.slim.json.gz", "meta.json"]
+
+
+def test_meta_json_is_the_last_file_uploaded(tmp_path):
+    """meta.json lists every file with its count, so it goes up after all of them: an upload that stops halfway never leaves a
+    new meta pointing at files that are missing. 130 files, so it holds across the batches of 100 links."""
+    names = ["meta.json", "foundation-states.json", "federal.json.gz", "federal.f16", "examples.json", "programs-TX.json.gz", "programs-TX.f16",
+             "zzz-last.json", "foundations-FL.slim.json.gz"] + [f"foundations-{a}{b}.json.gz" for a in "ABCDE" for b in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"][:121]
+    for name in names:
+        (tmp_path / name).write_text("{}")
+    http = FakeHttp()
+    posts = []
+    real_post = http.post
+    http.post = lambda url, json, headers, timeout: (posts.append(list(json["names"])), real_post(url, json, headers, timeout))[1]
+    assert server_data.upload(tmp_path, "https://gm.test/ingest", "synthetic-token", http) == len(names) == 130
+    order = [u.rsplit("/", 1)[1] for u in http.puts]
+    assert order[-1] == "meta.json" and order.count("meta.json") == 1
+    assert sorted(order) == sorted(names)  # nothing else changed: every file still goes up once
+    assert posts[-1][-1] == "meta.json" and all("meta.json" not in batch for batch in posts[:-1])  # its link is asked for last too

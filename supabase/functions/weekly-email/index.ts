@@ -6,8 +6,13 @@
 // Consultant accounts get an email per client, or one combined email, for each client the email is on for;
 // each client remembers what it was sent (public.finish_client_digests).
 //
+// Before an email is built, each match is checked again against the current export (web/src/server/stale-guard.ts):
+// a record that is gone, has a dead link, has closed or comes from stale data is left out, and the counts are logged.
+// If the export looks partly written (stale-guard.ts exportProblem), the run is skipped before an account is taken.
+//
 // Secrets: RESEND_API_KEY (sending). Built into one file by `npm run build:digest` in web/.
-import { combinedEmail, newStrong, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
+import { combinedEmail, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
+import { addCounts, emptyCounts, emptyProblem, exportProblem, freshChecked, logCounts, PartialExport, type Meta } from "../../../web/src/server/stale-guard";
 import type { Entry } from "../../../web/src/entries";
 import { parseProfile } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -58,29 +63,48 @@ async function parseJson<T>(bytes: Uint8Array<ArrayBuffer>): Promise<T> {
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
 
-async function source<T>(have: Set<string>, name: string) {
+async function source<T>(have: Set<string>, name: string, meta: Meta) {
   if (!have.has(`${name}.f16`)) return null;
   const file = have.has(`${name}.slim.json.gz`) ? `${name}.slim.json.gz` : `${name}.json.gz`;
   const [payload, raw] = await Promise.all([
     parseJson<{ records: T[]; vec_ids: string[]; dim: number }>(await download(file)),
     download(`${name}.f16`),
   ]);
+  // A file the export names that holds no records (or fewer than meta says) would make every match in it look gone, and
+  // finish_digest would forget what was sent: stop before anything is sent or remembered.
+  const bad = emptyProblem(name, payload.records.length, meta);
+  if (bad) throw new PartialExport(bad);
+  // The vectors are float16 rows, one per id (export_web.emit): a short file is a half-uploaded one.
+  const want = payload.vec_ids.length * payload.dim * 2;
+  if (raw.byteLength !== want) throw new PartialExport(`${name}.f16 has ${raw.byteLength} bytes, expected ${want}`);
   const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
   return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim) };
 }
 
-interface Meta { states: string[]; programs?: Record<string, { file: string }> }
-
 async function sourcesFor(state: string): Promise<RankSources> {
   const have = await names();
   const meta = await parseJson<Meta>(await download("meta.json"));
-  const fdn = meta.states.includes(state) ? `foundations-${state}` : null;
+  const fdn = (meta.states ?? []).includes(state) ? `foundations-${state}` : null;
   const fl = state === "FL" ? "florida" : meta.programs?.[state]?.file ?? null;
   const counties = have.has(`counties-${state}.json`) ? await parseJson<Record<string, string[]>>(await download(`counties-${state}.json`)) : {};
   const [fed, fdnSrc, flSrc] = await Promise.all([
-    source<never>(have, "federal"), fdn ? source<never>(have, fdn) : null, fl ? source<never>(have, fl) : null,
+    source<never>(have, "federal", meta), fdn ? source<never>(have, fdn, meta) : null, fl ? source<never>(have, fl, meta) : null,
   ]);
   return { fed, fdn: fdnSrc, fl: flSrc, flState: state, counties };
+}
+
+/** Why the export looks partly written (stale-guard.ts exportProblem), or null. Before an account is taken it sees the file
+ *  list and meta.json: every file meta lists is there with its vectors (and slim copy), and federal has records by meta's own
+ *  count, so nothing big is downloaded. It can't see a state file that loads short (programs, foundations): the state is the
+ *  account's, so that is found after the account is taken, and the run then stops with nothing sent or remembered (see source),
+ *  which uses up that account's week as any failure does. */
+async function exportSkip(): Promise<string | null> {
+  try {
+    const have = await names();
+    return have.has("meta.json") ? exportProblem(have, await parseJson<Meta>(await download("meta.json"))) : "meta.json missing";
+  } catch {
+    return "export unreadable";
+  }
 }
 
 async function send(to: string, mail: { subject: string; html: string; text: string }, unsubscribe: string) {
@@ -93,6 +117,17 @@ async function send(to: string, mail: { subject: string; html: string; text: str
     }),
   });
   if (!res.ok) throw new Error(`resend ${res.status} ${(await res.text()).slice(0, 200)}`);
+}
+
+/** A run that stopped: skipped when the export turned out partly written, failed otherwise. Nothing was sent or remembered. */
+function stopped(e: unknown, id: string, counts: ReturnType<typeof emptyCounts>): Response {
+  if (e instanceof PartialExport) {
+    logCounts("weekly-email", counts, { skipped: e.message });
+    return new Response(`skipped: ${e.message}`, { status: 503 });
+  }
+  logCounts("weekly-email", counts, { error: "failed" });
+  console.error("weekly-email failed:", id, e instanceof Error ? e.message : String(e));
+  return new Response("failed", { status: 500 });
 }
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -114,10 +149,18 @@ export async function handle(req: Request): Promise<Response> {
     return new Response("not allowed", { status: 401 });
   }
   if (!RESEND) return new Response("not set up", { status: 503 });
+  // A partly written export is not scored against, and take_digest uses up the account's week, so this comes first.
+  const skip = await exportSkip();
+  if (skip) {
+    logCounts("weekly-email", emptyCounts(), { skipped: skip });
+    return new Response(`skipped: ${skip}`, { status: 503 });
+  }
   const acct = await rpc<DigestAccount | null>("take_digest");
   if (!acct) return new Response("none due", { status: 200 });
   const oneClick = `${BASE}/functions/v1/weekly-email?off=${acct.token}`;
   const turnOff = `${SITE}?weekly-off=${acct.token}`;
+  const now = new Date();
+  let counts = emptyCounts();
   if (Array.isArray(acct.clients)) {
     // Consultant: score each client's saved profile; a client just turned on only remembers what matches now.
     try {
@@ -127,31 +170,33 @@ export async function handle(req: Request): Promise<Response> {
       for (const c of acct.clients) {
         const form = parseProfile(JSON.stringify(c.profile));
         if (!sources.has(form.state)) sources.set(form.state, sourcesFor(form.state));
-        const { fresh, all } = newStrong(form, await sources.get(form.state)!, c.vector, c.seen, new Date());
+        const { fresh, all, counts: g } = freshChecked(form, await sources.get(form.state)!, c.vector, c.seen, now);
+        counts = addCounts(counts, g);
         seen[c.id] = all;
         if (c.seen !== null && fresh.length) sections.push({ client: c.label, fresh, form });
       }
       if (sections.length && acct.mode === "combined") await send(acct.email, combinedEmail(sections, SITE, turnOff), oneClick);
       else for (const s of sections) await send(acct.email, digestEmail(s.form, s.fresh, SITE, turnOff, s.client), oneClick);
       await rpc("finish_client_digests", { p_id: acct.id, p_seen: seen });
+      logCounts("weekly-email", counts);
       return new Response(`clients ${acct.clients.length}, sent ${sections.length ? (acct.mode === "combined" ? 1 : sections.length) : 0}`, { status: 200 });
     } catch (e) {
-      console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
-      return new Response("failed", { status: 500 });
+      return stopped(e, acct.id, counts);
     }
   }
   try {
     const form = parseProfile(JSON.stringify(acct.profile));
     const src = await sourcesFor(form.state);
-    const { fresh, all } = newStrong(form, src, acct.vector, acct.seen, new Date());
+    const { fresh, all, counts: g } = freshChecked(form, src, acct.vector, acct.seen, now);
+    counts = addCounts(counts, g);
     if (acct.seen !== null && fresh.length) {
       await send(acct.email, digestEmail(form, fresh, SITE, turnOff), oneClick);
     }
     await rpc("finish_digest", { p_id: acct.id, p_seen: all });
+    logCounts("weekly-email", counts);
     return new Response(acct.seen === null ? "seeded" : `sent ${fresh.length}`, { status: 200 });
   } catch (e) {
-    console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
-    return new Response("failed", { status: 500 });
+    return stopped(e, acct.id, counts);
   }
 }
 

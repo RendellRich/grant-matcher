@@ -64,9 +64,14 @@ def copy_public(folder: Path, site: Path) -> list[str]:
 
 
 def upload(folder: Path, url: str, token: str, session: requests.Session | None = None) -> int:
-    """Asks the ingest function for one upload link per file, then uploads each. Returns how many went up."""
+    """Asks the ingest function for one upload link per file, then uploads each, meta.json last. Returns how many went up."""
     http = session or requests.Session()
     names = sorted(p.name for p in folder.iterdir() if p.is_file() and UPLOAD.match(p.name))
+    # meta.json goes last: it lists every file with its record count (the email guard reads it), so an upload that stops
+    # halfway leaves the last complete meta, never a new one that points at files that are not there yet.
+    if "meta.json" in names:
+        names.remove("meta.json")
+        names.append("meta.json")
     sent = 0
     for i in range(0, len(names), 100):
         batch = names[i:i + 100]
