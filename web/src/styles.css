@@ -869,3 +869,6 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 /* A blank Ren still has to fill in: boxed and bold, so it can't be missed or read as final text, in any color mode. */
 .placeholder { background: var(--paper); color: var(--ink); font-weight: 700; padding: 0 .25rem; border: 1px solid var(--caution); border-radius: 3px; }
 @media (forced-colors: active) { .placeholder { border-color: CanvasText; } }
+.legal-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .25rem; }
+.legal-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .5rem; }
+.signin .legal-links { margin-top: .5rem; }

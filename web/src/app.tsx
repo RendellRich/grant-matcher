@@ -31,6 +31,7 @@ import {
   type FederalRec, type FloridaRec, type FoundationRec, type Profile,
 } from "./score";
 import { SignIn } from "./signin";
+import { LegalLinks } from "./legallinks";
 import { PostLinks, PostedView } from "./post";
 import { postedFor, POSTED_TITLE, toScorerRec, type PostedRec } from "./posting";
 import { EmailOff, WeeklyEmail } from "./weekly";
@@ -2148,6 +2149,7 @@ function Footer({ meta, state }: { meta: Meta | null; state: string }) {
       <p>{NOTICE}</p>
       <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you have Pro and save your profile and shortlist to your account.</p>
       <PostLinks />
+      <LegalLinks />
       <p>Source code: <a href="https://github.com/RendellRich/grant-matcher">github.com/RendellRich/grant-matcher</a></p>
     </footer>
   );

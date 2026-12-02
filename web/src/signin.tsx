@@ -2,6 +2,7 @@
 import { busyBtn } from "./ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { announce } from "./announce";
+import { LegalLinks } from "./legallinks";
 import { cleanCode, googleEnabled, sendCode, signInWithGoogle, verifyCode } from "./access";
 import { CODE_ENTER, CODE_HELP, RESEND, RESEND_AFTER_MS, RESEND_NOW, RESENT, SIGNIN_NOTE } from "./plancopy";
 
@@ -114,6 +115,7 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
           </p>
         </form>
       )}
+      <LegalLinks newTab />
     </dialog>
   );
 }
