@@ -28,7 +28,35 @@ export interface FormProps {
 }
 
 export function exampleForm(ex: Example): ProfileForm {
-  return { ...BLANK, org_type: ex.org_type ?? "", mission: ex.mission, keywords: ex.keywords, categories: [...ex.categories], state: ex.state, cities: ex.cities };
+  return {
+    ...BLANK, org_type: ex.org_type ?? "", mission: ex.mission, keywords: ex.keywords, categories: [...ex.categories], state: ex.state, cities: ex.cities,
+    ...(ex.has_501c3 ? { has_501c3: ex.has_501c3 } : {}), ...(ex.fiscal_sponsor ? { fiscal_sponsor: true } : {}),
+    ...(ex.year_founded ? { year_founded: ex.year_founded } : {}), ...(ex.budget_band ? { budget_band: ex.budget_band } : {}),
+  };
+}
+
+/** The examples under their headings, in the order the data lists them. */
+export function exampleGroups(examples: Record<string, Example>): [string, [string, Example][]][] {
+  const groups = new Map<string, [string, Example][]>();
+  for (const [k, v] of Object.entries(examples)) groups.set(v.group ?? "Examples", [...(groups.get(v.group ?? "Examples") ?? []), [k, v]]);
+  return [...groups];
+}
+
+/** The first-run band's buttons: the examples marked "chip" (all of them when none is, as in older data), and how many the
+ *  "More examples" button stands for. */
+export function exampleChips(examples: Record<string, Example>): { chips: [string, Example][]; more: number; moreLabel: string } {
+  const all = Object.entries(examples);
+  const chips = all.some(([, v]) => v.chip) ? all.filter(([, v]) => v.chip) : all;
+  const more = all.length - chips.length;
+  return { chips, more, moreLabel: `More examples (${more})` };
+}
+
+/** Puts the focus on the "Start from an example" menu that is on screen (the phone and side copies of the form share ids,
+ *  so the one with no layout box is skipped). Returns whether one took the focus. */
+export function focusExampleMenu(root: Pick<Document, "querySelectorAll"> = document): boolean {
+  const menu = [...root.querySelectorAll<HTMLSelectElement>('select[id$="-ex"]')].find((x) => x.offsetParent);
+  menu?.focus();
+  return Boolean(menu);
 }
 
 const count = (n: number) => (n ? `${n} chosen` : "none chosen");
@@ -117,7 +145,11 @@ export function ProfileFormView(p: FormProps) {
       <div class="field">
         <label for={id("ex")}>Start from an example</label>
         <select id={id("ex")} value={p.exampleKey} onChange={(e) => pickExample((e.target as HTMLSelectElement).value)}>
-          {Object.entries(p.examples).map(([k, v]) => <option value={k} key={k}>{v.label}</option>)}
+          {exampleGroups(p.examples).map(([group, items]) => (
+            <optgroup label={group} key={group}>
+              {items.map(([k, v]) => <option value={k} key={k}>{v.label}</option>)}
+            </optgroup>
+          ))}
           <option value="blank">Start blank</option>
           {p.exampleKey === "" ? <option value="">{p.loadedLabel}</option> : null}
         </select>

@@ -38,26 +38,201 @@ AGENT = "grant-matcher (github.com/RendellRich/grant-matcher)"
 LOCAL = Path(__file__).resolve().parent.parent / "data"
 
 # The examples on the page are scored before any model download, from vectors made here with the same
-# model and text the browser would use (mission, a space, then the key words).
+# model and text the browser would use (mission, a space, then the key words). The dropdown shows them grouped
+# by "group", in this order; "chip" marks the few that also show as buttons before a profile is started. Only
+# made-up, generic details: no real organization or person. docs/example-profiles-survey.md says how each was
+# chosen and checked against the data. has_501c3, fiscal_sponsor, year_founded and budget_band are optional
+# and fill the "who you are" answers; an example without them takes the page's usual answers.
 EXAMPLES = {
     "literacy": {
-        "label": "Youth reading program", "org_type": "education",
-        "mission": "We run a free after-school reading program that pairs elementary students who are behind in "
-                   "reading with trained volunteer tutors, and we send home books and activities families can use together.",
-        "keywords": "literacy, reading, tutoring, elementary, children, students, after school, volunteers, families, low-income",
+        "label": "Youth reading program", "org_type": "education", "group": "Children, youth and schools", "chip": True,
+        "mission": "We run a free after-school reading program that pairs elementary students who are behind in reading "
+                   "with trained volunteer tutors, and we send home books and activities families can use together.",
+        "keywords": "literacy, reading, tutoring, elementary, children, students, after school, volunteers, families, "
+                    "low-income",
         "categories": ["ED", "HU", "ISS"], "state": "FL", "cities": "",
     },
+    "mentoring": {
+        "label": "Youth mentoring", "org_type": "youth", "group": "Children, youth and schools",
+        "mission": "We match middle and high school students with trained adult mentors and run weekly leadership and "
+                   "life skills workshops for teens in neighborhoods with few safe after-school options.",
+        "keywords": "mentoring, mentors, youth development, at-risk youth, youth leadership, teen programs, life skills, "
+                    "middle school, high school, after school",
+        "categories": ["ISS", "ED", "CD"], "state": "FL", "cities": "",
+    },
+    "stem": {
+        "label": "STEM and robotics clubs", "org_type": "education", "group": "Children, youth and schools",
+        "mission": "We run after-school and summer robotics, coding and science clubs for middle school students, with "
+                   "free kits and volunteer engineers as coaches.",
+        "keywords": "STEM, robotics, coding, science education, math, engineering, middle school, after school, summer "
+                    "camp, students",
+        "categories": ["ST", "ED"], "state": "FL", "cities": "",
+    },
+    "girls": {
+        "label": "Girls and young women", "org_type": "youth", "group": "Children, youth and schools",
+        "mission": "We run leadership, mentoring and career programs for girls and young women, with a focus on "
+                   "confidence, health and finishing school.",
+        "keywords": "girls, young women, women, leadership, mentoring, empowerment, career readiness, confidence, high "
+                    "school, scholarships",
+        "categories": ["ISS", "ED", "ELT"], "state": "FL", "cities": "",
+    },
+    "clinic": {
+        "label": "Free community health clinic", "org_type": "health", "group": "Health and wellbeing",
+        "mission": "We run a volunteer-staffed clinic that gives free checkups, prescriptions, dental screenings and "
+                   "chronic disease care to adults without health insurance.",
+        "keywords": "health care, free clinic, uninsured, primary care, dental, medical, prescriptions, wellness, chronic "
+                    "disease, low-income",
+        "categories": ["HL", "ISS"], "state": "FL", "cities": "",
+    },
+    "mental": {
+        "label": "Mental health counseling", "org_type": "health", "group": "Health and wellbeing",
+        "mission": "We provide low-cost counseling, peer support groups and a youth crisis text line for people coping "
+                   "with anxiety, depression and trauma.",
+        "keywords": "mental health, counseling, behavioral health, trauma, peer support, suicide prevention, crisis, "
+                    "youth, coping skills, resilience",
+        "categories": ["HL", "ISS"], "state": "FL", "cities": "",
+    },
+    "recovery": {
+        "label": "Addiction recovery support", "org_type": "health", "group": "Health and wellbeing",
+        "mission": "We run peer-led recovery meetings, help people find treatment and sober housing, and teach families "
+                   "how to support a loved one recovering from substance use.",
+        "keywords": "substance use, addiction, recovery, opioid, peer support, harm reduction, sobriety, treatment, "
+                    "families",
+        "categories": ["HL", "ISS"], "state": "FL", "cities": "",
+    },
+    "disability": {
+        "label": "Disability and special needs", "org_type": "human_services", "group": "Health and wellbeing",
+        "mission": "We help children and adults with disabilities and special needs through therapy, life skills "
+                   "classes, supported employment and assistive technology.",
+        "keywords": "people with disabilities, special needs, developmental disabilities, intellectual disabilities, "
+                    "autism, independent living, assistive technology, accessibility, supported employment, therapy",
+        "categories": ["HL", "ISS", "ELT"], "state": "FL", "cities": "",
+    },
     "food": {
-        "label": "Community food pantry", "org_type": "human_services",
-        "mission": "We run a volunteer food pantry and weekend meal program for families facing food insecurity in our county.",
+        "label": "Community food pantry", "org_type": "human_services", "group": "Basic needs, housing and work", "chip": True,
+        "mission": "We run a volunteer food pantry and weekend meal program for families facing food insecurity in our "
+                   "county.",
         "keywords": "food insecurity, food bank, pantry, nutrition, hunger, meals, families, low-income, community",
         "categories": ["FN", "ISS", "CD"], "state": "FL", "cities": "",
     },
+    "housing": {
+        "label": "Homeless shelter and housing", "org_type": "housing_community", "group": "Basic needs, housing and work",
+        "mission": "We run an emergency shelter, a rapid rehousing program and case management for families and single "
+                   "adults experiencing homelessness.",
+        "keywords": "homeless, shelter, affordable housing, rapid rehousing, case management, housing, eviction "
+                    "prevention, families",
+        "categories": ["HO", "ISS", "CD"], "state": "FL", "cities": "",
+    },
+    "seniors": {
+        "label": "Senior services", "org_type": "seniors", "group": "Basic needs, housing and work",
+        "mission": "We deliver meals, give rides to medical appointments and run social activities that help older "
+                   "adults stay independent in their own homes.",
+        "keywords": "seniors, older adults, aging, elderly, aging in place, meals, transportation, caregivers, isolation, "
+                    "independent living",
+        "categories": ["ISS", "HL", "FN"], "state": "FL", "cities": "",
+    },
+    "veterans": {
+        "label": "Veteran support", "org_type": "veterans", "group": "Basic needs, housing and work",
+        "mission": "We help veterans and military families with job placement, housing help, peer support groups and "
+                   "benefits claims.",
+        "keywords": "veterans, military families, PTSD, transitioning service members, peer support, employment, housing, "
+                    "benefits",
+        "categories": ["ISS", "ELT", "HO"], "state": "FL", "cities": "",
+    },
+    "disaster": {
+        "label": "Disaster relief and recovery", "org_type": "disaster", "group": "Basic needs, housing and work",
+        "mission": "We help neighbors prepare for hurricanes and rebuild afterward, with emergency supplies, volunteer "
+                   "repair crews and a long-term recovery fund.",
+        "keywords": "disaster relief, disaster recovery, emergency preparedness, hurricane, resilience, emergency "
+                    "response, volunteers, rebuilding",
+        "categories": ["DPR", "CD", "HO"], "state": "FL", "cities": "",
+    },
+    "dv": {
+        "label": "Domestic violence survivors", "org_type": "justice", "group": "Basic needs, housing and work",
+        "mission": "We run a confidential shelter, a 24-hour hotline and counseling for survivors of domestic violence "
+                   "and their children.",
+        "keywords": "domestic violence, survivors, victim services, sexual assault, human trafficking, shelter, hotline, "
+                    "counseling, children, women",
+        "categories": ["ISS", "LJL", "HL"], "state": "FL", "cities": "",
+    },
+    "workforce": {
+        "label": "Job training", "org_type": "human_services", "group": "Basic needs, housing and work",
+        "mission": "We help low-income adults and young people find work through job training, resume help, interview "
+                   "practice and a job placement program that works with local employers.",
+        "keywords": "workforce, job training, employment, career readiness, job placement, young adults, adults, "
+                    "low-income, families, volunteers",
+        "categories": ["ELT", "ISS", "ED"], "state": "FL", "cities": "",
+    },
     "arts": {
-        "label": "Youth arts program", "org_type": "arts",
-        "mission": "We offer free after-school music and visual arts classes for middle and high school students in under-served neighborhoods.",
+        "label": "Youth arts program", "org_type": "arts", "group": "Arts, culture and recreation", "chip": True,
+        "mission": "We offer free after-school music and visual arts classes for middle and high school students in "
+                   "under-served neighborhoods.",
         "keywords": "arts, music, art education, youth, students, after school, creative, under-served",
         "categories": ["AR", "ED", "HU"], "state": "FL", "cities": "",
+    },
+    "historic": {
+        "label": "Historic preservation", "org_type": "arts", "group": "Arts, culture and recreation",
+        "mission": "We restore a historic downtown theater, run a small local history museum and train volunteers to "
+                   "lead tours and teach residents about local heritage.",
+        "keywords": "historic preservation, history, heritage, museum, restoration, historic buildings, cultural "
+                    "heritage, tourism, exhibits, volunteers",
+        "categories": ["HU", "AR", "RT"], "state": "FL", "cities": "",
+    },
+    "sports": {
+        "label": "Youth sports and recreation", "org_type": "sports", "group": "Arts, culture and recreation",
+        "mission": "We run low-cost youth soccer, baseball and swim lessons and keep park fields open so children in our "
+                   "town have safe ways to play.",
+        "keywords": "sports, youth sports, athletics, recreation, soccer, baseball, swimming, coaching, parks, fitness",
+        "categories": ["RT", "HL", "ISS"], "state": "FL", "cities": "",
+    },
+    "environment": {
+        "label": "Land and water conservation", "org_type": "environment", "group": "Environment and animals",
+        "mission": "We restore wetlands and shorelines, run community clean-ups and teach students about clean water and "
+                   "wildlife habitat.",
+        "keywords": "conservation, environment, habitat restoration, clean water, watershed, wildlife, climate, "
+                    "recycling, environmental education",
+        "categories": ["ENV", "NR"], "state": "FL", "cities": "",
+    },
+    "animals": {
+        "label": "Animal shelter and rescue", "org_type": "animals", "group": "Environment and animals",
+        "mission": "We rescue and rehome stray cats and dogs, run low-cost spay and neuter clinics and teach children "
+                   "how to care for pets.",
+        "keywords": "animal welfare, animal rescue, animal shelter, spay, neuter, pet adoption, veterinary, humane, "
+                    "volunteers",
+        "categories": ["ENV", "NR", "AG"], "state": "FL", "cities": "",
+    },
+    "pta": {
+        "label": "School parent-teacher group", "org_type": "education", "group": "Who you are",
+        "mission": "Our parent-teacher association raises money for teacher grants, classroom supplies, art and music "
+                   "programs and STEM clubs at our public elementary school.",
+        "keywords": "teacher grants, classroom supplies, public schools, arts education, music education, STEM, reading, "
+                    "field trips, enrichment, PTA",
+        "categories": ["ED"], "state": "FL", "cities": "",
+    },
+    "church": {
+        "label": "Church community outreach", "org_type": "faith", "group": "Who you are",
+        "mission": "Our church runs a food pantry, a weekly after-school tutoring program and a ministry that helps "
+                   "families with rent and utility bills, open to everyone in our community.",
+        "keywords": "church, ministry, faith-based, food pantry, tutoring, families, rent assistance, utilities, "
+                    "volunteers, low-income",
+        "categories": ["ISS", "FN", "CD"], "state": "FL", "cities": "",
+    },
+    "newnp": {
+        "label": "Brand-new nonprofit", "org_type": "arts", "group": "Who you are",
+        "mission": "We are a new nonprofit that runs a free youth music and theater club. Our application for 501(c)(3) "
+                   "status is with the IRS.",
+        "keywords": "arts, music, theater, dance, art education, youth, after school, creative, start-up",
+        "categories": ["AR", "ED", "HU"], "state": "FL", "cities": "",
+        "has_501c3": "Pending", "year_founded": "2026", "budget_band": "Under $10k",
+    },
+    "sponsored": {
+        "label": "Fiscal sponsor project", "org_type": "arts", "group": "Who you are",
+        "mission": "We run a grassroots community arts project with free music and art classes and a youth mural "
+                   "program. A fiscal sponsor holds our funds because we do not have our own 501(c)(3) status.",
+        "keywords": "arts, music, art education, murals, youth, students, after school, grassroots, fiscal sponsor, "
+                    "neighborhood",
+        "categories": ["AR", "ED", "HU"], "state": "FL", "cities": "",
+        "has_501c3": "No", "fiscal_sponsor": True, "year_founded": "2024", "budget_band": "Under $10k",
     },
 }
 
@@ -780,6 +955,7 @@ VARIANTS = [
      "ages": ["k5", "g6_8", "g9_12", "families"], "populations": ["low_income", "disabilities"]},
     {"has_501c3": "No", "fiscal_sponsor": True, "delivery": "online_state", "year_founded": 2024, "categories": []},
 ]
+VARIANT_EXAMPLES = ("literacy", "food", "arts")
 GOLDEN_DAY = date(2026, 11, 14)
 
 
@@ -815,12 +991,16 @@ def golden(out: Path, examples: dict, path: Path) -> None:
     cases = []
     for key, ex in examples.items():
         q = np.array(ex["vector"], dtype=np.float32)
-        for n, v in enumerate(VARIANTS):
-            spec = {"has_501c3": "Yes", "budget_band": "$50k to $250k", "can_cost_share": False,
+        # Every example runs as the page runs it; only the first three run through all the variants (the files would
+        # otherwise be several times larger for the same branches).
+        for n, v in enumerate(VARIANTS if key in VARIANT_EXAMPLES else VARIANTS[:1]):
+            spec = {"has_501c3": ex.get("has_501c3", "Yes"), "budget_band": ex.get("budget_band", "$50k to $250k"),
+                    "can_cost_share": False,
                     "include_forecasted": True, "min_days_left": 14, "show_preselected": False, "show_earmarks": False,
                     "categories": ex["categories"], "keywords": ex["keywords"], "mission": ex["mission"],
-                    "cities": ex["cities"], "state": ex["state"], "fiscal_sponsor": False, "delivery": "in_person",
-                    "year_founded": None, "focus_areas": [], "ages": [], "populations": [], **v}
+                    "cities": ex["cities"], "state": ex["state"], "fiscal_sponsor": ex.get("fiscal_sponsor", False),
+                    "delivery": "in_person", "year_founded": int(ex["year_founded"]) if ex.get("year_founded") else None,
+                    "focus_areas": [], "ages": [], "populations": [], **v}
             typed = [k.strip() for k in spec["keywords"].split(",") if k.strip()]
             spec["expanded_keywords"] = expand_keywords(typed, spec["focus_areas"], spec["ages"], spec["populations"])
             spec["minor_keywords"] = minor_keywords(typed, spec["focus_areas"], spec["ages"], spec["populations"])

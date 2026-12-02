@@ -45,9 +45,9 @@ describe.skipIf(!have)("on the test data", () => {
   } : null;
   const examples = have ? JSON.parse(readFileSync(new URL("examples.json", DIR), "utf8")) : {};
   const now = new Date(2026, 10, 19);
-  // Ranks every source on the full test data several times; about 2 s locally, near 6 s on the CI runner. A correctness check, not a speed budget.
+  // Runs the first three examples (examples.test.ts runs them all once). Ranks every source on the full test data several times; about 2 s locally, near 6 s on the CI runner. A correctness check, not a speed budget.
   it("counts and shows the same matches the full page ranks first", () => {
-    for (const ex of Object.values(examples) as { mission: string; keywords: string; categories: string[]; state: string; cities: string; vector: number[] }[]) {
+    for (const ex of ["literacy", "food", "arts"].map((k) => examples[k]) as { mission: string; keywords: string; categories: string[]; state: string; cities: string; vector: number[] }[]) {
       const f: ProfileForm = { ...BLANK, mission: ex.mission, keywords: ex.keywords, categories: ex.categories, state: ex.state, cities: ex.cities };
       const full = rankAll(f, src!, ex.vector, now);
       const pv = preview(f, src!, ex.vector, now);
@@ -78,7 +78,7 @@ describe.skipIf(!have)("on the test data", () => {
     if (!existsSync(new URL("foundations-FL.slim.json.gz", DIR))) return;
     const slimPayload = JSON.parse(gunzipSync(readFileSync(new URL("foundations-FL.slim.json.gz", DIR))).toString("utf8"));
     const slim = { ...src!, fdn: { records: slimPayload.records, vecs: src!.fdn.vecs } };
-    for (const ex of Object.values(examples) as { mission: string; keywords: string; categories: string[]; state: string; cities: string; vector: number[] }[]) {
+    for (const ex of ["literacy", "food", "arts"].map((k) => examples[k]) as { mission: string; keywords: string; categories: string[]; state: string; cities: string; vector: number[] }[]) {
       const f: ProfileForm = { ...BLANK, mission: ex.mission, keywords: ex.keywords, categories: ex.categories, state: ex.state, cities: ex.cities };
       expect(preview(f, slim, ex.vector, now)).toEqual(preview(f, src!, ex.vector, now));
     }

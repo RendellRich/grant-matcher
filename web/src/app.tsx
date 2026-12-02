@@ -19,7 +19,7 @@ import {
 } from "./entries";
 import { download, entriesCsv, toCsv, toIcs } from "./exports";
 import { summariesFile } from "./summary";
-import { exampleForm, ProfileFormView } from "./form";
+import { exampleChips, exampleForm, focusExampleMenu, ProfileFormView } from "./form";
 import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
@@ -271,6 +271,14 @@ export function App() {
   const [busy, setBusy] = useState("");
   const [dl, setDl] = useState<{ loaded: number; total: number } | null>(null); // the model download, the first time
   const [showForm, setShowForm] = useState(false); // a blank profile asks in the band, unless the full form was asked for
+  const [focusExamples, setFocusExamples] = useState(false); // "More examples" opened the full form: the menu there takes the focus
+  useEffect(() => {
+    if (!focusExamples || !showForm) return;
+    window.requestAnimationFrame(() => { // the form is drawn by now; the phone and side copies share ids, so take the one on screen
+      focusExampleMenu();
+      setFocusExamples(false);
+    });
+  }, [focusExamples, showForm]);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const [status, setStatus] = useState("");
   const [modelFailed, setModelFailed] = useState(false);
@@ -875,6 +883,8 @@ export function App() {
   };
 
   // ---------- the band ----------
+  // The first-run band lists the few marked "chip"; the menu in the full form has every example.
+  const { chips: chipExamples, more: moreExamples, moreLabel } = exampleChips(examples ?? {});
   // Only once the examples have loaded: until then a first visit is about to show the sample, not a blank profile.
   const firstRun = blank && !showForm && !embedded && examples !== null && !fromParent.current;
   const fdnRecs = fdnSrc?.state === "ready" ? fdnSrc.data.records.length : 0;
@@ -993,9 +1003,11 @@ export function App() {
                 <div class="ask-examples">
                   <span id="ask-ex">Or try an example:</span>
                   <ul aria-labelledby="ask-ex">
-                    {Object.entries(examples).map(([k, v]) => (
+                    {chipExamples.map(([k, v]) => (
                       <li key={k}><button type="button" class="chip on-cloth" onClick={() => chooseExample(k)}>{v.label}</button></li>
                     ))}
+                    {/* The rest are in the full form's menu, grouped by cause. */}
+                    {moreExamples ? <li><button type="button" class="chip on-cloth" onClick={() => { setShowForm(true); setFocusExamples(true); }}>{moreLabel}</button></li> : null}
                   </ul>
                 </div>
               ) : null}

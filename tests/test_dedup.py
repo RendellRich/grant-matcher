@@ -314,7 +314,8 @@ def top15(branch, ex, monkeypatch, enabled):
     return [by[u] for u in ranked(branch, records, p).head(15)["uid"]]
 
 
-CASES = [("eto", ETO), *EXAMPLES.items()]
+# The dedup check needs a few profiles, not every example: the first three keep it as fast as it was.
+CASES = [("eto", ETO), *[(k, EXAMPLES[k]) for k in ("literacy", "food", "arts")]]
 
 
 @pytest.mark.parametrize("branch", ["federal", "foundations", "programs"])
