@@ -25,7 +25,7 @@ The plan an account has is decided only by the webhook (or by hand in SQL for a 
 | `STRIPE_SECRET_KEY` | billing, stripe-webhook | A restricted key (see below). `rk_test_` while testing, `rk_live_` when live |
 | `STRIPE_WEBHOOK_SECRET` | stripe-webhook | The webhook destination's signing secret (`whsec_`) |
 | `RESEND_API_KEY` | weekly-email (weekly email and monthly note), deadline-reminders | Resend, API Keys, sending access for solutionsbyrich.com (key `grant-matcher-weekly-email`) |
-| `EMAIL_DRY_RUN` | weekly-email, deadline-reminders | Optional, for a rehearsal only. `1` builds and logs every email and sends none (no request reaches Resend) and remembers none as sent. Leave it unset in production |
+| `EMAIL_DRY_RUN` | weekly-email, deadline-reminders | Optional, for a rehearsal only. `1` builds and logs every email, calls no Resend and marks nothing sent. It does not make the weekly email or monthly note read-only: `take_digest` and `take_monthly` still run first and use up that account's week or month, so a dry run on a live account costs it that send. Reminders (`due_reminders`) only read, so a reminder dry run costs nothing. Rehearse before January 2, 2027 only, never on live accounts after that. Leave it unset in production |
 
 Restricted key permissions: Write on Customers, Checkout Sessions and Customer portal; Read on Prices, Products and Subscriptions. Everything else None. Trial checkouts also list and expire the customer's open Checkout sessions; this assumes Write on Checkout Sessions covers listing (Read is included in Write) and expiring. Confirm it in the sandbox before turning trials on (step d).
 In the Dashboard this is Create secret key, Building your own integration, Custom permissions.

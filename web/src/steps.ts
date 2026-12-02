@@ -12,6 +12,8 @@ const STEPS: [string, string][] = [
   ["Pre-application", "pre-?application(?: conference| webinar| meeting)?"],
 ];
 const WORDS = "(?:deadline|due|date|by|on)?";
+const NOT_A_STEP = /\b(?:not|never|without|optional\w*|waived|unnecessary|n\/a)\b|\bno longer\b/i; // in the matched words
+const AFTER_NOT = /\b(?:optional\w*|waived|unnecessary)\b|\bnot\s+(?:required|needed|necessary|mandatory)\b/i; // right after the date
 
 export interface Step { label: string; date: string }
 
@@ -22,6 +24,11 @@ export function stepsIn(text: string): Step[] {
     // The step's name, a few plain words (deadline, due), a colon or "is/are", then the date.
     const re = new RegExp(`\\b(?:${pattern})\\b[^.;:\\d]{0,24}?${WORDS}\\s*(?:is|are|:)?\\s*${DATE}`, "gi");
     for (const m of text.matchAll(re)) {
+      // A step that is not required is no step: "No letter of intent is needed", "not required, due Oct 5", "optional".
+      const at = m.index ?? 0;
+      const before = text.slice(Math.max(0, at - 16), at);
+      const after = text.slice(at + m[0].length).split(/[.;]/)[0].slice(0, 60);
+      if (NOT_A_STEP.test(m[0]) || /\b(?:no|not|without|never)\s+(?:a\s+|an\s+|the\s+)?$/i.test(before) || AFTER_NOT.test(after)) continue;
       const month = MONTH.indexOf(m[1].toLowerCase()) + 1, day = Number(m[2]), year = Number(m[3]);
       if (month < 1 || day < 1 || day > 31) continue;
       const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;

@@ -19,8 +19,9 @@
 // A Pro account's weekly email also lists what changed on its saved shortlist (web/src/server/changes.ts), checked against the
 // current export by the same guard. Counts go to the log, as for every email.
 //
-// Every email, in both jobs, goes through web/src/server/mailer.ts. EMAIL_DRY_RUN=1 builds everything and sends nothing: no
-// Resend request, and nothing is remembered as sent.
+// Every email, in both jobs, goes through web/src/server/mailer.ts. EMAIL_DRY_RUN=1 builds everything and calls no Resend,
+// and skips the finish_* saves. It is NOT read-only: take_digest and take_monthly still mark the account taken, which uses up
+// its week or month. Rehearse only before MONTHLY_FIRST_SEND, never on live accounts after it.
 //
 // Secrets: RESEND_API_KEY (sending). Built into one file by `npm run build:digest` in web/.
 import { combinedEmail, digestEmail, type DigestAccount } from "../../../web/src/server/digest";

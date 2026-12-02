@@ -10,7 +10,8 @@
 //
 // Reminders are opt-in for every account (accounts.remind_on, off by default). A free account has at most FREE_REMINDER_CAP
 // grants at a time (the database holds it too); each reminder's date is the grant's earliest required step (web/src/steps.ts).
-// EMAIL_DRY_RUN=1 builds everything and sends nothing: no Resend request, and nothing is marked sent.
+// EMAIL_DRY_RUN=1 builds everything and sends nothing: no Resend request, and nothing is marked sent
+// (due_reminders only reads, so a reminder dry run costs no one a reminder).
 //
 // Secrets: RESEND_API_KEY. Built into one file by `npm run build:reminders` in web/.
 import { reminderEmail, type ReminderAccount } from "../../../web/src/server/reminder-email";

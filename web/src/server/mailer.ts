@@ -1,7 +1,7 @@
 // What every email we send has in common (M3): the one place a message goes to Resend, the one-click unsubscribe headers
 // (RFC 8058), the 44px unsubscribe link, and dates in words. The weekly email, the deadline reminders and the monthly note all
 // send through sendMail, so a test of this file covers every sender, and EMAIL_DRY_RUN=1 turns all three into a rehearsal
-// that never reaches Resend.
+// that never reaches Resend. (A dry run is not free of side effects: the weekly and monthly jobs' take_* calls still run.)
 export interface Mail { subject: string; html: string; text: string }
 
 /** The value RFC 8058 asks for in List-Unsubscribe-Post: a mail app POSTs this to the List-Unsubscribe address. */

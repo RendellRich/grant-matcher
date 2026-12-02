@@ -6,13 +6,24 @@ the schedule is kept here, to be run by hand when you decide.
 
 ## Order
 
-1. Apply `supabase/migrations/20261204120000_opt_in_email.sql` (`supabase db push`, your call). It sends nothing.
+1. **Apply `supabase/migrations/20261204120000_opt_in_email.sql` first, before the site change is merged and deployed** (`supabase db push`,
+   your call). It sends nothing. If the site goes out first, the old `set_reminders` still answers a free account with "Deadline
+   reminders come with Pro", and the new Email box shows that person only "Couldn't save that. Try again in a minute."
 2. Build and deploy the `weekly-email` function (`npm run build:digest` in `web/`, then the usual deploy). It now also serves the
    monthly note at `?job=monthly`. Deploy `deadline-reminders` too (`npm run build:reminders`); free accounts' reminders ride on it.
-3. Optional rehearsal: set the function secret `EMAIL_DRY_RUN=1`, call the schedule's request once by hand, read the function's
-   log (the `stale-guard monthly-note {...}` line has the counts), then remove the secret. With it on, no request reaches Resend and
-   nothing is remembered as sent.
+3. Optional rehearsal, **before January 2, 2027 only**: set the function secret `EMAIL_DRY_RUN=1`, call the schedule's request once
+   by hand, read the function's log (the `stale-guard monthly-note {...}` line has the counts), then remove the secret. A dry run
+   calls no Resend and marks nothing sent, **but it is not read-only**: `take_monthly` (and `take_digest` for the weekly email)
+   still run first and use up that account's month (or week). Never rehearse on live accounts after January 2, 2027, because that
+   account would lose its note for the month. (A dry flag on the take functions would fix this; it was not built.)
 4. Run the snippet below in the Supabase SQL editor.
+
+## Before the first send (January 2, 2027)
+
+- [ ] Extend `private.clean_lapsed()` so a lapsed account's monthly note data is cleared too (`monthly_profile`, `monthly_vector`,
+  `monthly_seen`, `monthly_on`). Not done in this change: an upgrade clears them (a trigger), but an account that lapses and stays
+  free keeps what it saved for the note until it turns the note off. Code and migration still to write.
+- [ ] Confirm the Privacy page text (Decision 0 / G5) before the first note goes.
 
 ## The snippet (do not run before steps 1 and 2)
 

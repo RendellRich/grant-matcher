@@ -166,7 +166,7 @@ describe("the monthly note", () => {
     expect(names()).not.toContain("take_monthly");
     expect(lastLine("monthly-note")).toMatchObject({ skipped: "federal.f16 missing", checked: 0 });
   });
-  it("a dry run builds and logs everything, sends nothing and remembers nothing", async () => {
+  it("a dry run builds and logs everything and sends nothing, but still takes the account (it is not read-only)", async () => {
     at("2027-01-05T15:00:00Z");
     env.EMAIL_DRY_RUN = "1";
     files = exportOf([fed("1")]);
@@ -174,6 +174,7 @@ describe("the monthly note", () => {
     expect(await (await run()).text()).toBe("sent 1"); // what it would send
     expect(resendCalls).toBe(0);
     expect(names()).not.toContain("finish_monthly");
+    expect(names()).toContain("take_monthly"); // this marks the account taken for the month, so a dry run on a live account costs it its note
     expect(logged("monthly-note")).toHaveLength(1);
   });
   it("makes the email from the count alone", () => {
@@ -291,13 +292,14 @@ describe("the weekly email's Changed on your shortlist", () => {
     expect(mail[0].html).not.toContain("Changed on your shortlist");
     oneClick(mail[0], WEEKLY_ADDR);
   });
-  it("a dry run sends nothing and remembers nothing", async () => {
+  it("a dry run sends nothing and saves nothing, but still takes the account (it uses up its week)", async () => {
     env.EMAIL_DRY_RUN = "1";
     files = exp();
     answers.take_digest = acct();
     await post(weekly, "weekly-email");
     expect(resendCalls).toBe(0);
     expect(names()).not.toContain("finish_digest");
+    expect(names()).toContain("take_digest");
   });
 });
 
@@ -393,6 +395,21 @@ describe("the earliest required step", () => {
     expect(stepsIn("Intent to apply deadline: November 2, 2026. Pre-application webinar on October 20, 2026.").map((s) => s.date)).toEqual(["2026-10-20", "2026-11-02"]);
     expect(stepsIn("A letter of intent is required. Register at SAM.gov first; it takes weeks.")).toEqual([]);
     expect(stepsIn("Applications open May 1, 2026 and close October 30, 2026.")).toEqual([]);
+  });
+  it("gives no step when the text says it is not required, optional, or not asked for", () => {
+    for (const text of [
+      "Letter of intent not required, due Oct 5, 2027",
+      "Letter of intent is optional, due October 5, 2027.",
+      "No letter of intent is needed. Intent to apply date: October 5, 2027 is not required.",
+      "There is no letter of intent due October 5, 2027.",
+      "A pre-application webinar on October 5, 2027 (optional).",
+      "Letter of intent deadline: October 5, 2027, not required for returning applicants.",
+      "Letter of intent is no longer required, due October 5, 2027.",
+    ]) expect(stepsIn(text), text).toEqual([]);
+    // the real ones still work, including words that only look like a "no"
+    expect(stepsIn("Letter of intent due Oct 5, 2027, no extensions.").map((s) => s.date)).toEqual(["2027-10-05"]);
+    expect(stepsIn("Letter of intent is required, due October 5, 2027.").map((s) => s.date)).toEqual(["2027-10-05"]);
+    expect(stepsIn("Notice of intent due Oct 5, 2027. A letter of intent is not required.").map((s) => s.label)).toEqual(["Intent to apply"]);
   });
   it("anchors a reminder on the earliest step when it comes before the deadline", () => {
     const x = entry("fl:ar-1", "Letter of intent deadline: Friday, October 16, 2026.", { sortClose: close(2026, 11, 30) });
