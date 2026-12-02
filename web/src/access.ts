@@ -236,6 +236,8 @@ export function takeUpgradedParam(): boolean {
 /** The account's weekly email of new strong matches (paid plans). */
 export interface DigestInfo {
   on: boolean; sent_at?: string | null; profile?: unknown; reminders?: boolean; reminder_count?: number;
+  /** Whether the plan is paid, and a free account's reminder cap (null on a paid plan). The monthly note is for free accounts. */
+  paid?: boolean; reminder_cap?: number | null; monthly?: boolean; monthly_profile?: unknown;
   /** Consultant: one email per client or one combined, and each client's weekly email. */
   plan?: string; mode?: "each" | "combined"; clients?: { id: string; label: string; on: boolean; ready: boolean }[];
 }
@@ -255,13 +257,22 @@ export async function saveDigest(form: unknown, vector: number[] | null, on: boo
   return { info: data as DigestInfo };
 }
 
-/** Which email a "Turn it off" link was for, and its token (?weekly-off= or ?reminders-off=), taken out of the
+/** Turns the free monthly note on for this profile, or off (which deletes the saved profile). */
+export async function saveMonthly(form: unknown, vector: number[] | null, on: boolean): Promise<{ info?: DigestInfo; error?: string }> {
+  if (!supabase) return { error: "Sign in first." };
+  const { data, error } = await supabase.rpc("set_monthly", { p_profile: on ? form : null, p_vector: on ? vector : null, p_on: on });
+  if (error) return { error: error.message.includes("weekly email") ? "Your plan has the weekly email instead of the monthly note." : "Couldn't save that. Try again in a minute." };
+  if (on) track("email_optin");
+  return { info: data as DigestInfo };
+}
+
+/** Which email a "Turn it off" link was for, and its token (?weekly-off=, ?reminders-off= or ?monthly-off=), taken out of the
  *  address bar. */
-export type EmailKind = "weekly" | "reminders";
+export type EmailKind = "weekly" | "reminders" | "monthly";
 export function takeEmailOffParam(): { kind: EmailKind; token: string } | null {
   try {
     const url = new URL(window.location.href);
-    for (const kind of ["weekly", "reminders"] as const) {
+    for (const kind of ["weekly", "reminders", "monthly"] as const) {
       const t = url.searchParams.get(`${kind}-off`);
       if (!t) continue;
       url.searchParams.delete(`${kind}-off`);
@@ -274,9 +285,9 @@ export function takeEmailOffParam(): { kind: EmailKind; token: string } | null {
 
 /** Turns one email off for the address the link was sent to. */
 export async function emailOff(kind: EmailKind, token: string): Promise<boolean> {
-  const fn = kind === "weekly" ? "weekly-email" : "deadline-reminders";
+  const fn = kind === "reminders" ? "deadline-reminders" : "weekly-email";
   try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/${fn}?off=${encodeURIComponent(token)}`, { method: "POST" });
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/${fn}?off=${encodeURIComponent(token)}${kind === "monthly" ? "&kind=monthly" : ""}`, { method: "POST" });
     return res.ok;
   } catch { return false; }
 }
@@ -286,7 +297,7 @@ export async function emailOff(kind: EmailKind, token: string): Promise<boolean>
 export async function saveReminders(on: boolean, items: unknown[], client: string | null = null): Promise<{ info?: DigestInfo; error?: string }> {
   if (!supabase) return { error: "Sign in first." };
   const { data, error } = await supabase.rpc("set_reminders", { p_on: on, p_items: on ? items : [], p_id: client });
-  if (error) return { error: error.message.includes("Pro") ? "Deadline reminders come with Pro." : "Couldn't save that. Try again in a minute." };
+  if (error) return { error: error.message.includes("Consultant") ? "Reminders for a client come with Consultant." : "Couldn't save that. Try again in a minute." };
   if (on) track("email_optin");
   return { info: data as DigestInfo };
 }

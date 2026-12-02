@@ -16,13 +16,15 @@ You sign in with a code we email you, or with Google. If you choose Google, Goog
 
 ## With an account
 
-We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates, and on Consultant your clients' profiles under the names you give them. We keep a log of when you searched, with a one-way code for each search instead of its words.
+We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates (with which required step each date is, such as a letter of intent), the profile saved for the weekly email or the monthly note, the grant keys those emails have already told you about, when the last one was sent, and on Consultant your clients' profiles under the names you give them. We keep a log of when you searched, with a one-way code for each search instead of its words.
 
 On a paid plan your profile and shortlist are saved to your account so they follow you between devices. You can turn that off, and turning it off deletes the saved copy.
 
 ## Emails
 
-We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe.
+We email sign-in codes. Every other email is off until you turn it on, goes only to your own account's address, and has a link at the bottom (and a button in your mail app) that turns it off with one press. A free account can turn on deadline reminders for up to 3 grants at a time, and a monthly note that says how many new Strong matches your saved profile has. A Pro account can turn on the weekly email, which also lists what changed on your saved shortlist, and reminders for every grant. Turning an email off deletes the profile and dates saved for it.
+
+Posting a grant or asking for a removal sends no email, and we never write to the contact email you give there. Payment receipts and renewal reminders come from Stripe.
 
 ## If you sign in through Exceed the Odds
 
@@ -40,7 +42,7 @@ We count how often things happen, such as searches or sign-ups, as one number pe
 
 - **Supabase:** our database, sign-in and server functions. Its platform logs include network addresses.
 - **Stripe:** payments. Card details are entered on Stripe's pages; we never see your card number.
-- **Resend:** sends the weekly email and deadline reminders, so it receives your email address and the email's content.
+- **Resend:** sends the weekly email, the monthly note and deadline reminders, so it receives your email address and the email's content.
 - **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
 - **Google:** only if you choose Sign in with Google; Google handles that sign-in.
 
@@ -58,6 +60,7 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 
 - Your account and what you save: until you ask us to delete it.
 - Saved profiles, shortlists, weekly email settings and reminders: deleted one year after a paid plan ends. Your account stays, on the Free plan.
+- The monthly note's saved profile: deleted when you turn the note off, or when you move to a paid plan.
 - Search log: 13 months.
 - Funder and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request.
 - Billing records: Stripe and our billing log keep what we need for accounts and tax.

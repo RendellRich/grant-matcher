@@ -160,11 +160,11 @@ describe("the reminder email after the guard", () => {
   const g = guardReminders(acct, lookup, now);
   const mail = reminderEmail(g.account, "https://site/", "https://off/");
   it("says a moved date the way the spec words it, in the html and the plain text", () => {
-    const line = "Deadline moved from Dec 20, 2026 to Dec 9, 2026 (Grants.gov, checked Dec 1, 2026)";
+    const line = "Deadline moved from December 20, 2026 to December 9, 2026 (Grants.gov, checked December 1, 2026)";
     expect(mail.html).toContain(line);
     expect(mail.text).toContain(line);
     expect(g.account.items.find((x) => x.key === "fed:moved")).toMatchObject({ due: "2026-12-09", days: 7 });
-    expect(mail.text).toContain("Dec 9, 2026, due in 7 days");
+    expect(mail.text).toContain("December 9, 2026, due in 7 days");
   });
   it("sends nothing that points to a removed, dead or closed record", () => {
     for (const out of [mail.subject, mail.html, mail.text]) expect(out).not.toMatch(/Synthetic (removed|dead|closed) grant|example\.org\/[gdc]/);

@@ -1,5 +1,6 @@
 """No email we send names a person or gives a way to reach one. web/test/email-templates.test.ts renders the weekly digest
-(one profile, one client, combined) and the deadline reminder (with a moved date) from the scrubbed records in
+(one profile, one client, combined, and Pro's "Changed on your shortlist"), the deadline reminder (with a moved date,
+and with a required step's date) and the free monthly note from the scrubbed records in
 pii-scrubbed.json, through web/src/server/digest.ts and reminder-email.ts, and keeps the output in
 fixtures/email-output.json (it fails when that file is out of date; rebuild with UPDATE_FIXTURES=1 in web/). This reads it
 the way test_pii.py reads the export. A failure names the email and the kind of leak, never the value."""
@@ -22,7 +23,7 @@ def readable(mail: dict) -> dict[str, str]:
 
 
 def test_the_fixture_holds_every_template():
-    assert set(json.loads(OUTPUT.read_text(encoding="utf-8"))) == {"digest", "digestClient", "combined", "reminder", "reminderMoved"}
+    assert set(json.loads(OUTPUT.read_text(encoding="utf-8"))) == {"digest", "digestClient", "combined", "reminder", "reminderMoved", "reminderStep", "digestChanges", "monthly"}
 
 
 def test_no_email_names_a_person_or_gives_a_way_to_reach_one():

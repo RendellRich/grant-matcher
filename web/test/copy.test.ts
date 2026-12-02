@@ -88,7 +88,8 @@ describe("the copy source", () => {
     const rows = copy.planRows();
     expect(rows.find((r) => r.id === "pro-year")!.price).toBe("$390 a year in total");
     expect(rows.findIndex((r) => r.id === "pro-year")).toBeLessThan(rows.findIndex((r) => r.id === "pro-month"));
-    for (const r of rows) for (const v of [r.tools, r.email, r.saved, r.clients]) expect([copy.YES, copy.NO]).toContain(v);
+    for (const r of rows) for (const v of [r.tools, r.saved, r.clients, ...(r.id === "free" ? [] : [r.email])]) expect([copy.YES, copy.NO]).toContain(v);
+    expect(rows.find((r) => r.id === "free")!.email).toBe(copy.FREE_EMAIL); // reminders and the monthly note are free, opt-in
     expect(rows.find((r) => r.id === "consultant-month")!.clients).toBe("Yes");
     expect(rows.find((r) => r.id === "pro-month")!.clients).toBe("Not included");
     expect(copy.END_OF_PLAN).toContain("stay for one year");

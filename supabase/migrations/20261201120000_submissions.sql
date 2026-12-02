@@ -23,7 +23,7 @@ create table public.submissions (
   rolling boolean not null default false,
   apply_url text not null check (length(apply_url) between 10 and 400),
   support_kind text not null check (support_kind in ('grant', 'sponsorship', 'in_kind', 'other')),
-  contact_email text not null check (length(contact_email) between 6 and 254),   -- for the Grant Matcher team only; never shown, never emailed
+  contact_email text not null check (length(contact_email) between 6 and 254),   -- for the Grant Matcher team only; never shown, and posting sends it no email
   flags text[] not null default '{}',                                           -- why a person should look twice, e.g. host_mismatch
   ip_hash text not null check (length(ip_hash) <= 64),                          -- keyed hash, for the rate limit only
   reviewed_at timestamptz,
@@ -66,7 +66,7 @@ $$;
 revoke execute on function public.insert_submission(jsonb, text) from public, anon, authenticated;
 grant execute on function public.insert_submission(jsonb, text) to service_role;
 
--- A funder's request to take its posting down, sent through the same function (no email). Server-only like submissions;
+-- A funder's request to take its posting down, sent through the same function (it sends no email). Server-only like submissions;
 -- a person reads it with the review script and removes the posting. Same lock and limits, with its own site cap, so a flood of postings can't crowd out a funder's takedown request.
 create table public.removal_requests (
   id uuid primary key default gen_random_uuid(),
@@ -75,7 +75,7 @@ create table public.removal_requests (
   program_name text not null check (length(program_name) between 3 and 140),
   org_website text not null check (length(org_website) between 10 and 400),
   apply_url text not null check (length(apply_url) between 10 and 400),
-  contact_email text not null check (length(contact_email) between 6 and 254),   -- team only; never shown, never emailed
+  contact_email text not null check (length(contact_email) between 6 and 254),   -- team only; never shown, and a removal request sends it no email
   reason text not null default '' check (length(reason) <= 300),
   ip_hash text not null check (length(ip_hash) <= 64),
   reviewed_at timestamptz

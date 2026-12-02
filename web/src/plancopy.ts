@@ -74,6 +74,23 @@ export const MODEL_FAILED = "The matching model could not load. Check your conne
 export const showFull = (left: number) => (left === 1 ? "Uses your last full grant this month" : `Show full grant (uses 1 of ${METER_SIZE})`);
 export const meterLeft = (left: number, resets: string) => `${left} of ${METER_SIZE} full grants left this month. More on ${resets}.`;
 
+// ---------- email, all of it off until a person turns it on (M3) ----------
+/** A free account's deadline reminders cover this many grants at a time. The database holds the same number (set_reminders,
+ *  due_reminders in 20261204120000_opt_in_email.sql), and the reminder job checks it again. */
+export const FREE_REMINDER_CAP = 3;
+/** The first day the monthly note may go out (server/monthly.ts MONTHLY_FIRST_SEND), in words for the page. */
+export const MONTHLY_FIRST_WORDS = "January 2, 2027";
+export const FREE_EMAIL = `Up to ${FREE_REMINDER_CAP} deadline reminders, and a monthly note`;
+export const EMAIL_HEADING = "Email";
+export const EMAIL_OFF_NOTE = "Every email is off until you turn it on, and each one has a link to turn it off.";
+export const REMIND_OFF = `Get an email 14 days and 3 days before the first date on up to ${FREE_REMINDER_CAP} grants on your shortlist. That date is the deadline, or an earlier required step such as a letter of intent when the listing gives its date. A grant with no date gets no reminder.`;
+export const remindOn = (email: string, count: number) =>
+  `On. We email ${email} 14 days and 3 days before the first date on ${count ? `each of ${count === 1 ? "the 1 grant" : `the ${count} grants`}` : `up to ${FREE_REMINDER_CAP} grants`} on your shortlist. Mark a grant Submitted and its reminders stop.`;
+export const REMIND_CAPPED = `Reminders cover ${FREE_REMINDER_CAP} grants at a time, the ones with the earliest dates.`;
+export const MONTHLY_HEADING = "Monthly note";
+export const MONTHLY_OFF = "Get one email a month that counts your new Strong matches, with a link to see them. It never lists the grants.";
+export const monthlyOn = (email: string) => `On. Once a month we email ${email} how many new Strong matches your saved profile has. The first note comes ${MONTHLY_FIRST_WORDS} or later.`;
+
 // ---------- buttons that start a plan ----------
 export const GET_PRO_MONTH = `Get Pro, ${priceLine(priceOf("pro", "month")!)}`;
 export const GET_PRO_YEAR = `Or ${priceLine(priceOf("pro", "year")!)} (2 months free)`;
@@ -162,7 +179,7 @@ export function planRows(showFounding: boolean = SHOW_FOUNDING): PlanRow[] {
   });
   return [
     free("none", "No account", `The ${VISITOR_SHOWN} best matches`),
-    free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs`),
+    { ...free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs`), email: FREE_EMAIL },
     ...PRICES.map((o): PlanRow => ({
       id: `${o.plan}-${o.interval}`, name: `${PLAN_NAME[o.plan]}, ${o.interval === "year" ? "yearly" : "monthly"}`, plan: o.plan, interval: o.interval,
       price: o.interval === "year" ? `${money(o.cents)} a year in total` : priceLine(o), billed: billedLine(o.interval),

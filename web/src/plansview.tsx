@@ -33,7 +33,7 @@ export function PlansPage() {
           <thead role="rowgroup">
             <tr role="row">
               <th scope="col" role="columnheader">Plan</th><th scope="col" role="columnheader">Price</th><th scope="col" role="columnheader">Matches shown</th>
-              <th scope="col" role="columnheader">Filters, downloads and calendar</th><th scope="col" role="columnheader">Weekly email and reminders</th>
+              <th scope="col" role="columnheader">Filters, downloads and calendar</th><th scope="col" role="columnheader">Email and reminders</th>
               <th scope="col" role="columnheader">Saved on any device</th><th scope="col" role="columnheader">Client profiles</th><th scope="col" role="columnheader">Renewal and cancelling</th>
             </tr>
           </thead>
@@ -44,7 +44,7 @@ export function PlansPage() {
                 <td role="cell" data-label="Price"><strong>{r.price}.</strong> {r.billed}{r.founding ? <span class="plan-founding"> {r.founding}</span> : null}</td>
                 <td role="cell" data-label="Matches shown">{r.shows}</td>
                 <td role="cell" data-label="Filters, downloads and calendar">{r.tools}</td>
-                <td role="cell" data-label="Weekly email and reminders">{r.email}</td>
+                <td role="cell" data-label="Email and reminders">{r.email}</td>
                 <td role="cell" data-label="Saved on any device">{r.saved}</td>
                 <td role="cell" data-label="Client profiles">{r.clients}</td>
                 <td role="cell" data-label="Renewal and cancelling">

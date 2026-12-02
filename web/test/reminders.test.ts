@@ -21,9 +21,9 @@ describe("reminder items", () => {
       item("fdn:f", { sortClose: new Date(2026, 11, 1).getTime() }), // listed date only
     ];
     expect(reminderItems(items, new Map(), today)).toEqual([
-      { key: "fdn:e", title: "Synthetic fdn:e", url: "https://example.org/fdn:e", source: "fdn", stage: "applying", due: "2026-11-22" },
-      { key: "fdn:f", title: "Synthetic fdn:f", url: "https://example.org/fdn:f", source: "fdn", stage: "saved", due: "2026-12-01" },
-      { key: "fdn:a", title: "Synthetic fdn:a", url: "https://example.org/fdn:a", source: "fdn", stage: "saved", due: "2026-12-03" },
+      { key: "fdn:e", title: "Synthetic fdn:e", url: "https://example.org/fdn:e", source: "fdn", stage: "applying", due: "2026-11-22", own: true, step: "" },
+      { key: "fdn:f", title: "Synthetic fdn:f", url: "https://example.org/fdn:f", source: "fdn", stage: "saved", due: "2026-12-01", own: false, step: "" },
+      { key: "fdn:a", title: "Synthetic fdn:a", url: "https://example.org/fdn:a", source: "fdn", stage: "saved", due: "2026-12-03", own: true, step: "" },
     ]);
   });
   it("follows today's federal listing and drops withdrawn grants", () => {
@@ -43,7 +43,7 @@ describe("the reminder email", () => {
     const m = reminderEmail(acct, "https://site/", "https://site/?reminders-off=t");
     expect(m.subject).toBe("2 grant deadlines coming up, the first due in 3 days");
     expect(m.html.indexOf("Synthetic program")).toBeLessThan(m.html.indexOf("Synthetic &lt;Fund&gt;"));
-    expect(m.html).toContain("Nov 22, 2026</strong>, due in 3 days");
+    expect(m.html).toContain("November 22, 2026</strong>, due in 3 days");
     expect(m.html).toContain('href="https://site/?reminders-off=t"');
     expect(m.text).toContain("Turn off deadline reminders: https://site/?reminders-off=t");
     expect(`${m.subject}${m.text}`).not.toMatch(/[–—]/);

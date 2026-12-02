@@ -8,7 +8,7 @@
 // (service role) is the only way in. It checks length limits, personal data, the apply link and a hidden honeypot field
 // (web/src/posting.ts), turns most callers away on the early counts, and public.insert_submission checks them again and
 // inserts under one lock. Limits: 2 an hour and 5 a day per caller (an IPv4 address or an IPv6 /64, keyed hash), and 300 a
-// day for the site (100 for removal requests). It sends no email, ever. Nothing from the body is logged.
+// day for the site (100 for removal requests). It sends no email, ever (account emails are opt-in and come from weekly-email and deadline-reminders, never to a posting's contact email). Nothing from the body is logged.
 // The caller's address comes from cf-connecting-ip, else the last x-forwarded-for entry (the one the platform's proxy added).
 // With neither, the request is refused: pooling everyone under one key would cap the whole site at two posts an hour.
 // Built into one file by `npm run build:post` in web/ and deployed with the other bundled functions.

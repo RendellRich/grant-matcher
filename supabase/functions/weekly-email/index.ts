@@ -10,9 +10,25 @@
 // a record that is gone, has a dead link, has closed or comes from stale data is left out, and the counts are logged.
 // If the export looks partly written (stale-guard.ts exportProblem), the run is skipped before an account is taken.
 //
+// The same function sends the free accounts' monthly note (POST ?job=monthly, on its own pg_cron schedule, which is not in a
+// migration: docs/monthly-note-schedule.md). Each call takes one account that turned it on (public.take_monthly). A note says
+// how many new Strong matches passed the guard, goes once a calendar month, and never before MONTHLY_FIRST_SEND
+// (web/src/server/monthly.ts). A run before that day, or on an account just turned on, only remembers what matches now.
+// POST ?off=<token>&kind=monthly turns the note off.
+//
+// A Pro account's weekly email also lists what changed on its saved shortlist (web/src/server/changes.ts), checked against the
+// current export by the same guard. Counts go to the log, as for every email.
+//
+// Every email, in both jobs, goes through web/src/server/mailer.ts. EMAIL_DRY_RUN=1 builds everything and sends nothing: no
+// Resend request, and nothing is remembered as sent.
+//
 // Secrets: RESEND_API_KEY (sending). Built into one file by `npm run build:digest` in web/.
 import { combinedEmail, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
-import { addCounts, emptyCounts, emptyProblem, exportProblem, freshChecked, logCounts, PartialExport, type Meta } from "../../../web/src/server/stale-guard";
+import { shortlistChanges, type Change } from "../../../web/src/server/changes";
+import { sendMail } from "../../../web/src/server/mailer";
+import { monthKey, monthlyEmail, monthlyOpen } from "../../../web/src/server/monthly";
+import { addCounts, emptyCounts, emptyProblem, exportProblem, freshChecked, logCounts, lookupForKeys, PartialExport, type Meta } from "../../../web/src/server/stale-guard";
+import { exportFiles } from "../_shared/export-files";
 import type { Entry } from "../../../web/src/entries";
 import { parseProfile } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -29,6 +45,7 @@ const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("DIGEST_FROM") ?? "Grant Matcher <noreply@solutionsbyrich.com>";
 const SITE = Deno.env.get("SITE_URL") ?? "https://rendellrich.github.io/grant-matcher/";
 const BUCKET = "data";
+const DRY = () => Deno.env.get("EMAIL_DRY_RUN") === "1";
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
 
 async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -107,48 +124,76 @@ async function exportSkip(): Promise<string | null> {
   }
 }
 
-async function send(to: string, mail: { subject: string; html: string; text: string }, unsubscribe: string) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: FROM, to: [to], reply_to: "ren@solutionsbyrich.com", subject: mail.subject, html: mail.html, text: mail.text,
-      headers: { "List-Unsubscribe": `<${unsubscribe}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    }),
-  });
-  if (!res.ok) throw new Error(`resend ${res.status} ${(await res.text()).slice(0, 200)}`);
-}
+const send = (to: string, mail: { subject: string; html: string; text: string }, unsubscribe: string) =>
+  sendMail({ key: RESEND, from: FROM, to, mail, unsubscribe, dry: DRY() });
 
 /** A run that stopped: skipped when the export turned out partly written, failed otherwise. Nothing was sent or remembered. */
-function stopped(e: unknown, id: string, counts: ReturnType<typeof emptyCounts>): Response {
+function stopped(e: unknown, id: string, counts: ReturnType<typeof emptyCounts>, fn = "weekly-email"): Response {
   if (e instanceof PartialExport) {
-    logCounts("weekly-email", counts, { skipped: e.message });
+    logCounts(fn, counts, { skipped: e.message });
     return new Response(`skipped: ${e.message}`, { status: 503 });
   }
-  logCounts("weekly-email", counts, { error: "failed" });
-  console.error("weekly-email failed:", id, e instanceof Error ? e.message : String(e));
+  logCounts(fn, counts, { error: "failed" });
+  console.error(`${fn} failed:`, id, e instanceof Error ? e.message : String(e));
   return new Response("failed", { status: 500 });
 }
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const say = (text: string, status = 200) => new Response(text, { status, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
 
+/** What public.take_monthly() returns: a free account that turned the note on, with the profile saved for it. `last_month` is
+ *  the month ("2027-01") it was last handled in, before this call. */
+interface MonthlyAccount { id: string; email: string; profile: unknown; vector: number[] | null; seen: string[] | null; last_month: string | null; token: string }
+
+/** The monthly note, one account a call. */
+async function runMonthly(): Promise<Response> {
+  const now = new Date();
+  const open = monthlyOpen(now);
+  const skip = await exportSkip();
+  if (skip) {
+    logCounts("monthly-note", emptyCounts(), { skipped: skip });
+    return new Response(`skipped: ${skip}`, { status: 503 });
+  }
+  const acct = await rpc<MonthlyAccount | null>("take_monthly", { p_can_send: open });
+  if (!acct) return new Response("none due", { status: 200 });
+  let counts = emptyCounts();
+  try {
+    const form = parseProfile(JSON.stringify(acct.profile));
+    const { fresh, all, counts: g } = freshChecked(form, await sourcesFor(form.state), acct.vector, acct.seen, now);
+    counts = addCounts(counts, g);
+    // N is what is left after the guard. Three things hold a note back: it is not the first-send day yet, the account was just
+    // turned on (nothing to compare with), or this month's note already went (the database says so too).
+    const note = open && acct.seen !== null && acct.last_month !== monthKey(now) && fresh.length > 0;
+    if (note) {
+      await send(acct.email, monthlyEmail(fresh.length, SITE, `${SITE}?monthly-off=${acct.token}`), `${BASE}/functions/v1/weekly-email?off=${acct.token}&kind=monthly`);
+    }
+    if (!DRY()) await rpc("finish_monthly", { p_id: acct.id, p_seen: all, p_sent: note });
+    logCounts("monthly-note", counts);
+    return new Response(acct.seen === null ? "seeded" : note ? `sent ${fresh.length}` : "nothing to send", { status: 200 });
+  } catch (e) {
+    return stopped(e, acct.id, counts, "monthly-note");
+  }
+}
+
 export async function handle(req: Request): Promise<Response> {
-  const off = new URL(req.url).searchParams.get("off");
+  const params = new URL(req.url).searchParams;
+  const off = params.get("off");
   if (off !== null) {
-    // Unsubscribe: the page's confirm button and mail apps' one-click both POST here. A plain visit changes
-    // nothing, so a mail scanner opening links can't turn anyone's email off.
+    // Unsubscribe: the page's confirm button and mail apps' one-click (RFC 8058) both POST here. A plain visit changes
+    // nothing, so a mail scanner opening links can't turn anyone's email off. Asking twice is not an error.
     if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-    if (req.method !== "POST") return say("To turn off the weekly email, use the link in the email and press the button.", 405);
+    const monthly = params.get("kind") === "monthly";
+    if (req.method !== "POST") return say(`To turn off the ${monthly ? "monthly note" : "weekly email"}, use the link in the email and press the button.`, 405);
     if (!/^[0-9a-f-]{36}$/i.test(off)) return say("That link isn't right.", 400);
-    return say((await rpc<boolean>("digest_off", { p_token: off })) ? "off" : "already off");
+    return say((await rpc<boolean>(monthly ? "monthly_off" : "digest_off", { p_token: off })) ? "off" : "already off");
   }
   if (req.method !== "POST") return new Response("POST only", { status: 405 });
   const token = req.headers.get("x-job-token") ?? "";
   if (!token || !(await rpc<boolean>("check_job_token", { p_name: "weekly-email", p_token: token }))) {
     return new Response("not allowed", { status: 401 });
   }
-  if (!RESEND) return new Response("not set up", { status: 503 });
+  if (!RESEND && !DRY()) return new Response("not set up", { status: 503 });
+  if (params.get("job") === "monthly") return runMonthly();
   // A partly written export is not scored against, and take_digest uses up the account's week, so this comes first.
   const skip = await exportSkip();
   if (skip) {
@@ -177,7 +222,7 @@ export async function handle(req: Request): Promise<Response> {
       }
       if (sections.length && acct.mode === "combined") await send(acct.email, combinedEmail(sections, SITE, turnOff), oneClick);
       else for (const s of sections) await send(acct.email, digestEmail(s.form, s.fresh, SITE, turnOff, s.client), oneClick);
-      await rpc("finish_client_digests", { p_id: acct.id, p_seen: seen });
+      if (!DRY()) await rpc("finish_client_digests", { p_id: acct.id, p_seen: seen });
       logCounts("weekly-email", counts);
       return new Response(`clients ${acct.clients.length}, sent ${sections.length ? (acct.mode === "combined" ? 1 : sections.length) : 0}`, { status: 200 });
     } catch (e) {
@@ -189,12 +234,26 @@ export async function handle(req: Request): Promise<Response> {
     const src = await sourcesFor(form.state);
     const { fresh, all, counts: g } = freshChecked(form, src, acct.vector, acct.seen, now);
     counts = addCounts(counts, g);
-    if (acct.seen !== null && fresh.length) {
-      await send(acct.email, digestEmail(form, fresh, SITE, turnOff), oneClick);
+    // "Changed on your shortlist": the saved shortlist against the current export. If the export can't be checked, the section
+    // is left out and what was already told stays as it was; the weekly email itself goes on.
+    let changes: Change[] = [], told: string[] | null = null;
+    if (Array.isArray(acct.shortlist)) {
+      try {
+        const checked = await lookupForKeys(exportFiles(BASE, SERVICE), acct.shortlist.map((x) => x.key), now);
+        if ("lookup" in checked) {
+          const r = shortlistChanges(acct.shortlist, checked.lookup, now, acct.changed ?? null);
+          changes = r.changes; told = r.all; counts = addCounts(counts, r.counts);
+        }
+      } catch (e) {
+        console.error("weekly-email: shortlist not checked:", acct.id, e instanceof Error ? e.message : String(e));
+      }
     }
-    await rpc("finish_digest", { p_id: acct.id, p_seen: all });
+    if (acct.seen !== null && (fresh.length || changes.length)) {
+      await send(acct.email, digestEmail(form, fresh, SITE, turnOff, undefined, changes), oneClick);
+    }
+    if (!DRY()) await rpc("finish_digest", { p_id: acct.id, p_seen: all, p_changed: told });
     logCounts("weekly-email", counts);
-    return new Response(acct.seen === null ? "seeded" : `sent ${fresh.length}`, { status: 200 });
+    return new Response(acct.seen === null ? "seeded" : `sent ${fresh.length}${changes.length ? `, changed ${changes.length}` : ""}`, { status: 200 });
   } catch (e) {
     return stopped(e, acct.id, counts);
   }

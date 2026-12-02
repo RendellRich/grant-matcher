@@ -7,10 +7,10 @@ What Grant Matcher holds about the people who use it, where, and for how long. T
 | Table | What it holds about a person | Who can read it | Kept |
 | --- | --- | --- | --- |
 | `auth.users` (Supabase sign-in) | Email address, sign-in times; for Google sign-in, also the Google account id and the name and picture address Google sends | The server; the person's own session | Until the account is deleted on request |
-| `accounts` | Name the person gave the account, plan, status, Stripe customer and subscription ids, founding and tester flags, email and saving switches, the weekly email's saved profile, mission vector and already-sent keys, unsubscribe token, when a plan ended | The owner (read; may rename); the server | Until deleted on request. The weekly email profile is deleted when that email is turned off, and one year after a paid plan ends |
+| `accounts` | Name the person gave the account, plan, status, Stripe customer and subscription ids, founding and tester flags, email and saving switches (weekly email, reminders and monthly note, each off by default), the weekly email's saved profile, mission vector and already-sent keys, the grant changes the weekly email has already told (keys and kinds), the monthly note's saved profile, mission vector, already-counted keys, the month it was last handled and when it was last sent, unsubscribe token, when a plan ended | The owner (read; may rename); the server | Until deleted on request. The weekly email profile and its sent keys, and the monthly note's profile and keys, are deleted when that email is turned off (the monthly note's also when the account moves to a paid plan), and the weekly email's one year after a paid plan ends |
 | `profiles` | Saved profiles (mission, key words, state, cities and the other form answers), mission vector, label. On Consultant, one per client, named by the consultant | The owner; the server | Until deleted by the owner, or one year after a paid plan ends |
 | `shortlist_items` | Saved grants: key, stage, the person's own deadline, a copy of the title, funder, deadline and link | The owner; the server | With its profile |
-| `reminders` | Title, link, due date and stage of grants with deadline reminders on; client label on Consultant | The server | Until reminders are turned off, or one year after a paid plan ends |
+| `reminders` | Title, link, due date and stage of grants with deadline reminders on, whether the date is the person's or a required step's, and which step (such as a letter of intent); client label on Consultant. A free account has at most 3 | The server | Until reminders are turned off, or one year after a paid plan ends |
 | `search_log` | Account id, time, a one-way hash of the search (not its text) | The owner; the server | 13 months |
 | `billing_events` | Stripe event ids, types, object ids and what the webhook did | The server | No cap yet |
 | `eto_jti` | A one-time sign-in token's id | The server | Cleared at the next Exceed the Odds sign-in once it is an hour old, so it can stay longer |
@@ -22,7 +22,7 @@ What Grant Matcher holds about the people who use it, where, and for how long. T
 | `private.job_tokens` | No personal data (the email jobs' own tokens) | The database | Not applicable |
 | `free_opens` (not built; the meter, M4) | Account id, month, grant key | The owner; the server | Two months, set in its own migration |
 
-An opt-in for funder email does not exist yet. The change that adds it must keep an opted-in funder's address until 90 days after the listing closes or after they unsubscribe.
+Download my data (M9) is not built, so account data is exported by hand on request (email to ren@solutionsbyrich.com); when it is built it must include the monthly note's saved profile and the reminder step labels. An opt-in for funder email does not exist yet (Decision 2b is not decided and was not built with the account emails). The change that adds it must keep an opted-in funder's address until 90 days after the listing closes or after they unsubscribe.
 
 Client profiles (Consultant) are details about another organization, entered by the consultant. The consultant is responsible for having permission to enter them.
 
@@ -36,13 +36,13 @@ Client profiles (Consultant) are details about another organization, entered by 
 | --- | --- | --- |
 | Supabase | Database, sign-in, server functions, private file storage | Everything in the tables above; each request's network address in its platform logs; the profile sent with a search (used to rank, not saved there) |
 | Stripe | Payments and billing | Email address, payment and billing details (entered on Stripe's own pages; Grant Matcher never sees card numbers), an account id |
-| Resend | Sends the weekly email and deadline reminders | The account's email address and the email's content (saved-profile summary, grant titles, links, deadlines, client labels) |
+| Resend | Sends the weekly email, the monthly note and deadline reminders | The account's email address and the email's content (saved-profile summary, grant titles, links, deadlines, client labels; the monthly note holds only a count and a link) |
 | GitHub Pages | Hosts the site and its public files | Each visitor's network address and browser details in GitHub's server logs |
 | Google | Handles Sign in with Google, for people who choose it | The sign-in itself, at Google. It sends Supabase the email address (and the name and picture address, if it sends them) |
 
 **Sign in with Google** (`web/src/access.ts`, `signInWithGoogle`): offered beside the email code when the Google provider is on in Supabase; not inside Exceed the Odds.
 
-**Sign-in code email: sender not verified.** Supabase's sign-in service sends it. The repository does not record whether it goes through Resend (a custom mail sender) or Supabase's built-in sender; the Resend key it names is for the weekly email and reminders. Check Authentication, SMTP settings in the Supabase dashboard before the Privacy page ships.
+**Sign-in code email: sender not verified.** Supabase's sign-in service sends it. The repository does not record whether it goes through Resend (a custom mail sender) or Supabase's built-in sender; the Resend key it names is for the weekly email, the monthly note and reminders. Check Authentication, SMTP settings in the Supabase dashboard before the Privacy page ships.
 
 Also reached from the browser, without account data, though each sees the visitor's network address: jsDelivr (`cdn.jsdelivr.net`) serves the code that runs the matching model, and Hugging Face serves the model only if the copy beside the site is missing. Links to funders, Grants.gov and ProPublica open their own sites.
 
