@@ -15,6 +15,30 @@ export const BUDGET_BANDS: Record<string, number> = {
 const OLD_BUDGET_BANDS: Record<string, string> = { "Under $50k": "$10k to $50k" };
 
 /** The band a saved name means today, so profiles saved before a rename still load. */
+// An item that is not for this person is held at the top of Possible, whatever its meaning and key word points say:
+// a research program, one aimed at governments or tribes, an invitation-only or closed program, one for other
+// counties, or one whose source has gone unread too long. Same as match.py.
+export const POSSIBLE_TOP = 59;
+// Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at.
+const STALE_FEDERAL = 3;
+const STALE_FOUNDATIONS = 45;
+const STALE_HAND_KEPT = 90;
+const STALE_NO_JOB = 14;
+// A state's list, by its refresh job in grantmatch/states.py (a test keeps this in step); no job: STALE_NO_JOB.
+const STALE_PROGRAMS: Record<string, number> = {
+  CA: 3, IL: 3, IA: 3, OH: 3, WA: 3, FL: 10, MI: 10, NJ: 10, NC: 10, TX: 10, WV: 10, WI: 10,
+};
+const programStaleDays = (state: string | undefined) => STALE_PROGRAMS[state ?? ""] ?? STALE_NO_JOB;
+
+/** "Not updated since Nov 20, 2026" when the source was read more than `limit` days before today; null when it is
+ * fresh or carries no readable date. Same as not_updated in match.py. */
+export function notUpdated(stamp: string | undefined, today: Date, limit: number): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(stamp ?? "");
+  if (!m) return null;
+  const read = new Date(+m[1], +m[2] - 1, +m[3]);
+  return (utcDay(today) - utcDay(read)) / DAY > limit ? `Not updated since ${fmtDate(read)}` : null;
+}
+
 export function currentBand(name: string): string {
   return OLD_BUDGET_BANDS[name] ?? name;
 }
@@ -417,6 +441,7 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
     let points = 100 * (0.70 * sims[idx] + 0.30 * coverageOf(matched, related, weights, best3));
     const reasons: string[] = [];
     const cautions: string[] = [];
+    let capped = false;
     if (matched.length) reasons.push("Mentions " + matched.slice(0, 5).join(", "));
     if (related.length) reasons.push("Uses related words for " + relatedNames(related).slice(0, 3).join(", "));
     const cats = r.categories.map((c) => CATEGORY_NAMES[c] ?? c);
@@ -466,13 +491,13 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
 
     const nih = RESEARCH_NUMBER.test(r.number || "") && String(r.agency_code).startsWith("HHS-NIH");
     if (nih || RESEARCH_TITLE.test(r.title) || String(r.agency_code) === "NSF") {
-      points -= 35; cautions.push("Research grant; usually needs a research team and institution");
+      points -= 35; capped = true; cautions.push("Research grant; usually needs a research team and institution");
     } else if (r.categories.includes("ST") && r.categories.length === 1) {
       points -= 8; cautions.push("Research and development funding");
     }
 
     for (const [pattern, note, penalty] of TARGETED) {
-      if (pattern.test(r.title)) { points -= penalty; cautions.push(note); break; }
+      if (pattern.test(r.title)) { points -= penalty; capped = true; cautions.push(note); break; }
     }
     const places = otherPlaces(r.title, p.state);
     if (places.length) { points -= PLACE_PENALTY; cautions.push("Appears limited to " + places.join(" and ")); }
@@ -488,7 +513,10 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
       cautions.push("No close date listed; check the notice");
     }
 
-    const final = Math.max(0, Math.min(100, points));
+    const old = notUpdated(r._checked, p.today, STALE_FEDERAL);
+    if (old) { capped = true; cautions.push(old); }
+
+    const final = Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100);
     const shown = pyRound(final);
     out.push({
       rec: { ...r, award_range: awardRange(floor, ceiling), size_ref: sizeRef ?? null },
@@ -574,6 +602,7 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     const restrictions = apply.restrictions ?? "";
     const reasons: string[] = [];
     const cautions: string[] = [];
+    let capped = false;
     const { exact: matched, related } = keywordMatches(p.keywords, purposeText[i]);
     let points = 60 * fit(r.ein) + 15 * coverageOf(matched, related, weights, best3);
     if (matched.length) reasons.push("Past grants mention " + matched.slice(0, 5).join(", "));
@@ -630,11 +659,11 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     if (isPublic && typeof r.website === "string" && r.website) reasons.push("Check its website for open grant cycles");
     if (r.preselected_only) {
       if (!showPreselected) return;
-      points -= 25;
+      points -= 25; capped = true;
       cautions.push("Says it only funds preselected organizations; an introduction letter may still be read");
     }
     if (NO_UNSOLICITED.test(restrictions)) {
-      points -= 30; cautions.push("Says it does not accept unsolicited requests");
+      points -= 30; capped = true; cautions.push("Says it does not accept unsolicited requests");
     }
     if (Object.keys(apply).length && (apply.materials || apply.contact || apply.listed)) reasons.push("Publishes how to apply");
     if (p.has501c3 !== "Yes" && asks501c3(r)) {
@@ -654,10 +683,13 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     if (r._corp?.places?.length) {
       const [pts, more, warn] = placeChecks(r._corp.places, r._corp.area || "its counties", citySet);
       points += pts; reasons.push(...more); cautions.push(...warn);
+      capped = capped || outside(r._corp.places, citySet);
     }
+    const old = notUpdated(r._checked, p.today, STALE_FOUNDATIONS);
+    if (old) { capped = true; cautions.push(old); }
 
     if (n < 3) points = Math.min(points, 55); // too little history to call it a strong match
-    const shown = pyRound(Math.max(0, Math.min(100, points)));
+    const shown = pyRound(Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100));
     out.push({ rec: { ...r, in_state: inState }, score: shown, tier: tierOf(shown), reasons, cautions, matched });
   });
   // Equal scores are common once the meaning points top out, so the closer meaning comes first among them.
@@ -691,6 +723,9 @@ const REQUIRES_501C3_CAUTION = {
   No: "Requires 501(c)(3) status",
 } as const;
 const REQUIRES_501C3_SPONSOR = "Requires 501(c)(3) status; ask whether you can apply through your fiscal sponsor";
+
+/** True when the profile names where it works and none of it is in the program's places. Same as outside in rank_more.py. */
+export const outside = (places: string[], citySet: Set<string>) => citySet.size > 0 && !places.some((x) => citySet.has(x));
 
 /** Money limited to named places: a reason when the profile works there, a caution and fewer points when not.
  * Same as place_checks in rank_more.py. */
@@ -776,10 +811,13 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
     if (r.earmark) { points -= 40; cautions.push("Set aside by the Legislature for a named organization"); }
     const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet);
     points += extra; reasons.push(...moreReasons); cautions.push(...moreCautions);
+    let capped = r.by_invitation === true || (Array.isArray(r.places) && r.places.length > 0 && outside(r.places, citySet));
     const [callPoints, callCautions] = callChecks(r, p);
     points += callPoints; cautions.push(...callCautions);
     if (betweenRounds(r, p.today)) { points -= BETWEEN_ROUNDS_PENALTY; cautions.push(BETWEEN_ROUNDS); }
-    const shown = pyRound(Math.max(0, Math.min(100, points)));
+    const old = notUpdated(r._checked, p.today, r.id.startsWith("local-") ? STALE_HAND_KEPT : programStaleDays(p.state));
+    if (old) { capped = true; cautions.push(old); }
+    const shown = pyRound(Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100));
     return { rec: r, score: shown, tier: tierOf(shown), reasons, cautions, matched };
   });
   const sim = (id: string) => semantic?.get(id) ?? 0;

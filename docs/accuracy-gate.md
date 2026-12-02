@@ -1,0 +1,79 @@
+# Accuracy gate (M8)
+
+A local check that blocks switching the meter on. It runs the real Python scorers over hand-labelled items for ETO and three synthetic profiles, and says per profile and per case what the scorer got right. No network, no model, no CI job.
+
+```
+python tests/accuracy_gate.py                      # the table; exit 0 cleared, 1 below the bar, 2 bar met but waiting on M1
+python -m pytest tests/test_accuracy_gate.py -v -s   # one pytest test per judgment, then the same table
+```
+
+The gate is cleared only when every profile gets at least 9 of 10 correct and no required case is waiting. Today it is **not cleared**: the bar is met, and the four duplicate cases wait on M1 (cross-source dedup).
+
+## What it measures
+
+Each profile has a pool of 11 to 15 labelled items (federal notices, foundations, hand-kept county and community foundation programs). The gate scores the pool, merges the three lists by score and takes the first 10 Strong entries. Each judgment says one of:
+
+- `strong`: the item must be in the Strong top 10.
+- `not_strong`: the item must not be Strong at all (stricter than "not in the top 10").
+- `dedup`: the item may share the Strong top 10 with its duplicate only once.
+
+A judgment with a `caution` also needs the scorer to say it (for example "Not updated since Nov 20, 2026"). A profile passes when correct judgments are at least 90 percent of its total.
+
+The gate has no embedding model, so each item carries a hand-set `fit` (0 to 1, how close the meaning is) in place of the model's similarity. That makes it the same on every machine, and it means the gate checks the rules around the meaning score (eligibility, county, invitation, freshness, caps), not the model. `test_the_gate_has_teeth` takes the caps away and requires the gate to fail.
+
+## Fixtures (`tests/fixtures/accuracy/`)
+
+| File | What it holds | Real or synthetic |
+|---|---|---|
+| `profiles.json` | ETO, a rural food pantry in DeSoto County, a youth arts group in Miami-Dade, a tribal-adjacent health group in Hendry County; each with 11 to 15 judgments, each with a one-line reason | Profiles 2 to 4 are synthetic. ETO's mission is its public service list; its Pinellas city list is an assumption. Federal and foundation records are synthetic (made-up EINs 99-000xxxx, example.org links, invented names), as are the program entries named `...-gate`. |
+| `real-programs.json` | Seven hand-kept program entries copied from `data/local-FL.json` on 2026-12-02 with the contact field removed: Community Foundation of Tampa Bay annual cycle, Community Foundation of Sarasota County impact grants, Manatee children's services, Manatee health and human services, Manatee CDBG, Miami-Dade Cultural Advancement (by invitation), Florida Department of Health Cinotti screening grants | Real, frozen so the gate does not move when that file is edited |
+
+Federal and foundation records are synthetic because the Grants.gov file changes twice a day and the foundation files are real organizations' tax data; a frozen copy of either would age or carry real EINs.
+
+## Required cases and where they stand
+
+| Case | Items | Result |
+|---|---|---|
+| (a) A county-limited community foundation cycle is never Strong outside its counties | real Sarasota and Tampa Bay cycles, plus three worst-case synthetic community foundation cycles (perfect meaning, every key word, wrong county) | holds in all four profiles |
+| (b) A Manatee-only program is never Strong for a Pinellas profile | real Manatee children's services; worst-case synthetic Manatee funds (ETO, Hendry); Manatee health and human services (DeSoto, Hendry) and Manatee children's services (Miami-Dade) | holds |
+| (c) Research-only, government-only, invitation-only items never appear in a Strong top 10 | NIH and fellowship notices; state-agency, state-and-local-government, tribal-only notices; foundations that take no unsolicited requests or give by invitation; preselected funders; the real Miami-Dade invitation-only program | holds in all four profiles |
+| (c) Duplicates never appear in a Strong top 10 | a federal posted and forecast pair (ETO, tribal), the same EIN listed twice (food pantry), the same link and title listed twice (arts) | **fails, waits on M1** |
+| (d) A source past its limit shows "not updated since [date]" and is capped at Possible | a federal record, a foundation and a hand-kept program, each past its limit, each with a fresh twin that stays Strong | holds |
+
+Run `python tests/accuracy_gate.py` for the current per-case, per-profile table; the counts out of the judgments are in `agent-log.md`.
+
+## What changed in the scorers
+
+Before this work, no rule held an item out of Strong. Every one of these was a points penalty, so an item with a perfect meaning match and every key word could still score 60 or more (for example, a county-only program for the wrong county scores 100 minus 40 = 60). A hard cap now holds an item at 59, the top of Possible (`POSSIBLE_TOP`), for:
+
+| Rule | Where |
+|---|---|
+| Research grant (NIH research number, research or fellowship title, NSF) | `match.score`, `scoreFederal` |
+| Aimed at tribes, state agencies, embassies or insurance (`TARGETED`) | `match.score`, `scoreFederal` |
+| Foundation says it takes no unsolicited requests, or gives only to preselected groups (when those are shown) | `rank_more.score_foundations`, `scoreFoundations` |
+| County, city or company program for places that do not include the profile's cities (only when the profile names its cities) | `rank_more.score_florida`, `score_foundations` (company programs), `scoreFlorida`, `scoreFoundations` |
+| Hand-kept program open by invitation only (`by_invitation`, which had no scoring effect at all) | `rank_more.score_florida`, `scoreFlorida` |
+| Source not read within its limit (new, below) | all three, both languages |
+
+**Freshness caps did not exist.** `grantmatch/freshness.py` measured age and reported it weekly; the export stamped `_checked` on each record for the card; the scorers ignored it. Now a record whose `_checked` date is more than its limit days before today gets the caution "Not updated since Nov 20, 2026" and is capped at Possible. Limits are the freshness check's own (`MAX_DAYS`): federal 3 days, foundations 45, hand-kept programs 90, and a state's program list 3, 10 or 14 days by its refresh job in `grantmatch/states.py`. A record with no `_checked` (the Streamlit app's live data) is never capped for age. `tests/test_accuracy_gate.py` checks the limits against `freshness.MAX_DAYS` and against the table in `web/src/score.ts`.
+
+`grantmatch/match.py`, `grantmatch/rank_more.py` and `web/src/score.ts` were changed together. The parity test passes after rebuilding its golden file (`python -m grantmatch.export_web web/test-data --local --golden web/test-data/golden.json`; the file is git-ignored). `web/test/caps.test.ts` covers the same rules in TypeScript.
+
+**Public numbers will drop.** In the parity suite's 18 profile cases, 230 foundation entries moved from Strong to Possible and 5,867 foundation scores and 275 California scores changed. Strong counts on the site, in ETO's background count and in the weekly email will fall by the share of Strong foundations that say they take no unsolicited requests. Warn Ren before merge, as for M1.
+
+## Findings the scorer still fails (xfail, strict=False)
+
+| # | Finding | Recommended |
+|---|---|---|
+| F1 | A program that has opened and gives no closing date (the real Sarasota cycle: "opens December 1, 2026; no closing date") is shown "Between rounds" and loses 15 points, here and on the card (`rank_more.between_rounds`, `ready.ts` `windowCheck`). | Treat "opens on or before today, no closing date" as open in both scorers and `ready.ts`, and say "closing date not listed". Small, but it changes cards and the golden file, so it is left for a decision. |
+| F2 | A federal title that names only another state ("Literacy Centers - Guam") loses 25 points, so a perfect match is still Strong. | Add the other-place rule to the cap in `match.score` and `score.ts`. Same size as the caps added here. |
+| F3 | A foundation whose own website says it is not taking new requests (`_cycle.s` is `closed`) is only noted on the card; its score ignores it, so a perfect match is still Strong. | Cap at Possible when `_cycle.s` is `closed`, in `rank_more.score_foundations` and `score.ts`. |
+| F4 | The four duplicate cases. No dedup exists yet. | M1. Set `DEDUP_HOOK` in `tests/accuracy_gate.py` to M1's function (it takes the source name and a list of records and returns them with duplicates dropped), or change the gate to read M1's cluster key. The cases then pass with no other change. The cluster rule the gate checks is M1's: funders by EIN, federal pairs by agency, ALN and cleaned title, everything else by link plus title. |
+
+Not decided here: a county-limited program for a profile with no cities typed. The scorer cannot tell where the group works, so it takes 10 points off and says "add your cities to check"; it stays eligible for Strong. A stricter rule would cap those at Possible too.
+
+## Limits of the gate
+
+- The labels and the `fit` values are one person's judgment. A second reader (Ren, a grant writer) should look over the `reason` lines in `profiles.json`.
+- Twelve to fifteen judgments per profile is a small sample. It checks that named rules hold; it does not measure how good the ranking is across thousands of real records.
+- Real program entries are frozen as of 2026-12-02. If a real entry changes on the site, the gate keeps the old copy.
