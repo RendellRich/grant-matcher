@@ -21,8 +21,9 @@ A cluster with several records keeps one (the posting, else the fullest) and nam
 record's key in changes.json. Nothing here reads or writes free text from a record, so the scrub in privacy.py has nothing
 to add; tests/test_dedup.py checks that with planted contacts.
 
-The one key that changes: a forecast on its own is "fed:<digest>", and when its posting arrives and it is merged, the cluster
-takes the posting's "fed:<digest>.<number>". The meter's two-month cap bounds what that can cost.
+The keys that can change are a forecast's, in two cases: a forecast on its own is "fed:<digest>", and it becomes the
+posting's "fed:<digest>.<number>" when its posting arrives and it is merged, or "fed:<digest>.<number>" of its own when another
+forecast of the digest appears. A posting's key never changes. The meter's two-month cap bounds what that can cost.
 """
 from __future__ import annotations
 
@@ -100,6 +101,10 @@ def note(kept: dict, removed: dict, label: str, key: str) -> None:
             also.sort(key=lambda x: (x["s"], x["k"]))
 
 
+def is_day(value) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is not None
+
+
 def number_slug(rec: dict) -> str:
     return re.sub(r"[^a-z0-9._-]+", "-", str(rec.get("number") or rec["id"]).lower())
 
@@ -130,8 +135,8 @@ def federal(records: list[dict]) -> list[tuple[str, dict, dict]]:
             r["cluster"] = key(r)
         folded = []
         if len(posted) == 1:
-            opened = posted[0].get("open_date")
-            folded = [r for r in forecast if opened and r.get("open_date") and r["open_date"] <= opened]
+            opened = posted[0].get("open_date")  # compared only as yyyy-mm-dd; any other form is not merged
+            folded = [r for r in forecast if is_day(opened) and is_day(r.get("open_date")) and r["open_date"] <= opened]
         for r in sorted(folded, key=lambda r: str(r["id"])):
             r["cluster"] = posted[0]["cluster"]
             note(posted[0], r, "Grants.gov forecast", f"fed:{r['id']}")

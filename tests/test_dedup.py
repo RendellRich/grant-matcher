@@ -369,3 +369,20 @@ def test_the_check_would_notice_a_duplicate():
     assert duplicate_pairs([pair[1]]) == []
     assert duplicate_pairs([program("a"), program("b", url="http://example.org/grants")]) == [("a", "b")]
     assert duplicate_pairs([{"ein": "1"}, {"ein": "1"}]) == [("1", "1")]
+
+
+def test_a_lone_forecasts_key_changes_when_another_forecast_of_the_digest_appears_and_a_postings_never_does():
+    lone = notice(1, "forecasted", "FOR-1")
+    dedup.federal([lone])
+    before = lone["cluster"]
+    pair = [notice(1, "forecasted", "FOR-1"), notice(2, "forecasted", "FOR-2")]
+    dedup.federal(pair)
+    assert before.count(".") == 0 and pair[0]["cluster"] == before + ".for-1" and pair[1]["cluster"] == before + ".for-2"
+
+
+def test_open_dates_are_compared_only_when_both_are_yyyy_mm_dd():
+    for opened in ("2026-3-10", "03/10/2026", "2026-03-10T00:00", "", 20260310):
+        posting, forecast = notice(1, "posted", "P-1", opened="2026-06-01"), notice(2, "forecasted", "F-1", opened=opened)
+        assert dedup.federal([posting, forecast]) == [], opened
+        posting, forecast = notice(1, "posted", "P-1", opened=opened), notice(2, "forecasted", "F-1", opened="2026-01-01")
+        assert dedup.federal([posting, forecast]) == [], opened
