@@ -12,7 +12,7 @@
 //
 // Secrets: RESEND_API_KEY (sending). Built into one file by `npm run build:digest` in web/.
 import { combinedEmail, digestEmail, type DigestAccount } from "../../../web/src/server/digest";
-import { addCounts, emptyCounts, exportProblem, freshChecked, logCounts, type Meta as ExportMeta } from "../../../web/src/server/stale-guard";
+import { addCounts, emptyCounts, emptyProblem, exportProblem, freshChecked, logCounts, PartialExport, type Meta } from "../../../web/src/server/stale-guard";
 import type { Entry } from "../../../web/src/entries";
 import { parseProfile } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -63,36 +63,43 @@ async function parseJson<T>(bytes: Uint8Array<ArrayBuffer>): Promise<T> {
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
 
-async function source<T>(have: Set<string>, name: string) {
+async function source<T>(have: Set<string>, name: string, meta: Meta) {
   if (!have.has(`${name}.f16`)) return null;
   const file = have.has(`${name}.slim.json.gz`) ? `${name}.slim.json.gz` : `${name}.json.gz`;
   const [payload, raw] = await Promise.all([
     parseJson<{ records: T[]; vec_ids: string[]; dim: number }>(await download(file)),
     download(`${name}.f16`),
   ]);
+  // A file the export names that holds no records (or fewer than meta says) would make every match in it look gone, and
+  // finish_digest would forget what was sent: stop before anything is sent or remembered.
+  const bad = emptyProblem(name, payload.records.length, meta);
+  if (bad) throw new PartialExport(bad);
   const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
   return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim) };
 }
 
-interface Meta { states: string[]; programs?: Record<string, { file: string }> }
-
 async function sourcesFor(state: string): Promise<RankSources> {
   const have = await names();
   const meta = await parseJson<Meta>(await download("meta.json"));
-  const fdn = meta.states.includes(state) ? `foundations-${state}` : null;
+  const fdn = (meta.states ?? []).includes(state) ? `foundations-${state}` : null;
   const fl = state === "FL" ? "florida" : meta.programs?.[state]?.file ?? null;
   const counties = have.has(`counties-${state}.json`) ? await parseJson<Record<string, string[]>>(await download(`counties-${state}.json`)) : {};
   const [fed, fdnSrc, flSrc] = await Promise.all([
-    source<never>(have, "federal"), fdn ? source<never>(have, fdn) : null, fl ? source<never>(have, fl) : null,
+    source<never>(have, "federal", meta), fdn ? source<never>(have, fdn, meta) : null, fl ? source<never>(have, fl, meta) : null,
   ]);
   return { fed, fdn: fdnSrc, fl: flSrc, flState: state, counties };
 }
 
-/** Why the export looks partly written (stale-guard.ts exportProblem), or null. */
+/** Why the export looks partly written (stale-guard.ts exportProblem), or null. Before an account is taken it sees the file
+ *  list, meta.json and whether federal.json.gz holds records. It can't see an empty state file (programs, foundations): the
+ *  state is the account's, so that is found after the account is taken, and the run then stops with nothing sent or remembered
+ *  (see source), which uses up that account's week as any failure does. */
 async function exportSkip(): Promise<string | null> {
   try {
     const have = await names();
-    return have.has("meta.json") ? exportProblem(have, await parseJson<ExportMeta>(await download("meta.json"))) : "meta.json missing";
+    if (!have.has("meta.json")) return "meta.json missing";
+    const meta = await parseJson<Meta>(await download("meta.json"));
+    return exportProblem(have, meta) ?? emptyProblem("federal", (await parseJson<{ records: unknown[] }>(await download("federal.json.gz"))).records.length, meta);
   } catch {
     return "export unreadable";
   }
@@ -108,6 +115,17 @@ async function send(to: string, mail: { subject: string; html: string; text: str
     }),
   });
   if (!res.ok) throw new Error(`resend ${res.status} ${(await res.text()).slice(0, 200)}`);
+}
+
+/** A run that stopped: skipped when the export turned out partly written, failed otherwise. Nothing was sent or remembered. */
+function stopped(e: unknown, id: string, counts: ReturnType<typeof emptyCounts>): Response {
+  if (e instanceof PartialExport) {
+    logCounts("weekly-email", counts, { skipped: e.message });
+    return new Response(`skipped: ${e.message}`, { status: 503 });
+  }
+  logCounts("weekly-email", counts, { error: "failed" });
+  console.error("weekly-email failed:", id, e instanceof Error ? e.message : String(e));
+  return new Response("failed", { status: 500 });
 }
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -161,9 +179,7 @@ export async function handle(req: Request): Promise<Response> {
       logCounts("weekly-email", counts);
       return new Response(`clients ${acct.clients.length}, sent ${sections.length ? (acct.mode === "combined" ? 1 : sections.length) : 0}`, { status: 200 });
     } catch (e) {
-      logCounts("weekly-email", counts, { error: "failed" });
-      console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
-      return new Response("failed", { status: 500 });
+      return stopped(e, acct.id, counts);
     }
   }
   try {
@@ -178,9 +194,7 @@ export async function handle(req: Request): Promise<Response> {
     logCounts("weekly-email", counts);
     return new Response(acct.seen === null ? "seeded" : `sent ${fresh.length}`, { status: 200 });
   } catch (e) {
-    logCounts("weekly-email", counts, { error: "failed" });
-    console.error("weekly-email failed:", acct.id, e instanceof Error ? e.message : String(e));
-    return new Response("failed", { status: 500 });
+    return stopped(e, acct.id, counts);
   }
 }
 

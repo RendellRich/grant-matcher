@@ -147,7 +147,7 @@ describe("loading what the reminder job checks", () => {
     foundationStates: async () => INDEX,
     records: async (name) => {
       read.push(name);
-      return name === "federal" ? [fed("1")] : name === "programs-TX" ? [call("local-tx-a", { level: "county" })]
+      return name === "federal" ? [fed("1")] : name === "florida" ? [{ id: "12345", _checked: "2026-12-01" }] : name === "programs-TX" ? [call("local-tx-a", { level: "county" })]
         : name === "foundations-FL" ? [{ ein: "111111111", _checked: "2026-12-01", _old_after: 45 }, { ein: "333333333", _checked: "2026-12-01", _link: "dead" }, { ein: "999999999", _checked: "2026-10-01" }]
         : name === "foundations-TX" ? [{ ein: "444444444", _checked: "2026-11-30" }] : null;
     },
@@ -224,6 +224,34 @@ describe("loading what the reminder job checks", () => {
     const allFiles = NAMES.concat(...["CA", "NY", "OH"].map((s) => [`foundations-${s}.json.gz`, `foundations-${s}.f16`]));
     expect(await skip(rig({ meta: many, names: allFiles, foundationStates: async () => ({ "111111111": "FL", "444444444": "TX" }) }))).toBe("foundation-states.json names 2 of 5 states");
     expect(await skip(rig({ meta: many, names: allFiles, foundationStates: async () => ({ "111111111": "FL", "444444444": "TX", "555555555": "CA" }) }))).toBeNull();
+  });
+  it("skips the whole run when a file the export names loads with no records", async () => {
+    const empty = (name: string) => rig({ records: async (n) => (n === name ? [] : rig().records(n)) });
+    expect(await skip(empty("federal"))).toBe("federal has no records");
+    expect(await skip(empty("programs-TX"), ["fl:local-tx-a"])).toBe("programs-TX has no records");
+    expect(await skip(empty("foundations-FL"), ["fdn:111111111"])).toBe("foundations-FL has no records");
+    expect(await skip(empty("florida"), ["fl:12345"])).toBe("florida has no records");
+    expect(await skip(rig({ records: async () => null }), ["fl:local-tx-a"])).toBe("programs-TX has no records"); // named in meta, answered missing
+    expect(await skip(empty("programs-TX"), ["fed:1"])).toBeNull(); // an empty file nothing here needs is not this run's problem
+  });
+  it("skips when a file has fewer records than meta.json says it holds", async () => {
+    const meta: Meta = { ...META, programs: { TX: { file: "programs-TX", count: 5 } }, florida_count: 9 };
+    expect(await skip(rig({ meta }), ["fl:local-tx-a"])).toBe("programs-TX has 1 records, meta.json says at least 5");
+    expect(await skip(rig({ meta }), ["fl:12345"])).toBe("florida has 1 records, meta.json says at least 9");
+    expect(await skip(rig({ meta: { ...META, programs: { TX: { file: "programs-TX", count: 1 } } } }), ["fl:local-tx-a"])).toBeNull(); // a count is a lower bound
+    expect(await skip(rig({ meta: { ...META, counts: { federal: 3 } } }), ["fed:1"])).toBe("federal has 1 records, meta.json says at least 3"); // the hook for a per-file map
+  });
+  it("finds a florida key not listed when the export has no florida file", async () => {
+    const { florida: _f, ...noFlorida } = META;
+    expect((await ok(rig({ meta: noFlorida, names: NAMES.filter((n) => !n.startsWith("florida")) }), ["fl:12345"]))("fl:12345")).toBeNull();
+  });
+  it("finds a foundation by the index's state, whatever state the record itself says", async () => {
+    // Today the index holds a record's own state; once it holds the state of the file the record ships in, a New York funder
+    // shown in Florida's file is indexed FL. Either way the file named by the index is the one read.
+    const files = rig({ foundationStates: async () => ({ ...INDEX, "666666666": "FL" }),
+      records: async (n) => (n === "foundations-FL" ? [{ ein: "666666666", state: "NY", _checked: "2026-12-01" }] : rig().records(n)) });
+    const look = await ok(files, ["fdn:666666666"]);
+    expect(guard([item("fdn:666666666")], look, now).counts).toMatchObject({ kept: 1, unchecked: 0 });
   });
   it("needs no foundation index for a run with no foundation reminders", async () => {
     expect(await skip(rig({ foundationStates: async () => null }), ["fed:1"])).toBeNull();

@@ -90,7 +90,29 @@ export const lookupFromSources = (s: RankSources, now: Date): Lookup =>
   lookupFrom({ fed: s.fed?.records as Rec[] | undefined, fdn: s.fdn?.records as unknown as Rec[] | undefined, fl: s.fl?.records as unknown as Rec[] | undefined }, now);
 
 /** What the export's meta.json says about the files it wrote (grantmatch/export_web.py). */
-export interface Meta { states?: string[]; programs?: Record<string, { file: string }>; federal?: string; florida?: unknown }
+export interface Meta {
+  states?: string[]; programs?: Record<string, { file: string; count?: number }>; federal?: string; florida?: unknown; florida_count?: number;
+  /** { file name: records } if the export ever writes one; nothing does yet (M1 is adding per-file counts: point `expectedRecords` at its key). */
+  counts?: Record<string, number>;
+}
+
+/** The fewest records meta.json says a file holds, 0 when it says nothing. A program file's `count` and `florida_count` are
+ *  of the records that count as open to nonprofits, so they are lower bounds of the file's records, not exact. */
+export function expectedRecords(meta: Meta, file: string): number {
+  const program = Object.values(meta.programs ?? {}).find((p) => p.file === file)?.count;
+  return Math.max(meta.counts?.[file] ?? 0, program ?? 0, file === "florida" ? meta.florida_count ?? 0 : 0);
+}
+
+/** Why a file the export names can't be right for this run, or null: it loaded with no records, or fewer than meta says it
+ *  holds. An empty file would drop (or forget) every record that lives in it. */
+export function emptyProblem(file: string, loaded: number, meta: Meta): string | null {
+  if (!loaded) return `${file} has no records`;
+  const want = expectedRecords(meta, file);
+  return loaded < want ? `${file} has ${loaded} records, meta.json says at least ${want}` : null;
+}
+
+/** Thrown by a job that finds the export partly written after it has started; the run is skipped, not failed. */
+export class PartialExport extends Error {}
 
 /** Where the export's files are read from, injected so the loading can be tested. `records` is null for a file that isn't
  *  there; everything throws when it can't be read, which stops the run (nothing is sent unchecked). */
@@ -143,25 +165,41 @@ export async function lookupForKeys(files: Files, keys: string[], now: Date): Pr
   if (of("fed").length) {
     out.fed = await files.records("federal");
     if (!out.fed) throw new Error("the federal export is missing");
+    const bad = emptyProblem("federal", out.fed.length, meta);
+    if (bad) return { skip: bad };
   }
   if (of("fl").length) {
     const wanted = new Set<string>();
     for (const k of of("fl")) {
       const code = /^fl:(?:local-)?([a-z]{2})-/.exec(k)?.[1].toUpperCase();
-      const file = !code || code === "FL" ? "florida" : meta.programs?.[code]?.file;
+      const file = !code || code === "FL" ? (meta.florida !== undefined ? "florida" : undefined) : meta.programs?.[code]?.file;
       if (file) wanted.add(file);
     }
-    out.fl = (await Promise.all([...wanted].map((n) => files.records(n)))).flatMap((g) => g ?? []);
+    out.fl = [];
+    for (const name of wanted) {
+      const got = (await files.records(name)) ?? [];
+      const bad = emptyProblem(name, got.length, meta);
+      if (bad) return { skip: bad };
+      out.fl.push(...got);
+    }
   }
   if (!of("fdn").length) return { lookup: lookupFrom(out, now) };
   const index = await files.foundationStates();
   if (!index) return { skip: "foundation-states.json unreadable" };
   const bad = indexProblem(index, meta);
   if (bad) return { skip: bad };
+  // The file to read is the index's state for the EIN. That is meant to be the state of the file the record ships in, which
+  // need not be the record's own `state` (a company foundation shows in other states' files); nothing here reads the record's state.
   const inState = (key: string) => index[digits(key.slice(4))];
   const built = new Set(meta.states ?? []);
   const states = new Set(of("fdn").map(inState).filter((s): s is string => Boolean(s) && built.has(s)));
-  out.fdn = (await Promise.all([...states].map((st) => files.records(`foundations-${st}`)))).flatMap((g) => g ?? []);
+  out.fdn = [];
+  for (const st of states) {
+    const got = (await files.records(`foundations-${st}`)) ?? [];
+    const bad = emptyProblem(`foundations-${st}`, got.length, meta);
+    if (bad) return { skip: bad };
+    out.fdn.push(...got);
+  }
   const base = lookupFrom(out, now);
   return { lookup: (key) => {
     if (!key.startsWith("fdn:")) return base(key);

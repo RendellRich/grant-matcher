@@ -156,6 +156,26 @@ describe("deadline-reminders", () => {
     it("is skipped whole: no federal date in meta", () => run({ "meta.json": { states: [] } }, "meta.json has no federal date"));
   });
 
+  describe("a file the export names that holds no records", () => {
+    const FILES = (name: string) => [[`${name}.json.gz`, { records: [] }], [`${name}.f16`, new Uint8Array(0)]] as const;
+    const empties = [
+      ["federal", {}, "fed:3", "federal has no records"],
+      ["a program file", { "meta.json": { federal: "2026-12-01", states: [], programs: { TX: { file: "programs-TX" } } }, ...Object.fromEntries(FILES("programs-TX")) }, "fl:local-tx-a", "programs-TX has no records"],
+      ["a foundation file", { "meta.json": { federal: "2026-12-01", states: ["FL"] }, ...Object.fromEntries(FILES("foundations-FL")) }, "fdn:111111111", "foundations-FL has no records"],
+    ] as const;
+    for (const [name, over, key, why] of empties) {
+      it(`skips the whole run when ${name} is empty: nothing sent, dropped or marked`, async () => {
+        files = exportFiles({ "federal.json.gz": { records: name === "federal" ? [] : [fed("3")] }, ...over });
+        due = account([item(key, "Synthetic reminder", soon(10), 10, key.split(":")[0])]);
+        const res = await call(reminders, "deadline-reminders");
+        expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
+        expect(mail).toEqual([]);
+        expect(marked()).toEqual([]);
+        expect(lastLine()).toMatchObject({ skipped: why, checked: 0, kept: 0, dropped: { unlisted: 0, dead: 0, expired: 0, old: 0 } });
+      });
+    }
+  });
+
   it("sends nothing, marks nothing and logs it when the export can't be read", async () => {
     files = exportFiles({ "federal.json.gz": { records: [] } });
     broken = "federal.json.gz";
@@ -214,6 +234,34 @@ describe("weekly-email", () => {
       expect(lastLine()).toMatchObject({ skipped: why, checked: 0 });
     });
   }
+  describe("a file the export names that holds no records", () => {
+    const tx = { ...account(), profile: { ...account().profile, state: "TX" } };
+    const empty = (name: string) => ({ [`${name}.json.gz`]: { records: [], vec_ids: [], dim: 1 }, [`${name}.f16`]: new Uint8Array(0) });
+    const withFed = { "federal.json.gz": { records: [fed("1")], vec_ids: [], dim: 1 } };
+    it("skips before an account is taken when federal is empty", async () => {
+      files = exportFiles();
+      digestAccount = account();
+      const res = await call(weekly, "weekly-email");
+      expect([res.status, await res.text()]).toEqual([503, "skipped: federal has no records"]);
+      expect(mail).toEqual([]);
+      expect(rpcs.map((r) => r.name)).not.toContain("take_digest");
+      expect(lastLine()).toMatchObject({ skipped: "federal has no records", checked: 0 });
+    });
+    for (const [name, over, profile, why] of [
+      ["a program file", { "meta.json": { federal: "2026-12-01", states: [], programs: { TX: { file: "programs-TX" } } }, ...empty("programs-TX") }, tx, "programs-TX has no records"],
+      ["a foundation file", { "meta.json": { federal: "2026-12-01", states: ["FL"] }, ...empty("foundations-FL") }, account(), "foundations-FL has no records"],
+    ] as const) {
+      it(`stops with nothing sent or remembered when ${name} is empty (found after the account is taken)`, async () => {
+        files = exportFiles({ ...withFed, ...over });
+        digestAccount = profile;
+        const res = await call(weekly, "weekly-email");
+        expect([res.status, await res.text()]).toEqual([503, `skipped: ${why}`]);
+        expect(mail).toEqual([]);
+        expect(rpcs.map((r) => r.name)).not.toContain("finish_digest"); // the seen list is kept, so nothing comes back as new later
+        expect(lastLine()).toMatchObject({ skipped: why });
+      });
+    }
+  });
   it("skips the whole run when the export can't be listed", async () => {
     files = exportFiles();
     broken = "list";
