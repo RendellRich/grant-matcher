@@ -13,8 +13,8 @@ const terms = textOf(TERMS_BLOCKS);
 
 /** The blanks Ren knows about. Decision 0 fills each one in; remove it from this list when it is gone from the page. */
 const KNOWN_BLANKS = {
-  privacy: ["[EFFECTIVE DATE]", "[CONTACT EMAIL]"],
-  terms: ["[EFFECTIVE DATE]", "[REFUND POLICY: AWAITING REN'S CHOICE]", "[CONTACT EMAIL]"],
+  privacy: ["[EFFECTIVE DATE]"],
+  terms: ["[EFFECTIVE DATE]", "[REFUND POLICY: AWAITING REN'S CHOICE]"],
 };
 
 describe("the marked blanks", () => {

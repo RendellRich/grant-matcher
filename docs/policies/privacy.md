@@ -2,7 +2,7 @@
 
 > Also check which sender mails the sign-in code (see `docs/data-inventory.md`).
 >
-> Before this ships as the /privacy page (PR-C or PR-C2), fill in the two marked blanks: [CONTACT EMAIL] and [EFFECTIVE DATE]. Check it against `docs/data-inventory.md`. This is not legal advice; counsel is the safe check.
+> Before this ships as the /privacy page (PR-C or PR-C2), set the marked blank [EFFECTIVE DATE] at go-live (the contact email is filled in). Check it against `docs/data-inventory.md`. This is not legal advice; counsel is the safe check.
 >
 > The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
 
@@ -70,11 +70,11 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 
 ## Download or delete your data
 
-Email [CONTACT EMAIL] from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. If you pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
+Email ren@solutionsbyrich.com from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. If you pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
 
 ## Correct or remove a listing
 
-For a grant you posted, use "Request removal of a posting" on the Posting rules page (linked at the bottom of the site). For anything else about your organization, email [CONTACT EMAIL].
+For a grant you posted, use "Request removal of a posting" on the Posting rules page (linked at the bottom of the site). For anything else about your organization, email ren@solutionsbyrich.com.
 
 > Note for PR-C and M6: once the "Is this your organization?" link ships (M6), name it here as the correction and removal route.
 
@@ -88,4 +88,4 @@ We will update this page when what we collect or who handles it changes, and cha
 
 ## Contact
 
-[CONTACT EMAIL]
+ren@solutionsbyrich.com

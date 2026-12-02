@@ -2,7 +2,7 @@
 
 > The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
 >
-> **Ren's choice, Decision 0: the refund policy.** The wording under "Refunds" is the plan's Recommended option. Keep it, change it, or hold the page. Also fill in [CONTACT EMAIL] and [EFFECTIVE DATE]. This is not legal advice; counsel is the safe check.
+> **Ren's choice, Decision 0: the refund policy.** The wording under "Refunds" is the plan's Recommended option. Keep it, change it, or hold the page. [CONTACT EMAIL] is filled in. Leave [EFFECTIVE DATE] until go-live, set at merge. This is not legal advice; counsel is the safe check.
 
 > **Counsel items: these clauses are not in the agreed plan.** Claude drafted them. Have counsel or Ren keep, change or remove each one:
 > - "By using it you agree to these terms."
@@ -69,4 +69,4 @@ We may change the service or these terms. If a change matters to you, we will po
 
 ## Contact
 
-[CONTACT EMAIL]
+ren@solutionsbyrich.com
