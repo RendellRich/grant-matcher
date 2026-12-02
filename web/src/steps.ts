@@ -22,13 +22,13 @@ export function stepsIn(text: string): Step[] {
   const out = new Map<string, Step>();
   for (const [label, pattern] of STEPS) {
     // The step's name, a few plain words (deadline, due), a colon or "is/are", then the date.
-    const re = new RegExp(`\\b(?:${pattern})\\b[^.;:\\d]{0,24}?${WORDS}\\s*(?:is|are|:)?\\s*${DATE}`, "gi");
+    const re = new RegExp(`\\b(?:${pattern})\\b[^.;:\\d]{0,40}?${WORDS}\\s*(?:is|are|:)?\\s*${DATE}`, "gi");
     for (const m of text.matchAll(re)) {
       // A step that is not required is no step: "No letter of intent is needed", "not required, due Oct 5", "optional".
       const at = m.index ?? 0;
       const before = text.slice(Math.max(0, at - 16), at);
       const after = text.slice(at + m[0].length).split(/[.;]/)[0].slice(0, 60);
-      if (NOT_A_STEP.test(m[0]) || /\b(?:no|not|without|never)\s+(?:a\s+|an\s+|the\s+)?$/i.test(before) || AFTER_NOT.test(after)) continue;
+      if (NOT_A_STEP.test(m[0]) || /\b(?:no|not|without|never|optional)\s+(?:a\s+|an\s+|the\s+)?$/i.test(before) || AFTER_NOT.test(after)) continue;
       const month = MONTH.indexOf(m[1].toLowerCase()) + 1, day = Number(m[2]), year = Number(m[3]);
       if (month < 1 || day < 1 || day > 31) continue;
       const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;

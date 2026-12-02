@@ -405,7 +405,12 @@ describe("the earliest required step", () => {
       "A pre-application webinar on October 5, 2027 (optional).",
       "Letter of intent deadline: October 5, 2027, not required for returning applicants.",
       "Letter of intent is no longer required, due October 5, 2027.",
+      "Optional pre-application due Oct 5, 2027",
+      "optional pre-application, due October 5, 2027",
+      "An optional letter of intent for new applicants is not required: January 4, 2027",
     ]) expect(stepsIn(text), text).toEqual([]);
+    // Missouri's wording puts a few words between the step and the date
+    expect(stepsIn("Intent to Apply deadline for new applicants: January 4, 2027")).toEqual([{ label: "Intent to apply", date: "2027-01-04" }]);
     // the real ones still work, including words that only look like a "no"
     expect(stepsIn("Letter of intent due Oct 5, 2027, no extensions.").map((s) => s.date)).toEqual(["2027-10-05"]);
     expect(stepsIn("Letter of intent is required, due October 5, 2027.").map((s) => s.date)).toEqual(["2027-10-05"]);
