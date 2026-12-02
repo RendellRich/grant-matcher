@@ -77,6 +77,13 @@ describe("the copy source", () => {
     expect(read(join(WEB, "src", "app.tsx"))).toContain("payLines(payStep.plan, payStep.interval)");
   });
 
+  it("asks for monthly when a plan has no yearly price, so the price shown is the price asked for", () => {
+    expect(copy.sellableInterval("consultant", "year")).toBe("month");
+    expect(copy.sellableInterval("pro", "year")).toBe("year");
+    expect(copy.payLines("consultant", copy.sellableInterval("consultant", "year"))[0]).toBe("Consultant: $89 a month.");
+    expect(read(join(WEB, "src", "app.tsx"))).toContain("const interval = sellableInterval(plan, asked)");
+  });
+
   it("lists the yearly total first, and words yes and no", () => {
     const rows = copy.planRows();
     expect(rows.find((r) => r.id === "pro-year")!.price).toBe("$390 a year in total");

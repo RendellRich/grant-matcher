@@ -7,7 +7,7 @@ import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, 
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
+import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
@@ -191,7 +191,8 @@ export function App() {
   const [emailOffLink] = useState(takeEmailOffParam);
   const [signInProblem] = useState(takeSignInReturn);
   /** Opens the payment step. Nothing leaves the page until the person presses Go to payment. */
-  function upgrade(plan: PaidPlan = "pro", interval: Interval = "month", from = "lock") {
+  function upgrade(plan: PaidPlan = "pro", asked: Interval = "month", from = "lock") {
+    const interval = sellableInterval(plan, asked); // ?upgrade=consultant&interval=year must show, and ask for, what is for sale
     if (!email) { pendingUpgrade.current = { plan, interval }; saveUpgrade({ plan, interval }); setSignInOpen(true); return; }
     opener.current = document.activeElement;
     setBillNote(null);

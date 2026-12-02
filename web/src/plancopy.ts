@@ -30,6 +30,9 @@ export const PRICES: PriceOption[] = [
   { plan: "consultant", interval: "month", cents: 8900 },
 ];
 export const priceOf = (plan: PaidPlan, interval: Interval) => PRICES.find((p) => p.plan === plan && p.interval === interval) ?? null;
+/** The interval a plan is really sold at: the one asked for if it has a price, else monthly. The payment step shows it and the
+ *  request sends it, so the price on screen is the price asked for (Consultant has no yearly price). */
+export const sellableInterval = (plan: PaidPlan, interval: Interval): Interval => (priceOf(plan, interval) ? interval : "month");
 export const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 export const period = (i: Interval) => (i === "year" ? "a year" : "a month");
 export const priceLine = (o: PriceOption) => `${money(o.cents)} ${period(o.interval)}`;
