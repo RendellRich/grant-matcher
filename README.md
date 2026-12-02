@@ -19,7 +19,7 @@ Grant Matcher reads your mission and ranks three kinds of funding against it, te
 
 It also lists **local funders to ask**: about 1,260 counties, cities and towns that get HUD community development (CDBG) or affordable housing (HOME) money, with their websites where the Census Bureau has one. These are funders, not open grant calls, so they are never counted with your grant matches ([below](#local-funders-to-ask)). Of them, 1,249 get CDBG and are also shown as "Recurring local government programs" in a tab of their own, with a simple place and mission match and no deadline; the 15 that get only HOME are not.
 
-**Try it:** [rendellrich.github.io/grant-matcher](https://rendellrich.github.io/grant-matcher/). Visitors see the top 3 matches, free accounts the top 10 in each list, and Pro every match.
+**Try it:** [rendellrich.github.io/grant-matcher](https://rendellrich.github.io/grant-matcher/). Visitors see the 3 best matches, free accounts the 10 best in each list, and Pro every match. Plans and prices are at `#/plans`; every plan, quota and renewal sentence comes from `web/src/plancopy.ts`.
 
 > This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.
 

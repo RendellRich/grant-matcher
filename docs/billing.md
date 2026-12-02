@@ -7,7 +7,7 @@ Nothing secret is in this file or anywhere in the repository.
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Plans on the page | `web/src/app.tsx`, `web/src/access.ts` | Upgrade and Manage plan buttons, `?upgrade=pro` links, the note after checkout |
+| Plans on the page | `web/src/app.tsx`, `web/src/access.ts`, `web/src/plansview.tsx`, `web/src/plancopy.ts` | Upgrade and Manage plan buttons, `?upgrade=pro` links, the payment step (nothing goes to Stripe until Go to payment is pressed), the Plans view at `#/plans`, the notes after checkout (`?upgraded=1`) or a cancelled payment (`?checkout=cancelled`). Every plan, price and renewal sentence comes from `plancopy.ts` |
 | `billing` function | `supabase/functions/billing` | Starts a Stripe Checkout for Pro or Consultant, or opens Stripe's billing portal |
 | `stripe-webhook` function | `supabase/functions/stripe-webhook` | Checks Stripe's signature, then sets the account's plan from the subscription |
 | Shared rules | `supabase/functions/_shared/billing-core.ts` | Lookup keys, which statuses count as paid, the founding coupon prefix (tested in `web/test/billing.test.ts`) |
@@ -31,6 +31,9 @@ In the Dashboard this is Create secret key, Building your own integration, Custo
 
 ## Safety rules built in
 
+- **Nothing leaves the page by itself.** Upgrade, a `?upgrade=` link and a plan chosen on the Plans view all open a payment step first. It shows the price, the billing period, "Renews automatically until you cancel." and "Cancel any time in Manage plan.", and only the Go to payment button calls the billing function.
+- **Checkout metadata.** Each Checkout session carries `metadata.from`, the button that started it (`lock`, `header`, `plans`, `link`, else `other`). A cancelled payment comes back to `?checkout=cancelled`.
+- **Terms checkbox (off).** `CHECKOUT_TERMS_CONSENT=on` in the billing function's secrets adds Stripe's `consent_collection.terms_of_service = required`. Stripe refuses it until a Terms link is set in the dashboard, so leave it off until that is done (Decision 5).
 - **Test key, tester accounts only.** While the key is a test key, `billing` lets only accounts with `billing_tester = true` check out. Everyone else sees "Paid plans aren't open yet", so nobody can unlock Pro with Stripe's public test cards.
 - **Your plan.** Paid accounts see how the plan is billed, what each payment costs after discounts and when it renews or ends. The page asks the billing function (`action: "status"`), which reads the subscription from Stripe each time (`planView` in `_shared/billing-core.ts`). The restricted key can't read coupons, so a founding coupon known only by its id counts as $10 off Pro ($20 off Consultant). A plan given by hand, with no subscription, shows as "at no charge".
 - **Yearly.** The page sends `interval: "year"` (or the pricing page links `?upgrade=pro&interval=year`) and the function looks up the `_yearly` key instead of `_monthly`. Yearly checkouts take no promotion codes: the founding coupon is $10 off every invoice, which makes monthly $29 but would only take $10 off a year. The founding price is monthly only. Subscribers switch between monthly and yearly in the portal (see Live mode). A founding subscriber who switches to yearly keeps the $10 coupon, so pays $380 a year.
@@ -42,9 +45,11 @@ In the Dashboard this is Create secret key, Building your own integration, Custo
 
 ## Stripe setup (sandbox, done)
 
+This is how the sandbox was first set up. Where it differs from Live mode below, Live mode is the current state.
+
 - Products: Grant Matcher Pro ($39 a month, lookup key `gm_pro_monthly`; $390 a year, lookup key `gm_pro_yearly`) and Grant Matcher Consultant ($89 a month, lookup key `gm_consultant_monthly`, price switched off until its features exist). Tax behavior exclusive.
-- Founding price: coupon `FOUNDING_PRO`, $10 off forever, 50 uses, Pro only. Promotion code `FOUNDING29`, new customers only.
-- Billing portal: update card, invoices, name and address, cancel at period end with a reason. Plan switching off while one plan is for sale. Links to the Terms and Privacy pages.
+- Founding price: coupon `FOUNDING_PRO`, $10 off forever, 50 uses, Pro only. Promotion code `FOUNDING29`, new customers only. The Consultant founding coupon came later; see Live mode.
+- Billing portal: update card, invoices, name and address, cancel at period end with a reason. Plan switching was off while one plan was for sale; in Live mode it has been on since November 20, 2026. Links to the Terms and Privacy pages.
 - Webhook destination: `https://lthfecwgvpekrjjqszof.supabase.co/functions/v1/stripe-webhook` with the 9 events in `HANDLED_EVENTS`.
 - Billing settings: Smart Retries (8 tries in 2 weeks), cancel after the last retry, emails for expiring cards, failed card payments and payments that need confirmation, receipts for payments and refunds.
 
