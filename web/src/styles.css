@@ -862,3 +862,10 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   .btn[aria-disabled="true"], .link-btn[aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
   :focus-visible { outline: 2px solid Highlight; }
 }
+
+/* ---------- Privacy and Terms ---------- */
+.policy-page h2 { margin-top: .5rem; }
+.policy-page p, .policy-page li { max-width: 40rem; }
+/* A blank Ren still has to fill in: boxed and bold, so it can't be missed or read as final text, in any color mode. */
+.placeholder { background: var(--paper); color: var(--ink); font-weight: 700; padding: 0 .25rem; border: 1px solid var(--caution); border-radius: 3px; }
+@media (forced-colors: active) { .placeholder { border-color: CanvasText; } }

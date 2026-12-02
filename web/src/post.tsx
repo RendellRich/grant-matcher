@@ -9,7 +9,7 @@ import { busyBtn, ScoreRule } from "./ui";
 import type { FloridaRec, Scored } from "./score";
 
 // Each page is its own hash route (#/plans), so a reload or a shared link lands on it, and the matcher stays mounted underneath.
-const PAGES = ["post-grant", "posting-rules", "remove-posting", "plans"] as const;
+const PAGES = ["post-grant", "posting-rules", "remove-posting", "plans", "privacy", "terms"] as const;
 export type Page = (typeof PAGES)[number] | "";
 const pageOf = (hash: string): Page => PAGES.find((p) => hash === `#/${p}`) ?? "";
 

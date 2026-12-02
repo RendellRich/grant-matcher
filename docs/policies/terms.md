@@ -1,5 +1,7 @@
 # Terms (DRAFT, not published, awaiting Ren's approval: Decision 0)
 
+> The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
+>
 > **Ren's choice, Decision 0: the refund policy.** The wording under "Refunds" is the plan's Recommended option. Keep it, change it, or hold the page. Also fill in [CONTACT EMAIL] and [EFFECTIVE DATE]. This is not legal advice; counsel is the safe check.
 
 > **Counsel items: these clauses are not in the agreed plan.** Claude drafted them. Have counsel or Ren keep, change or remove each one:
@@ -35,7 +37,7 @@ If you enter a client's details, you are responsible for having permission to en
 
 ## Paid plans and renewal
 
-Pro and Consultant are subscriptions billed through Stripe: Pro monthly or yearly, Consultant monthly. The price and the billing period are shown before you pay. **Your plan renews automatically until you cancel.** Stripe emails a reminder before each renewal. [Ren to check before publishing: this depends on a Stripe dashboard setting.]
+Pro and Consultant are subscriptions billed through Stripe: Pro monthly or yearly, Consultant monthly. The price and the billing period are shown before you pay. **Your plan renews automatically until you cancel.** Stripe emails a reminder before each renewal.
 
 ## Cancelling
 
@@ -43,7 +45,9 @@ Cancel any time in Manage plan. Your plan runs to the end of the period you have
 
 ## Refunds
 
-> Recommended wording (Ren to confirm):
+> Recommended wording (Ren to confirm): the paragraph after the marker below. The marker shows on the page until Ren picks the policy.
+
+[REFUND POLICY: AWAITING REN'S CHOICE]
 
 Cancel any time in Manage plan. Your plan runs to the end of the period already paid. We do not refund part of a period unless the law where you live requires it.
 

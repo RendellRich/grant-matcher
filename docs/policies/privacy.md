@@ -3,6 +3,8 @@
 > Also check which sender mails the sign-in code (see `docs/data-inventory.md`).
 >
 > Before this ships as the /privacy page (PR-C or PR-C2), fill in the two marked blanks: [CONTACT EMAIL] and [EFFECTIVE DATE]. Check it against `docs/data-inventory.md`. This is not legal advice; counsel is the safe check.
+>
+> The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
 
 Effective [EFFECTIVE DATE].
 
@@ -26,7 +28,7 @@ On a paid plan your profile and shortlist are saved to your account so they foll
 
 ## Emails
 
-We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe. [Ren to check before publishing: renewal reminders depend on a Stripe dashboard setting.]
+We email sign-in codes. The weekly email and deadline reminders are off until you turn them on, and each has a way to turn it off. Payment receipts and renewal reminders come from Stripe.
 
 ## If you sign in through Exceed the Odds
 
@@ -52,7 +54,7 @@ We do not sell your data, or funders' data. To run the matching model, your brow
 
 ## What stays on your device
 
-Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, and the downloaded data and matching model. When printed reports arrive, any "Prepared by" name you type will stay on your device too (not built yet).
+Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, a plan you picked before signing in (this tab only), and the downloaded data and matching model. When printed reports arrive, any "Prepared by" name you type will stay on your device too (not built yet).
 
 To clear it: sign out, then use your browser's "clear site data" (sometimes called "cookies and site data") for this site. This also removes the downloaded model, which downloads again if you need it.
 
