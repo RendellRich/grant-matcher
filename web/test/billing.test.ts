@@ -1,6 +1,6 @@
 // What the Stripe webhook writes to an account (supabase/functions/_shared/billing-core.ts).
 import { describe, expect, it } from "vitest";
-import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, planView, promoCodesAllowed, trialParams, type PlanSource, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
+import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, planView, promoCodesAllowed, shouldIgnoreEnded, trialParams, trialSessionExpiry, type PlanSource, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
 import { parseUpgrade } from "../src/access";
 import { planLines } from "../src/plannote";
 import { trialLine } from "../src/plancopy";
@@ -100,6 +100,18 @@ describe("billing", () => {
       expect(Object.keys(ended).sort()).toEqual(["founding", "plan", "status", "stripe_subscription_id", "trial_used"]);
       expect(Object.keys(accountPatch(sub({ status: "canceled" }))).sort()).toEqual(["founding", "plan", "status", "stripe_subscription_id"]);
     });
+    it("gives a trial session a life just over Stripe's 30 minute minimum", () => {
+      expect(trialSessionExpiry(1_800_000_000)).toBe(1_800_000_000 + 31 * 60);
+    });
+    it("ignores an ended subscription that is not the account's current one, and applies everything else", () => {
+      expect(shouldIgnoreEnded(sub({ id: "sub_b", status: "canceled" }), "sub_a")).toBe(true);
+      expect(shouldIgnoreEnded(sub({ id: "sub_b", status: "incomplete_expired" }), "sub_a")).toBe(true);
+      expect(shouldIgnoreEnded(sub({ id: "sub_a", status: "canceled" }), "sub_a")).toBe(false); // the current one ending goes to Free
+      expect(shouldIgnoreEnded(sub({ id: "sub_b", status: "active" }), "sub_a")).toBe(false); // as today
+      expect(shouldIgnoreEnded(sub({ id: "sub_b", status: "trialing" }), "sub_a")).toBe(false);
+      expect(shouldIgnoreEnded(sub({ id: "sub_b", status: "canceled" }), null)).toBe(false); // no current id
+      expect(shouldIgnoreEnded(sub({ id: "sub_b", status: "canceled" }), undefined)).toBe(false);
+    });
     const end = Date.UTC(2027, 0, 16, 15) / 1000;
     const trialing = (over: Partial<PlanSource> = {}): PlanSource => ({
       status: "trialing", cancel_at_period_end: false, cancel_at: null, schedule: null, coupons: [], trial_end: end,
@@ -112,9 +124,9 @@ describe("billing", () => {
       expect(planView(trialing({ trial_end: null })).trialEnd).toBeNull();
     });
     it("words the trial plainly on Your plan, and leaves a plan with no trial as it was", () => {
-      expect(trialLine("January 16, 2027", "Pro")).toBe("Free trial until January 16, 2027. Add a card in Manage plan before then to keep Pro.");
+      expect(trialLine("January 16, 2027", "Pro")).toBe("Free trial: until January 16, 2027. Add a card in Manage plan before then to keep Pro.");
       const lines = planLines({ plan: "pro", status: "trialing", billing: planView(trialing()) }).map((l) => l.text);
-      expect(lines).toEqual(["Plan: Pro, billed monthly: $39 a month.", "Free trial until January 16, 2027. Add a card in Manage plan before then to keep Pro."]);
+      expect(lines).toEqual(["Plan: Pro, billed monthly: $39 a month.", "Free trial: until January 16, 2027. Add a card in Manage plan before then to keep Pro."]);
       const active = planLines({ plan: "pro", status: "active", billing: planView(trialing({ status: "active" })) }).map((l) => l.text);
       expect(active[1]).toMatch(/^Next renewal: /);
       const ending = planLines({ plan: "pro", status: "trialing", billing: planView(trialing({ cancel_at_period_end: true })) }).map((l) => l.text);

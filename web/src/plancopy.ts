@@ -103,7 +103,7 @@ export const problem = (text: string) => labelled("Payment problem", text);
 export const PAST_DUE = problem("Your last payment didn't go through. Update your card under Manage plan to keep your plan.");
 export const endsLine = (day: string) => labelled("Plan ending", `${day}. You can turn it back on under Manage plan before then.`);
 export const renewsLine = (day: string, changeBooked: boolean) => labelled("Next renewal", `${day}.${changeBooked ? " A plan change you booked starts then." : ""}`);
-export const trialLine = (day: string, name: string) => `Free trial until ${day}. Add a card in Manage plan before then to keep ${name}.`;
+export const trialLine = (day: string, name: string) => labelled("Free trial", `until ${day}. Add a card in Manage plan before then to keep ${name}.`);
 export const noChargeLine = (name: string) => labelled("Plan", `${name}, at no charge.`);
 export function planLine(name: string, interval: Interval | null, cents: number | null, currency: string, founding: boolean): string {
   const how = interval ? `billed ${interval === "year" ? "yearly" : "monthly"}` : "";

@@ -4,7 +4,7 @@
 // recorded once in public.billing_events, so a retried event is not applied twice.
 // Secrets: STRIPE_SECRET_KEY (a restricted key), STRIPE_WEBHOOK_SECRET (this endpoint's signing secret).
 import Stripe from "npm:stripe@23";
-import { accountPatch, HANDLED_EVENTS, INVOICE_EVENTS, RISK_EVENTS, SUBSCRIPTION_EVENTS, type SubscriptionView } from "../_shared/billing-core.ts";
+import { accountPatch, HANDLED_EVENTS, INVOICE_EVENTS, RISK_EVENTS, shouldIgnoreEnded, SUBSCRIPTION_EVENTS, type SubscriptionView } from "../_shared/billing-core.ts";
 import { bump, stripeFunnelEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
@@ -51,6 +51,11 @@ function view(sub: Stripe.Subscription): SubscriptionView {
 async function sync(subscriptionId: string): Promise<string> {
   const sub = await stripe.subscriptions.retrieve(subscriptionId, { expand: ["discounts"] });
   const v = view(sub);
+  // A spare subscription (a second trial opened by a second Checkout) that ends must not send the account to Free
+  // while the account's own subscription is another one.
+  const cur = await fetch(`${BASE}/rest/v1/accounts?stripe_customer_id=eq.${encodeURIComponent(v.customer)}&select=stripe_subscription_id`, { headers: service });
+  if (!cur.ok) throw new Error(`read account ${cur.status}`);
+  if (shouldIgnoreEnded(v, ((await cur.json()) as { stripe_subscription_id: string | null }[])[0]?.stripe_subscription_id)) return `ignored ended ${v.id}`;
   const patch = accountPatch(v);
   let res = await fetch(`${BASE}/rest/v1/accounts?stripe_customer_id=eq.${encodeURIComponent(v.customer)}`, {
     method: "PATCH", headers: { ...service, Prefer: "return=representation" }, body: JSON.stringify(patch),
@@ -108,7 +113,7 @@ Deno.serve(async (req) => {
     }
     await record(event, typeof obj.id === "string" ? obj.id : null, note);
     const was = (event.data as { previous_attributes?: { status?: string } }).previous_attributes?.status;
-    const counted = event.livemode ? stripeFunnelEvent(event.type, note, was) : null;
+    const counted = event.livemode && !note.startsWith("ignored") ? stripeFunnelEvent(event.type, note, was) : null;
     if (counted) await bump(BASE, SERVICE, counted);
     return new Response("ok", { status: 200 });
   } catch (e) {

@@ -42,9 +42,11 @@ export interface SubscriptionView {
 /** Coupons whose ids start with this are founding prices (FOUNDING_PRO, FOUNDING_CONSULTANT). */
 export const FOUNDING_PREFIX = "FOUNDING";
 
+const ENDED = ["canceled", "incomplete_expired"];
+
 /** What the account row should say for this subscription. A plan that has ended goes back to free. */
 export function accountPatch(sub: SubscriptionView): { plan: string; status: string; stripe_subscription_id: string | null; founding: boolean; trial_used?: true } {
-  const ended = ["canceled", "incomplete_expired"].includes(sub.status);
+  const ended = ENDED.includes(sub.status);
   const plan = sub.items.map((i) => planForLookupKey(i.price.lookup_key)).find(Boolean) ?? null;
   // Only ever sets trial_used to true, so a repeated event or a later cancel leaves it be. Nothing else about the account
   // is touched here: a trial that ends without a card goes to free and the profile and shortlist stay.
@@ -146,6 +148,15 @@ export function checkoutExtras(site: string, from: unknown, termsConsent: boolea
 /** The free trial: 14 days, no card needed up front. Without a card at the end, Stripe cancels the subscription and the
  *  webhook sends the account back to Free (the profile and shortlist stay). */
 export const TRIAL_DAYS = 14;
+
+/** Stripe's shortest Checkout session life is 30 minutes; one minute more so it is never refused for being a second short. */
+export const trialSessionExpiry = (nowSeconds: number): number => nowSeconds + 31 * 60;
+
+/** An ended subscription that is not the account's current one (a spare trial subscription whose no-card trial ran out)
+ *  must not send the account back to Free. Anything else applies as before, including when the account has no current id. */
+export function shouldIgnoreEnded(sub: Pick<SubscriptionView, "id" | "status">, currentSubId: string | null | undefined): boolean {
+  return ENDED.includes(sub.status) && Boolean(currentSubId) && sub.id !== currentSubId;
+}
 
 /** Extra Checkout parameters for a trial, or nothing. A trial needs the TRIALS switch on and an account that has not had
  *  one. With either missing the session is exactly what it was before trials. Any plan, monthly or yearly. */

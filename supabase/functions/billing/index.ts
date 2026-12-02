@@ -8,7 +8,7 @@
 // The plan itself only changes when Stripe tells stripe-webhook that a subscription started or changed.
 // Secrets: STRIPE_SECRET_KEY (a restricted key). Prices are found by lookup key (_shared/billing-core.ts).
 import Stripe from "npm:stripe@23";
-import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed, trialParams } from "../_shared/billing-core.ts";
+import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed, trialParams, trialSessionExpiry } from "../_shared/billing-core.ts";
 import { bump, checkoutEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
@@ -131,6 +131,14 @@ Deno.serve(async (req) => {
     const price = prices.data[0];
     if (!price) return reply(origin, 503, { error: "That plan isn't for sale yet." });
     const customer = await customerFor(acct, user.id, user.email);
+    const trial = trialParams(TRIALS, acct.trial_used, acct.id);
+    const isTrial = Object.keys(trial).length > 0;
+    if (isTrial) {
+      // trial_used only turns true when the first webhook lands, so close any Checkout this customer left open: two open
+      // trial sessions could otherwise both start a trial. A session that finished meanwhile can't be expired; that is fine.
+      const open = await stripe.checkout.sessions.list({ customer, status: "open", limit: 100 });
+      for (const s of open.data) await stripe.checkout.sessions.expire(s.id).catch((e) => console.warn("expire skipped:", e instanceof Error ? e.message : String(e)));
+    }
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer,
@@ -138,7 +146,8 @@ Deno.serve(async (req) => {
       line_items: [{ price: price.id, quantity: 1 }],
       allow_promotion_codes: promoCodesAllowed(interval),
       subscription_data: { metadata: { account_id: acct.id } },
-      ...trialParams(TRIALS, acct.trial_used, acct.id),
+      ...trial,
+      ...(isTrial ? { expires_at: trialSessionExpiry(Math.floor(Date.now() / 1000)) } : {}),
       ...checkoutExtras(site, body.from, TERMS_CONSENT),
       integration_identifier: CHECKOUT_LABEL,
     } as Stripe.Checkout.SessionCreateParams);
