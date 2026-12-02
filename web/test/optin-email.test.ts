@@ -23,6 +23,21 @@ let files: Record<string, any>; // eslint-disable-line @typescript-eslint/no-exp
 const env: Record<string, string | undefined> = { SUPABASE_URL: BASE, SUPABASE_SERVICE_ROLE_KEY: "service", RESEND_API_KEY: "re_fake", SITE_URL: "https://site.example/" };
 
 const json = (v: unknown) => Promise.resolve(new Response(JSON.stringify(v), { status: 200 }));
+
+// PostgREST answers a function that returns void with an empty body, and the jobs read every reply as JSON. So the fake answers
+// the way the database will: each rpc's return type is read from the latest migration that defines it, and a void function
+// answers nothing (20261119234000_finish_digest_returns_boolean.sql was this bug). An rpc with an entry in `answers` answers that.
+const MIGRATIONS = new URL("../../supabase/migrations/", import.meta.url);
+function returnTypes(): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const f of readdirSync(MIGRATIONS).filter((x) => x.endsWith(".sql")).sort()) {
+    for (const m of readFileSync(new URL(f, MIGRATIONS), "utf8").matchAll(/create (?:or replace )?function public\.(\w+)\([^)]*\)\s*returns (\w+)/g)) out.set(m[1], m[2]);
+  }
+  return out;
+}
+const RETURNS = returnTypes();
+const EMPTY = () => Promise.resolve(new Response("", { status: 200 }));
+
 function fake(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const u = new URL(String(url));
   if (u.hostname === "api.resend.com") { resendCalls++; mail.push(JSON.parse(String(init?.body))); return json({ id: "x" }); }
@@ -30,7 +45,8 @@ function fake(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(u.pathname)?.[1];
   if (rpc) {
     rpcs.push({ name: rpc, args: JSON.parse(String(init?.body ?? "{}")) });
-    return json(rpc in answers ? answers[rpc] : true);
+    if (rpc in answers) return json(answers[rpc]);
+    return RETURNS.get(rpc) === "void" ? EMPTY() : json(true);
   }
   if (u.pathname === "/storage/v1/object/list/data") return json(Object.keys(files).map((name) => ({ name })));
   const name = /^\/storage\/v1\/object\/authenticated\/data\/(.+)$/.exec(u.pathname)?.[1];
@@ -424,7 +440,7 @@ describe("the migration", () => {
   it("turns every email off by default: weekly, reminders and the monthly note", () => {
     const text = all.map(sql).join("\n");
     for (const col of ["digest_on", "remind_on", "monthly_on"]) {
-      expect(text, col).toMatch(new RegExp(`add column ${col} boolean not null default false`));
+      expect(text, col).toMatch(new RegExp(`add column (?:if not exists )?${col} boolean not null default false`));
     }
   });
   it("holds the free cap at the number the page uses, in both the save and the send", () => {
@@ -451,6 +467,45 @@ describe("the migration", () => {
     expect(take).toContain("monthly_month = case when a.monthly_seen is not null then cur");
     expect(take).toContain("monthly_on");
   });
+  it("declares nothing the jobs call as void (a void reply is empty and the jobs would fail reading it)", () => {
+    for (const fn of ["finish_digest", "finish_monthly", "finish_client_digests", "mark_reminders", "take_digest", "take_monthly", "due_reminders", "digest_off", "monthly_off", "reminders_off", "check_job_token"]) {
+      expect(RETURNS.get(fn), fn).toBeDefined();
+      expect(RETURNS.get(fn), fn).not.toBe("void");
+    }
+  });
+  it("saves what the jobs remember even though the database answers a void function with nothing", async () => {
+    // The harness answers like PostgREST for any rpc not given an answer. These three saves are the ones that, as void, broke.
+    at("2027-01-05T15:00:00Z");
+    files = exportOf([fed("1")]);
+    answers.take_monthly = { id: "acct", email: "reader@invalid", profile, vector: null, seen: [], token: TOKEN, last_month: null };
+    expect(await (await post(weekly, "weekly-email?job=monthly")).text()).toBe("sent 1");
+    expect(names()).toContain("finish_monthly");
+    rpcs = []; mail = [];
+    answers.take_digest = { id: "acct", email: "reader@invalid", profile, vector: null, seen: [], token: TOKEN };
+    expect(await (await post(weekly, "weekly-email")).text()).toBe("sent 1");
+    expect(names()).toContain("finish_digest");
+    rpcs = []; mail = [];
+    delete answers.take_digest;
+    answers.take_digest = { id: "acct", email: "reader@invalid", token: TOKEN, mode: "each", clients: [{ id: "c1", label: "Client one", profile, vector: null, seen: [] }] };
+    expect(await (await post(weekly, "weekly-email")).text()).toBe("clients 1, sent 1");
+    expect(names()).toContain("finish_client_digests");
+  });
+  it("can be run again: columns and indexes are if-not-exists, constraints and triggers are dropped first, a changed function is dropped first", () => {
+    const text = sql(m3);
+    expect(text.match(/\badd column (?!if not exists)/g)).toBeNull();
+    expect(text.match(/\bcreate (?:unique )?index (?!if not exists)/g)).toBeNull();
+    for (const c of text.matchAll(/add constraint (\w+)/g)) expect(text, c[1]).toContain(`drop constraint if exists ${c[1]};`);
+    for (const t of text.matchAll(/create trigger (\w+) /g)) expect(text, t[1]).toContain(`drop trigger if exists ${t[1]} on public.accounts;`);
+    expect(text.match(/\bdrop function (?!if exists)/g)).toBeNull();
+    expect(text.match(/\bdrop (?:trigger|constraint) (?!if exists)/g)).toBeNull();
+    for (const fn of ["finish_digest", "finish_monthly", "finish_client_digests"]) expect(text, fn).toMatch(new RegExp(`drop function if exists public\\.${fn}\\(`));
+  });
+  it("gives the monthly note its own turn-off token, so another email's link does not turn it off", () => {
+    const text = sql(m3);
+    expect(text).toMatch(/monthly_off[\s\S]*?where monthly_token = p_token and monthly_on/);
+    expect(text).toContain("'token', t.monthly_token");
+    expect(text).toContain("create unique index if not exists accounts_monthly_token_idx");
+  });
   it("lets only the service role take, finish or turn off by token, and only the owner turn the note on", () => {
     const text = sql(m3);
     for (const fn of ["take_monthly(boolean)", "finish_monthly(uuid, text[], boolean)", "monthly_off(uuid)", "finish_digest(uuid, text[], text[])"]) {
@@ -476,5 +531,24 @@ describe("the words about email", () => {
     expect(privacy).toMatch(/off until you turn it on/);
     expect(inventory).toMatch(/monthly note's saved profile/);
     expect(inventory).toMatch(/which step/);
+  });
+});
+
+describe("the Email box for a free account (keyboard and screen reader)", () => {
+  // There is no DOM test setup in this repo, so this reads the source: a toggle must keep one button element across on and off,
+  // or keyboard focus falls to the page body when it is pressed. The click-through is the A9 walk's job.
+  const src = readFileSync(new URL("../src/weekly.tsx", import.meta.url), "utf8");
+  const box = src.slice(src.indexOf("function FreeEmail"), src.indexOf("function ClientEmails"));
+  it("swaps no Fragment of buttons for a button: each toggle is one element whose label and action change", () => {
+    expect(box).not.toMatch(/<>|<\/>|<Fragment/);
+    expect(box).toContain("ref={mainBtn}");
+    expect(box.match(/Turn off the monthly note/g)).toHaveLength(1);
+  });
+  it("moves focus back to the main button when the second button goes away", () => {
+    expect(box).toContain('"The monthly note now uses this profile.", () => mainBtn.current?.focus()');
+  });
+  it("says each change in a polite status line, and every button keeps the 44px .btn", () => {
+    expect(box).toMatch(/<p class="sr-only" role="status">/);
+    expect(box.match(/<button type="button" class="btn"/g)!.length).toBe(box.match(/<button /g)!.length);
   });
 });

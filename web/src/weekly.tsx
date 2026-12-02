@@ -138,6 +138,7 @@ function FreeEmail(p: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState("");
+  const mainBtn = useRef<HTMLButtonElement>(null);
   async function run(job: () => Promise<{ info?: DigestInfo; error?: string }>, done: string, after?: () => void) {
     setBusy(true); setError(null); setSaid("");
     const r = await job();
@@ -161,14 +162,16 @@ function FreeEmail(p: {
       <h2 class="weekly-h weekly-h2">{MONTHLY_HEADING}</h2>
       <p>{p.info.monthly ? monthlyOn(p.email) : MONTHLY_OFF}</p>
       <div class="weekly-actions">
-        {!p.info.monthly ? (
-          <button type="button" class="btn" {...busyBtn(busy || blank, () => void run(() => saveMonthly(p.form, p.vector, true), "The monthly note is on."))}>{blank ? "Search first" : "Send me the monthly note"}</button>
-        ) : (
-          <>
-            {!same && !blank ? <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveMonthly(p.form, p.vector, true), "The monthly note now uses this profile."))}>Use this profile instead</button> : null}
-            <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveMonthly(p.form, p.vector, false), "The monthly note is off."))}>Turn off the monthly note</button>
-          </>
-        )}
+        {/* One button is the same element whether the note is on or off (only its label and action change), so keyboard focus
+            stays on it. The second button exists only while on with another profile; when it goes, focus moves to the first. */}
+        <button type="button" class="btn" ref={mainBtn} {...(p.info.monthly
+          ? busyBtn(busy, () => void run(() => saveMonthly(p.form, p.vector, false), "The monthly note is off."))
+          : busyBtn(busy || blank, () => void run(() => saveMonthly(p.form, p.vector, true), "The monthly note is on.")))}>
+          {p.info.monthly ? "Turn off the monthly note" : blank ? "Search first" : "Send me the monthly note"}
+        </button>
+        {p.info.monthly && !same && !blank
+          ? <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveMonthly(p.form, p.vector, true), "The monthly note now uses this profile.", () => mainBtn.current?.focus()))}>Use this profile instead</button>
+          : null}
       </div>
       <p class="sr-only" role="status">{said}</p>
       {error ? <p class="warn-text" role="alert">{error}</p> : null}

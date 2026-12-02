@@ -7,11 +7,11 @@
 -- docs/monthly-note-schedule.md, to be run only after this is applied and the functions are deployed.
 --
 -- What it changes:
---   accounts   monthly_on, monthly_profile, monthly_vector, monthly_seen, monthly_month, monthly_sent_at, monthly_taken_at,
+--   accounts   monthly_on, monthly_profile, monthly_vector, monthly_seen, monthly_month, monthly_sent_at, monthly_taken_at, monthly_token,
 --              digest_changed
 --   reminders  own (the date is the person's or a required step's, not the source's close date), step (which step)
---   functions  free_reminder_cap, my_digest, set_reminders, due_reminders, take_digest, finish_digest (a third argument),
---              digest_off, clean_lapsed, and new set_monthly, take_monthly, finish_monthly, monthly_off
+--   functions  free_reminder_cap, my_digest, set_reminders, due_reminders, take_digest, finish_digest (a third argument, now boolean),
+--              digest_off, finish_client_digests (now boolean), clean_lapsed, and new set_monthly, take_monthly, finish_monthly, monthly_off
 
 -- ---------- the free cap, in one place ----------
 -- web/src/plancopy.ts FREE_REMINDER_CAP is the same number (web/test/optin-email.test.ts checks they agree).
@@ -20,22 +20,28 @@ returns int language sql immutable set search_path = '' as $$ select 3 $$;
 revoke execute on function private.free_reminder_cap() from public, anon, authenticated;
 
 -- ---------- columns ----------
+-- Every statement here can be run again: columns and indexes are "if not exists", constraints and triggers are dropped before
+-- they are made, and a function whose return type changed is dropped first.
 alter table public.accounts
-  add column monthly_on boolean not null default false,          -- off until the person turns it on
-  add column monthly_profile jsonb,                              -- the profile saved for the note; deleted when it is turned off
-  add column monthly_vector real[],
-  add column monthly_seen text[],                                -- Strong-match keys already counted; null means remember next run
-  add column monthly_month text,                                 -- 'YYYY-MM' (Eastern) the account was last handled in: once a month
-  add column monthly_sent_at timestamptz,                        -- when a note last went
-  add column monthly_taken_at timestamptz,                       -- when the job last took it, so a failing account waits a day
-  add column digest_changed text[],                              -- changes on the shortlist already told in the weekly email (keys and kinds)
-  add constraint accounts_monthly_profile_size check (monthly_profile is null or length(monthly_profile::text) <= 20000),
-  add constraint accounts_monthly_vector_len check (monthly_vector is null or array_length(monthly_vector, 1) = 384);
-create index accounts_monthly_due_idx on public.accounts (monthly_taken_at nulls first) where monthly_on;
+  add column if not exists monthly_on boolean not null default false,          -- off until the person turns it on
+  add column if not exists monthly_profile jsonb,                              -- the profile saved for the note; deleted when it is turned off
+  add column if not exists monthly_vector real[],
+  add column if not exists monthly_seen text[],                                -- Strong-match keys already counted; null means remember next run
+  add column if not exists monthly_month text,                                 -- 'YYYY-MM' (Eastern) the account was last handled in: once a month
+  add column if not exists monthly_sent_at timestamptz,                        -- when a note last went
+  add column if not exists monthly_taken_at timestamptz,                       -- when the job last took it, so a failing account waits a day
+  add column if not exists monthly_token uuid not null default gen_random_uuid(),  -- the monthly note's own turn-off link, so no other email's link turns it off
+  add column if not exists digest_changed text[];                              -- changes on the shortlist already told in the weekly email (keys and kinds)
+alter table public.accounts drop constraint if exists accounts_monthly_profile_size;
+alter table public.accounts add constraint accounts_monthly_profile_size check (monthly_profile is null or length(monthly_profile::text) <= 20000);
+alter table public.accounts drop constraint if exists accounts_monthly_vector_len;
+alter table public.accounts add constraint accounts_monthly_vector_len check (monthly_vector is null or array_length(monthly_vector, 1) = 384);
+create index if not exists accounts_monthly_due_idx on public.accounts (monthly_taken_at nulls first) where monthly_on;
+create unique index if not exists accounts_monthly_token_idx on public.accounts (monthly_token);
 
 alter table public.reminders
-  add column own boolean not null default false,
-  add column step text not null default '' check (length(step) <= 60);
+  add column if not exists own boolean not null default false,
+  add column if not exists step text not null default '' check (length(step) <= 60);
 
 -- Upgrading to a paid plan ends the monthly note (the weekly email takes its place) and deletes the profile saved for it.
 create or replace function private.end_monthly_on_upgrade()
@@ -48,6 +54,7 @@ begin
 end;
 $$;
 revoke execute on function private.end_monthly_on_upgrade() from public, anon, authenticated;
+drop trigger if exists accounts_end_monthly_on_upgrade on public.accounts;
 create trigger accounts_end_monthly_on_upgrade before update of plan, status on public.accounts
   for each row execute function private.end_monthly_on_upgrade();
 
@@ -180,10 +187,15 @@ end;
 $$;
 
 -- After a run: what the account has now been sent (p_seen), and the changes told or found (p_changed; null leaves them as they were).
-drop function public.finish_digest(uuid, text[]);
-create or replace function public.finish_digest(p_id uuid, p_seen text[], p_changed text[] default null)
-returns void language sql security definer set search_path = '' as $$
-  update public.accounts set digest_seen = p_seen, digest_changed = coalesce(p_changed, digest_changed) where id = p_id and digest_on;
+-- Returns whether it saved, not void: the email job reads every reply as JSON and a void function replies with nothing
+-- (20261119234000_finish_digest_returns_boolean.sql fixed exactly that; web/test/optin-email.test.ts answers like PostgREST does).
+drop function if exists public.finish_digest(uuid, text[]);
+drop function if exists public.finish_digest(uuid, text[], text[]);
+create function public.finish_digest(p_id uuid, p_seen text[], p_changed text[] default null)
+returns boolean language sql security definer set search_path = '' as $$
+  with done as (update public.accounts set digest_seen = p_seen, digest_changed = coalesce(p_changed, digest_changed)
+    where id = p_id and digest_on returning 1)
+  select exists (select 1 from done);
 $$;
 revoke execute on function public.finish_digest(uuid, text[], text[]) from public, anon, authenticated;
 grant execute on function public.finish_digest(uuid, text[], text[]) to service_role;
@@ -244,28 +256,44 @@ begin
     update public.accounts a set monthly_taken_at = now(),
       monthly_month = case when a.monthly_seen is not null then cur else a.monthly_month end
     from due where a.id = due.id
-    returning a.id, a.owner, a.monthly_profile, a.monthly_vector, a.monthly_seen, a.digest_token, due.last_month
+    returning a.id, a.owner, a.monthly_profile, a.monthly_vector, a.monthly_seen, a.monthly_token, due.last_month
   )
   select jsonb_build_object('id', t.id, 'email', u.email, 'profile', t.monthly_profile, 'vector', t.monthly_vector,
-    'seen', t.monthly_seen, 'token', t.digest_token, 'last_month', t.last_month)
+    'seen', t.monthly_seen, 'token', t.monthly_token, 'last_month', t.last_month)
   into row from took t join auth.users u on u.id = t.owner;
   return row;
 end;
 $$;
 
 -- After the job looked at an account: what it now remembers, and whether a note went.
-create or replace function public.finish_monthly(p_id uuid, p_seen text[], p_sent boolean)
-returns void language sql security definer set search_path = '' as $$
-  update public.accounts set monthly_seen = p_seen, monthly_sent_at = case when p_sent then now() else monthly_sent_at end
-  where id = p_id and monthly_on;
+-- Returns whether it saved (boolean, not void: see finish_digest).
+drop function if exists public.finish_monthly(uuid, text[], boolean);
+create function public.finish_monthly(p_id uuid, p_seen text[], p_sent boolean)
+returns boolean language sql security definer set search_path = '' as $$
+  with done as (update public.accounts set monthly_seen = p_seen, monthly_sent_at = case when p_sent then now() else monthly_sent_at end
+    where id = p_id and monthly_on returning 1)
+  select exists (select 1 from done);
 $$;
 
--- The note's turn-off link and mail apps' one-click (RFC 8058): the account's token. Safe to call again: the second call finds it off.
+-- The note's turn-off link and mail apps' one-click (RFC 8058): the note's own token (monthly_token), so the weekly email's or
+-- the reminders' link does not turn it off. Safe to call again: the second call finds it off.
+-- (The weekly email's and the reminders' links still share accounts.digest_token, because links already sent carry it.)
 create or replace function public.monthly_off(p_token uuid)
 returns boolean language sql security definer set search_path = '' as $$
   with off as (update public.accounts set monthly_on = false, monthly_profile = null, monthly_vector = null, monthly_seen = null
-    where digest_token = p_token and monthly_on returning 1) select exists (select 1 from off);
+    where monthly_token = p_token and monthly_on returning 1) select exists (select 1 from off);
 $$;
+
+-- The Consultant weekly email's save was void too, so its reply failed to parse and the clients' sent keys were never kept.
+drop function if exists public.finish_client_digests(uuid, jsonb);
+create function public.finish_client_digests(p_id uuid, p_seen jsonb)
+returns boolean language sql security definer set search_path = '' as $$
+  with done as (update public.profiles p set digest_seen = array(select jsonb_array_elements_text(p_seen -> p.id::text))
+    where p.account_id = p_id and p.digest_on and p_seen ? p.id::text returning 1)
+  select exists (select 1 from done);
+$$;
+revoke execute on function public.finish_client_digests(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.finish_client_digests(uuid, jsonb) to service_role;
 
 revoke execute on function public.take_monthly(boolean) from public, anon, authenticated;
 revoke execute on function public.finish_monthly(uuid, text[], boolean) from public, anon, authenticated;
