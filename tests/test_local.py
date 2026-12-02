@@ -325,6 +325,7 @@ def test_a_state_with_no_catalog_gets_a_local_only_file(tmp_path, monkeypatch):
     assert payload["vec_ids"] == [r["id"] for r in payload["records"]]
     assert [r["id"] for r in payload["records"] if r["level"] == "State"] == ["local-ga-georgia-humanities-grants"]
     assert all(r["_title"] for r in payload["records"])
+    assert ga["count"] == len(payload["records"])  # the page's top line says how many programs a state has
 
 
 def test_a_built_states_hand_kept_programs_join_its_tab():

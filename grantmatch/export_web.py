@@ -356,7 +356,7 @@ def write_local_only(out: Path, meta: dict, links: dict[str, dict] | None = None
         stamp(records, "", links)
         ids, vecs = program_vectors(records, None)
         write(out, f"programs-{state}", {"fetched_at": newest, "state": state, "records": records}, ids, vecs)
-        meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "updated": newest, "local_only": True,
+        meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "updated": newest, "local_only": True, "count": len(records),
                                                   "local": has_local(records), "mixed": is_mixed(records),
                                                   "source": ("programs" if is_mixed(records) else
                                                              f"{'county and city' if has_local(records) else 'state'} programs")
@@ -453,6 +453,7 @@ def main() -> None:
         write(out, "florida", {"fetched_at": fetched, "fiscal_year": payload.get("fiscal_year", ""),
                                "records": records}, ids, vecs)
         meta["florida"] = payload.get("fiscal_year", "") or "held"
+        meta["florida_count"] = len(records)  # the hero's "N programs" (web/src/coveragegen.ts)
         if hold:
             meta["florida_held"] = {"why": hold["why"], "since": hold["since"]}
         elif STATES["FL"].get("paused"):
@@ -483,7 +484,7 @@ def main() -> None:
         ids, vecs = program_vectors(records, fetch(f"{spec['file']}.npz"))
         write(out, f"programs-{state}", {"fetched_at": payload.get("fetched_at", ""), "state": state, "records": records}, ids, vecs)
         meta.setdefault("programs", {})[state] = {"file": f"programs-{state}", "source": spec["source"],
-                                                  "updated": payload.get("fetched_at", ""),
+                                                  "updated": payload.get("fetched_at", ""), "count": len(records),
                                                   # a list that never says who may apply (grantmatch/states.py)
                                                   **({"who_listed": False} if spec.get("who_listed") is False else {}),
                                                   # reads paused (grantmatch/states.py): the tab says so, with the date
