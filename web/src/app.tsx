@@ -3,7 +3,10 @@ import { SyncNote, useAccountSync } from "./accountsync";
 import { PlanNote } from "./plannote";
 import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
-import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, PLANS_URL, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, takeCancelledParam, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { announce } from "./announce";
+import { coverageFacts, heroLine } from "./coveragegen";
+import { CANCELLED, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
@@ -35,7 +38,7 @@ import { ProspectSection } from "./prospectlist";
 import { FunderPlaces } from "./funderplaceview";
 import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
-import { EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, TasteNote, type MarkAction, type TasteActions } from "./ui";
+import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, TasteNote, type MarkAction, type TasteActions } from "./ui";
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
@@ -157,25 +160,47 @@ export function App() {
   const [sessionKnown, setSessionKnown] = useState(false);
   const versions = useRef<Record<string, string>>({});
   useEffect(() => watchSession((e) => { setEmail(e); setSessionKnown(true); }), []);
-  // Billing: a plan picked on the pricing page waits through sign-in; coming back from Stripe, the page asks
-  // again a few times until the webhook has switched the plan on.
+  // Billing: a plan picked on the pricing page waits through sign-in; then a payment step says what happens next and
+  // only a press on its button goes to Stripe. Coming back from Stripe, the page asks again a few times until the
+  // webhook has switched the plan on.
   const [billNote, setBillNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [billBusy, setBillBusy] = useState(false);
   const [recheck, setRecheck] = useState(0);
+  const [payStep, setPayStep] = useState<{ plan: PaidPlan; interval: Interval; from: string } | null>(null);
   const pendingUpgrade = useRef(takeUpgradeParam());
   const upgraded = useRef(takeUpgradedParam());
+  const cancelled = useRef(takeCancelledParam());
+  const opener = useRef<Element | null>(null); // what had focus when the payment step opened, so Not now can return there
+  const planHeading = useRef<HTMLHeadingElement>(null);
+  const payHeading = useRef<HTMLHeadingElement>(null);
+  const focusPlan = useRef(false); // move focus to "Your plan" once it is on screen
   const [emailOffLink] = useState(takeEmailOffParam);
   const [signInProblem] = useState(takeSignInReturn);
-  async function upgrade(plan: "pro" | "consultant" = "pro", interval: Interval = "month", from = "lock") {
+  /** Opens the payment step. Nothing leaves the page until the person presses Go to payment. */
+  function upgrade(plan: PaidPlan = "pro", interval: Interval = "month", from = "lock") {
     if (!email) { pendingUpgrade.current = { plan, interval }; saveUpgrade({ plan, interval }); setSignInOpen(true); return; }
+    opener.current = document.activeElement;
+    setBillNote(null);
+    setPayStep({ plan, interval, from });
+  }
+  async function goToPayment() {
+    if (!payStep || billBusy) return;
     setBillBusy(true); setBillNote(null);
-    const problem = await billing("checkout", plan, interval, from);
-    if (problem) { setBillBusy(false); setBillNote({ ok: false, text: problem }); }
+    const failed = await billing("checkout", payStep.plan, payStep.interval, payStep.from);
+    if (failed) { setBillBusy(false); setBillNote({ ok: false, text: problem(failed) }); } // the button stays, so focus stays
+  }
+  function notNow() {
+    setPayStep(null);
+    window.requestAnimationFrame(() => {
+      const back = opener.current instanceof HTMLElement && document.contains(opener.current) ? opener.current : document.getElementById("results");
+      (back as HTMLElement | null)?.focus();
+    });
   }
   async function managePlan() {
+    if (billBusy) return;
     setBillBusy(true); setBillNote(null);
-    const problem = await billing("portal");
-    if (problem) { setBillBusy(false); setBillNote({ ok: false, text: problem }); }
+    const failed = await billing("portal");
+    if (failed) { setBillBusy(false); setBillNote({ ok: false, text: problem(failed) }); }
   }
   useEffect(() => {
     const picked = pendingUpgrade.current;
@@ -184,11 +209,32 @@ export function App() {
     setSignInOpen(false);
     pendingUpgrade.current = null;
     clearUpgrade();
-    void upgrade(picked.plan, picked.interval, "link");
+    upgrade(picked.plan, picked.interval, "link");
   }, [email, sessionKnown]);
+  // The Plans page asks for a plan with this event; the matcher stays mounted underneath it.
   useEffect(() => {
-    if (upgraded.current) setBillNote({ ok: true, text: "Thanks for upgrading. Your full results will appear here in a few seconds." });
+    const on = (ev: Event) => {
+      const d = (ev as CustomEvent<{ plan: PaidPlan; interval: Interval }>).detail;
+      if (d) upgrade(d.plan, d.interval, "plans");
+    };
+    window.addEventListener("gm:upgrade", on);
+    return () => window.removeEventListener("gm:upgrade", on);
+  }, [email]);
+  useEffect(() => {
+    if (upgraded.current) { focusPlan.current = true; setBillNote({ ok: true, text: PAID_WAIT }); }
+    else if (cancelled.current) { focusPlan.current = true; setBillNote({ ok: true, text: CANCELLED }); }
   }, []);
+  // The one live region (index.html) says each billing message once; the visible note carries no role of its own.
+  useEffect(() => { if (billNote) announce(billNote.text); }, [billNote]);
+  // After a payment, a cancel or a timeout, focus goes to the "Your plan" heading. The payment step takes it when it opens.
+  useEffect(() => {
+    if (payStep) window.requestAnimationFrame(() => payHeading.current?.focus());
+  }, [payStep]);
+  useEffect(() => {
+    if (!focusPlan.current || !billNote || !planHeading.current) return;
+    focusPlan.current = false;
+    planHeading.current.focus();
+  }, [billNote, email, planHeading.current]);
 
   const [exampleKey, setExampleKey] = useState("literacy");
   const [loadedFrom, setLoadedFrom] = useState<LoadedFrom>("file");
@@ -315,8 +361,8 @@ export function App() {
   // After checkout, ask again every few seconds (up to about half a minute) until the plan shows as paid.
   useEffect(() => {
     if (!upgraded.current || !email) return;
-    if (full) { upgraded.current = false; setBillNote({ ok: true, text: "Your plan is active. Every match is open now." }); return; }
-    if (recheck >= 10) { upgraded.current = false; setBillNote({ ok: false, text: "Your payment went through, but the plan hasn't switched on yet. Reload the page in a minute, or email ren@solutionsbyrich.com." }); return; }
+    if (full) { upgraded.current = false; focusPlan.current = true; setBillNote({ ok: true, text: PLAN_ON }); return; }
+    if (recheck >= 10) { upgraded.current = false; focusPlan.current = true; setBillNote({ ok: false, text: problem(PLAN_LATE) }); return; }
     const t = window.setTimeout(() => setRecheck((n) => n + 1), 3000);
     return () => window.clearTimeout(t);
   }, [gate, email]);
@@ -561,11 +607,26 @@ export function App() {
   const shownOrder = [...order.filter((k) => keys.includes(k)), ...keys.filter((k) => !order.includes(k))];
   const parts = shownOrder.map((k) => strong[k] || !possible[k]
     ? n(strong[k], HOME_NOUN[k][2], HOME_NOUN[k][1])
-    : `no strong ${HOME_NOUN[k][1]} (${possible[k].toLocaleString("en-US")} possible)`);
+    : `no strong ${HOME_NOUN[k][1]} (${possible[k].toLocaleString("en-US")} ${MORE_WORD})`);
   const listing = parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
 
   // ---------- profile actions ----------
   const pending = !sameForm(draft, applied);
+
+  const modelProgress = ({ loaded, total }: { loaded: number; total: number }) => {
+    if (total) {
+      setDl({ loaded, total });
+      setBusy(`Getting the matching model ready: ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB. This happens only the first time.`);
+    }
+  };
+  /** The button under "Matched by key words only": loads the matching model for the profile on screen. */
+  async function getModel() {
+    if (busy) return;
+    setBusy("Reading your mission");
+    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); } catch { setModelFailed(true); }
+    setBusy(""); setDl(null);
+  }
+  useEffect(() => { if (modelFailed) announce(MODEL_FAILED); }, [modelFailed]);
 
   async function update(f: ProfileForm = draft, force = false) {
     if (!force && sameForm(f, applied)) { setStatus("Your matches are already up to date."); return; }
@@ -577,12 +638,7 @@ export function App() {
       else {
         setBusy("Reading your mission");
         try {
-          v = await embedMission(queryText(f), ({ loaded, total }) => {
-            if (total) {
-              setDl({ loaded, total });
-              setBusy(`Getting the matching model ready: ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB. This happens only the first time.`);
-            }
-          });
+          v = await embedMission(queryText(f), modelProgress);
           setModelFailed(false);
         } catch {
           v = null;
@@ -716,6 +772,7 @@ export function App() {
 
   /** The first-run prompt in the band: the mission and the state, then the same update as the form's button. */
   function findGrants(ev: Event) {
+    if (busy) { ev.preventDefault(); return; }
     ev.preventDefault();
     if (!draft.mission.trim()) { promptRef.current?.focus(); setStatus("Describe your work first, in a sentence or two."); return; }
     void update(draft);
@@ -882,8 +939,8 @@ export function App() {
                 <span class="account">
                   <span class="account-email">{email}</span>
                   {embedded ? null : isPaid(plan) || paidFor === email
-                    ? <button type="button" class="band-btn" disabled={billBusy} onClick={() => void managePlan()}>Manage plan</button>
-                    : <button type="button" class="band-btn" disabled={billBusy} onClick={() => void upgrade("pro", "month", "header")}>Upgrade</button>}
+                    ? <button type="button" class="band-btn" {...busyBtn(billBusy, () => void managePlan())}>Manage plan</button>
+                    : <button type="button" class="band-btn" {...busyBtn(billBusy, () => upgrade("pro", "month", "header"))}>Upgrade</button>}
                   <button type="button" class="band-btn" onClick={() => void signOut()}>Sign out</button>
                 </span>
               ) : (
@@ -895,7 +952,8 @@ export function App() {
             <form class="ask" onSubmit={findGrants} aria-labelledby="ask-h">
               <h1 id="ask-h" class="answer">Which grants fit your work?</h1>
               <label for="ask-mission" class="ask-label">What does your organization do, and where?</label>
-              <textarea id="ask-mission" ref={promptRef} rows={3} value={draft.mission}
+              <p class="ask-hint" id="ask-mission-hint">{MISSION_HINT}</p>
+              <textarea id="ask-mission" ref={promptRef} rows={3} value={draft.mission} aria-describedby="ask-mission-hint"
                         placeholder="For example: we run a free after-school reading program for elementary students in Tampa."
                         onInput={(e) => setDraft((d) => ({ ...d, mission: (e.target as HTMLTextAreaElement).value }))} />
               <div class="ask-row">
@@ -904,7 +962,7 @@ export function App() {
                     {STATES.map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
                   </select>
                 </label>
-                <button type="submit" class="btn ask-go" disabled={Boolean(busy)}>{busy ? "Finding grants" : "Find grants"}</button>
+                <button type="submit" class="btn ask-go" {...busyBtn(Boolean(busy))}>{busy ? "Finding grants" : "Find grants"}</button>
               </div>
               {dl ? <ModelProgress dl={dl} /> : busy ? <p class="ask-note" role="status">{busy}.</p> : statusText ? <p class="ask-note" role="status">{statusText}</p> : null}
               {examples && Object.keys(examples).length ? (
@@ -939,14 +997,14 @@ export function App() {
                       <button type="button" class="src-chip" aria-controls={`panel-${k}`} onClick={() => openTab(k)}>
                         <span class="src-name"><span class="tab-long">{HOME_NOUN[k][0]}</span><span class="tab-short" aria-hidden="true">{shortName(k, stName)}</span></span>
                         <span class="src-n"><span class="fig">{strong[k].toLocaleString("en-US")}</span> strong</span>
-                        <span class="src-p"><span class="sep" aria-hidden="true">·</span><span class="sr-only">,</span> <span class="fig">{possible[k].toLocaleString("en-US")}</span> possible</span>
+                        <span class="src-p"><span class="sep" aria-hidden="true">·</span><span class="sr-only">,</span> <span class="fig">{possible[k].toLocaleString("en-US")}</span> {MORE_WORD}</span>
                         <IconChevron />
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : null}
-              <p class="lede">Federal grants, private and community foundations{st === "FL" ? (meta?.florida_held ? " and Florida county, city and agency programs" : " and Florida state and county programs") : handState ? ` and ${stName} ${meta?.programs?.[st]?.mixed ? "" : "state "}programs entered by hand` : localOnly ? ` and some county and city programs in ${stName}` : hasProgs ? ` and ${grantsPhrase(st, stName)}` : ""}, ranked against your mission with the reasons spelled out.</p>
+              <p class="lede">{meta ? heroLine(coverageFacts(meta, st)) : "Federal grants and foundations."} Ranked against your mission, with the reasons spelled out.</p>
             </>
           )}
           <p class="notice">{NOTICE}</p>
@@ -974,10 +1032,21 @@ export function App() {
           ) : null}
           {embedded && sentNote && !sentNote.ok ? <p class="toast warn" role="alert">{sentNote.text}</p> : null}
           {embedded && etoNote ? <p class="note warn-note" role="status">{etoNote}</p> : null}
-          {billNote ? <p class={`note${billNote.ok ? "" : " warn-note"}`} role={billNote.ok ? "status" : "alert"}>{billNote.text}</p> : null}
+          {payStep ? (
+            <section class="note pay-step" aria-labelledby="pay-step-h">
+              <h2 class="weekly-h" id="pay-step-h" tabIndex={-1} ref={payHeading}>{PAY_HEADING}</h2>
+              <p>{PAY_LEAD}</p>
+              <ul class="pay-lines">{payLines(payStep.plan, payStep.interval).map((l) => <li key={l}>{l}</li>)}</ul>
+              <div class="lock-actions">
+                <button type="button" class="btn primary" {...busyBtn(billBusy, () => void goToPayment())}>{billBusy ? OPENING : GO_TO_PAYMENT}</button>
+                <button type="button" class="link-btn" {...busyBtn(billBusy, notNow)}>{NOT_NOW}</button>
+              </div>
+            </section>
+          ) : null}
+          {billNote && !(email && !embedded) ? <p class={`note${billNote.ok ? "" : " warn-note"}`}>{billNote.text}</p> : null}
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
-          {!embedded && email && paidFor === email ? <PlanNote email={email} /> : null}
+          {!embedded && email && (paidFor === email || billNote) ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}
           {!embedded && email && paidFor === email ? <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders}
             clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} /> : null}
           {!embedded && email && paidFor === email ? <SyncNote ws={sync.ws} turn={sync.turn} state={sync.state} /> : null}
@@ -992,8 +1061,11 @@ export function App() {
             <p class="note"><strong>Example results</strong> for a sample organization,{" "}
               <i>{examples![exampleKey].label}</i>. Describe your own work under Your organization to see yours.</p>
           ) : null}
-          {modelFailed ? (
-            <p class="note warn-note" role="alert">The matching model could not load, so these results rank by your key words only. Check your connection and press Update matches to try again.</p>
+          {!blank && ready && !vector ? (
+            <section class={`note no-model${modelFailed ? " warn-note" : ""}`} aria-labelledby="no-model-h">
+              <p id="no-model-h"><strong>{NO_MODEL}</strong>{modelFailed ? ` ${MODEL_FAILED}` : ""}</p>
+              <button type="button" class="btn" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button>
+            </section>
           ) : null}
 
           {blank ? <BlankSteps firstRun={firstRun} /> : (
@@ -1003,7 +1075,7 @@ export function App() {
                 <span class="tab-ink" aria-hidden="true" />
                 {tabs.map(([k, label, c, sc], i) => (
                   <button type="button" role="tab" key={k} id={`tab-${k}`}
-                          aria-label={c === null ? label : k === "shortlist" ? `${label}, ${c}` : `${label}, ${sc} strong, ${c - (sc ?? 0)} possible`}
+                          aria-label={c === null ? label : k === "shortlist" ? `${label}, ${c}` : `${label}, ${tierLine(sc ?? 0, c - (sc ?? 0))}`}
                           aria-selected={onTab === k} aria-controls={`panel-${k}`}
                           tabIndex={onTab === k ? 0 : -1} ref={(el) => { tabRefs.current[k] = el; }}
                           onClick={() => setTab(k)} onKeyDown={(ev) => onTabKey(ev as KeyboardEvent, i)}>
@@ -1108,8 +1180,8 @@ export function App() {
     const p = on ? shown!.filter((e) => e.tier === "Possible").length : viewCount(k, "Possible");
     return (
       <div class="tally">
-        <h2>{s ? <strong>{s.toLocaleString("en-US")}</strong> : "0"} strong,{" "}
-          <strong>{p.toLocaleString("en-US")}</strong> possible {NOUN[k][1]}{on ? " with your filters" : ""}</h2>
+        <h2>{s ? <strong>{s.toLocaleString("en-US")}</strong> : "0"} {STRONG_WORD} {NOUN[k][1]},{" "}
+          <strong>{p.toLocaleString("en-US")}</strong> {MORE_WORD}{on ? " with your filters" : ""}</h2>
         <p class="quiet">{caption}</p>
         <div class="key">
           <span class="key-scale" aria-hidden="true" title="The score rule: marks at 60 (strong) and 35 (possible)">
@@ -1339,25 +1411,22 @@ export function App() {
       <>
         {tally(k, caption)}
         {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} /> : null}
-        {more > 0 ? lockCard(k, more, shown.length > 0) : null}
+        {more > 0 ? lockCard(k, more) : null}
       </>
     );
   }
 
-  function lockCard(k: SourceKey, more: number, someShown: boolean) {
-    const what = someShown ? n(more, `more ${NOUN[k][2]}`, `more ${NOUN[k][1]}`) : n(more, NOUN[k][2], NOUN[k][1]);
-    const shownN = pv!.lists[k]?.length ?? 0;
+  function lockCard(k: SourceKey, more: number) {
+    const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     if (pv!.reason === "free") track("upgrade_shown:lock");
-    const seeing = someShown
-      ? `You're seeing ${shownN.toLocaleString("en-US")} of ${(shownN + more).toLocaleString("en-US")} ${NOUN[k][1]} that fit.`
-      : `${what} ${more === 1 ? "fits" : "fit"} this profile.`;
+    const heading = lockHeading(c.strong, c.possible, NOUN[k][1], pv!.lists[k]?.length ?? 0);
     return (
       <section class="lock" aria-labelledby={`lock-${k}`}>
         <div class="lock-body">
           {pv!.reason === "visitor" ? (
             <>
-              <h3 id={`lock-${k}`}>{seeing}</h3>
-              <p>A free account shows the top 10 in each list, plus community foundation cycles and your county's programs. No password: we email you a code.</p>
+              <h3 id={`lock-${k}`}>{heading}</h3>
+              <p>{VISITOR_LOCK}</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" onClick={() => setSignInOpen(true)}>Make a free account</button>
                 <button type="button" class="link-btn" onClick={() => setSignInOpen(true)}>I have an account</button>
@@ -1365,12 +1434,12 @@ export function App() {
             </>
           ) : (
             <>
-              <h3 id={`lock-${k}`}>{seeing}</h3>
-              <p>Free accounts see the top 10 in each list, plus community foundation cycles and your county's programs. Pro shows every match, with the filters, the downloads and the deadline calendar, and emails you new strong matches each week.</p>
+              <h3 id={`lock-${k}`}>{heading}</h3>
+              <p>{FREE_LOCK}</p>
               <div class="lock-actions">
-                <button type="button" class="btn primary" disabled={billBusy} onClick={() => void upgrade("pro")}>{billBusy ? "Opening checkout" : "Get Pro, $39 a month"}</button>
-                <button type="button" class="link-btn" disabled={billBusy} onClick={() => void upgrade("pro", "year")}>Or $390 a year (2 months free)</button>
-                <a class="link-btn" href={PLANS_URL} target="_blank" rel="noopener" onClick={() => track("plans_view")}>Compare plans<span class="sr-only"> (opens in a new tab)</span></a>
+                <button type="button" class="btn primary" {...busyBtn(billBusy, () => upgrade("pro"))}>{GET_PRO_MONTH}</button>
+                <button type="button" class="link-btn" {...busyBtn(billBusy, () => upgrade("pro", "year"))}>{GET_PRO_YEAR}</button>
+                <a class="link-btn" href="#/plans" onClick={() => track("plans_view")}>{COMPARE_PLANS}</a>
               </div>
             </>
           )}

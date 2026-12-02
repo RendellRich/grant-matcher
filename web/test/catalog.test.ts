@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { callsTally, grantsPhrase, localTally, noCatalogNote, pausedNote, programsFile, shownSources, type Meta } from "../src/data";
+import { coverageFacts, heroLine } from "../src/coveragegen";
 import { callState, programState } from "../src/entries";
 import { STATE_NAMES } from "../src/profile";
 
@@ -98,8 +99,11 @@ describe("the page", () => {
     expect(app).toContain("const keys = shownSources(pv ? (Object.keys(pv.counts) as SourceKey[]) : (Object.keys(lists) as SourceKey[]), hasProgs);");
   });
 
-  it("names the state's source in the lede when there is one", () => {
-    expect(app).toContain('hasProgs ? ` and ${grantsPhrase(st, stName)}` : ""');
+  it("names the state's programs in the top line when there is a list, and says plainly when there is none", () => {
+    expect(app).toContain("heroLine(coverageFacts(meta, st))");
+    const withCount: Meta = { ...meta, federal: "2026-11-13T12:23+00:00", programs: { ...meta.programs, WV: { ...meta.programs!.WV, count: 12 } } };
+    expect(heroLine(coverageFacts(withCount, "WV"))).toBe("Federal grants, West Virginia foundations and 12 state programs, checked Nov 13, 2026.");
+    expect(heroLine(coverageFacts(meta, "KS"))).toBe("Federal grants and Kansas foundations. There is no Kansas state catalog yet.");
   });
 });
 

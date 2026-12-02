@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { SUPABASE_KEY, SUPABASE_URL } from "./access";
 import { awardText, httpsHost, LIMITS, ORG_TYPES, POSTED_LABEL, POSTED_TITLE, SUPPORT_KINDS, validateRemoval, validateSubmission, type PostedRec } from "./posting";
+import { POST_PRIVACY } from "./plancopy";
 import { STATES, STATE_NAMES } from "./profile";
-import { ScoreRule } from "./ui";
+import { busyBtn, ScoreRule } from "./ui";
 import type { FloridaRec, Scored } from "./score";
 
-export type Page = "post-grant" | "posting-rules" | "remove-posting" | "";
-const pageOf = (hash: string): Page => (hash === "#/post-grant" ? "post-grant" : hash === "#/posting-rules" ? "posting-rules" : hash === "#/remove-posting" ? "remove-posting" : "");
+// Each page is its own hash route (#/plans), so a reload or a shared link lands on it, and the matcher stays mounted underneath.
+const PAGES = ["post-grant", "posting-rules", "remove-posting", "plans"] as const;
+export type Page = (typeof PAGES)[number] | "";
+const pageOf = (hash: string): Page => PAGES.find((p) => hash === `#/${p}`) ?? "";
 
 export function usePage(): Page {
   const [page, setPage] = useState<Page>(() => pageOf(location.hash));
@@ -20,7 +23,10 @@ export function usePage(): Page {
   return page;
 }
 
-const Back = () => <a class="post-back" href="#">Back to Grant Matcher</a>;
+/** The way back to the matcher. The link goes away with the page, so focus is put on the results first. */
+export const Back = () => (
+  <a class="post-back" href="#" onClick={() => { window.setTimeout(() => document.getElementById("results")?.focus(), 80); }}>Back to Grant Matcher</a>
+);
 
 /** The footer's two links. */
 export const PostLinks = () => (
@@ -140,6 +146,7 @@ export function PostGrantPage() {
       <Back />
       <h1 id="post-h" tabIndex={-1} ref={h1}>Funders: post your grant</h1>
       <p>Offer a grant, sponsorship or in-kind support to small nonprofits. Posting is free. Read the <a href="#/posting-rules">posting rules</a> first. Everything here except your contact email is public once a person approves it. To take a posting down, use <a href="#/remove-posting">Request removal of a posting</a>.</p>
+      <p class="quiet" id="post-privacy">{POST_PRIVACY}</p>
       <Promises />
       <form class="post-form" onSubmit={submit} noValidate>
         {list.length ? (
@@ -228,7 +235,7 @@ export function PostGrantPage() {
           {errors.agree ? <p class="error" id="agree-err">{errors.agree}</p> : null}
         </div>
         {state === "failed" ? <p class="error" role="alert">{message}</p> : null}
-        <button type="submit" class="btn primary" disabled={state === "sending"}>{state === "sending" ? "Sending" : "Send for review"}</button>
+        <button type="submit" class="btn primary" {...busyBtn(state === "sending")}>{state === "sending" ? "Sending" : "Send for review"}</button>
         <p class="quiet" role="status">{state === "sending" ? "Sending your posting." : ""}</p>
       </form>
     </main>
@@ -349,7 +356,7 @@ export function RemovalPage() {
           {errors.agree ? <p class="error" id="agree-err">{errors.agree}</p> : null}
         </div>
         {state === "failed" ? <p class="error" role="alert">{message}</p> : null}
-        <button type="submit" class="btn primary" disabled={state === "sending"}>{state === "sending" ? "Sending" : "Send request"}</button>
+        <button type="submit" class="btn primary" {...busyBtn(state === "sending")}>{state === "sending" ? "Sending" : "Send request"}</button>
         <p class="quiet" role="status">{state === "sending" ? "Sending your request." : ""}</p>
       </form>
     </main>

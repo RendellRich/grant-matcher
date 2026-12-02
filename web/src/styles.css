@@ -260,7 +260,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .btn.primary { width: 100%; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-size: 1rem; }
 .btn.primary:hover { filter: brightness(1.08); }
 .btn:active, .chip:active { transform: translateY(1px); }
-.btn:disabled { cursor: default; opacity: .7; }
+.btn:disabled, .btn[aria-disabled="true"], .link-btn[aria-disabled="true"], .band-btn[aria-disabled="true"] { cursor: default; opacity: .7; }
 .quiet-btn { color: var(--muted); }
 
 /* ---------- notes and index tabs ---------- */
@@ -275,8 +275,8 @@ details[open] > summary::before { transform: rotate(45deg); }
   background: var(--ink); color: var(--ground); font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
 }
 .toast.warn { background: var(--ground); color: var(--ink); box-shadow: inset 0 0 0 2px var(--caution), 0 6px 24px rgba(0, 0, 0, .25); }
-.mark-btn:disabled { cursor: default; }
-.mark-btn.on:disabled { color: var(--accent); }
+.mark-btn:disabled, .mark-btn[aria-disabled="true"] { cursor: default; }
+.mark-btn.on:disabled, .mark-btn.on[aria-disabled="true"] { color: var(--accent); }
 /* The sample note: a plain paper note with a bold first line. */
 .sample-note { background: var(--paper); padding: .75rem 1rem; border-radius: var(--r); margin: 0 0 1rem; display: grid; gap: .25rem; justify-items: start; }
 .sample-note p { margin: 0; }
@@ -824,3 +824,41 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .posted-card .caution { color: var(--caution); }
 .posted-card .posted-label { font-size: .875rem; font-weight: 600; max-width: 37rem; padding-left: .75rem; border-left: 3px solid var(--rule); }
 .posted-card .funder-site + .funder-site { margin-left: 1rem; }
+
+/* ---------- the payment step, the no-model note, the hints ---------- */
+.ask-hint { color: var(--on-cloth-muted); font-size: .9375rem; margin: 0; }
+.pay-step { display: grid; gap: .5rem; }
+.pay-step p, .no-model p { margin: 0; }
+.pay-lines { margin: 0; padding-left: 1.25rem; display: grid; gap: .125rem; }
+.no-model { display: grid; gap: .5rem; justify-items: start; }
+.cover-h { font: 700 1rem/1.3 var(--sans); margin: 0 0 .25rem; }
+.cover-list { margin: 0 0 .75rem; padding-left: 1.25rem; display: grid; gap: .25rem; }
+
+/* ---------- the Plans view: a real table that stacks, one block per plan, on a narrow screen ---------- */
+.plans-page { max-width: 77.5rem; }
+.plans-table { border-collapse: collapse; width: 100%; }
+.plans-table caption { text-align: left; padding: .625rem .75rem; color: var(--muted); font-size: .9375rem; }
+.plans-table th, .plans-table td { padding: .625rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+.plans-table thead th { background: var(--paper); font-weight: 650; }
+.plans-table tbody th { font-weight: 650; min-width: 8rem; }
+.plans-table tbody tr:last-child > * { border-bottom: 0; }
+.plan-choose { display: block; margin-top: .5rem; }
+.plan-founding { color: var(--muted); }
+@media (max-width: 48rem) {
+  .plans-wrap { overflow: visible; border: 0; }
+  .plans-table, .plans-table tbody, .plans-table tr, .plans-table th, .plans-table td, .plans-table caption { display: block; }
+  .plans-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* the headings come back as each cell's own label */
+  .plans-table tbody tr { border: 1px solid var(--rule); border-radius: var(--r); margin-bottom: .75rem; }
+  .plans-table tbody th { background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .plans-table td { display: grid; grid-template-columns: 8.5rem 1fr; gap: .5rem; }
+  .plans-table td::before { content: attr(data-label); font-weight: 650; color: var(--muted); }
+  .plans-table td > .plan-choose { grid-column: 1 / -1; }
+}
+@media (max-width: 22.5rem) { .plans-table td { grid-template-columns: 1fr; gap: 0; } }
+
+/* Forced colors: borders and focus rings carry what a background color did. */
+@media (forced-colors: active) {
+  .btn, .link-btn, .band-btn.sign-in, .pay-step, .no-model, .plans-table th, .plans-table td, .plans-table tbody tr { border: 1px solid CanvasText; }
+  .btn[aria-disabled="true"], .link-btn[aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
+  :focus-visible { outline: 2px solid Highlight; }
+}

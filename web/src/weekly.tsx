@@ -1,6 +1,7 @@
 // The email box for paid accounts: the weekly email of new strong matches for this profile, and deadline
 // reminders for the shortlist. Each is saved to the account only while it's on, and deleted when it's turned
 // off (supabase/migrations/20261119220000_weekly_email.sql, 20261120000000_deadline_reminders.sql).
+import { busyBtn } from "./ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { emailOff, myDigest, saveClientDigest, saveDigest, saveReminders, setDigestMode, type DigestInfo, type EmailKind } from "./access";
 import { isBlank } from "./rank";
@@ -62,11 +63,11 @@ export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: numbe
       )}
       <div class="weekly-actions">
         {!info.on ? (
-          <button type="button" class="btn" disabled={busy || blank} onClick={() => void run(() => saveDigest(p.form, p.vector, true))}>{blank ? "Search first" : "Email me weekly"}</button>
+          <button type="button" class="btn" {...busyBtn(busy || blank, () => void run(() => saveDigest(p.form, p.vector, true)))}>{blank ? "Search first" : "Email me weekly"}</button>
         ) : (
           <>
-            {!same && !blank ? <button type="button" class="btn" disabled={busy} onClick={() => void run(() => saveDigest(p.form, p.vector, true))}>Use this profile instead</button> : null}
-            <button type="button" class="btn" disabled={busy} onClick={() => void run(() => saveDigest(p.form, p.vector, false))}>Turn off</button>
+            {!same && !blank ? <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveDigest(p.form, p.vector, true)))}>Use this profile instead</button> : null}
+            <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveDigest(p.form, p.vector, false)))}>Turn off</button>
           </>
         )}
       </div>
@@ -79,9 +80,9 @@ export function WeeklyEmail(p: { email: string; form: ProfileForm; vector: numbe
       )}
       <div class="weekly-actions">
         {!info.reminders ? (
-          <button type="button" class="btn" disabled={busy} onClick={() => void run(() => saveReminders(true, p.reminders), () => { synced.current = remindersJson; })}>Remind me of deadlines</button>
+          <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(true, p.reminders), () => { synced.current = remindersJson; }))}>Remind me of deadlines</button>
         ) : (
-          <button type="button" class="btn" disabled={busy} onClick={() => void run(() => saveReminders(false, []))}>Turn off</button>
+          <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(false, [])))}>Turn off</button>
         )}
       </div>
       {error ? <p class="warn-text" role="alert">{error}</p> : null}
@@ -112,8 +113,7 @@ export function EmailOff(p: { kind: EmailKind; token: string }) {
       <h2 id="email-off-h" class="weekly-h">{t.ask}</h2>
       <p>{t.what}</p>
       <div class="weekly-actions">
-        <button type="button" class="btn" disabled={state === "busy"}
-          onClick={async () => { setState("busy"); setState((await emailOff(p.kind, p.token)) ? "done" : "failed"); }}>Turn it off</button>
+        <button type="button" class="btn" {...busyBtn(state === "busy", async () => { setState("busy"); setState((await emailOff(p.kind, p.token)) ? "done" : "failed"); })}>Turn it off</button>
       </div>
       {state === "failed" ? <p class="warn-text" role="alert">That didn't work. Try again, or email ren@solutionsbyrich.com.</p> : null}
     </section>
@@ -159,16 +159,16 @@ function ClientEmails(p: {
       )}
       <div class="weekly-actions">
         {me?.on
-          ? <button type="button" class="btn" disabled={busy} onClick={() => void run(() => saveClientDigest(p.clients.client.id, false))}>Turn off for this client</button>
-          : <button type="button" class="btn" disabled={busy || !ready} onClick={() => void run(() => saveClientDigest(p.clients.client.id, true))}>{ready ? "Email me weekly for this client" : "Search first"}</button>}
+          ? <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveClientDigest(p.clients.client.id, false)))}>Turn off for this client</button>
+          : <button type="button" class="btn" {...busyBtn(busy || !ready, () => void run(() => saveClientDigest(p.clients.client.id, true)))}>{ready ? "Email me weekly for this client" : "Search first"}</button>}
       </div>
       {all.length > 1 ? (
         <fieldset class="field email-mode">
           <legend class="label">{onCount === 1 ? "1 client gets" : `${onCount} clients get`} the weekly email</legend>
           {(["each", "combined"] as const).map((m) => (
             <label class="check" key={m}>
-              <input type="radio" name="digest-mode" checked={shownMode === m} disabled={busy}
-                     onChange={() => { setMode(m); void run(() => setDigestMode(m), () => setMode(null)).then(() => setMode(null)); }} />
+              <input type="radio" name="digest-mode" checked={shownMode === m} aria-disabled={busy ? "true" : undefined}
+                     onChange={() => { if (busy) return; setMode(m); void run(() => setDigestMode(m), () => setMode(null)).then(() => setMode(null)); }} />
               <span>{m === "each" ? "One email per client" : "One combined email, with a section for each client"}</span>
             </label>
           ))}
@@ -183,8 +183,8 @@ function ClientEmails(p: {
       )}
       <div class="weekly-actions">
         {!p.info.reminders
-          ? <button type="button" class="btn" disabled={busy} onClick={() => void run(remindAll, () => { p.synced.current = p.remindersJson; })}>Remind me of deadlines</button>
-          : <button type="button" class="btn" disabled={busy} onClick={() => void run(() => saveReminders(false, []))}>Turn off</button>}
+          ? <button type="button" class="btn" {...busyBtn(busy, () => void run(remindAll, () => { p.synced.current = p.remindersJson; }))}>Remind me of deadlines</button>
+          : <button type="button" class="btn" {...busyBtn(busy, () => void run(() => saveReminders(false, [])))}>Turn off</button>}
       </div>
       {error ? <p class="warn-text" role="alert">{error}</p> : null}
     </section>

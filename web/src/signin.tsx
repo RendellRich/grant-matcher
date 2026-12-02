@@ -1,6 +1,9 @@
 // Sign in or make an account with a code sent by email, or with Google. No passwords: the same steps for both.
+import { busyBtn } from "./ui";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { googleEnabled, sendCode, signInWithGoogle, verifyCode } from "./access";
+import { announce } from "./announce";
+import { cleanCode, googleEnabled, sendCode, signInWithGoogle, verifyCode } from "./access";
+import { CODE_ENTER, CODE_HELP, RESEND, RESEND_AFTER_MS, RESEND_NOW, RESENT, SIGNIN_NOTE } from "./plancopy";
 
 // `embedded` (inside ETO's page) leaves the Google button out: Google refuses to sign in inside a frame.
 export function SignIn({ open, onClose, embedded = false }: { open: boolean; onClose: () => void; embedded?: boolean }) {
@@ -21,9 +24,28 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
     if (!open && d.open) d.close();
   }, [open]);
   useEffect(() => { if (step === "code") codeRef.current?.focus(); }, [step]);
+  // "Send a new code" shows 60 seconds after a code went out, and is announced once when it appears.
+  const [canResend, setCanResend] = useState(false);
+  const [sentAt, setSentAt] = useState(0);
+  useEffect(() => {
+    setCanResend(false);
+    if (step !== "code") return;
+    const t = window.setTimeout(() => { setCanResend(true); announce(RESEND_NOW); }, RESEND_AFTER_MS);
+    return () => window.clearTimeout(t);
+  }, [step, sentAt]);
+  async function resend() {
+    if (busy) return;
+    codeRef.current?.focus(); // this button goes away, so keyboard focus moves first
+    setBusy(true); setError("");
+    const problem = await sendCode(email.trim());
+    setBusy(false);
+    if (problem) { setError(problem); return; }
+    setCode(""); setSentAt(Date.now()); announce(RESENT);
+  }
 
   async function submitEmail(ev: Event) {
     ev.preventDefault();
+    if (busy) return;
     const e = email.trim();
     if (!/^\S+@\S+\.\S+$/.test(e)) { setError("Enter the email address you want to sign in with."); return; }
     setBusy(true); setError("");
@@ -35,9 +57,10 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
 
   async function submitCode(ev: Event) {
     ev.preventDefault();
-    if (!/^\d{6,10}$/.test(code.replace(/\s+/g, ""))) { setError("Enter the code from the email, numbers only."); return; }
+    if (busy) return;
+    if (!/^\d{6,10}$/.test(cleanCode(code))) { setError(CODE_ENTER); return; }
     setBusy(true); setError("");
-    const problem = await verifyCode(email.trim(), code);
+    const problem = await verifyCode(email.trim(), cleanCode(code));
     setBusy(false);
     if (problem) { setError(problem); return; }
     setStep("email"); setCode("");
@@ -54,8 +77,7 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
         <form onSubmit={submitEmail} noValidate>
           {google && !embedded ? (
             <>
-              <button type="button" class="btn google-btn" disabled={busy}
-                      onClick={async () => { setBusy(true); setError(""); const p = await signInWithGoogle(); if (p) { setBusy(false); setError(p); } }}>
+              <button type="button" class="btn google-btn" {...busyBtn(busy, async () => { setBusy(true); setError(""); const p = await signInWithGoogle(); if (p) { setBusy(false); setError(p); } })}>
                 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
                   <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
                   <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
@@ -67,26 +89,27 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
               <p class="signin-or"><span>or</span></p>
             </>
           ) : null}
-          <p class="quiet">We'll email you a sign-in code. There's no password. A new email address gets a free account, which shows the top 10 matches in each list.</p>
+          <p class="quiet">{SIGNIN_NOTE}</p>
           <div class="field">
             <label for="signin-email">Email</label>
             <input id="signin-email" type="email" autoComplete="email" inputMode="email" value={email}
                    onInput={(e) => setEmail((e.target as HTMLInputElement).value)} aria-invalid={Boolean(error)} aria-describedby={error ? "signin-error" : undefined} />
           </div>
           {error ? <p id="signin-error" class="error" role="alert">{error}</p> : null}
-          <button type="submit" class="btn primary" disabled={busy}>{busy ? "Sending" : "Email me a code"}</button>
+          <button type="submit" class="btn primary" {...busyBtn(busy)}>{busy ? "Sending" : "Email me a code"}</button>
         </form>
       ) : (
         <form onSubmit={submitCode} noValidate>
-          <p class="quiet">We sent a code to <strong>{email.trim()}</strong>. It can take a minute to arrive; check spam if it doesn't.</p>
+          <p class="quiet">We sent a code to <strong>{email.trim()}</strong>. {CODE_HELP}</p>
           <div class="field">
             <label for="signin-code">Code</label>
             <input id="signin-code" ref={codeRef} type="text" inputMode="numeric" autoComplete="one-time-code" value={code}
                    onInput={(e) => setCode((e.target as HTMLInputElement).value)} aria-invalid={Boolean(error)} aria-describedby={error ? "signin-error" : undefined} />
           </div>
           {error ? <p id="signin-error" class="error" role="alert">{error}</p> : null}
-          <button type="submit" class="btn primary" disabled={busy}>{busy ? "Checking" : "Sign in"}</button>
+          <button type="submit" class="btn primary" {...busyBtn(busy)}>{busy ? "Checking" : "Sign in"}</button>
           <p class="signin-alt">
+            {canResend ? <button type="button" class="link-btn" {...busyBtn(busy, resend)}>{RESEND}</button> : null}
             <button type="button" class="link-btn" onClick={() => { setStep("email"); setError(""); }}>Use a different email</button>
           </p>
         </form>

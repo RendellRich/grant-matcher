@@ -2,6 +2,7 @@
 // (grantmatch/coverage.py writes data/coverage.json). Opened from the footer, loaded only when asked for.
 import { useState } from "preact/hooks";
 import { loadCoverage, type Coverage, type Meta } from "./data";
+import { coverageFacts, coverSentences, stamp } from "./coveragegen";
 import { STATE_NAMES } from "./profile";
 
 /** Where each state's own grant list comes from, in the words the footer used to give them all in one paragraph. */
@@ -29,12 +30,6 @@ export const STATE_SOURCES: Record<string, string> = {
   TX: "Texas data from the Health and Human Services Commission's Request for Applications table and the Texas Register's grant notices only.",
 };
 const OTHER_STATES = "County, city, community foundation and other programs, and some statewide ones, are entered by hand from each program's own page; these lists are partial.";
-
-const stamp = (iso: string | undefined) => {
-  if (!iso) return "";
-  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-};
 
 /** The sources as a table (what each is, how often it refreshes, when it last did), then one state's own list. */
 /** What one state's list is made from. Florida's says so while its state catalog is held. */
@@ -132,6 +127,12 @@ export function CoverageNote({ meta, state }: { meta: Meta | null; state: string
     <details class="filters coverage" onToggle={open}>
       <summary>What the data covers</summary>
       <div class="coverage-body">
+        {meta ? (
+          <>
+            <h3 class="cover-h">What we cover in {coverageFacts(meta, state).name}</h3>
+            <ul class="cover-list">{coverSentences(coverageFacts(meta, state), data && typeof data === "object" ? data : null).map((t) => <li key={t}>{t}</li>)}</ul>
+          </>
+        ) : null}
         <SourcesTable meta={meta} state={state} />
         <p>Federal grants cover the whole country. Foundations cover every state. State grants cover Florida, California, Illinois, Iowa, Ohio, West Virginia, New Jersey, New York, the District of Columbia, Minnesota (two agencies only), Arkansas (arts council only), Maryland (a short list), Montana (arts council only), Missouri (three agencies' pages), Kentucky (arts council only), Wyoming (arts council only), North Carolina (a catalog of programs), Washington (state-funded listings), Wisconsin (one agency), Michigan (grant pages read a few at a time) and Texas (two lists), plus partial lists entered by hand for the other states (state, county, city, community foundation and other local programs); county, city, community foundation and other local programs cover Florida, with partial hand-kept lists for some counties in Alabama, Alaska, Arizona, Arkansas, California, Colorado, Delaware, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Montana, Nevada, New Jersey, New Mexico, New York, North Carolina, North Dakota, Ohio, Oklahoma, Oregon, Pennsylvania, South Carolina, South Dakota, Tennessee, Texas, Vermont, Virginia, Washington and West Virginia.</p>
         {data === "loading" ? <p>Loading the state-by-state counts.</p> : null}

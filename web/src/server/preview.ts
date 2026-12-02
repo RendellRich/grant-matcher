@@ -1,5 +1,5 @@
 // What a search shows without the full data: how many strong and possible matches each source has, and the top
-// few. A visitor gets the top three from the source with the most; a free account gets the top ten in every
+// few. A visitor gets the top three from the source with the most; a free account gets the ten best in every
 // source. Runs in the search function (supabase/functions/search), on the same scoring code as the page, so the
 // counts and the matches shown are exactly what a Pro search shows first.
 import { federalEntry, floridaEntry, profileNarrow, type Entry, type SourceKey } from "../entries";

@@ -1,5 +1,5 @@
 // Accounts and the search gate. A visitor sees a preview (the counts and three results), a free account the counts
-// and the top ten in each source; a Pro or Consultant account gets short-lived links to its state's data files and
+// and the ten best in each source; a Pro or Consultant account gets short-lived links to its state's data files and
 // ranks them here, as before. Sign-in
 // is by a code sent to the person's email, so it works inside ETO's page too, where a link would open a tab
 // that can't see the framed page's sign-in. ETO's Owner/Admin page signs its person in itself (etoSignIn).
@@ -8,6 +8,7 @@ import type { Entry, SourceKey } from "./entries";
 import type { ProfileForm } from "./profile";
 import type { Counts } from "./server/preview";
 import type { PlanView } from "../../supabase/functions/_shared/billing-core";
+import { CODE_BAD, COOLDOWN } from "./plancopy";
 
 // Both are public by design: the publishable key only lets the page call what row level security allows.
 export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || "https://lthfecwgvpekrjjqszof.supabase.co";
@@ -65,19 +66,22 @@ export async function search(form: ProfileForm, vector: number[] | null, signal?
   };
 }
 
+/** A sign-in code with everything but its digits taken out: "123-456" and " 123 456 " both read 123456. */
+export const cleanCode = (code: string): string => code.replace(/\D/g, "");
+
 /** Sends a sign-in code. New emails get an account. */
 export async function sendCode(email: string): Promise<string | null> {
   if (!supabase) return "Sign-in isn't set up on this copy of the site.";
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
   if (!error) { track("signup_started"); return null; }
-  return /rate|too many|seconds/i.test(error.message) ? "Too many codes were asked for. Wait a minute, then try again." : "That code couldn't be sent. Check the email address and try again.";
+  return /rate|too many|seconds/i.test(error.message) ? COOLDOWN : "That code couldn't be sent. Check the email address and try again.";
 }
 
 export async function verifyCode(email: string, code: string): Promise<string | null> {
   if (!supabase) return "Sign-in isn't set up on this copy of the site.";
-  const { error } = await supabase.auth.verifyOtp({ email, token: code.replace(/\s+/g, ""), type: "email" });
+  const { error } = await supabase.auth.verifyOtp({ email, token: cleanCode(code), type: "email" });
   if (!error) track("code_verified");
-  return error ? "That code didn't work. Codes expire after an hour; ask for a new one if it's old." : null;
+  return error ? CODE_BAD : null;
 }
 
 /** ETO's signed handoff (supabase/functions/eto-signin), only ever called from inside ETO's page. The function checks
@@ -206,6 +210,17 @@ export function takeUpgradeParam(): Upgrade | null {
   } catch { return null; }
 }
 export function clearUpgrade(): void { try { sessionStorage.removeItem("gm-upgrade"); } catch { /* */ } }
+
+/** True once, right after Stripe sends someone back from a payment they backed out of (?checkout=cancelled). */
+export function takeCancelledParam(): boolean {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("checkout") !== "cancelled") return false;
+    url.searchParams.delete("checkout");
+    history.replaceState(null, "", url.toString());
+    return true;
+  } catch { return false; }
+}
 
 /** True once, right after Stripe sends someone back from a finished checkout (?upgraded=1). */
 export function takeUpgradedParam(): boolean {
