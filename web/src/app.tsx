@@ -6,7 +6,7 @@ import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
 import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, takeCancelledParam, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import { announce } from "./announce";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
+import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
@@ -238,7 +238,9 @@ export function App() {
     else if (cancelled.current) { focusPlan.current = true; setBillNote({ ok: true, text: CANCELLED }); }
   }, []);
   // The one live region (index.html) says each billing message once; the visible note carries no role of its own.
-  useEffect(() => { if (billNote) announce(billNote.text); }, [billNote]);
+  // With no sign-in on the page the cancelled note leaves out "Your free account still works", which isn't true of nobody.
+  const shownNote = billNote && billNote.text === CANCELLED && sessionKnown && !email ? { ...billNote, text: CANCELLED_SIGNED_OUT } : billNote;
+  useEffect(() => { if (billNote && (billNote.text !== CANCELLED || sessionKnown)) announce(shownNote!.text); }, [billNote, sessionKnown]);
   // After a payment, a cancel or a timeout, focus goes to the "Your plan" heading. The payment step takes it when it opens.
   useEffect(() => {
     if (payStep) window.requestAnimationFrame(() => payHeading.current?.focus());
@@ -1061,7 +1063,7 @@ export function App() {
               </div>
             </section>
           ) : null}
-          {billNote && !(email && !embedded) ? <p class={`note${billNote.ok ? "" : " warn-note"}`} tabIndex={-1} ref={loneNote}>{billNote.text}</p> : null}
+          {billNote && !(email && !embedded) && (billNote.text !== CANCELLED || sessionKnown) ? <p class={`note${billNote.ok ? "" : " warn-note"}`} tabIndex={-1} ref={loneNote}>{shownNote!.text}</p> : null}
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
           {!embedded && email && (paidFor === email || billNote) ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}

@@ -125,6 +125,9 @@ describe("the copy source", () => {
       expect(line, line).toMatch(/^[A-Z][a-z]+( [a-z]+)?: /);
     }
     expect(copy.CANCELLED).toBe("Payment cancelled. Nothing was charged. Your free account still works.");
+    expect(copy.CANCELLED_SIGNED_OUT).toBe("Payment cancelled. Nothing was charged."); // no "free account" for someone with no sign-in
+    expect(read(join(WEB, "src", "app.tsx"))).toContain("CANCELLED_SIGNED_OUT");
+    expect(copy.renewsLine("May 1, 2027", true)).toBe("Next renewal: May 1, 2027. A plan change you booked starts then.");
   });
 
   it("reads at about grade 6 to 8", () => {

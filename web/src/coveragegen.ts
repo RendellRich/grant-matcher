@@ -3,6 +3,7 @@
 // in [state]" block, the Plans view's counts and the upgrade counts. Paused and thin states are named plainly.
 import type { Coverage, Meta } from "./data";
 import { count } from "./plancopy";
+import { ELIGIBILITY_UNSTATED } from "./score";
 import { STATE_NAMES } from "./profile";
 
 export const stamp = (iso: string | undefined): string => {
@@ -44,17 +45,19 @@ export function coverageFacts(meta: Meta | null, st: string): Facts {
   };
 }
 
-/** The programs the page counts and scores: open to nonprofits and not set aside for a named organization. This is
- *  the rule scoreFlorida and the Florida tab use, and grantmatch/export_web.py counted() writes into meta.json, so the
- *  top line, "What we cover" and the tab agree. */
-export const programPool = (records: { nonprofit_eligible: boolean; earmark: boolean }[]): number =>
-  records.filter((r) => r.nonprofit_eligible && !r.earmark).length;
+/** The programs the top line calls "open to nonprofits": open to nonprofits, not set aside for a named organization, and
+ *  saying who may apply (a list that never does is not counted as open). The Florida tab ranks these and the unstated ones
+ *  too, and says so apart (callsTally). grantmatch/export_web.py counted() is the same rule and writes it into meta.json;
+ *  tests/fixtures/program-pool.json pins both. */
+export const programPool = (records: { nonprofit_eligible: boolean; earmark?: boolean; applicant_types?: string }[]): number =>
+  records.filter((r) => r.nonprofit_eligible && !r.earmark && !ELIGIBILITY_UNSTATED.test(r.applicant_types ?? "")).length;
 
 const programsWord = (f: Facts) => {
   const n = f.programs === null ? "" : `${count(f.programs)} `;
   return f.kind === "held" ? `${n}county, city and agency programs`
     : f.kind === "local" ? `${n}county and city programs`
     : f.kind === "hand" ? `${n}programs entered by hand`
+    : f.programs === 0 ? "programs that don't say who may apply"
     : `${n}programs open to nonprofits`;
 };
 

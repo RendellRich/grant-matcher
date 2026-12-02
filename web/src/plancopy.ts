@@ -91,13 +91,15 @@ export function payLines(plan: PaidPlan, interval: Interval): string[] {
 // ---------- status lines: each starts with a word label ----------
 export const labelled = (label: string, text: string) => `${label}: ${text}`;
 export const CANCELLED = "Payment cancelled. Nothing was charged. Your free account still works.";
+/** The same note for someone who has no sign-in on this page, who has no account to speak of. */
+export const CANCELLED_SIGNED_OUT = "Payment cancelled. Nothing was charged.";
 export const PAID_WAIT = "Payment received. Your full results will appear here in a few seconds.";
 export const PLAN_ON = "Plan active. Every match is open now.";
 export const PLAN_LATE = labelled("Plan not on yet", "Your payment went through, but your plan hasn't switched on yet. Reload the page in a minute, or email ren@solutionsbyrich.com.");
 export const problem = (text: string) => labelled("Payment problem", text);
 export const PAST_DUE = problem("Your last payment didn't go through. Update your card under Manage plan to keep your plan.");
-export const endsLine = (day: string) => labelled("Plan ending", `Your plan ends on ${day}. You can turn it back on under Manage plan before then.`);
-export const renewsLine = (day: string, changeBooked: boolean) => labelled("Next renewal", `Your plan renews on ${day}.${changeBooked ? " A plan change you booked starts then." : ""}`);
+export const endsLine = (day: string) => labelled("Plan ending", `${day}. You can turn it back on under Manage plan before then.`);
+export const renewsLine = (day: string, changeBooked: boolean) => labelled("Next renewal", `${day}.${changeBooked ? " A plan change you booked starts then." : ""}`);
 export const noChargeLine = (name: string) => labelled("Plan", `${name}, at no charge.`);
 export function planLine(name: string, interval: Interval | null, cents: number | null, currency: string, founding: boolean): string {
   const how = interval ? `billed ${interval === "year" ? "yearly" : "monthly"}` : "";

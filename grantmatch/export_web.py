@@ -387,9 +387,12 @@ def write_funders(out: Path, meta: dict, path: Path | None = None) -> None:
 
 
 def counted(records: list[dict]) -> int:
-    """How many programs the page counts and scores: open to nonprofits, and not set aside by the Legislature for a named
-    organization (web/src/score.ts scoreFlorida, web/src/coveragegen.ts programPool). The top line says this number."""
-    return sum(1 for r in records if r.get("nonprofit_eligible") and not r.get("earmark"))
+    """How many programs the top line counts: open to nonprofits, not set aside by the Legislature for a named
+    organization, and saying who may apply. A list that never says who may apply (NJ, DC, parts of NC) is not counted as
+    "open to nonprofits". The same rule is web/src/coveragegen.ts programPool; tests/fixtures/program-pool.json pins both."""
+    from .rank_more import ELIGIBILITY_UNSTATED
+    return sum(1 for r in records if r.get("nonprofit_eligible") and not r.get("earmark")
+               and not ELIGIBILITY_UNSTATED.search(str(r.get("applicant_types") or "")))
 
 
 def florida_records(payload: dict) -> tuple[list[dict], list[dict]]:

@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { coverageFacts, coverSentences, heroLine, programPool, totalsLine } from "../src/coveragegen";
 import { BLANK } from "../src/profile";
 import { toProfile } from "../src/rank";
-import { scoreFlorida, type FloridaRec } from "../src/score";
+import { ELIGIBILITY_UNSTATED, scoreFlorida, type FloridaRec } from "../src/score";
 import type { Coverage, Meta } from "../src/data";
 
 // web/test-data is made by grantmatch/export_web.py and is not in git, so the tests that read it skip when it is missing.
@@ -15,6 +15,22 @@ const have = existsSync(new URL("meta.json", DIR)) && existsSync(new URL("covera
 const load = <T>(name: string) => (have ? (JSON.parse(readFileSync(new URL(name, DIR), "utf8")) as T) : (null as T));
 const meta = load<Meta>("meta.json");
 const cov = load<Coverage>("coverage.json");
+
+// One pinned list, read by grantmatch/export_web.py counted() as well (tests/test_top_line_counts.py).
+describe("the program count", () => {
+  const pinned = JSON.parse(readFileSync(new URL("../../tests/fixtures/program-pool.json", import.meta.url), "utf8")) as
+    { rows: { id: string; nonprofit_eligible: boolean; earmark: boolean; applicant_types?: string; counts: boolean }[]; expected: number };
+  it("follows the pinned fixture, row by row, so the Python copy cannot drift", () => {
+    expect(programPool(pinned.rows)).toBe(pinned.expected);
+    for (const r of pinned.rows) expect(programPool([r]), r.id).toBe(r.counts ? 1 : 0);
+  });
+  it("calls a list that never says who may apply by that, not open to nonprofits", () => {
+    const nj = Array.from({ length: 29 }, () => ({ nonprofit_eligible: true, earmark: false, applicant_types: "Who may apply isn't stated on the state's listing; read the notice" }));
+    expect(programPool(nj)).toBe(0);
+    const m: Meta = { states: ["NJ"], programs: { NJ: { file: "programs-NJ", source: "x", count: 0 } } };
+    expect(heroLine(coverageFacts(m, "NJ"))).toBe("Federal grants, New Jersey foundations and programs that don't say who may apply.");
+  });
+});
 
 describe("the top line", () => {
   it("names the foundations and the programs it counts, with a date for each source", () => {
@@ -48,14 +64,16 @@ describe("the top line", () => {
 const florida = new URL("florida.json.gz", DIR);
 describe.skipIf(!have || !existsSync(florida))("the count agrees with the Florida tab, on the test data", () => {
   const records = (JSON.parse(gunzipSync(readFileSync(florida)).toString("utf8")) as { records: FloridaRec[] }).records;
-  it("is the programs the tab ranks, not every program in the file", () => {
+  it("is the programs the tab ranks that say who may apply, not every program in the file", () => {
     const ranked = scoreFlorida(records, toProfile({ ...BLANK, mission: "youth reading" }), null).length;
-    expect(programPool(records)).toBe(ranked);
+    const unstated = scoreFlorida(records.filter((r) => ELIGIBILITY_UNSTATED.test(r.applicant_types ?? "")), toProfile({ ...BLANK, mission: "youth reading" }), null).length;
+    expect(programPool(records) + unstated).toBe(ranked);
     expect(ranked).toBeLessThan(records.length);
     // the tab's own tally: open state programs, plus the hand-kept ones with their own windows
     const stateOpen = records.filter((r) => !r.level && r.nonprofit_eligible && !r.earmark).length;
     const handKept = records.filter((r) => r.level && r.nonprofit_eligible && !r.earmark).length;
     expect(stateOpen + handKept).toBe(ranked);
+    expect(programPool(records)).toBeLessThanOrEqual(stateOpen + handKept);
     expect(heroLine(coverageFacts({ ...meta, florida: "2026-2027", florida_count: programPool(records) }, "FL"))).toContain(`${programPool(records).toLocaleString("en-US")} programs open to nonprofits`);
   });
 });
