@@ -20,11 +20,21 @@ function load(name: string) {
 }
 
 // Each example must return at least this many Strong matches and this many Strong or Possible ones across the three lists
-// for Florida. The survey (docs/example-profiles-survey.md) measured 4 to 35 Strong and 128 to 310 Strong or Possible on
-// 2026-12-02; these are the floors, low enough that a data refresh does not trip them and high enough to catch an example
-// whose words no longer find anything.
+// for Florida, and at least MIN_ON_TOPIC of those must name one of its key words that is not a generic word. The survey
+// (docs/example-profiles-survey.md) measured 7 to 35 Strong, 128 to 310 Strong or Possible and 32 to 118 on topic on 2026-12-02;
+// these are floors, low enough that a data refresh does not trip them. The size floors alone cannot tell a broken example from a
+// good one (made-up words still rank 150 funders on size and place), so the on-topic floor is the one that catches it.
 const MIN_STRONG = 2;
 const MIN_MATCHES = 40;
+const MIN_ON_TOPIC = 10;
+/** Words that say who is served or how, not what the work is: a match that names only these is not on topic. */
+const GENERIC = new Set(["families", "family", "youth", "children", "child", "students", "student", "community", "communities", "volunteers",
+  "volunteer", "low-income", "training", "adults", "neighborhood", "neighborhoods", "teens", "parents", "residents", "education",
+  "young adults", "school", "elementary", "after school", "start-up", "workshops", "outreach", "leadership"]);
+const MENTION = /^(Mentions |Past grants mention )/;
+/** The key words a match's "why it fits" says it names. */
+const mentioned = (e: { fits: string[] }) => (e.fits.find((f) => MENTION.test(f))?.replace(MENTION, "").split(",") ?? []).map((w) => w.trim().toLowerCase());
+const onTopic = (list: { tier: string; fits: string[] }[]) => list.filter((e) => e.tier !== "Long shot" && mentioned(e).some((w) => !GENERIC.has(w))).length;
 
 describe("grouping and the form", () => {
   const ex = (group: string, extra: Partial<Example> = {}): Example => ({
@@ -53,7 +63,7 @@ describe.skipIf(!have)("every example on the test data", () => {
   it("keeps the first three keys, with the default first and the buttons on the three", () => {
     expect(Object.keys(examples)[0]).toBe("literacy");
     expect(Object.entries(examples).filter(([, e]) => e.chip).map(([k]) => k)).toEqual(["literacy", "food", "arts"]);
-    expect(Object.keys(examples).length).toBeGreaterThanOrEqual(30);
+    expect(Object.keys(examples).length).toBeGreaterThanOrEqual(28);
   });
 
   it("fills the form with valid answers that survive saving and loading a profile file", () => {
@@ -70,13 +80,23 @@ describe.skipIf(!have)("every example on the test data", () => {
     }
   });
 
-  it(`returns at least ${MIN_STRONG} strong and ${MIN_MATCHES} strong or possible matches each`, () => {
+  it(`returns at least ${MIN_STRONG} strong, ${MIN_MATCHES} strong or possible and ${MIN_ON_TOPIC} on-topic matches each`, () => {
     for (const [key, e] of Object.entries(examples)) {
       const r = rankAll(exampleForm(e), src!, e.vector, now);
       const all = [r.fed, r.fdn, r.acc, r.fl].flatMap((l) => l ?? []);
       const strong = all.filter((x) => x.tier === "Strong").length, ok = all.filter((x) => x.tier !== "Long shot").length;
       expect(strong, `${key}: strong`).toBeGreaterThanOrEqual(MIN_STRONG);
       expect(ok, `${key}: strong or possible`).toBeGreaterThanOrEqual(MIN_MATCHES);
+      expect(onTopic(all), `${key}: matches naming a key word that is not generic`).toBeGreaterThanOrEqual(MIN_ON_TOPIC);
     }
   }, 120_000);
+
+  it("would catch an example whose words find nothing", () => {
+    // Nonsense text with a real vector still ranks plenty of funders (size and place score on their own), but none on topic.
+    const nonsense = { ...exampleForm(examples.literacy), mission: "purple dishwashers for submarine pigeons", keywords: "qwerty, zxcvb, plugh" };
+    const r = rankAll(nonsense, src!, examples.literacy.vector, now);
+    const all = [r.fed, r.fdn, r.acc, r.fl].flatMap((l) => l ?? []);
+    expect(all.filter((x) => x.tier !== "Long shot").length).toBeGreaterThanOrEqual(MIN_MATCHES);
+    expect(onTopic(all)).toBeLessThan(MIN_ON_TOPIC);
+  });
 });

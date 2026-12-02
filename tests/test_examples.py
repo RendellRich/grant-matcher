@@ -39,7 +39,9 @@ def test_each_example_fills_the_form_with_answers_the_page_accepts(key):
     assert ex["org_type"] in ORG_TYPES
     assert ex["state"] in STATES
     assert ex["categories"] and set(ex["categories"]) <= CATEGORIES
-    assert ex["label"].strip() and len(ex["label"]) <= 28  # longer ones are cut off in the menu on a phone and ex["group"].strip()
+    assert not {"IS", "O"} & set(ex["categories"])  # "Information and statistics" and "Other" fit no cause here
+    # a label over 28 characters is cut off in the menu on a phone
+    assert ex["label"].strip() and len(ex["label"]) <= 28 and ex["group"].strip()
     assert len(ex["mission"].split()) >= 12 and len([k for k in ex["keywords"].split(",") if k.strip()]) >= 6
     assert ex.get("has_501c3", "Yes") in ("Yes", "Pending", "No")
     assert ex.get("budget_band", "$50k to $250k") in BANDS

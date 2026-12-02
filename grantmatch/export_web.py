@@ -147,14 +147,6 @@ EXAMPLES = {
                     "response, volunteers, rebuilding",
         "categories": ["DPR", "CD", "HO"], "state": "FL", "cities": "",
     },
-    "immigrants": {
-        "label": "Immigrants and refugees", "org_type": "human_services", "group": "Basic needs and housing",
-        "mission": "We help refugee and immigrant families settle in our community with English classes, job help, "
-                   "school enrollment and community events.",
-        "keywords": "immigrants, refugees, resettlement, newcomers, English language learners, families, job placement, "
-                    "interpretation, community, low-income",
-        "categories": ["ISS", "ED", "ELT"], "state": "FL", "cities": "",
-    },
     "dv": {
         "label": "Domestic violence survivors", "org_type": "justice", "group": "Safety and justice",
         "mission": "We run a confidential shelter, a 24-hour hotline and counseling for survivors of domestic violence "
@@ -176,7 +168,7 @@ EXAMPLES = {
         "mission": "We work with residents, police and schools to prevent youth violence, with street outreach, conflict "
                    "mediation and safe after-school places.",
         "keywords": "violence prevention, community safety, crime prevention, juvenile justice, youth, outreach, conflict "
-                    "resolution, public safety, neighborhood",
+                    "resolution, public safety, neighborhood, mentoring",
         "categories": ["LJL", "CD", "ISS"], "state": "FL", "cities": "",
     },
     "workforce": {
@@ -189,35 +181,11 @@ EXAMPLES = {
     },
     "rural": {
         "label": "Rural community development", "org_type": "housing_community", "group": "Community and economy",
-        "mission": "We help small rural towns with broadband access, volunteer-run health outreach, youth programs and "
-                   "main street projects.",
-        "keywords": "rural, rural communities, small towns, broadband, economic development, community development, "
-                    "agriculture, health outreach, youth",
+        "mission": "We help small rural towns with broadband access, rural health outreach, farm and food projects and "
+                   "main street improvements.",
+        "keywords": "rural, rural communities, small towns, broadband, agriculture, health outreach, economic "
+                    "development, community development, food",
         "categories": ["RD", "CD", "AG"], "state": "FL", "cities": "",
-    },
-    "tribal": {
-        "label": "Native American community", "org_type": "human_services", "group": "Community and economy",
-        "mission": "We support Native American children and families with language and culture classes, elder services "
-                   "and a food and wellness program run by tribal members.",
-        "keywords": "Native American, American Indian, tribal, indigenous, culture, language, elders, families, youth, "
-                    "wellness",
-        "categories": ["ISS", "HU", "ED"], "state": "FL", "cities": "",
-    },
-    "civic": {
-        "label": "Civic engagement", "org_type": "civic", "group": "Community and economy",
-        "mission": "We train residents to lead neighborhood projects, hold voter education events and run a volunteer "
-                   "program that connects people with local needs.",
-        "keywords": "civic engagement, voter education, leadership development, volunteerism, community organizing, "
-                    "neighborhood, residents, training",
-        "categories": ["CD", "HU"], "state": "FL", "cities": "",
-    },
-    "tech": {
-        "label": "Digital skills and access", "org_type": "civic", "group": "Community and economy",
-        "mission": "We run a free computer lab and digital skills classes, lend laptops and hotspots, and help families "
-                   "and older adults get online.",
-        "keywords": "digital literacy, technology, computer classes, computers, broadband, internet access, digital "
-                    "divide, technology training, adults, families",
-        "categories": ["IS", "ED", "ST"], "state": "FL", "cities": "",
     },
     "arts": {
         "label": "Youth arts program", "org_type": "arts", "group": "Arts, culture and recreation", "chip": True,
@@ -232,7 +200,7 @@ EXAMPLES = {
                    "a books-for-kids program.",
         "keywords": "library, literacy, summer reading, story time, computer classes, books, children, digital skills, "
                     "lifelong learning",
-        "categories": ["HU", "ED", "IS"], "state": "FL", "cities": "",
+        "categories": ["HU", "ED"], "state": "FL", "cities": "",
     },
     "historic": {
         "label": "Historic preservation", "org_type": "arts", "group": "Arts, culture and recreation",
@@ -267,10 +235,10 @@ EXAMPLES = {
     },
     "pta": {
         "label": "School parent-teacher group", "org_type": "education", "group": "Who you are",
-        "mission": "Our parent-teacher association raises money for classroom supplies, field trips, teacher mini-grants "
-                   "and family nights at our public elementary school.",
-        "keywords": "school, PTA, parent-teacher, classroom supplies, field trips, teachers, elementary, family "
-                    "engagement, enrichment, students",
+        "mission": "Our parent-teacher association raises money for teacher grants, classroom supplies, art and music "
+                   "programs and STEM clubs at our public elementary school.",
+        "keywords": "teacher grants, classroom supplies, public schools, arts education, music education, STEM, reading, "
+                    "field trips, enrichment, PTA",
         "categories": ["ED"], "state": "FL", "cities": "",
     },
     "church": {
@@ -282,11 +250,11 @@ EXAMPLES = {
         "categories": ["ISS", "FN", "CD"], "state": "FL", "cities": "",
     },
     "newnp": {
-        "label": "Brand-new nonprofit", "org_type": "human_services", "group": "Who you are",
-        "mission": "We are a new community group that gives families in our neighborhood food, school supplies and "
-                   "referrals to local services. Our application for 501(c)(3) status is with the IRS.",
-        "keywords": "families, low-income, food, school supplies, children, community, volunteers, case management, "
-                    "referrals, start-up",
+        "label": "Brand-new nonprofit", "org_type": "animals", "group": "Who you are",
+        "mission": "We are a new nonprofit that rescues stray cats and dogs and runs low-cost spay and neuter days. Our "
+                   "application for 501(c)(3) status is with the IRS.",
+        "keywords": "animal welfare, animal rescue, animal shelter, spay, neuter, pet adoption, veterinary, humane, "
+                    "start-up",
         "categories": ["ISS", "FN", "CD"], "state": "FL", "cities": "",
         "has_501c3": "Pending", "year_founded": "2026", "budget_band": "Under $10k",
     },
