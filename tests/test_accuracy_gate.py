@@ -10,17 +10,19 @@ from pathlib import Path
 import pytest
 
 import accuracy_gate as gate
+import m1_dedup_stub
 from grantmatch import freshness, match, rank_more
 from grantmatch.states import STATES
 
 RESULTS = gate.run()
-WAITS_ON_M1 = "M1 (cross-source dedup) has not landed: nothing drops duplicates yet. Wire gate.DEDUP_HOOK to it."
+WAITS_ON_M1 = "M1 (cross-source dedup) is not in this branch: grantmatch/dedup.py is missing, so gate.DEDUP_HOOK is None."
+NO_HOOK = gate.DEDUP_HOOK is None  # strict xfail while there is no hook: once M1 is here these become plain required tests
 
 
 def judgments():
     for res in RESULTS:
         for v in res.verdicts:
-            marks = [pytest.mark.xfail(strict=False, reason=WAITS_ON_M1)] if v.item["expect"] == "dedup" else []
+            marks = [pytest.mark.xfail(NO_HOOK, strict=True, reason=WAITS_ON_M1)] if v.item["expect"] == "dedup" else []
             yield pytest.param(v, id=f"{res.profile['id']}-{v.item['case']}-{v.item['id'].replace('local-', '')}", marks=marks)
 
 
@@ -52,17 +54,77 @@ def test_the_gate_has_teeth(monkeypatch):
     assert any(not r.passed for r in gate.run())
 
 
-def test_real_programs_held_at_possible_would_reach_strong_without_the_cap(monkeypatch):
-    """The real Manatee and Tampa Bay entries, with key words from their own text and a perfect meaning match, score 60
-    uncapped. Held at 59 with the cap, so the case is a real worst case and not a program that was never close."""
-    def boosted():
-        return {r.id: r for res in gate.run() for r in res.ranked if r.id.startswith("boosted-")}
-    held = boosted()
-    assert set(held) == {"boosted-manatee-childrens", "boosted-cftb-annual-competitive"}
+WORST_CASES = {"boosted-manatee-childrens", "boosted-cftb-annual-competitive",  # real programs, key words from their own text
+               "gate-fed-e6", "gate-fed-f5", "gate-fed-a5", "gate-fed-t7"}  # one research grant per profile, every key word
+
+
+def test_worst_cases_would_reach_strong_without_the_cap(monkeypatch):
+    """The real Manatee and Tampa Bay entries and one research grant per profile, each with a perfect meaning match and
+    every key word, score 60 or more uncapped. Held at 59 with the cap, so each is a real worst case for its rule and
+    not an item that was never close."""
+    def worst():
+        return {r.id: r for res in gate.run() for r in res.ranked if r.id in WORST_CASES}
+    held = worst()
+    assert set(held) == WORST_CASES
     assert {r.score for r in held.values()} == {match.POSSIBLE_TOP} and {r.tier for r in held.values()} == {"Possible"}
     monkeypatch.setattr(match, "POSSIBLE_TOP", 100)
     monkeypatch.setattr(rank_more, "POSSIBLE_TOP", 100)
-    assert {r.tier for r in boosted().values()} == {"Strong"}
+    loose = worst()
+    assert {r.tier for r in loose.values()} == {"Strong"} and min(r.score for r in loose.values()) >= 60
+
+
+# ---------------- the dedup hook (M1) ----------------
+
+@pytest.mark.xfail(NO_HOOK, strict=True, reason=WAITS_ON_M1)
+def test_the_gate_is_cleared():
+    """Red the moment M1 is wired (strict xfail turns an unexpected pass into a failure): then this is the required test."""
+    assert gate.main() == 0
+
+
+def test_gate_loads_m1_when_it_exists():
+    try:
+        import grantmatch.dedup  # noqa: F401
+    except ImportError:
+        assert gate.DEDUP_HOOK is None
+    else:
+        assert gate.DEDUP_HOOK is not None
+
+
+def test_the_hook_built_on_an_m1_style_module_clears_the_gate(monkeypatch, capsys):
+    """tests/m1_dedup_stub.py has M1's signatures and mutation. Through the adapter the duplicate cases pass, a merged
+    item is judged by the twin that was kept, and the whole gate exits 0."""
+    monkeypatch.setattr(gate, "DEDUP_HOOK", gate.m1_hook(m1_dedup_stub))
+    results = gate.run()
+    dups = [v for r in results for v in r.verdicts if v.item["expect"] == "dedup"]
+    assert len(dups) == 4 and all(v.ok for v in dups)
+    assert all(r.passed and not r.pending and r.correct == len(r.verdicts) for r in results)
+    assert gate.main() == 0
+    capsys.readouterr()
+    food = next(r for r in results if r.profile["id"] == "food-pantry")
+    assert food.ranked.merged == {"99-0000201": "dup-99-0000201"}  # M1 keeps the last record for an EIN
+    assert next(v for v in food.verdicts if v.item["id"] == "99-0000201").got == "merged into dup-99-0000201"
+
+
+def test_the_adapter_drops_what_m1_merges_and_nothing_else():
+    hook = gate.m1_hook(m1_dedup_stub)
+    posted = {"id": "a", "number": "N1", "title": "Reading Grants", "agency_code": "ED", "aln": ["84.305"], "status": "posted"}
+    forecast = {**posted, "id": "b", "status": "forecasted"}
+    other = {**posted, "id": "c", "title": "Math Grants"}
+    kept = hook("federal", [posted, forecast, other])
+    assert [r["id"] for r in kept] == ["a", "c"]
+    assert posted["_also"] == [{"s": "Grants.gov forecast", "k": "fed:b"}] and posted["cluster"] == forecast["cluster"] != other["cluster"]
+    funders = [{"ein": "1", "name": "x"}, {"ein": "1", "name": "y"}, {"ein": "2", "name": "z"}]
+    assert [r["name"] for r in hook("foundation", funders)] == ["y", "z"]
+    page = {"id": "local-a", "title": "Fund", "agency": "County", "url": "https://example.org/x", "objectives": "short"}
+    twin = {**page, "id": "local-b", "objectives": "a longer description"}
+    assert [r["id"] for r in hook("program", [page, twin])] == ["local-b"]  # the fuller record is kept
+
+
+def test_aln_is_a_list_in_every_federal_fixture():
+    for p in gate.fixtures()["profiles"]:
+        for item in p["items"]:
+            if item["source"] == "federal" and "aln" in item["record"]:
+                assert isinstance(item["record"]["aln"], list)
 
 
 def test_report_prints(capsys):

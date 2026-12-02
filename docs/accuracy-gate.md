@@ -11,13 +11,13 @@ The gate is cleared only when every profile gets at least 9 of 10 correct and no
 
 ## What it measures
 
-Each profile has a pool of 14 to 17 labelled items (federal notices, foundations, hand-kept county and community foundation programs). The gate scores the pool, merges the three lists by score and takes the first 10 Strong entries. Each judgment says one of:
+Each profile has a pool of 15 to 17 labelled items (federal notices, foundations, hand-kept county and community foundation programs). The gate scores the pool, merges the three lists by score and takes the first 10 Strong entries. Each judgment says one of:
 
 - `strong`: the item must be in the Strong top 10.
 - `not_strong`: the item must not be Strong at all (stricter than "not in the top 10").
 - `dedup`: the item may share the Strong top 10 with its duplicate only once.
 
-An item with `boost` is scored alone against only those key words, all taken from its own text, with a perfect meaning match. Two real programs are scored this way (Manatee children's services for ETO, the Tampa Bay cycle for the Miami-Dade group): without the cap each scores exactly 60, with it 59.
+An item with `boost` is scored alone against only those key words, all taken from its own text, with a perfect meaning match. Two real programs are scored this way (Manatee children's services for ETO, the Tampa Bay cycle for the Miami-Dade group): without the cap each scores exactly 60, with it 59. Each profile also has one research grant written as the worst case (perfect meaning, every key word in its title and text): 65 or more without the cap, 59 with it. `test_worst_cases_would_reach_strong_without_the_cap` asserts both.
 
 A judgment with a `caution` also needs the scorer to say it (for example "Not updated since Nov 20, 2026"). A profile passes when correct judgments are at least 90 percent of its total.
 
@@ -27,7 +27,7 @@ The gate has no embedding model, so each item carries a hand-set `fit` (0 to 1, 
 
 | File | What it holds | Real or synthetic |
 |---|---|---|
-| `profiles.json` | ETO, a rural food pantry in DeSoto County, a youth arts group in Miami-Dade, a tribal-adjacent health group in Hendry County; each with 14 to 17 judgments, each with a one-line reason | Profiles 2 to 4 are synthetic. ETO's mission is its public service list; its Pinellas city list is an assumption. Federal and foundation records are synthetic (made-up EINs 99-000xxxx, example.org links, invented names), as are the program entries named `...-gate`. |
+| `profiles.json` | ETO, a rural food pantry in DeSoto County, a youth arts group in Miami-Dade, a tribal-adjacent health group in Hendry County; each with 15 to 17 judgments, each with a one-line reason | Profiles 2 to 4 are synthetic. ETO's mission is its public service list; its Pinellas city list is an assumption. Federal and foundation records are synthetic (made-up EINs 99-000xxxx, example.org links, invented names), as are the program entries named `...-gate`. |
 | `real-programs.json` | Seven hand-kept program entries copied from `data/local-FL.json` on 2026-12-02 with the contact field removed: Community Foundation of Tampa Bay annual cycle, Community Foundation of Sarasota County impact grants, Manatee children's services, Manatee health and human services, Manatee CDBG, Miami-Dade Cultural Advancement (by invitation), Florida Department of Health Cinotti screening grants | Real, frozen so the gate does not move when that file is edited |
 
 Federal and foundation records are synthetic because the Grants.gov file changes twice a day and the foundation files are real organizations' tax data; a frozen copy of either would age or carry real EINs.
@@ -70,14 +70,14 @@ Before this work, no rule held an item out of Strong. Every one of these was a p
 | F1 | A program that has opened and gives no closing date (the real Sarasota cycle: "opens December 1, 2026; no closing date") is shown "Between rounds" and loses 15 points, here and on the card (`rank_more.between_rounds`, `ready.ts` `windowCheck`). | Treat "opens on or before today, no closing date" as open in both scorers and `ready.ts`, and say "closing date not listed". Small, but it changes cards and the golden file, so it is left for a decision. |
 | F2 | A federal title that names only another state ("Literacy Centers - Guam") loses 25 points, so a perfect match is still Strong. | Add the other-place rule to the cap in `match.score` and `score.ts`. Same size as the caps added here. |
 | F3 | A foundation whose own website says it is not taking new requests (`_cycle.s` is `closed`) is only noted on the card; its score ignores it, so a perfect match is still Strong. | Cap at Possible when `_cycle.s` is `closed`, in `rank_more.score_foundations` and `score.ts`. |
-| F4 | The four duplicate cases. No dedup exists yet. | M1. Set `DEDUP_HOOK` in `tests/accuracy_gate.py` to M1's function (it takes the source name and a list of records and returns them with duplicates dropped), or change the gate to read M1's cluster key. The cases then pass with no other change. The cluster rule the gate checks is M1's: funders by EIN, federal pairs by agency, ALN and cleaned title, everything else by link plus title. |
+| F4 | The four duplicate cases. No dedup exists in this branch yet. | M1. `tests/accuracy_gate.py` loads `grantmatch.dedup` when it exists and wraps it with `m1_hook` (calls `federal`, `funders` and `programs` on each pool, drops the records M1 merges away, judges a merged item by the twin it was kept as). Until then `DEDUP_HOOK` is None, the four cases and `test_the_gate_is_cleared` are strict xfails, and when M1 is in they run as plain required tests with no edit. `tests/m1_dedup_stub.py` is a verbatim copy of M1's three functions (branch `claude/m1-dedup-freshness`, 4e58c69) that tests the adapter now; delete it when M1 lands. |
 
 Not decided here: a county-limited program for a profile with no cities typed. The scorer cannot tell where the group works, so it takes 10 points off and says "add your cities to check"; it stays eligible for Strong. A stricter rule would cap those at Possible too.
 
 ## Limits of the gate
 
 - The labels and the `fit` values are one person's judgment. A second reader (Ren, a grant writer) should look over the `reason` lines in `profiles.json`.
-- Fourteen to seventeen judgments per profile is a small sample. It checks that named rules hold; it does not measure how good the ranking is across thousands of real records.
+- Fifteen to seventeen judgments per profile is a small sample. It checks that named rules hold; it does not measure how good the ranking is across thousands of real records.
 - Real program entries are frozen as of 2026-12-02. If a real entry changes on the site, the gate keeps the old copy.
 
 ## Follow-ups (not done here)

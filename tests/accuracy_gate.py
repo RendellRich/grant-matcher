@@ -34,10 +34,31 @@ from grantmatch.rank_more import score_florida, score_foundations  # noqa: E402
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "accuracy"
 BAR = 0.9  # at least 9 of 10 correct per profile
 TOP = 10
-# M1 (cross-source dedup) is built in another session. When it lands, point this at its function: it takes
-# (source, records) with source "federal", "foundation" or "program" and returns the records with duplicates dropped.
-# Until then the duplicate cases fail honestly and are reported as waiting on M1.
-DEDUP_HOOK = None
+
+
+def m1_hook(dedup):
+    """The gate's dedup hook, built on M1's module (grantmatch/dedup.py): federal(records), funders(records) and
+    programs(records, label) set "cluster" on every record, add "_also" to the one kept, and return a (rule, removed,
+    kept) tuple for each merge. The export drops the removed records; so does this."""
+    def hook(source: str, records: list[dict]) -> list[dict]:
+        if source == "federal":
+            merged = dedup.federal(records)
+        elif source == "foundation":
+            merged = dedup.funders(records)
+        else:
+            merged = dedup.programs(records, "Hand-kept programs")
+        gone = {id(removed) for _, removed, _ in merged}
+        return [r for r in records if id(r) not in gone]
+    return hook
+
+
+# None until grantmatch/dedup.py (M1) is in this branch; then the real pass runs and the duplicate cases are plain tests.
+try:
+    from grantmatch import dedup as _m1
+except ImportError:
+    DEDUP_HOOK = None
+else:
+    DEDUP_HOOK = m1_hook(_m1)
 
 
 @dataclass
@@ -49,6 +70,15 @@ class Row:
     sim: float
     cautions: list[str]
     cluster: str
+
+
+class Ranked(list):
+    """The ranked rows, and which labelled items the dedup hook merged away: {removed item: the item it was merged into}."""
+    merged: dict[str, str]
+
+    def __init__(self, rows=(), merged=None):
+        super().__init__(rows)
+        self.merged = merged or {}
 
 
 @dataclass
@@ -67,7 +97,7 @@ class Verdict:
 @dataclass
 class Result:
     profile: dict
-    ranked: list[Row] = field(default_factory=list)
+    ranked: Ranked = field(default_factory=Ranked)
     strong: list[Row] = field(default_factory=list)
     verdicts: list[Verdict] = field(default_factory=list)
 
@@ -100,12 +130,15 @@ def clean_title(title: str) -> str:
 
 def cluster_key(source: str, rec: dict) -> str:
     """The duplicate key M1 describes: funders by EIN, federal pairs by agency, ALN and cleaned title, the rest by
-    link plus title. The gate uses its own copy so it can say whether the scorer's lists carry duplicates."""
+    link plus title. The gate uses its own copy so it can say whether the scorer's lists carry duplicates; a record
+    that M1 has already keyed brings its own "cluster"."""
+    if rec.get("cluster"):
+        return rec["cluster"]
     if source == "foundation":
         return "ein:" + str(rec["ein"])
-    if source == "federal" and rec.get("aln"):
-        return f"fed:{rec['agency_code']}|{rec['aln']}|{clean_title(rec['title'])}"
-    return f"link:{rec.get('url', '')}|{clean_title(rec['title'])}"
+    if source == "federal":
+        return f"fed:{rec['agency_code']}|{','.join(sorted(rec.get('aln') or []))}|{clean_title(rec['title'])}"
+    return f"link:{rec.get('url', '')}|{clean_title(rec['title'])}|{clean_title(rec.get('agency', ''))}"
 
 
 def federal_record(item: dict) -> dict:
@@ -176,27 +209,32 @@ def rows(source: str, frame, key: str, sims: dict[str, float], by_item: dict[str
     return out
 
 
-def rank(profile: dict) -> list[Row]:
+def rank(profile: dict) -> Ranked:
     """The merged, ranked list. An item with "boost" is scored alone against only those key words (all in its own
     text), so the worst case for a rule is real: without the rule it would reach 60 or more."""
     plain = [i for i in profile["items"] if "boost" not in i]
-    ranked = _rank_pool({**profile, "items": plain})
+    ranked, merged = _rank_pool({**profile, "items": plain})
     for item in profile["items"]:
         if "boost" in item:
-            ranked += _rank_pool({**profile, "form": {**profile["form"], "keywords": item["boost"]}, "items": [item]})
-    return sorted(ranked, key=lambda x: (-x.score, -x.sim))
+            ranked += _rank_pool({**profile, "form": {**profile["form"], "keywords": item["boost"]}, "items": [item]})[0]
+    return Ranked(sorted(ranked, key=lambda x: (-x.score, -x.sim)), merged)
 
 
-def _rank_pool(profile: dict) -> list[Row]:
+def _rank_pool(profile: dict) -> tuple[list[Row], dict[str, str]]:
     form, today = profile["form"], date.fromisoformat(fixtures()["today"])
     p = Profile(mission=form["mission"], keywords=form["keywords"], has_501c3=form["has_501c3"],
                 budget_band=form["budget_band"], today=today, state=form["state"])
     pool = build(profile)
     ranked: list[Row] = []
+    merged: dict[str, str] = {}
     for source, key in (("federal", "id"), ("foundation", "ein"), ("program", "id")):
         records = [r for r, _ in pool[source]]
         if DEDUP_HOOK:
-            records = DEDUP_HOOK(source, records)
+            kept = DEDUP_HOOK(source, records)
+            by_cluster = {cluster_key(source, r): r["_item"] for r in kept}
+            kept_ids = {id(r) for r in kept}
+            merged |= {r["_item"]: by_cluster[cluster_key(source, r)] for r in records if id(r) not in kept_ids}
+            records = kept
         if not records:
             continue
         by_item = {r["_item"]: r for r in records}
@@ -208,16 +246,21 @@ def _rank_pool(profile: dict) -> list[Row]:
         else:
             frame = score_florida(records, p, sims, False, form["cities"])
         ranked += rows(source, frame, key, sims, by_item) if len(frame) else []
-    return ranked
+    return ranked, merged
 
 
-def judge(profile: dict, ranked: list[Row]) -> list[Verdict]:
+def judge(profile: dict, ranked: Ranked) -> list[Verdict]:
     strong = [r for r in ranked if r.tier == "Strong"][:TOP]
     in_top = {r.id: r for r in strong}
     by_id = {r.id: r for r in ranked}
     out = []
     for item in profile["items"]:
         row = by_id.get(item["id"])
+        if row is None and item["id"] in ranked.merged:  # the dedup pass kept its twin instead: judge by the twin
+            twin = ranked.merged[item["id"]]
+            ok = item["expect"] != "strong" or twin in in_top
+            out.append(Verdict(profile["id"], item, ok, f"merged into {twin}", "" if ok else "its kept twin is not in the Strong top 10"))
+            continue
         got = f"{row.tier} {row.score}" + (" (top 10)" if item["id"] in in_top else "") if row else "left out"
         if item["expect"] == "strong":
             ok, why = item["id"] in in_top, "" if item["id"] in in_top else "not in the Strong top 10"
