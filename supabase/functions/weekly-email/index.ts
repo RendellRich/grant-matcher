@@ -74,6 +74,9 @@ async function source<T>(have: Set<string>, name: string, meta: Meta) {
   // finish_digest would forget what was sent: stop before anything is sent or remembered.
   const bad = emptyProblem(name, payload.records.length, meta);
   if (bad) throw new PartialExport(bad);
+  // The vectors are float16 rows, one per id (export_web.emit): a short file is a half-uploaded one.
+  const want = payload.vec_ids.length * payload.dim * 2;
+  if (raw.byteLength !== want) throw new PartialExport(`${name}.f16 has ${raw.byteLength} bytes, expected ${want}`);
   const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
   return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim) };
 }

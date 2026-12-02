@@ -292,6 +292,32 @@ describe("weekly-email", () => {
       });
     }
   });
+  describe("a vectors file", () => {
+    // export_web.emit writes float16 rows, one per id: vec_ids.length * dim * 2 bytes.
+    const withVectors = (bytes: number) => {
+      files = exportFiles({ federal: [fed("1")] });
+      files["federal.json.gz"].vec_ids = ["1"];
+      files["federal.json.gz"].dim = 2;
+      files["federal.f16"] = new Uint8Array(bytes);
+      digestAccount = account();
+    };
+    it("that is whole goes through", async () => {
+      withVectors(4);
+      expect(await (await call(weekly, "weekly-email")).text()).toBe("sent 1");
+    });
+    it("that is truncated skips the run: nothing sent, nothing remembered", async () => {
+      withVectors(3);
+      const res = await call(weekly, "weekly-email");
+      expect([res.status, await res.text()]).toEqual([503, "skipped: federal.f16 has 3 bytes, expected 4"]);
+      expect(mail).toEqual([]);
+      expect(rpcs.map((r) => r.name)).not.toContain("finish_digest"); // the seen list is kept
+      expect(lastLine()).toMatchObject({ skipped: "federal.f16 has 3 bytes, expected 4" });
+    });
+    it("that is longer than its ids need skips the run too", async () => {
+      withVectors(6);
+      expect((await (await call(weekly, "weekly-email")).text())).toBe("skipped: federal.f16 has 6 bytes, expected 4");
+    });
+  });
   it("skips the whole run when the export can't be listed", async () => {
     files = exportFiles();
     broken = "list";
