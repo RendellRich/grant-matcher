@@ -48,7 +48,7 @@ It reads the funders' own records (tax returns, the federal and state catalogs) 
 ## Evidence on Hand
 
 - Real data from Grants.gov, IRS e-file returns and the Florida catalog (`data/`, and the `data-latest` release).
-- Three example organizations (youth literacy, food pantry, youth arts) used as demonstrations; they are examples, not clients.
+- Thirty-two made-up example organizations (youth literacy, food pantry, youth arts, and a profile for each cause and kind of applicant the data holds enough listings for) used as demonstrations; they are examples, not clients. The list and how each was checked is in `docs/example-profiles-survey.md`.
 - No testimonials, user counts or outcome claims exist. Do not invent them.
 
 ## Product Principles

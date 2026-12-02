@@ -17,12 +17,21 @@ export interface Source<T> {
 
 export interface Example {
   label: string;
+  /** The heading it sits under in the "Start from an example" menu. */
+  group: string;
+  /** Also shown as a button before a profile is started (the menu has them all). */
+  chip?: boolean;
   org_type?: string;
   mission: string;
   keywords: string;
   categories: string[];
   state: string;
   cities: string;
+  /** Who-you-are answers an example sets (a new group, a fiscal sponsor); without them the page's usual answers stand. */
+  has_501c3?: "Yes" | "Pending" | "No";
+  fiscal_sponsor?: boolean;
+  year_founded?: string;
+  budget_band?: string;
   vector: number[];
 }
 
