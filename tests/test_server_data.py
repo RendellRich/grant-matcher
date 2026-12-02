@@ -22,11 +22,11 @@ def test_slim_keeps_what_the_score_and_page_use(tmp_path):
 
 
 def test_only_small_public_files_go_to_the_site(tmp_path):
-    for name in ["meta.json", "examples.json", "coverage.json", "changes.json", "counties-FL.json",
+    for name in ["meta.json", "examples.json", "coverage.json", "changes.json", "counties-FL.json", "countymap-FL.json",
                  "federal.json.gz", "federal.f16", "foundations-FL.json.gz", "florida.json.gz"]:
         (tmp_path / name).write_text("{}")
     site = tmp_path / "site"
-    assert server_data.copy_public(tmp_path, site) == ["changes.json", "counties-FL.json", "coverage.json", "examples.json", "meta.json"]
+    assert server_data.copy_public(tmp_path, site) == ["changes.json", "counties-FL.json", "countymap-FL.json", "coverage.json", "examples.json", "meta.json"]
     assert not (site / "federal.json.gz").exists()
 
 

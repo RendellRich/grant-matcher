@@ -28,7 +28,7 @@ import requests
 
 SHOWN = 8  # sample grants the page shows for a foundation (web/src/entries.ts)
 SCORED = ("city", "state", "purpose", "_city_title")
-PUBLIC = re.compile(r"^(meta|examples|coverage|changes)\.json$|^(counties|funders|nc)-[A-Z]{2}\.json$")
+PUBLIC = re.compile(r"^(meta|examples|coverage|changes)\.json$|^(counties|countymap|funders|nc)-[A-Z]{2}\.json$")
 UPLOAD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*(\.slim)?\.(json|json\.gz|f16)$")
 
 
