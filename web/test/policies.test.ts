@@ -14,7 +14,7 @@ const terms = textOf(TERMS_BLOCKS);
 /** The blanks Ren knows about. Decision 0 fills each one in; remove it from this list when it is gone from the page. */
 const KNOWN_BLANKS = {
   privacy: ["[EFFECTIVE DATE]"],
-  terms: ["[EFFECTIVE DATE]", "[REFUND POLICY: AWAITING REN'S CHOICE]"],
+  terms: ["[EFFECTIVE DATE]"],
 };
 
 describe("the marked blanks", () => {
@@ -27,7 +27,8 @@ describe("the marked blanks", () => {
   });
   it("keeps drafting notes off the page", () => {
     for (const t of [privacy, terms]) expect(t).not.toMatch(/Ren to |Decision 0|counsel|PR-C|Note for/i);
-    expect(terms).toContain("[REFUND POLICY: AWAITING REN'S CHOICE]"); // the marker stays until Ren picks
+    expect(terms).not.toContain("REFUND POLICY"); // Ren picked the wording, so no marker is left
+    expect(terms).toContain("We do not refund part of a period unless the law where you live requires it.");
   });
   it("reads only what the files use", () => {
     expect(parsePolicy("# T\n> note\n## H\nOne **bold** [CONTACT EMAIL].\n\n- a\n- b\n")).toEqual([
@@ -81,7 +82,7 @@ describe("the Privacy page against docs/data-inventory.md", () => {
 });
 
 describe("the Terms page", () => {
-  it("covers renewal, cancelling, the refund marker, client permission, information only and no advice", () => {
+  it("covers renewal, cancelling, the refund rule, client permission, information only and no advice", () => {
     expect(terms).toContain("renews automatically until you cancel");
     expect(terms).toContain("Cancel any time in Manage plan");
     expect(terms).toMatch(/permission to enter them/);

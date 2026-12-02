@@ -2,7 +2,7 @@
 
 > The page is built from this file (`web/src/policypages.tsx`). Lines that start with ">" are drafting notes and do not show on the page. `web/test/policies.test.ts` lists every marked blank.
 >
-> **Ren's choice, Decision 0: the refund policy.** The wording under "Refunds" is the plan's Recommended option. Keep it, change it, or hold the page. [CONTACT EMAIL] is filled in. Leave [EFFECTIVE DATE] until go-live, set at merge. This is not legal advice; counsel is the safe check.
+> Decision 0: Ren picked the refund wording under "Refunds" and the contact email is filled in. Leave [EFFECTIVE DATE] until go-live, set at merge. This is not legal advice; counsel is the safe check.
 
 > **Counsel items: these clauses are not in the agreed plan.** Claude drafted them. Have counsel or Ren keep, change or remove each one:
 > - "By using it you agree to these terms."
@@ -44,10 +44,6 @@ Pro and Consultant are subscriptions billed through Stripe: Pro monthly or yearl
 Cancel any time in Manage plan. Your plan runs to the end of the period you have already paid for, then your account goes back to Free. Your saved profile and shortlist are kept for one year after that.
 
 ## Refunds
-
-> Recommended wording (Ren to confirm): the paragraph after the marker below. The marker shows on the page until Ren picks the policy.
-
-[REFUND POLICY: AWAITING REN'S CHOICE]
 
 Cancel any time in Manage plan. Your plan runs to the end of the period already paid. We do not refund part of a period unless the law where you live requires it.
 
