@@ -10,20 +10,16 @@ from pathlib import Path
 import pytest
 
 import accuracy_gate as gate
-import m1_dedup_stub
-from grantmatch import freshness, match, rank_more
+from grantmatch import dedup, freshness, match, rank_more
 from grantmatch.states import STATES
 
 RESULTS = gate.run()
-WAITS_ON_M1 = "M1 (cross-source dedup) is not in this branch: grantmatch/dedup.py is missing, so gate.DEDUP_HOOK is None."
-NO_HOOK = gate.DEDUP_HOOK is None  # strict xfail while there is no hook: once M1 is here these become plain required tests
 
 
 def judgments():
     for res in RESULTS:
         for v in res.verdicts:
-            marks = [pytest.mark.xfail(NO_HOOK, strict=True, reason=WAITS_ON_M1)] if v.item["expect"] == "dedup" else []
-            yield pytest.param(v, id=f"{res.profile['id']}-{v.item['case']}-{v.item['id'].replace('local-', '')}", marks=marks)
+            yield pytest.param(v, id=f"{res.profile['id']}-{v.item['case']}-{v.item['id'].replace('local-', '')}")
 
 
 @pytest.mark.parametrize("verdict", list(judgments()))
@@ -73,47 +69,45 @@ def test_worst_cases_would_reach_strong_without_the_cap(monkeypatch):
     assert {r.tier for r in loose.values()} == {"Strong"} and min(r.score for r in loose.values()) >= 60
 
 
-# ---------------- the dedup hook (M1) ----------------
+# ---------------- the dedup hook (M1, grantmatch/dedup.py) ----------------
 
-@pytest.mark.xfail(NO_HOOK, strict=True, reason=WAITS_ON_M1)
-def test_the_gate_is_cleared():
-    """Red the moment M1 is wired (strict xfail turns an unexpected pass into a failure): then this is the required test."""
+def test_the_gate_is_cleared(capsys):
     assert gate.main() == 0
 
 
-def test_gate_loads_m1_when_it_exists():
-    try:
-        import grantmatch.dedup  # noqa: F401
-    except ImportError:
-        assert gate.DEDUP_HOOK is None
-    else:
-        assert gate.DEDUP_HOOK is not None
-
-
-def test_the_hook_built_on_an_m1_style_module_clears_the_gate(monkeypatch, capsys):
-    """tests/m1_dedup_stub.py has M1's signatures and mutation. Through the adapter the duplicate cases pass, a merged
-    item is judged by the twin that was kept, and the whole gate exits 0."""
-    monkeypatch.setattr(gate, "DEDUP_HOOK", gate.m1_hook(m1_dedup_stub))
-    results = gate.run()
-    dups = [v for r in results for v in r.verdicts if v.item["expect"] == "dedup"]
+def test_the_gate_runs_on_the_real_m1_pass():
+    assert gate.DEDUP_HOOK is not None
+    dups = [v for r in RESULTS for v in r.verdicts if v.item["expect"] == "dedup"]
     assert len(dups) == 4 and all(v.ok for v in dups)
-    assert all(r.passed and not r.pending and r.correct == len(r.verdicts) for r in results)
-    assert gate.main() == 0
-    capsys.readouterr()
-    food = next(r for r in results if r.profile["id"] == "food-pantry")
-    assert food.ranked.merged == {"99-0000201": "dup-99-0000201"}  # M1 keeps the last record for an EIN
+    merged = {r.profile["id"]: r.ranked.merged for r in RESULTS}
+    assert merged == {  # every duplicate is really merged, not just left under a different key
+        "eto": {"gate-fed-e5": "gate-fed-e1"},  # the forecast folds into its posting
+        "food-pantry": {"99-0000201": "dup-99-0000201"},  # M1 keeps the last record for an EIN
+        "youth-arts": {"local-miami-dade-youth-arts-fund-gate-copy": "local-miami-dade-youth-arts-fund-gate"},  # one link, title and agency
+        "tribal-health": {"gate-fed-t5": "gate-fed-t1"}}
+    food = next(r for r in RESULTS if r.profile["id"] == "food-pantry")
     assert next(v for v in food.verdicts if v.item["id"] == "99-0000201").got == "merged into dup-99-0000201"
 
 
+def test_without_the_hook_the_duplicates_show_twice(monkeypatch):
+    """The cases are not vacuous: take M1's pass away and the four duplicate judgments fail."""
+    monkeypatch.setattr(gate, "DEDUP_HOOK", None)
+    dups = [v for r in gate.run() for v in r.verdicts if v.item["expect"] == "dedup"]
+    assert len(dups) == 4 and not any(v.ok for v in dups)
+
+
 def test_the_adapter_drops_what_m1_merges_and_nothing_else():
-    hook = gate.m1_hook(m1_dedup_stub)
-    posted = {"id": "a", "number": "N1", "title": "Reading Grants", "agency_code": "ED", "aln": ["84.305"], "status": "posted"}
-    forecast = {**posted, "id": "b", "status": "forecasted"}
+    hook = gate.m1_hook(dedup)
+    posted = {"id": "a", "number": "N1", "title": "Reading Grants", "agency_code": "ED", "aln": ["84.305"], "status": "posted",
+              "open_date": "2026-11-10"}
+    forecast = {**posted, "id": "b", "status": "forecasted", "open_date": "2026-08-20"}
     other = {**posted, "id": "c", "title": "Math Grants"}
     kept = hook("federal", [posted, forecast, other])
     assert [r["id"] for r in kept] == ["a", "c"]
     assert posted["_also"] == [{"s": "Grants.gov forecast", "k": "fed:b"}] and posted["cluster"] == forecast["cluster"] != other["cluster"]
-    funders = [{"ein": "1", "name": "x"}, {"ein": "1", "name": "y"}, {"ein": "2", "name": "z"}]
+    later = {**forecast, "id": "d", "open_date": "2026-12-01"}  # opened after the posting: a later notice, kept apart
+    assert [r["id"] for r in hook("federal", [dict(posted), later])] == ["a", "d"]
+    funders = [{"ein": "991111111", "name": "x"}, {"ein": "99-1111111", "name": "y"}, {"ein": "992222222", "name": "z"}]
     assert [r["name"] for r in hook("foundation", funders)] == ["y", "z"]
     page = {"id": "local-a", "title": "Fund", "agency": "County", "url": "https://example.org/x", "objectives": "short"}
     twin = {**page, "id": "local-b", "objectives": "a longer description"}
@@ -142,6 +136,17 @@ def test_freshness_limits_are_the_ones_the_freshness_check_uses():
     assert match.STALE_HAND_KEPT == freshness.MAX_DAYS["by hand"]
     assert match.STALE_PROGRAMS == {"daily": freshness.MAX_DAYS["daily"], "weekly": freshness.MAX_DAYS["weekly"]}
     assert match.STALE_NO_JOB == freshness.MAX_DAYS["no job yet"]
+
+
+def test_the_caps_use_the_limits_the_export_stamps_as_old_after():
+    """export_web stamps _old_after on each record (display and the email guard); the scorers cap at the same number."""
+    from grantmatch.export_web import old_after
+    assert old_after("federal", {"id": "HHS-1"}) == match.STALE_FEDERAL
+    assert old_after("foundations-FL", {"ein": "1"}) == match.STALE_FOUNDATIONS
+    assert old_after("florida", {"id": "local-x"}) == match.STALE_HAND_KEPT
+    for state in STATES:
+        name = "florida" if state == "FL" else f"programs-{state}"
+        assert old_after(name, {"id": "x-1"}) == match.program_stale_days(state), state
 
 
 def test_score_ts_has_the_same_state_limits():

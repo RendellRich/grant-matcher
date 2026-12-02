@@ -296,7 +296,7 @@ def report(results: list[Result]) -> str:
         lines.append(f"  {'case':<18}{'item':<42}{'wants':<11}{'got':<22}result")
         for v in res.verdicts:
             name = v.item["id"].replace("local-", "")[:40]
-            mark = "ok" if v.ok else ("WAITS ON M1" if v.waits_on_m1 else "WRONG")
+            mark = "ok" if v.ok else ("DUPLICATE" if v.waits_on_m1 else "WRONG")
             lines.append(f"  {v.item['case']:<18}{name:<42}{v.item['expect']:<11}{v.got:<22}{mark}"
                          + (f"  ({v.why})" if v.why else ""))
     pending = sum(len(r.pending) for r in results)
@@ -306,7 +306,7 @@ def report(results: list[Result]) -> str:
     if failed:
         lines.append("GATE FAILS: " + ", ".join(r.profile["id"] for r in failed) + " is below 9 of 10.")
     elif pending:
-        lines.append(f"GATE NOT CLEARED: the accuracy bar is met, but {pending} duplicate case(s) wait on M1 (cross-source dedup).")
+        lines.append(f"GATE NOT CLEARED: the accuracy bar is met, but {pending} duplicate case(s) fail (M1's cross-source dedup is missing or does not merge them).")
     else:
         lines.append("GATE PASSES: every profile meets the bar and every required case holds.")
     return "\n".join(lines)

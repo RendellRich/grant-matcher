@@ -44,6 +44,7 @@
       "aln": [
        "84.305"
       ],
+      "open_date": "2026-11-10",
       "_checked": "2026-12-01"
      }
     },
@@ -118,6 +119,7 @@
       "description": "Grants to nonprofits that give children with dyslexia, ADHD or autism structured literacy tutoring, Orton-Gillingham aligned reading instruction and speech support.",
       "status": "forecasted",
       "close_date": "2027-04-01",
+      "open_date": "2026-08-20",
       "agency_code": "ED",
       "aln": [
        "84.305"
@@ -1138,7 +1140,8 @@
       "_checked": "2026-12-01",
       "aln": [
        "93.912"
-      ]
+      ],
+      "open_date": "2026-11-10"
      }
     },
     {
@@ -1211,6 +1214,7 @@
       "description": "Grants to nonprofits that use community health workers for diabetes and heart disease screening, behavioral health referrals and maternal health education in rural communities.",
       "status": "forecasted",
       "close_date": "2027-04-01",
+      "open_date": "2026-08-20",
       "agency_code": "HHS-HRSA",
       "aln": [
        "93.912"

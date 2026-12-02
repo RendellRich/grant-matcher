@@ -3,11 +3,11 @@
 A local check that blocks switching the meter on. It runs the real Python scorers over hand-labelled items for ETO and three synthetic profiles, and says per profile and per case what the scorer got right. No network, no model, no CI job.
 
 ```
-python tests/accuracy_gate.py                      # the table; exit 0 cleared, 1 below the bar, 2 bar met but waiting on M1
+python tests/accuracy_gate.py                      # the table; exit 0 cleared, 1 below the bar, 2 bar met but a duplicate case fails
 python -m pytest tests/test_accuracy_gate.py -v -s   # one pytest test per judgment, then the same table
 ```
 
-The gate is cleared only when every profile gets at least 9 of 10 correct and no required case is waiting. Today it is **not cleared**: the bar is met, and the four duplicate cases wait on M1 (cross-source dedup).
+The gate is cleared only when every profile gets at least 9 of 10 correct and no required case is waiting. Today it is **cleared**: every profile gets every judgment right, including the four duplicate cases, which run through M1's real dedup pass.
 
 ## What it measures
 
@@ -39,7 +39,7 @@ Federal and foundation records are synthetic because the Grants.gov file changes
 | (a) A county-limited community foundation cycle is never Strong outside its counties | real Sarasota and Tampa Bay cycles, plus three worst-case synthetic community foundation cycles (perfect meaning, every key word, wrong county) | holds in all four profiles |
 | (b) A Manatee-only program is never Strong for a Pinellas profile | real Manatee children's services; worst-case synthetic Manatee funds (ETO, Hendry); Manatee health and human services (DeSoto, Hendry) and Manatee children's services (Miami-Dade) | holds |
 | (c) Research-only, government-only, invitation-only items never appear in a Strong top 10 | NIH and fellowship notices; state-agency, state-and-local-government, tribal-only notices; foundations that take no unsolicited requests or give by invitation; preselected funders; the real Miami-Dade invitation-only program | holds in all four profiles |
-| (c) Duplicates never appear in a Strong top 10 | a federal posted and forecast pair (ETO, tribal), the same EIN listed twice (food pantry), the same link and title listed twice (arts) | **fails, waits on M1** |
+| (c) Duplicates never appear in a Strong top 10 | a federal posted and forecast pair (ETO, tribal), the same EIN listed twice (food pantry), the same link and title listed twice (arts) | holds, through M1's dedup pass |
 | (d) A source past its limit shows "not updated since [date]" and is capped at Possible | a stale federal record (ETO, food pantry, arts, tribal), a stale foundation (food pantry, arts, tribal) and a stale hand-kept program (ETO, food pantry, arts, tribal), each with a fresh twin that stays Strong | holds |
 
 Run `python tests/accuracy_gate.py` for the current per-case, per-profile table; the counts out of the judgments are in `agent-log.md`.
@@ -70,7 +70,7 @@ Before this work, no rule held an item out of Strong. Every one of these was a p
 | F1 | A program that has opened and gives no closing date (the real Sarasota cycle: "opens December 1, 2026; no closing date") is shown "Between rounds" and loses 15 points, here and on the card (`rank_more.between_rounds`, `ready.ts` `windowCheck`). | Treat "opens on or before today, no closing date" as open in both scorers and `ready.ts`, and say "closing date not listed". Small, but it changes cards and the golden file, so it is left for a decision. |
 | F2 | A federal title that names only another state ("Literacy Centers - Guam") loses 25 points, so a perfect match is still Strong. | Add the other-place rule to the cap in `match.score` and `score.ts`. Same size as the caps added here. |
 | F3 | A foundation whose own website says it is not taking new requests (`_cycle.s` is `closed`) is only noted on the card; its score ignores it, so a perfect match is still Strong. | Cap at Possible when `_cycle.s` is `closed`, in `rank_more.score_foundations` and `score.ts`. |
-| F4 | The four duplicate cases. No dedup exists in this branch yet. | M1. `tests/accuracy_gate.py` loads `grantmatch.dedup` when it exists and wraps it with `m1_hook` (calls `federal`, `funders` and `programs` on each pool, drops the records M1 merges away, judges a merged item by the twin it was kept as). Until then `DEDUP_HOOK` is None, the four cases and `test_the_gate_is_cleared` are strict xfails, and when M1 is in they run as plain required tests with no edit. `tests/m1_dedup_stub.py` is a verbatim copy of M1's three functions (branch `claude/m1-dedup-freshness`, 4e58c69) that tests the adapter now; when M1 lands, delete it, the `import m1_dedup_stub` line at the top of `tests/test_accuracy_gate.py` and the two stub tests. |
+| F4 | The four duplicate cases (resolved with M1). | Done: M1's `grantmatch/dedup.py` is in this branch and `tests/accuracy_gate.py` loads it through `m1_hook`, which calls `federal`, `funders` and `programs` on each pool, drops the records M1 merges away and judges a merged item by the twin it was kept as. The cases are plain required tests. M1 folds a forecast into a posting only when both carry an `open_date` and the forecast's is on or before the posting's, so the fixture pairs carry them. |
 
 Not decided here: a county-limited program for a profile with no cities typed. The scorer cannot tell where the group works, so it takes 10 points off and says "add your cities to check"; it stays eligible for Strong. A stricter rule would cap those at Possible too.
 
@@ -84,3 +84,4 @@ Not decided here: a county-limited program for a profile with no cities typed. T
 
 - `grantmatch/export_web.py` (`stamp`): its docstring still says the stamps are "display only, scores never read it". The scorers now read `_checked`. M1 owns that file, so it was left alone.
 - `docs/freshness.md` ("Last checked" section) says the same of the stamps and should say the read date caps a stale record at Possible. It is on M1's list of files, so it was left alone too.
+- `_old_after` (stamped on every exported record by `export_web.old_after`, display and the email guard only) carries the same limits as the caps. The scorers keep their own copy of the table (a test checks the two agree). Recommended: let the scorers read `_old_after` when a record has it and drop the state table in `web/src/score.ts`, once a parity run is planned anyway.
