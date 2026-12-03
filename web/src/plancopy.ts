@@ -88,6 +88,18 @@ export const meterFullText = (resets: string) =>
 /** The lock card's text for a free account while the meter is on. */
 export const METER_LOCK = `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. Pro shows ${PRO_SHOWS}.`;
 
+// ---------- the notice before the meter starts (shown only while the server sends the start day) ----------
+export const noticeHeading = (day: string) => `A monthly limit on full grants starts ${day}`;
+export const noticeLead = (day: string) =>
+  `From ${day}, free accounts can open ${METER_SIZE} full grants each month. A full grant adds why it fits, how to apply, full eligibility and past grants.`;
+export const NOTICE_STAYS = "What stays free:";
+export const NOTICE_FREE = [
+  `Searching, and the ${FREE_SHOWN} best matches in each list with their deadlines, "Can we apply?" checks, cautions and source links.`,
+  "Community foundation cycles, your county's programs and calls posted by funders, in full.",
+  `These never count toward the ${METER_SIZE}: a grant whose link didn't open or date has passed, that is by invitation only or not taking requests, that has no round open, or that lists no dates or no way to apply.`,
+];
+export const NOTICE_HIDE = "Hide this notice";
+
 // ---------- email, all of it off until a person turns it on (M3) ----------
 /** A free account's deadline reminders cover this many grants at a time. The database holds the same number (set_reminders,
  *  due_reminders in 20261204120000_opt_in_email.sql), and the reminder job checks it again. */

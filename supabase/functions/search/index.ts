@@ -12,13 +12,16 @@
 // the verified token, and the plan, month, limit and key are all checked here. Paid, trial and ETO accounts get the
 // full results above and never reach it. If the meter can't be reached, the search is answered as with the meter off.
 //
+// The notice (off unless METER_NOTICE is "on"): before the meter starts, a signed-in free account's reply also carries
+// METER_START, the day it starts. Not sent once the meter is on, from that day (US Eastern), or after the account hid it.
+//
 // It also counts funnel events (public.funnel_daily, _shared/funnel.ts), with nothing about who sent them: its
 // own searches and previews, and { "event": name } from the page.
 //
 // The data lives in the private "data" bucket, which only the service role reads. Built into one file by
 // `npm run build:fn` in web/, which bundles the scoring code, and deployed with that file as index.ts.
 import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature } from "../../../web/src/server/preview";
-import { noCharge } from "../../../web/src/lanes";
+import { noCharge, NOTICE_HIDDEN } from "../../../web/src/lanes";
 import { METER_SIZE } from "../../../web/src/plancopy";
 import { parseProfile, type ProfileForm } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -125,12 +128,24 @@ async function sign(names: string[]): Promise<Map<string, string>> {
 }
 
 // ---------- accounts ----------
-/** The verified token's user id, or null when the token isn't a signed-in person's. */
-async function userOf(token: string | null): Promise<string | null> {
+/** The verified token's user id and the meter notice's start day this person hid, or null when the token isn't a
+ *  signed-in person's. */
+async function userOf(token: string | null): Promise<{ id: string; hid: unknown } | null> {
   if (!token || token.split(".").length !== 3) return null;
   const res = await fetch(`${BASE}/auth/v1/user`, { headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${token}` } });
   if (!res.ok) return null;
-  return String(((await res.json().catch(() => ({}))) as { id?: unknown }).id ?? "");
+  const body = (await res.json().catch(() => ({}))) as { id?: unknown; user_metadata?: Record<string, unknown> | null };
+  return { id: String(body.id ?? ""), hid: body.user_metadata?.[NOTICE_HIDDEN] };
+}
+
+/** The meter's start day to tell a free account about (docs/billing.md), or null. A missing or impossible METER_START
+ *  sends nothing. */
+function noticeFor(hid: unknown): string | null {
+  const start = Deno.env.get("METER_START") ?? "";
+  if (Deno.env.get("METER_NOTICE") !== "on" || Deno.env.get("METER") === "on" || start === hid) return null;
+  const day = new Date(`${start}T00:00:00Z`);
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== start) return null;
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) < start ? start : null;
 }
 
 interface Opens { keys: string[]; spent: boolean; resets: string }
@@ -212,7 +227,8 @@ export async function handle(req: Request): Promise<Response> {
     const meta = await json<Meta>("meta.json");
     if (!meta) return reply(origin, 503, { error: "The data isn't loaded yet" });
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
-    const uid = token !== PUBLIC_KEY ? await userOf(token) : null;
+    const who = token !== PUBLIC_KEY ? await userOf(token) : null;
+    const uid = who?.id ?? null;
     const user = uid !== null;
     let count: Count | null = null;
     // An account's repeat of the same search this month isn't counted again; a visitor's can't be told apart.
@@ -270,8 +286,10 @@ export async function handle(req: Request): Promise<Response> {
       pv = view();
     }
     await Promise.all([counted(ran), counted("preview_shown")]);
+    const notice = who ? noticeFor(who.hid) : null; // as above, a signed-in account here is a free one
     return reply(origin, 200, {
       access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null, ...(meter ? { meter: meterOf(meter) } : {}),
+      ...(notice ? { notice } : {}),
     });
   } catch (e) {
     console.error("search failed:", e instanceof Error ? e.message : String(e));

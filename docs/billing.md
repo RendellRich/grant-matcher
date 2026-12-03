@@ -16,6 +16,7 @@ Nothing secret is in this file or anywhere in the repository.
 | Email switches | `web/src/weekly.tsx` | Turns the weekly email and deadline reminders on or off; keeps the saved shortlist dates in step; the confirm-to-turn-off note |
 | Database | `supabase/migrations/2026111920*`, `...21*`, `...22*`, `...23*`, `20261203120000_trial_used.sql`, `20261205120000_free_opens.sql` | `billing_events`, the tester flag, the weekly email columns and functions, the schedule, the one-trial flag, the meter's table |
 | The meter (off) | `supabase/functions/search`, `web/src/server/preview.ts`, `web/src/lanes.ts` | A free account's full grants each month. See "The meter" below |
+| The meter notice (off) | `supabase/functions/search`, `web/src/meternotice.tsx` | Tells signed-in free accounts the day the monthly limit starts. See "The notice before the meter" below |
 
 The plan an account has is decided only by the webhook (or by hand in SQL for a free comp). The page never sets it.
 
@@ -26,6 +27,8 @@ The plan an account has is decided only by the webhook (or by hand in SQL for a 
 | `STRIPE_SECRET_KEY` | billing, stripe-webhook | A restricted key (see below). `rk_test_` while testing, `rk_live_` when live |
 | `STRIPE_WEBHOOK_SECRET` | stripe-webhook | The webhook destination's signing secret (`whsec_`) |
 | `METER` | search | Optional. `on` starts the free plan's meter. Anything else, or unset, is off. Set it only by following "Steps for Ren: switching the meter on" |
+| `METER_NOTICE` | search | Optional. `on` shows signed-in free accounts the notice that the meter is coming. Anything else, or unset, is off |
+| `METER_START` | search | The day the meter starts, `YYYY-MM-DD` (such as `2027-01-01`), read only for the notice. Missing, or not a real day in that form, means no notice. It does not switch the meter on |
 | `RESEND_API_KEY` | weekly-email (weekly email and monthly note), deadline-reminders | Resend, API Keys, sending access for solutionsbyrich.com (key `grant-matcher-weekly-email`) |
 | `EMAIL_DRY_RUN` | weekly-email, deadline-reminders | Optional, for a rehearsal only. `1` builds and logs every email, calls no Resend and marks nothing sent. It does not make the weekly email or monthly note read-only: `take_digest` and `take_monthly` still run first and use up that account's week or month, so a dry run on a live account costs it that send. Reminders (`due_reminders`) only read, so a reminder dry run costs nothing. Rehearse before January 2, 2027 only, never on live accounts after that. Leave it unset in production |
 
@@ -158,13 +161,30 @@ With `METER=on`, for a signed-in free account only (a paid, trial, `past_due` or
 
 Limits: an entry from a data file with no `cluster` key is shown in full and not counted. A free account that signs out sees the visitor's 3 full cards. Opening a card ranks the profile again, so it takes about as long as a search.
 
+## The notice before the meter (built, off)
+
+With `METER_NOTICE` unset the search reply is as before and the page draws nothing.
+
+- **Who gets it.** A signed-in free account's search reply carries the start day (`METER_START`) while `METER_NOTICE=on`, `METER` is not `on` and the day is still ahead in US Eastern time. Visitors, paid, trial, `past_due` and Exceed the Odds accounts never get it, and it is not drawn inside Exceed the Odds' page.
+- **What it says.** An ordinary section above the results (no pop-up, no email): the limit, the day, what stays free, and Compare plans (the in-app Plans view). The words are in `web/src/plancopy.ts`.
+- **Hiding it.** "Hide this notice" saves the start day on the account (`meter_notice_hidden` in the sign-in service's `user_metadata`; no migration), so it stays hidden on every device. A new `METER_START` shows it again. If the save fails it shows again on a later visit.
+- **When it shows.** On a search, so an account sees it the next time it uses Grant Matcher. An account that doesn't open the site in the 14 days won't have seen it.
+
 ## Steps for Ren: switching the meter on
 
 Ren approved the Privacy wording on December 3, 2026 (gate G5). Merging publishes it, even with the switch off. None of the steps below has been done.
 
-Ren's checkpoint: do not switch it on without him. Gates first: the accuracy gate passes (`docs/accuracy-gate.md`), and the paid plan's gates for M4 are met, including the in-app notice to existing free accounts at least 14 days before (not built), and the A9 access walk with the meter in it (axe, screen readers, forced colors, 200% zoom). Switch on at the start of a month (January 1 if the gates clear by December 22, otherwise February 1), never mid-month.
+Ren's checkpoint: do not switch it on without him. Gates first: the accuracy gate passes (`docs/accuracy-gate.md`), and the paid plan's gates for M4 are met, including the in-app notice to existing free accounts at least 14 days before (steps below), and the A9 access walk with the meter in it (axe, screen readers, forced colors, 200% zoom). Switch on at the start of a month (January 1 if the gates clear by December 22, otherwise February 1), never mid-month.
 
-Do them in this order:
+**The notice comes first (Ren's checkpoint).** It must have been showing for at least 14 days before step 5.
+
+- **a. Turn it on.** Check that the site and the `search` function deployed from main both include the notice, then add two secrets (Supabase, Edge Functions, Secrets): `METER_START` = `2027-01-01` and `METER_NOTICE` = `on`. For a January 1 start, no later than December 18.
+- **b. Check it.** A tester free account that searches sees the notice with the right day. A tester Pro account and a signed-out visitor don't. Write down the date you turned it on.
+- **c. If the start moves to February 1,** change `METER_START` to `2027-02-01`, and have it showing by January 18 at the latest. The new day shows again to accounts that hid the old one. Once `METER_START` has passed the notice stops by itself, so change it before then.
+- **d. Wait at least 14 days,** then do the steps below, on the start day.
+- **To turn it off,** delete the `METER_NOTICE` secret. It is gone on each account's next search. After the meter is on it is no longer sent, so delete both secrets whenever you like.
+
+Then do these in this order:
 
 1. **Apply the migration** (Supabase, SQL editor, once): the whole of `supabase/migrations/20261205120000_free_opens.sql`. If you apply migrations with the Supabase CLI instead, don't also paste it. Check: `select relrowsecurity from pg_class where oid = 'public.free_opens'::regclass;` returns `true`, and `select jobname from cron.job where jobname = 'free-opens-retention';` returns one row.
 2. **Deploy the functions.** Merging to main already deploys `search` (the Deploy functions workflow), and that is safe before step 1 because the switch is off. Check that its last run on main succeeded and includes the meter code; if not, ask for a run (it costs Actions minutes).
