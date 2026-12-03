@@ -1142,7 +1142,7 @@ export function App() {
           {billNote && !(email && !embedded) && (billNote.text !== CANCELLED || sessionKnown) ? <p class={`note${billNote.ok ? "" : " warn-note"}`} tabIndex={-1} ref={loneNote}>{shownNote!.text}</p> : null}
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
-          {!embedded && email ? <MeterNotice email={email} start={pv?.reason === "free" ? pv.notice : undefined} /> : null}
+          {!embedded && email ? <MeterNotice email={email} start={pv?.reason === "free" ? pv.notice : undefined} saved={pv?.noticeHidden} /> : null}
           {!embedded && email && (paidFor === email || billNote) ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}
           {!embedded && email ? <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders} paid={paidFor === email}
             clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} /> : null}

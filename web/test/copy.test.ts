@@ -52,6 +52,10 @@ describe("the copy source", () => {
     }
   });
 
+  it("says the coming limit in one plain line", () => {
+    expect(copy.noticeLimit("January 1")).toBe("From January 1, free accounts can open 5 full grants each month.");
+  });
+
   it("pins the exact renewal and cancel sentences", () => {
     expect(copy.RENEWAL).toBe("Renews automatically until you cancel.");
     expect(copy.CANCEL).toBe("Cancel any time in Manage plan.");

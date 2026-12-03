@@ -16,7 +16,7 @@ You sign in with a code we email you, or with Google. If you choose Google, Goog
 
 ## With an account
 
-We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates (with which required step each date is, such as a letter of intent), the profile saved for the weekly email or the monthly note, the grant keys those emails have already told you about, when the last one was sent, and on Consultant your clients' profiles under the names you give them. We keep a log of when you searched, with a one-way code for each search instead of its words.
+We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates (with which required step each date is, such as a letter of intent), the profile saved for the weekly email or the monthly note, the grant keys those emails have already told you about, when the last one was sent, and on Consultant your clients' profiles under the names you give them, and, if you hide the notice about the monthly limit, that limit's start date. We keep a log of when you searched, with a one-way code for each search instead of its words.
 
 On a paid plan your profile and shortlist are saved to your account so they follow you between devices. You can turn that off, and turning it off deletes the saved copy.
 

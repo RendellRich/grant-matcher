@@ -13,7 +13,8 @@
 // full results above and never reach it. If the meter can't be reached, the search is answered as with the meter off.
 //
 // The notice (off unless METER_NOTICE is "on"): before the meter starts, a signed-in free account's reply also carries
-// METER_START, the day it starts. Not sent once the meter is on, from that day (US Eastern), or after the account hid it.
+// METER_START, the day it starts (the page's notice, and one line on its Plans view). Not sent once the meter is on or
+// from that day (US Eastern). An account that hid the notice for that day also gets noticeHidden.
 //
 // It also counts funnel events (public.funnel_daily, _shared/funnel.ts), with nothing about who sent them: its
 // own searches and previews, and { "event": name } from the page.
@@ -128,7 +129,7 @@ async function sign(names: string[]): Promise<Map<string, string>> {
 }
 
 // ---------- accounts ----------
-/** The verified token's user id and the meter notice's start day this person hid, or null when the token isn't a
+/** The verified token's user id and the start day whose meter notice this person hid, or null when the token isn't a
  *  signed-in person's. */
 async function userOf(token: string | null): Promise<{ id: string; hid: unknown } | null> {
   if (!token || token.split(".").length !== 3) return null;
@@ -140,9 +141,9 @@ async function userOf(token: string | null): Promise<{ id: string; hid: unknown 
 
 /** The meter's start day to tell a free account about (docs/billing.md), or null. A missing or impossible METER_START
  *  sends nothing. */
-function noticeFor(hid: unknown): string | null {
+function noticeStart(): string | null {
   const start = Deno.env.get("METER_START") ?? "";
-  if (Deno.env.get("METER_NOTICE") !== "on" || Deno.env.get("METER") === "on" || start === hid) return null;
+  if (Deno.env.get("METER_NOTICE") !== "on" || Deno.env.get("METER") === "on") return null;
   const day = new Date(`${start}T00:00:00Z`);
   if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== start) return null;
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) < start ? start : null;
@@ -286,10 +287,10 @@ export async function handle(req: Request): Promise<Response> {
       pv = view();
     }
     await Promise.all([counted(ran), counted("preview_shown")]);
-    const notice = who ? noticeFor(who.hid) : null; // as above, a signed-in account here is a free one
+    const notice = who ? noticeStart() : null; // as above, a signed-in account here is a free one
     return reply(origin, 200, {
       access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null, ...(meter ? { meter: meterOf(meter) } : {}),
-      ...(notice ? { notice } : {}),
+      ...(notice ? { notice, ...(who!.hid === notice ? { noticeHidden: true } : {}) } : {}),
     });
   } catch (e) {
     console.error("search failed:", e instanceof Error ? e.message : String(e));

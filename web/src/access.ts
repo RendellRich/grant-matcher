@@ -28,7 +28,7 @@ export type Gate =
   | { state: "checking" }
   | { state: "full"; files: Partial<Record<SourceKey, FileLink | null>>; plan: string | null }
   | { state: "preview"; reason: "visitor" | "free"; counts: Partial<Record<SourceKey, Counts>>; source: SourceKey | null;
-      lists: Partial<Record<SourceKey, Entry[]>>; plan: string | null; meter?: Meter; notice?: string }
+      lists: Partial<Record<SourceKey, Entry[]>>; plan: string | null; meter?: Meter; notice?: string; noticeHidden?: boolean }
   | { state: "error"; message: string };
 
 /** A free account's meter, only while the server has it switched on: full grants left, and the day more arrive. */
@@ -88,7 +88,7 @@ function toGate(body: any): Gate {
     state: "preview", reason: body.reason === "free" ? "free" : "visitor", counts: body.counts ?? {}, source: body.source ?? null,
     lists: Object.fromEntries(Object.entries(lists).filter(([, v]) => Array.isArray(v))), plan: body.plan ?? null,
     ...(body.meter ? { meter: body.meter as Meter } : {}),
-    ...(typeof body.notice === "string" ? { notice: body.notice } : {}),
+    ...(typeof body.notice === "string" ? { notice: body.notice, noticeHidden: body.noticeHidden === true } : {}),
   };
 }
 
@@ -171,8 +171,8 @@ function clearCodeParam(): void {
   } catch { /* */ }
 }
 
-/** Remembers on the account that this person hid the meter notice for this start day, so the search function leaves it
- *  out on any device. A save that fails only means the notice shows again on a later visit. */
+/** Remembers on the account that this person hid the meter notice for this start day, so it stays hidden on any device.
+ *  A save that fails only means the notice shows again on a later visit. */
 export function hideMeterNotice(start: string): void {
   void supabase?.auth.updateUser({ data: { [NOTICE_HIDDEN]: start } }).catch(() => { /* */ });
 }
