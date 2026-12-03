@@ -143,6 +143,7 @@ async function freeOpens(owner: string, key: string | null = null): Promise<Open
     const res = await fetch(`${BASE}/rest/v1/rpc/free_opens_month`, {
       method: "POST", headers: { ...service, "Content-Type": "application/json" },
       body: JSON.stringify({ p_owner: owner, p_limit: METER_SIZE, p_key: key }),
+      signal: AbortSignal.timeout(3000), // a hung call must not hold the search
     });
     if (!res.ok) return failed(res.status);
     const body = (await res.json()) as Opens | null;

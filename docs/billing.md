@@ -160,9 +160,7 @@ Limits: an entry from a data file with no `cluster` key is shown in full and not
 
 ## Steps for Ren: switching the meter on
 
-Nothing here has been done.
-
-**Before this code merges:** Ren approves the new Privacy wording in `docs/policies/privacy.md` (gate G5). Merging publishes it, even with the switch off.
+Ren approved the Privacy wording on December 3, 2026 (gate G5). Merging publishes it, even with the switch off. None of the steps below has been done.
 
 Ren's checkpoint: do not switch it on without him. Gates first: the accuracy gate passes (`docs/accuracy-gate.md`), and the paid plan's gates for M4 are met, including the in-app notice to existing free accounts at least 14 days before (not built), and the A9 access walk with the meter in it (axe, screen readers, forced colors, 200% zoom). Switch on at the start of a month (January 1 if the gates clear by December 22, otherwise February 1), never mid-month.
 
