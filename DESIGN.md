@@ -386,6 +386,9 @@ What a preview holds back is a ruled row under a 2px cloth rule, never a box or 
 ### Meter (built, switched off)
 For a free account while the server meters: one line of text over the list ("3 of 5 full grants left this month. More on January 1."), announced through the page's one live region only when the number changes, with no bar. A closed card is an ordinary entry without "Why it fits" and how to apply, plus a 44px secondary button ("Show full grant (uses 1 of 5)"; the last one reads "Uses your last full grant this month", and a card that costs nothing says "not counted" and why); only that button uses a full grant, and focus then goes to the card's title. When none are left, the lock's ruled section follows the list with the date more arrive and "Compare plans", and only cards that cost nothing keep a button. No blur, overlay or modal.
 
+### Meter notice (built, switched off)
+Before the meter starts, a signed-in free account sees an ordinary note above the results (paper fill, no overlay): an h2 naming the start day, the limit, a short list of what stays free, the "Compare plans" link and a 44px "Hide this notice" button. Hiding it moves focus to the results and is remembered on the account until the start day changes. While the notice is switched on, the Plans view carries one plain paragraph with the day and the limit above its table, for the same accounts, hidden notice or not.
+
 ### Sources table
 "What the data covers" in the footer opens with a table: Source, What it is, Refreshes, Last refreshed (Grants.gov API, IRS e-file returns, state catalogs and lists, pages read by hand, HUD and the Census Bureau), then a State select that shows where that state's own list comes from, then the state-by-state foundation counts. The Grants.gov notice stays verbatim in the band and the footer.
 

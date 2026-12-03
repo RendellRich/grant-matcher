@@ -55,6 +55,10 @@ export function noCharge(e: Pick<Entry, "dead" | "sortClose" | "closes" | "ready
   return open === "No process listed" ? "noapply" : null;
 }
 
+/** The account's user_metadata field holding the meter start day whose notice this person hid. The page writes it and the
+ *  search function reads it. */
+export const NOTICE_HIDDEN = "meter_notice_hidden";
+
 /** What a preview tab draws of the meter. With no meter in the server's answer (the switch is off) there is no line, and
  *  the lock card and its words are as before. */
 export function meterView(meter: Meter | null | undefined, more: number) {

@@ -5,13 +5,15 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { track } from "./access";
 import { totalsLine } from "./coveragegen";
 import { loadCoverage, loadMeta, type Coverage, type Meta } from "./data";
-import { chooseLabel, END_OF_PLAN, PLANS_CAPTION, PLANS_NOTE_CONSULTANT, planRows, POSTED_FREE } from "./plancopy";
+import { useComingLimit } from "./meternotice";
+import { chooseLabel, END_OF_PLAN, noticeLimit, PLANS_CAPTION, PLANS_NOTE_CONSULTANT, planRows, POSTED_FREE, resetDay } from "./plancopy";
 import { Back } from "./post";
 
 export function PlansPage() {
   const h1 = useRef<HTMLHeadingElement>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [cov, setCov] = useState<Coverage | null>(null);
+  const coming = useComingLimit();
   useEffect(() => {
     h1.current?.focus();
     track("plans_view");
@@ -27,6 +29,7 @@ export function PlansPage() {
       <Back />
       <h1 id="plans-h" tabIndex={-1} ref={h1}>Plans</h1>
       <p>Search is free. A free account shows more, and a paid plan opens everything. {totalsLine(meta, cov)}</p>
+      {coming ? <p>{noticeLimit(resetDay(coming))}</p> : null}
       <div class="table-wrap plans-wrap">
         <table class="plans-table" role="table">
           <caption>{PLANS_CAPTION}</caption>
