@@ -1,0 +1,896 @@
+{
+ "free": {
+  "access": "preview",
+  "reason": "free",
+  "counts": {
+   "fl": {
+    "strong": 7,
+    "possible": 0
+   }
+  },
+  "source": "fl",
+  "lists": {
+   "fl": [
+    {
+     "key": "fl:forecast",
+     "source": "fl",
+     "title": "Children and youth reading grants forecast",
+     "url": "https://example.org/forecast",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder forecast"
+     ],
+     "side": "Due Mar 01, 2027",
+     "agency": "Funder forecast",
+     "closes": "2027-03-01",
+     "sortClose": "2027-03-01",
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [
+      "Taking applications now"
+     ],
+     "rows": [
+      {
+       "label": "Purpose",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "Funding",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:forecast",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "ok",
+       "label": "Open now",
+       "note": "Taking applications now; due Mar 1, 2027."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       },
+       {
+        "text": "Deadline is 88 days away (Mar 01, 2027)"
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Taking applications now",
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:no-window",
+     "source": "fl",
+     "title": "Children and youth reading grants no-window",
+     "url": "https://example.org/no-window",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder no-window"
+     ],
+     "side": "",
+     "agency": "Funder no-window",
+     "sortClose": null,
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [],
+     "rows": [
+      {
+       "label": "Purpose",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "Funding",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:no-window",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "check",
+       "label": "Check the dates",
+       "note": "The portal lists no open window; read the Deadlines line."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:open-call",
+     "source": "fl",
+     "title": "Children and youth reading grants open-call",
+     "url": "https://example.org/open-call",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder open-call"
+     ],
+     "side": "Due Mar 01, 2027",
+     "agency": "Funder open-call",
+     "closes": "2027-03-01",
+     "sortClose": "2027-03-01",
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [
+      "Taking applications now"
+     ],
+     "rows": [
+      {
+       "label": "Purpose",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "Funding",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:open-call",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "ok",
+       "label": "Open now",
+       "note": "Taking applications now; due Mar 1, 2027."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       },
+       {
+        "text": "Deadline is 88 days away (Mar 01, 2027)"
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Taking applications now",
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:cycle",
+     "source": "fl",
+     "title": "Children and youth reading grants cycle",
+     "url": "https://example.org/cycle",
+     "catalog": "Community foundation program",
+     "facts": [
+      "Funder cycle"
+     ],
+     "side": "See Deadlines",
+     "agency": "Funder cycle",
+     "sideQuiet": true,
+     "entryKind": "cf_cycle",
+     "counties": [
+      "Manatee"
+     ],
+     "sortClose": null,
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [],
+     "rows": [
+      {
+       "label": "Objectives",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "How awards are made",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "Due April 1 each year."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:cycle",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "check",
+       "label": "Check the dates",
+       "note": "Read the Deadlines line."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:mine",
+     "source": "fl",
+     "title": "Children and youth reading grants mine",
+     "url": "https://example.org/mine",
+     "catalog": "County program",
+     "facts": [
+      "Funder mine"
+     ],
+     "side": "",
+     "agency": "Funder mine",
+     "entryKind": "local",
+     "counties": [
+      "Manatee"
+     ],
+     "sortClose": null,
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [
+      "Taking applications with no set deadline"
+     ],
+     "rows": [
+      {
+       "label": "Objectives",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "How awards are made",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:mine",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "ok",
+       "label": "Open, no deadline",
+       "note": "Taking applications with no set deadline."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Taking applications with no set deadline",
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:statewide",
+     "source": "fl",
+     "title": "Children and youth reading grants statewide",
+     "url": "https://example.org/statewide",
+     "catalog": "State program",
+     "facts": [
+      "Funder statewide"
+     ],
+     "side": "",
+     "agency": "Funder statewide",
+     "entryKind": "local",
+     "counties": [],
+     "sortClose": null,
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [],
+     "rows": [
+      {
+       "label": "Objectives",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "How awards are made",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:statewide",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "check",
+       "label": "Between rounds",
+       "note": "No application window is open now; the Deadlines line says when the next round is expected."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:catalog",
+     "source": "fl",
+     "title": "Children and youth reading grants catalog",
+     "url": "https://example.org/catalog",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder catalog"
+     ],
+     "side": "",
+     "agency": "Funder catalog",
+     "sortClose": null,
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [],
+     "rows": [
+      {
+       "label": "Objectives",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "How awards are made",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:catalog",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "check",
+       "label": "Ask when it funds",
+       "note": "The state catalog lists programs, not open calls: ask the agency when it next takes applications."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Open to nonprofits"
+     ]
+    }
+   ]
+  },
+  "plan": "free"
+ },
+ "visitor": {
+  "access": "preview",
+  "reason": "visitor",
+  "counts": {
+   "fl": {
+    "strong": 7,
+    "possible": 0
+   }
+  },
+  "source": "fl",
+  "lists": {
+   "fl": [
+    {
+     "key": "fl:forecast",
+     "source": "fl",
+     "title": "Children and youth reading grants forecast",
+     "url": "https://example.org/forecast",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder forecast"
+     ],
+     "side": "Due Mar 01, 2027",
+     "agency": "Funder forecast",
+     "closes": "2027-03-01",
+     "sortClose": "2027-03-01",
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [
+      "Taking applications now"
+     ],
+     "rows": [
+      {
+       "label": "Purpose",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "Funding",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:forecast",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "ok",
+       "label": "Open now",
+       "note": "Taking applications now; due Mar 1, 2027."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       },
+       {
+        "text": "Deadline is 88 days away (Mar 01, 2027)"
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Taking applications now",
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:no-window",
+     "source": "fl",
+     "title": "Children and youth reading grants no-window",
+     "url": "https://example.org/no-window",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder no-window"
+     ],
+     "side": "",
+     "agency": "Funder no-window",
+     "sortClose": null,
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [],
+     "rows": [
+      {
+       "label": "Purpose",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "Funding",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:no-window",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "check",
+       "label": "Check the dates",
+       "note": "The portal lists no open window; read the Deadlines line."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Open to nonprofits"
+     ]
+    },
+    {
+     "key": "fl:open-call",
+     "source": "fl",
+     "title": "Children and youth reading grants open-call",
+     "url": "https://example.org/open-call",
+     "catalog": "CSFA ",
+     "facts": [
+      "Funder open-call"
+     ],
+     "side": "Due Mar 01, 2027",
+     "agency": "Funder open-call",
+     "closes": "2027-03-01",
+     "sortClose": "2027-03-01",
+     "score": 62,
+     "tier": "Strong",
+     "fits": [
+      "Mentions children, families, youth, reading"
+     ],
+     "cautions": [],
+     "also": [
+      "Open to nonprofits"
+     ],
+     "status": [
+      "Taking applications now"
+     ],
+     "rows": [
+      {
+       "label": "Purpose",
+       "text": "Reading programs for children, youth and families."
+      },
+      {
+       "label": "Who can apply",
+       "text": "Nonprofit organizations"
+      },
+      {
+       "label": "How to apply",
+       "text": "Apply on the funder's page."
+      },
+      {
+       "label": "Funding",
+       "text": "Up to $10,000."
+      },
+      {
+       "label": "Deadlines",
+       "text": "See the notice."
+      },
+      {
+       "label": "Agency site",
+       "href": "https://example.org/apply",
+       "linkText": "example.org/apply"
+      }
+     ],
+     "support": [
+      "program"
+     ],
+     "cluster": "lnk:open-call",
+     "ready": [
+      {
+       "key": "match",
+       "state": "check",
+       "label": "Match not stated",
+       "note": "We couldn't tell whether matching funds are required; read the notice."
+      },
+      {
+       "key": "open",
+       "state": "ok",
+       "label": "Open now",
+       "note": "Taking applications now; due Mar 1, 2027."
+      }
+     ],
+     "fit": {
+      "why": [
+       {
+        "text": "Lists nonprofits as eligible",
+        "covers": [
+         "Open to nonprofits"
+        ]
+       },
+       {
+        "text": "Deadline is 88 days away (Mar 01, 2027)"
+       }
+      ],
+      "check": []
+     },
+     "covered": [
+      "Taking applications now",
+      "Open to nonprofits"
+     ]
+    }
+   ]
+  },
+  "plan": null
+ }
+}

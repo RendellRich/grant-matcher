@@ -730,6 +730,10 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .lock-body p { margin: 0; color: var(--muted); }
 .lock-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: .5rem; }
 .lock-actions .btn.primary { width: auto; text-decoration: none; }
+/* the meter: the line over a free account's list, and the open button on a closed card */
+.meter-line { margin: .75rem 0 0; font-weight: 600; font-size: .9375rem; }
+.meter-open { display: grid; justify-items: start; gap: .25rem; }
+.meter-open p { margin: 0; }
 
 /* ---------- sign in ---------- */
 .signin {

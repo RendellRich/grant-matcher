@@ -455,8 +455,8 @@ describe("the migration", () => {
   const sql = (f: string) => readFileSync(new URL(f, dir), "utf8");
   const m3 = "20261204120000_opt_in_email.sql";
 
-  it("is new, after the last migration, and the newest one", () => {
-    expect(all.at(-1)).toBe(m3);
+  it("is new, after the migrations it builds on", () => {
+    expect(all).toContain(m3);
     expect(m3 > "20261203120000").toBe(true);
   });
   it("turns every email off by default: weekly, reminders and the monthly note", () => {

@@ -8,7 +8,7 @@ import { STATE_NAMES, SUPPORT_TYPES, splitList, type ProfileForm } from "./profi
 import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
 import { federalReadiness, floridaReadiness, foundationReadiness, NAMES_DATES, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
-import type { EntryKind } from "./lanes";
+import type { EntryKind, NoCharge } from "./lanes";
 
 /** The result lists. "acc" is the foundations accepting applications (accepting.ts): its entries have source "fdn", like any foundation's. */
 export type SourceKey = "fl" | "fdn" | "fed" | "acc";
@@ -79,6 +79,7 @@ export interface Entry {
   barType?: string; // its register row's bar: "terms" or "licence"
   closes?: string; // a hand-kept program's closing day, yyyy-mm-dd
   factsOnly?: boolean; // a free account's facts card (lanes.ts)
+  closed?: { free?: NoCharge }; // the meter: not opened yet; `free` says why opening it uses no full grant
 }
 
 /** The day it is in US Eastern time: the search server's clock is UTC, which is a day ahead each evening. */

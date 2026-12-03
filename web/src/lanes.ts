@@ -1,9 +1,12 @@
 // Which listings stay free, decided one entry at a time. SourceKey can't do it: a regional community foundation's
 // cycle sits in the same file as the county and statewide programs. The kind is set at export (grantmatch/local.py)
 // and on posted calls (posting.ts). Nothing here changes a score.
+import type { Meter } from "./access";
 import type { Entry } from "./entries";
 import { fold } from "./funders";
+import { FREE_LOCK, METER_LOCK, meterLeft, resetDay } from "./plancopy";
 import { splitList } from "./profile";
+import { NO_ROUND } from "./ready";
 
 export type EntryKind = "posted" | "cf_cycle" | "local" | "cdbg";
 
@@ -31,6 +34,48 @@ export function laneOf(e: Pick<Entry, "entryKind" | "counties" | "nc" | "barType
   if (e.entryKind !== "local") return "";
   if (!e.counties?.length) return "facts"; // open statewide, or no counties on file
   return e.counties.some((c) => mine.has(c)) ? "account" : "";
+}
+
+/** Why opening a grant doesn't use one of the month's full grants (the meter). plancopy.ts has the words. */
+export type NoCharge = "link" | "passed" | "invite" | "closed" | "round" | "undated" | "noapply";
+
+/** Checked when the card is built and again when it is opened: a link that didn't open, a date that has passed, by
+ *  invitation only, not taking requests, no round open, no dates listed, or no way to apply listed. The open-check
+ *  labels are ready.ts's own. */
+export function noCharge(e: Pick<Entry, "dead" | "sortClose" | "closes" | "ready">, now: Date): NoCharge | null {
+  if (e.dead) return "link";
+  const today = now.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  if ((e.closes && e.closes < today) || (e.sortClose != null && e.sortClose < new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime())) return "passed";
+  const check = e.ready?.find((c) => c.key === "open");
+  const open = check?.label ?? "";
+  if (open === "Invitation only" || e.ready?.some((c) => c.key === "invite")) return "invite";
+  if (open === "No unsolicited requests" || open === "Not taking requests") return "closed";
+  if ((check && NO_ROUND.has(check)) || open === "Between rounds" || open === "Not open yet" || open.startsWith("Opens ")) return "round";
+  if (open === "Dates not posted" || open === "Ask when it funds") return "undated";
+  return open === "No process listed" ? "noapply" : null;
+}
+
+/** What a preview tab draws of the meter. With no meter in the server's answer (the switch is off) there is no line, and
+ *  the lock card and its words are as before. */
+export function meterView(meter: Meter | null | undefined, more: number) {
+  return {
+    line: meter ? meterLeft(meter.left, resetDay(meter.resets)) : null,
+    after: meter && !meter.left ? ("full" as const) : more > 0 ? ("lock" as const) : null,
+    lockText: meter ? METER_LOCK : FREE_LOCK,
+  };
+}
+
+/** Whether a card gets the open button. */
+export const canOpen = (e: Pick<Entry, "closed">, meter: Meter | null | undefined) =>
+  Boolean(meter && e.closed && (meter.left > 0 || e.closed.free));
+
+/** A free account's card before it is opened, with the meter on: the facts, with nothing of why it fits or how to
+ *  apply. `covered` keeps only cautions, since it can repeat the reasons this card holds back. */
+export function closedCard(e: Entry, now: Date): Entry {
+  const free = noCharge(e, now);
+  // factsOnly drops the grants themselves; where they went and the grants-per-year chart are past grants too.
+  const { grantsWhere: _w, spark: _s, ...facts } = factsOnly(e);
+  return { ...facts, status: [], covered: e.covered?.filter((x) => e.cautions.includes(x)), closed: free ? { free } : {} };
 }
 
 /** The free facts of an entry: title, funder, area, the source's date, "Check first", the readiness checks, the

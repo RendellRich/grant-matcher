@@ -1,7 +1,8 @@
 // Funnel counts: one number per day per event (public.funnel_daily). Nothing about who or what is sent or kept: no
 // account, IP address, URL, state or source, only the event's name from the lists below.
 
-/** What the page itself may count. meter_full (M4) and report_printed (M7) are added here with the features that send them. */
+/** What the page itself may count. report_printed (M7) is added here with the feature that sends it. meter_full is not
+ *  one of these: only the search function counts it, when an account uses its last full grant of the month. */
 export const PAGE_EVENTS = ["save_first", "signup_started", "code_verified", "card_opened", "upgrade_shown:lock", "plans_view",
   "email_optin", "client_added"];
 
