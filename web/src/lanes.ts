@@ -33,6 +33,28 @@ export function laneOf(e: Pick<Entry, "entryKind" | "counties" | "nc" | "barType
   return e.counties.some((c) => mine.has(c)) ? "account" : "";
 }
 
+/** Why opening a grant doesn't use one of the month's full grants (the meter). plancopy.ts has the words. */
+export type NoCharge = "link" | "passed" | "invite" | "closed" | "round";
+
+/** Checked when the card is built and again when it is opened: a link that didn't open, a date that has passed, by
+ *  invitation only, not taking requests, or no round open. The open-check labels are ready.ts's own. */
+export function noCharge(e: Pick<Entry, "dead" | "sortClose" | "closes" | "ready">, now: Date): NoCharge | null {
+  if (e.dead) return "link";
+  const today = now.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  if ((e.closes && e.closes < today) || (e.sortClose != null && e.sortClose < new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime())) return "passed";
+  const open = e.ready?.find((c) => c.key === "open")?.label ?? "";
+  if (open === "Invitation only" || e.ready?.some((c) => c.key === "invite")) return "invite";
+  if (open === "No unsolicited requests" || open === "Not taking requests") return "closed";
+  return open === "Between rounds" || open === "Not open yet" || open.startsWith("Opens ") ? "round" : null;
+}
+
+/** A free account's card before it is opened, with the meter on: the facts, with nothing of why it fits or how to
+ *  apply. `covered` keeps only cautions, since it can repeat the reasons this card holds back. */
+export function closedCard(e: Entry, now: Date): Entry {
+  const free = noCharge(e, now);
+  return { ...factsOnly(e), status: [], covered: e.covered?.filter((x) => e.cautions.includes(x)), closed: free ? { free } : {} };
+}
+
 /** The free facts of an entry: title, funder, area, the source's date, "Check first", the readiness checks, the
  *  cautions, the source line and the funder's own link. Why it fits and how to apply are left out. */
 export function factsOnly(e: Entry): Entry {

@@ -3,11 +3,11 @@ import { SyncNote, useAccountSync } from "./accountsync";
 import { PlanNote } from "./plannote";
 import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
-import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, takeCancelledParam, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, openGrant, takeCancelledParam, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan } from "./plancopy";
+import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, METER_FULL_HEADING, METER_LOCK, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
@@ -384,6 +384,55 @@ export function App() {
   const pv = gate.state === "preview" ? gate : null;
   const full = gate.state === "full" ? gate : null;
   const plan = (full ?? pv)?.plan ?? null;
+  // The meter (only while the server sends one). A full grant is used by its own button and nothing else.
+  const meter = pv?.meter ?? null;
+  const [opening, setOpening] = useState(""); // the cluster key being opened
+  const [openProblem, setOpenProblem] = useState<{ key: string; text: string } | null>(null);
+  // The meter line is said only when its number changes, never on a render or a new search with the same number.
+  const saidLeft = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!meter) return;
+    if (saidLeft.current !== undefined && saidLeft.current !== meter.left) {
+      announce(meter.left ? meterLeft(meter.left, resetDay(meter.resets)) : `${METER_FULL_HEADING}. ${meterFullText(resetDay(meter.resets))}`);
+    }
+    saidLeft.current = meter.left;
+  }, [meter?.left]);
+  async function openFull(e: Entry) {
+    const key = e.cluster;
+    if (!key || opening) return;
+    const asked = gate;
+    setOpening(key); setOpenProblem(null);
+    const r = await openGrant(applied, vector, key);
+    setOpening("");
+    if (r === "stale") { setRecheck((n) => n + 1); document.getElementById("results")?.focus(); return; } // the button may go away
+    if (!r || r.opened === "gone") {
+      const text = r ? OPEN_GONE : OPEN_FAILED;
+      setOpenProblem({ key, text }); announce(text);
+      return; // the button stays, so focus stays
+    }
+    // The button goes away, so focus moves to the card's title (the same node before and after) rather than falling to the
+    // page. Left alone if the person has moved on.
+    const card = document.querySelector(`li[data-k="${e.key}"]`);
+    if (card?.querySelector(".meter-open")?.contains(document.activeElement)) card.querySelector<HTMLElement>(".entry-title > *")?.focus();
+    // A newer search's results are left alone; it carries its own meter.
+    setGate((g) => (g !== asked || g.state !== "preview" ? g : {
+      ...g, meter: r.meter,
+      lists: Object.fromEntries(Object.entries(g.lists).map(([k, list]) => [k, list.map((x) => (x.cluster === key && r.entry ? r.entry : x))])),
+    }));
+  }
+  /** The explicit open control on a closed card. With the month used up, only cards that cost nothing keep it. */
+  const unlock = (e: Entry) => {
+    if (!meter || !e.closed || (!meter.left && !e.closed.free)) return null;
+    return (
+      <div class="meter-open">
+        <button type="button" class="btn" {...busyBtn(opening === e.cluster, () => void openFull(e))}>
+          {opening === e.cluster ? OPENING_GRANT : e.closed.free ? showNotCounted(e.closed.free) : showFull(meter.left)}
+          <span class="sr-only">: {e.title}</span>
+        </button>
+        {openProblem?.key === e.cluster ? <p class="quiet">{openProblem!.text}</p> : null}
+      </div>
+    );
+  };
   // Once the account shows as paid, it stays so for this sign-in, so a search in flight doesn't stop saving.
   const [paidFor, setPaidFor] = useState<string | null>(null);
   useEffect(() => { if (!email) setPaidFor(null); else if (isPaid(plan)) setPaidFor(email); }, [email, plan]);
@@ -1446,9 +1495,23 @@ export function App() {
     return (
       <>
         {tally(k, caption)}
-        {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} /> : null}
-        {more > 0 ? lockCard(k, more) : null}
+        {meter ? <p class="meter-line">{meterLeft(meter.left, resetDay(meter.resets))}</p> : null}
+        {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} unlock={meter ? unlock : undefined} /> : null}
+        {meter && !meter.left ? meterFullCard(k, meter.resets) : more > 0 ? lockCard(k, more) : null}
       </>
+    );
+  }
+
+  /** The month's full grants are used: an ordinary section after the list. No overlay, nothing hidden. */
+  function meterFullCard(k: SourceKey, resets: string) {
+    return (
+      <section class="lock" aria-labelledby={`meter-${k}`}>
+        <div class="lock-body">
+          <h3 id={`meter-${k}`}>{METER_FULL_HEADING}</h3>
+          <p>{meterFullText(resetDay(resets))}</p>
+          <div class="lock-actions"><a class="link-btn" href="#/plans" onClick={() => track("plans_view")}>{COMPARE_PLANS}</a></div>
+        </div>
+      </section>
     );
   }
 
@@ -1471,7 +1534,7 @@ export function App() {
           ) : (
             <>
               <h3 id={`lock-${k}`}>{heading}</h3>
-              <p>{FREE_LOCK}</p>
+              <p>{pv!.meter ? METER_LOCK : FREE_LOCK}</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" {...busyBtn(billBusy, () => upgrade("pro"))}>{GET_PRO_MONTH}</button>
                 <button type="button" class="link-btn" {...busyBtn(billBusy, () => upgrade("pro", "year"))}>{GET_PRO_YEAR}</button>

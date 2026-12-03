@@ -73,6 +73,20 @@ export const MODEL_FAILED = "The matching model could not load. Check your conne
 // ---------- the meter (M4; the strings ship with the copy so they can't drift) ----------
 export const showFull = (left: number) => (left === 1 ? "Uses your last full grant this month" : `Show full grant (uses 1 of ${METER_SIZE})`);
 export const meterLeft = (left: number, resets: string) => `${left} of ${METER_SIZE} full grants left this month. More on ${resets}.`;
+/** The server's reset day (yyyy-mm-dd) in words: "January 1". */
+export const resetDay = (iso: string) =>
+  new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+/** Why opening a card uses no full grant (lanes.ts noCharge). */
+const NO_CHARGE_WHY = { link: "its link didn't open", passed: "its date has passed", invite: "by invitation", closed: "not taking requests", round: "no round open now" };
+export const showNotCounted = (why: keyof typeof NO_CHARGE_WHY) => `Show full grant (not counted: ${NO_CHARGE_WHY[why]})`;
+export const OPENING_GRANT = "Opening the grant";
+export const OPEN_FAILED = "That didn't open. Check your connection and try again. A grant you already opened is never counted twice.";
+export const OPEN_GONE = "This listing changed since your search, so nothing was used. Reload the page to see the latest.";
+export const METER_FULL_HEADING = `You've used this month's ${METER_SIZE} full grants`;
+export const meterFullText = (resets: string) =>
+  `You get ${METER_SIZE} more on ${resets}. Until then, the grants you opened stay open, and every listing keeps its title, deadline and cautions. Pro opens every match, with no monthly limit.`;
+/** The lock card's text for a free account while the meter is on. */
+export const METER_LOCK = `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. Pro shows ${PRO_SHOWS}.`;
 
 // ---------- email, all of it off until a person turns it on (M3) ----------
 /** A free account's deadline reminders cover this many grants at a time. The database holds the same number (set_reminders,

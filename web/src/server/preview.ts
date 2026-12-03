@@ -3,7 +3,7 @@
 // source. Runs in the search function (supabase/functions/search), on the same scoring code as the page, so the
 // counts and the matches shown are exactly what a Pro search shows first.
 import { federalEntry, floridaEntry, profileNarrow, type Entry, type SourceKey } from "../entries";
-import { factsOnly, laneOf, myCounties } from "../lanes";
+import { closedCard, factsOnly, laneOf, myCounties } from "../lanes";
 import { expandCities, type ProfileForm } from "../profile";
 import { isBlank, KINDS, rankFoundationLists, simFor, toProfile, type RankSources } from "../rank";
 import { scoreFederal, scoreFlorida } from "../score";
@@ -21,6 +21,8 @@ export interface Preview {
   /** The matches shown, by source, best first. A free account's lists also carry every free-lane match past the limit,
    *  so what a list doesn't show (counts minus shown) never includes one. */
   lists: Partial<Record<SourceKey, Entry[]>>;
+  /** With the meter on: the full entry behind each closed card, by cluster key. The server never sends it. */
+  withheld?: Map<string, Entry>;
 }
 
 const good = <T extends { tier: string }>(xs: T[]) => xs.filter((x) => x.tier !== "Long shot");
@@ -35,9 +37,10 @@ export function shownSources(f: ProfileForm, hasPrograms: boolean): SourceKey[] 
 }
 
 /** `every` shows `take` from each source plus the free lanes (a free account); otherwise only from the leading source
- *  (a visitor). */
+ *  (a visitor). `opened` is given only when the meter is on, for a free account: the cluster keys it opened this month.
+ *  Those show in full, and so do the free lanes; the other matches inside `take` are closed cards. */
 export function preview(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date(), take = PREVIEW_SIZE,
-  every = false): Preview {
+  every = false, opened?: ReadonlySet<string>): Preview {
   if (isBlank(f)) return { counts: {}, source: null, lists: {} };
   const p = toProfile(f, now);
   const hasKw = p.keywords.length > 0;
@@ -69,14 +72,22 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
   const source = ranked[0] ?? null;
   const shown: Partial<Record<SourceKey, Entry[]>> = {};
   const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
+  const withheld = new Map<string, Entry>();
   for (const k of every ? ranked : source ? [source] : []) {
     shown[k] = !every ? lists[k]!.slice(0, take) : lists[k]!.flatMap((e, i) => {
-      if (i < take) return [e];
       const lane = laneOf(e, mine);
+      // An opened grant stays open, wherever it ranks now.
+      if (e.cluster && opened?.has(e.cluster)) return [e];
+      if (i < take) {
+        // The cluster key is the only key (docs/freshness.md); an entry from a file without one is not metered.
+        if (!opened || !e.cluster || lane === "everyone" || lane === "account") return [e];
+        withheld.set(e.cluster, e);
+        return [closedCard(e, now)];
+      }
       return !lane ? [] : [lane === "facts" ? factsOnly(e) : e];
     });
   }
-  return { counts, source, lists: shown };
+  return { counts, source, lists: shown, ...(opened ? { withheld } : {}) };
 }
 
 /** The fields that make a search new. Changing anything else (deadlines, sizes, the hide list) refines the

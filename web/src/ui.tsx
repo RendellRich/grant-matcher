@@ -101,6 +101,8 @@ export function EntryView(p: {
   taste?: TasteActions;
   /** Extra details for a card (a foundation's own county map), drawn inside its details. */
   place?: (e: Entry) => preact.ComponentChildren;
+  /** The meter's own button on a closed card. Opening the details never uses a full grant. */
+  unlock?: (e: Entry) => preact.ComponentChildren;
 }) {
   const { e } = p;
   // Lines the "Can we apply?" checks and the fit lines already say stay off the card (the filters still read them).
@@ -158,6 +160,7 @@ export function EntryView(p: {
       </ul>
       {e.ready?.length ? <ReadyLine checks={e.ready} id={`r-${e.key}`} /> : null}
       {p.stage}
+      {p.unlock?.(e)}
       {p.taste ? (
         <div class="taste-row" role="group" aria-label={`Tune your results: ${e.title}`}>
           <button type="button" class={`taste-btn${p.taste.liked.has(e.key) ? " on" : ""}`} aria-pressed={p.taste.liked.has(e.key)}
@@ -247,7 +250,8 @@ function ReadyLine({ checks, id }: { checks: ReadyCheck[]; id: string }) {
 }
 
 function Details({ e, rest, place }: { e: Entry; rest: string[]; place?: (e: Entry) => preact.ComponentChildren }) {
-  const label = e.source === "fdn" ? "How to apply and past grants" : e.source === "fed" ? "Summary" : "Details";
+  // A closed card holds neither how to apply nor a summary yet, so its details don't promise them.
+  const label = e.closed ? "Details" : e.source === "fdn" ? "How to apply and past grants" : e.source === "fed" ? "Summary" : "Details";
   return (
     <details class="more" onToggle={(ev) => { if ((ev.currentTarget as HTMLDetailsElement).open) track("card_opened", `card:${e.key}`); }}>
       <summary>{label}<span class="sr-only"> for {e.title}</span></summary>
@@ -348,6 +352,7 @@ export function ResultList(p: {
   widen?: preact.ComponentChildren;
   /** Each card's extra details (see EntryView). */
   place?: (e: Entry) => preact.ComponentChildren;
+  unlock?: (e: Entry) => preact.ComponentChildren;
 }) {
   const [sortIdx, setSortIdx] = useState(0);
   const good0 = p.entries.filter((e) => e.tier !== "Long shot");
@@ -412,7 +417,7 @@ export function ResultList(p: {
           {p.orderNote && sortIdx === 0 ? <p class="quiet order-note">{p.orderNote}</p> : null}
           <ol class="entries" ref={listRef}>
             {good.slice(0, n).map((e, i) => (
-              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} taste={p.taste} place={p.place} id={`${p.name}-r${i + 1}`} /></li>
+              <li key={e.key} data-k={e.key}><EntryView e={e} marked={p.marked.has(e.key)} onMark={p.onMark} action={p.action} taste={p.taste} place={p.place} unlock={p.unlock} id={`${p.name}-r${i + 1}`} /></li>
             ))}
           </ol>
           {p.preview ? null : <div class="list-end">

@@ -20,15 +20,15 @@ What Grant Matcher holds about the people who use it, where, and for how long. T
 | `funnel_daily` | Nothing about a person: a day, an event name and a count | The server | No cap |
 | `match_runs`, `email_log` | Made for later features; nothing writes to them | The server | Empty |
 | `private.job_tokens` | No personal data (the email jobs' own tokens) | The database | Not applicable |
-| `free_opens` (not built; the meter, M4) | Account id, month, grant key | The owner; the server | Two months, set in its own migration |
+| `free_opens` (the meter, M4; built and switched off, so empty) | Account id, month, grant key (the export's cluster key), nothing else | The owner; the server | This month and the one before, deleted nightly (job set in its own migration); with the account |
 
-Download my data (M9) is not built, so account data is exported by hand on request (email to ren@solutionsbyrich.com); when it is built it must include the monthly note's saved profile and the reminder step labels. An opt-in for funder email does not exist yet (Decision 2b is not decided and was not built with the account emails). The change that adds it must keep an opted-in funder's address until 90 days after the listing closes or after they unsubscribe.
+Download my data (M9) is not built, so account data is exported by hand on request (email to ren@solutionsbyrich.com); when it is built it must include the monthly note's saved profile, the reminder step labels and the `free_opens` rows (a manual export includes them too). An opt-in for funder email does not exist yet (Decision 2b is not decided and was not built with the account emails). The change that adds it must keep an opted-in funder's address until 90 days after the listing closes or after they unsubscribe.
 
 Client profiles (Consultant) are details about another organization, entered by the consultant. The consultant is responsible for having permission to enter them.
 
 ### Funnel events
 
-`search_run:model`, `search_run:keywords`, `preview_shown` (counted by the search function; an account's repeat of the same search in a month is not counted again, a visitor's is), `save_first`, `signup_started`, `code_verified`, `card_opened`, `upgrade_shown:lock`, `plans_view`, `email_optin`, `client_added` (sent by the page as the name only), `checkout_started:<trigger>` (billing function), `paid`, `trial_started`, `cancelled` (Stripe webhook, live events only). `signup_started` and `code_verified` count every sign-in code sent and accepted, returning people included. `upgrade_shown:lock` counts the lock card a free account sees. `meter_full` (M4) and `report_printed` (M7) are added with those features.
+`search_run:model`, `search_run:keywords`, `preview_shown` (counted by the search function; an account's repeat of the same search in a month is not counted again, a visitor's is), `save_first`, `signup_started`, `code_verified`, `card_opened`, `upgrade_shown:lock`, `plans_view`, `email_optin`, `client_added` (sent by the page as the name only), `checkout_started:<trigger>` (billing function), `paid`, `trial_started`, `cancelled` (Stripe webhook, live events only). `signup_started` and `code_verified` count every sign-in code sent and accepted, returning people included. `upgrade_shown:lock` counts the lock card a free account sees. `meter_full` is counted by the search function, once, when a free account uses its last full grant of a month; the page can't send it, and it stays at nothing while the meter is off. `report_printed` (M7) is added with that feature.
 
 ## Processors
 

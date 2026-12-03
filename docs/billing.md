@@ -14,7 +14,8 @@ Nothing secret is in this file or anywhere in the repository.
 | `weekly-email` function | `supabase/functions/weekly-email`, `web/src/server/digest.ts` | Emails each opted-in paid account its new strong matches once a week |
 | `deadline-reminders` function | `supabase/functions/deadline-reminders`, `web/src/server/reminder-email.ts` | Emails each account with reminders on about shortlisted deadlines 14 and 3 days out |
 | Email switches | `web/src/weekly.tsx` | Turns the weekly email and deadline reminders on or off; keeps the saved shortlist dates in step; the confirm-to-turn-off note |
-| Database | `supabase/migrations/2026111920*`, `...21*`, `...22*`, `...23*`, `20261203120000_trial_used.sql` | `billing_events`, the tester flag, the weekly email columns and functions, the schedule, the one-trial flag |
+| Database | `supabase/migrations/2026111920*`, `...21*`, `...22*`, `...23*`, `20261203120000_trial_used.sql`, `20261205120000_free_opens.sql` | `billing_events`, the tester flag, the weekly email columns and functions, the schedule, the one-trial flag, the meter's table |
+| The meter (off) | `supabase/functions/search`, `web/src/server/preview.ts`, `web/src/lanes.ts` | A free account's full grants each month. See "The meter" below |
 
 The plan an account has is decided only by the webhook (or by hand in SQL for a free comp). The page never sets it.
 
@@ -24,6 +25,7 @@ The plan an account has is decided only by the webhook (or by hand in SQL for a 
 | --- | --- | --- |
 | `STRIPE_SECRET_KEY` | billing, stripe-webhook | A restricted key (see below). `rk_test_` while testing, `rk_live_` when live |
 | `STRIPE_WEBHOOK_SECRET` | stripe-webhook | The webhook destination's signing secret (`whsec_`) |
+| `METER` | search | Optional. `on` starts the free plan's meter. Anything else, or unset, is off. Set it only by following "Steps for Ren: switching the meter on" |
 | `RESEND_API_KEY` | weekly-email (weekly email and monthly note), deadline-reminders | Resend, API Keys, sending access for solutionsbyrich.com (key `grant-matcher-weekly-email`) |
 | `EMAIL_DRY_RUN` | weekly-email, deadline-reminders | Optional, for a rehearsal only. `1` builds and logs every email, calls no Resend and marks nothing sent. It does not make the weekly email or monthly note read-only: `take_digest` and `take_monthly` still run first and use up that account's week or month, so a dry run on a live account costs it that send. Reminders (`due_reminders`) only read, so a reminder dry run costs nothing. Rehearse before January 2, 2027 only, never on live accounts after that. Leave it unset in production |
 
@@ -137,6 +139,39 @@ Then, only after steps a and c in the sandbox and a test trial with a tester acc
 2b. On a sandbox trialing account (use a second tester account, so step 3 still has one with no card), add test card `4242 4242 4242 4242` in Manage plan, then confirm the status goes to `active` at trial end (Stripe test clock).
 3. End the trial with no card (Stripe test clock, or end it on the sandbox subscription). The account goes to `free` with status `canceled`, `trial_used` stays `true`, and the saved profile and shortlist are still there. A second checkout from that account has no trial.
 4. To turn it off again, delete the `TRIALS` secret or set it to anything but `on`. Trials already started keep running.
+
+## The meter (built, off)
+
+With `METER` unset the search function never reads or writes `free_opens`, and the page is unchanged.
+
+With `METER=on`, for a signed-in free account only (a paid, trial, `past_due` or Exceed the Odds account gets full results as before and is never counted; visitors keep their preview of 3):
+
+- **What shows.** The top 10 of each list stays. A closed card has the title, funder, tier, deadline, "Can we apply?", "Check first", the cautions and the source link. Why it fits, how to apply, full eligibility and past grants are not sent to the page until the card is opened.
+- **Opening.** Only the card's "Show full grant (uses 1 of 5)" button opens it. Showing the details, Enter or Space on them, searching again and a second device never use one. The page sends the same search with the grant's cluster key; the function takes the account from the verified token, checks the plan, ranks again, accepts only a key it is offering that account, and counts it in `free_opens_month()` (month in US Eastern time, 5 places, one open at a time).
+- **Never counted.** A link that didn't open, a date that has passed, by invitation only, not taking requests, or no round open now (between rounds, not open yet). The button says which. These are shown full for that visit and cost nothing to open again.
+- **Free anyway.** Posted calls, community foundation cycles, your own county's programs and licence-only noncommercial stubs. Funders to approach are not part of a free preview, so they are outside the meter.
+- **Opened grants stay open** for the rest of the month, even if they drop out of the top 10 (while they still match the profile). A grant listed twice has one cluster key, so it counts once.
+- **Meter full.** An ordinary section after the list: "You've used this month's 5 full grants", the date more arrive, and Compare plans (the in-app Plans view).
+- **Retention.** This month and the one before; the `free-opens-retention` job deletes older rows nightly. Deleting an account deletes its rows.
+- **Funnel.** `meter_full` once, when an account uses its fifth.
+
+Limits: an entry from a data file with no `cluster` key is shown in full and not counted. A free account that signs out sees the visitor's 3 full cards. Opening a card ranks the profile again, so it takes about as long as a search. A lone forecast's key changes when its posting arrives (docs/freshness.md), so it can be counted once more.
+
+## Steps for Ren: switching the meter on
+
+Nothing here has been done. Ren's checkpoint: do not switch it on without him. Gates first: the accuracy gate passes (`docs/accuracy-gate.md`), and the paid plan's gates for M4 are met, including the in-app notice to existing free accounts at least 14 days before (not built), the A9 access walk with the meter in it (axe, screen readers, forced colors, 200% zoom), and Ren's approval of the Privacy wording. Switch on at the start of a month (January 1 if the gates clear by December 22, otherwise February 1), never mid-month.
+
+Do them in this order:
+
+1. **Apply the migration** (Supabase, SQL editor, once): the whole of `supabase/migrations/20261205120000_free_opens.sql`. If you apply migrations with the Supabase CLI instead, don't also paste it. Check: `select relrowsecurity from pg_class where oid = 'public.free_opens'::regclass;` returns `true`, and `select jobname from cron.job where jobname = 'free-opens-retention';` returns one row.
+2. **Deploy the functions.** Merging to main already deploys `search` (the Deploy functions workflow), and that is safe before step 1 because the switch is off. Check that its last run on main succeeded and includes the meter code; if not, ask for a run (it costs Actions minutes).
+3. **Check the data has keys:** the live export's records carry `cluster` (`meta.json` has `dedup`). Without it nothing is counted.
+4. **Update the words that change at switch-on**, in the same release as step 5 or just before it: `FREE_SHOWS` and what is built from it (`SIGNIN_NOTE`, `VISITOR_LOCK`, `META_DESCRIPTION`, the Free account row in `planRows`) in `web/src/plancopy.ts`, `web/index.html`'s description, the "free accounts the 10 best" sentences in `README.md`, `PRODUCT.md` and `DESIGN.md`, and in `docs/policies/privacy.md` change "is built but not switched on. When it is on, we record" to "we record", drop "(once the monthly limit is on)" and change the effective date.
+5. **Set the secret** (Supabase, Edge Functions, Secrets): add `METER` = `on`.
+6. **Check with a tester free account:** the line reads "5 of 5 full grants left this month. More on (date)." Open one card: it reads 4. Reload and search again: still 4, and the card is still open. A tester Pro account sees no meter. Then `select month, count(*) from public.free_opens group by month;`.
+7. **To turn it off,** delete the `METER` secret. Free accounts go back to full cards at once. The rows age out by themselves.
+
+While it is on, the retention check is: `select count(*) from public.free_opens where month < date_trunc('month', now()) - interval '1 month 1 day';` returns 0. Reaching the limit: `select day, count from public.funnel_daily where event = 'meter_full' order by day desc;`.
 
 ## Everyday checks
 

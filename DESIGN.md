@@ -383,6 +383,9 @@ A tab with possible matches but no strong ones opens with "No strong matches yet
 ### Lock
 What a preview holds back is a ruled row under a 2px cloth rule, never a box or placeholder bars: "3 strong foundations, 184 more worth a look. This list shows 10." (the Strong count first, never "fit" for the rest), then "A free account shows the 10 best matches in each list, plus community foundation cycles and your county's programs. No password: we email you a code." and the two actions. All of these sentences live in `web/src/plancopy.ts`.
 
+### Meter (built, switched off)
+For a free account while the server meters: one line of text over the list ("3 of 5 full grants left this month. More on January 1."), announced through the page's one live region only when the number changes, with no bar. A closed card is an ordinary entry without "Why it fits" and how to apply, plus a 44px secondary button ("Show full grant (uses 1 of 5)"); only that button uses a full grant, and focus then goes to the card's title. When none are left, the lock's ruled section follows the list with the date more arrive and "Compare plans". No blur, overlay or modal.
+
 ### Sources table
 "What the data covers" in the footer opens with a table: Source, What it is, Refreshes, Last refreshed (Grants.gov API, IRS e-file returns, state catalogs and lists, pages read by hand, HUD and the Census Bureau), then a State select that shows where that state's own list comes from, then the state-by-state foundation counts. The Grants.gov notice stays verbatim in the band and the footer.
 

@@ -7,12 +7,19 @@
 //    ranks them itself, the way it always has.
 // public.record_search() says which plan the account has and logs each search once a month, as a hash.
 //
+// The meter (off unless the secret METER is "on", docs/billing.md): a free account's matches come as closed cards, and
+// { ...the same search, "open": cluster key } opens one, counted by public.free_opens_month(). The account comes from
+// the verified token, and the plan, month, limit and key are all checked here. Paid, trial and ETO accounts get the
+// full results above and never reach it.
+//
 // It also counts funnel events (public.funnel_daily, _shared/funnel.ts), with nothing about who sent them: its
 // own searches and previews, and { "event": name } from the page.
 //
 // The data lives in the private "data" bucket, which only the service role reads. Built into one file by
 // `npm run build:fn` in web/, which bundles the scoring code, and deployed with that file as index.ts.
 import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature } from "../../../web/src/server/preview";
+import { noCharge } from "../../../web/src/lanes";
+import { METER_SIZE } from "../../../web/src/plancopy";
 import { parseProfile, type ProfileForm } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
 import { decodeF16 } from "../../../web/src/vectors";
@@ -118,11 +125,25 @@ async function sign(names: string[]): Promise<Map<string, string>> {
 }
 
 // ---------- accounts ----------
-async function signedIn(token: string | null): Promise<boolean> {
-  if (!token || token.split(".").length !== 3) return false;
+/** The verified token's user id, or null when the token isn't a signed-in person's. */
+async function userOf(token: string | null): Promise<string | null> {
+  if (!token || token.split(".").length !== 3) return null;
   const res = await fetch(`${BASE}/auth/v1/user`, { headers: { apikey: PUBLIC_KEY, Authorization: `Bearer ${token}` } });
-  return res.ok;
+  if (!res.ok) return null;
+  return String(((await res.json().catch(() => ({}))) as { id?: unknown }).id ?? "");
 }
+
+interface Opens { keys: string[]; spent: boolean; resets: string }
+/** This month's opened keys, after opening `key` when one is given and the account has room. */
+async function freeOpens(owner: string, key: string | null = null): Promise<Opens> {
+  const res = await fetch(`${BASE}/rest/v1/rpc/free_opens_month`, {
+    method: "POST", headers: { ...service, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_owner: owner, p_limit: METER_SIZE, p_key: key }),
+  });
+  if (!res.ok) throw new Error(`free_opens_month ${res.status}`);
+  return (await res.json()) as Opens;
+}
+const meterOf = (o: Opens) => ({ left: Math.max(0, METER_SIZE - o.keys.length), resets: o.resets });
 
 interface Count { full: boolean; plan?: string; repeat?: boolean }
 async function recordSearch(token: string, sig: string): Promise<Count> {
@@ -164,7 +185,7 @@ export async function handle(req: Request): Promise<Response> {
   if (req.method !== "POST") return reply(origin, 405, { error: "POST only" });
   const text = await req.text();
   if (text.length > MAX_BODY) return reply(origin, 413, { error: "Request too large" });
-  let form: ProfileForm, vector: number[] | null;
+  let form: ProfileForm, vector: number[] | null, wanted: string | null;
   try {
     const body = JSON.parse(text);
     if (typeof body?.event === "string") {
@@ -174,6 +195,7 @@ export async function handle(req: Request): Promise<Response> {
     }
     form = parseProfile(JSON.stringify(body.form));
     vector = readVector(body.vector);
+    wanted = typeof body.open === "string" ? body.open : null;
   } catch {
     return reply(origin, 400, { error: "Send a profile" });
   }
@@ -181,7 +203,8 @@ export async function handle(req: Request): Promise<Response> {
     const meta = await json<Meta>("meta.json");
     if (!meta) return reply(origin, 503, { error: "The data isn't loaded yet" });
     const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
-    const user = token !== PUBLIC_KEY && (await signedIn(token));
+    const uid = token !== PUBLIC_KEY ? await userOf(token) : null;
+    const user = uid !== null;
     let count: Count | null = null;
     // An account's repeat of the same search this month isn't counted again; a visitor's can't be told apart.
     const counted = (event: string) => (count?.repeat ? undefined : bump(BASE, SERVICE, event));
@@ -210,9 +233,31 @@ export async function handle(req: Request): Promise<Response> {
       json<Record<string, string[]>>(`counties-${form.state}.json`),
     ]);
     const src: RankSources = { fed, fdn, fl, flState: form.state, counties };
-    const pv = user ? preview(form, src, vector, new Date(), FREE_SIZE, true) : preview(form, src, vector, new Date(), PREVIEW_SIZE);
+    // Only a free account gets here signed in, so only a free account is ever metered.
+    const meter = uid !== null && Deno.env.get("METER") === "on" ? await freeOpens(uid) : null;
+    const { withheld, ...pv } = user
+      ? preview(form, src, vector, new Date(), FREE_SIZE, true, meter ? new Set(meter.keys) : undefined)
+      : preview(form, src, vector, new Date(), PREVIEW_SIZE);
+    if (meter && wanted !== null) {
+      const full = withheld!.get(wanted);
+      const answer = (opened: "ok" | "full" | "gone", now: Opens, entry?: unknown) =>
+        reply(origin, 200, { access: "preview", opened, entry, meter: meterOf(now) });
+      // Only a card this search offers can be opened. One already open (a second tab) is sent again; nothing is used.
+      if (!full) {
+        const open = Object.values(pv.lists).flat().find((e) => e.cluster === wanted && !e.factsOnly);
+        return answer(open ? "ok" : "gone", meter, open);
+      }
+      if (noCharge(full, new Date())) return answer("ok", meter, full); // checked at open time; nothing is written
+      const after = await freeOpens(uid!, wanted);
+      if (!after.keys.includes(wanted)) return answer("full", after);
+      // Once per account per month: the open that used the last place.
+      if (after.spent && after.keys.length === METER_SIZE) await bump(BASE, SERVICE, "meter_full");
+      return answer("ok", after, full);
+    }
     await Promise.all([counted(ran), counted("preview_shown")]);
-    return reply(origin, 200, { access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null });
+    return reply(origin, 200, {
+      access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null, ...(meter ? { meter: meterOf(meter) } : {}),
+    });
   } catch (e) {
     console.error("search failed:", e instanceof Error ? e.message : String(e));
     return reply(origin, 500, { error: "Search is unavailable right now. Try again in a minute." });

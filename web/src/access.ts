@@ -27,8 +27,11 @@ export type Gate =
   | { state: "checking" }
   | { state: "full"; files: Partial<Record<SourceKey, FileLink | null>>; plan: string | null }
   | { state: "preview"; reason: "visitor" | "free"; counts: Partial<Record<SourceKey, Counts>>; source: SourceKey | null;
-      lists: Partial<Record<SourceKey, Entry[]>>; plan: string | null }
+      lists: Partial<Record<SourceKey, Entry[]>>; plan: string | null; meter?: Meter }
   | { state: "error"; message: string };
+
+/** A free account's meter, only while the server has it switched on: full grants left, and the day more arrive. */
+export interface Meter { left: number; resets: string }
 
 export async function currentSession(): Promise<Session | null> {
   if (!supabase) return null;
@@ -47,15 +50,31 @@ export function track(event: string, once: string = event): void {
   }).catch(() => { /* a count that doesn't arrive is only a count */ });
 }
 
+async function askSearch(body: unknown, signal?: AbortSignal): Promise<Response> {
+  const session = await currentSession();
+  return fetch(`${SUPABASE_URL}/functions/v1/search`, {
+    method: "POST", signal,
+    headers: { Authorization: `Bearer ${session?.access_token ?? SUPABASE_KEY}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export interface Opened { opened: "ok" | "full" | "gone"; entry?: Entry; meter: Meter }
+/** Opens one closed card (the meter). "stale": the server no longer meters this page (signed out, now paid, or the
+ *  switch is off), so ask the gate again. null: it didn't get through. */
+export async function openGrant(form: ProfileForm, vector: number[] | null, open: string): Promise<Opened | "stale" | null> {
+  try {
+    const res = await askSearch({ form, vector, open });
+    if (!res.ok) return null;
+    const body = await res.json();
+    return body?.opened && body.meter ? (body as Opened) : "stale";
+  } catch { return null; }
+}
+
 /** Asks the gate for this profile. */
 export async function search(form: ProfileForm, vector: number[] | null, signal?: AbortSignal): Promise<Gate> {
   if (!SUPABASE_KEY) return { state: "error", message: "Search isn't set up on this copy of the site." };
-  const session = await currentSession();
-  const res = await fetch(`${SUPABASE_URL}/functions/v1/search`, {
-    method: "POST", signal,
-    headers: { Authorization: `Bearer ${session?.access_token ?? SUPABASE_KEY}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ form, vector }),
-  });
+  const res = await askSearch({ form, vector }, signal);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) return { state: "error", message: body.error ?? "Search is unavailable right now. Try again in a minute." };
   if (body.access === "full") return { state: "full", files: body.files ?? {}, plan: body.plan ?? null };
@@ -63,6 +82,7 @@ export async function search(form: ProfileForm, vector: number[] | null, signal?
   return {
     state: "preview", reason: body.reason === "free" ? "free" : "visitor", counts: body.counts ?? {}, source: body.source ?? null,
     lists: Object.fromEntries(Object.entries(lists).filter(([, v]) => Array.isArray(v))), plan: body.plan ?? null,
+    ...(body.meter ? { meter: body.meter as Meter } : {}),
   };
 }
 
