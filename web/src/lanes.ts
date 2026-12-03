@@ -6,6 +6,7 @@ import type { Entry } from "./entries";
 import { fold } from "./funders";
 import { FREE_LOCK, METER_LOCK, meterLeft, resetDay } from "./plancopy";
 import { splitList } from "./profile";
+import { NO_ROUND } from "./ready";
 
 export type EntryKind = "posted" | "cf_cycle" | "local" | "cdbg";
 
@@ -48,7 +49,7 @@ export function noCharge(e: Pick<Entry, "dead" | "sortClose" | "closes" | "ready
   const open = check?.label ?? "";
   if (open === "Invitation only" || e.ready?.some((c) => c.key === "invite")) return "invite";
   if (open === "No unsolicited requests" || open === "Not taking requests") return "closed";
-  return check?.noRound || open === "Between rounds" || open === "Not open yet" || open.startsWith("Opens ") ? "round" : null;
+  return (check && NO_ROUND.has(check)) || open === "Between rounds" || open === "Not open yet" || open.startsWith("Opens ") ? "round" : null;
 }
 
 /** What a preview tab draws of the meter. With no meter in the server's answer (the switch is off) there is no line, and

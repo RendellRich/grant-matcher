@@ -20,7 +20,7 @@ What Grant Matcher holds about the people who use it, where, and for how long. T
 | `funnel_daily` | Nothing about a person: a day, an event name and a count | The server | No cap |
 | `match_runs`, `email_log` | Made for later features; nothing writes to them | The server | Empty |
 | `private.job_tokens` | No personal data (the email jobs' own tokens) | The database | Not applicable |
-| `free_opens` (the meter, M4; built and switched off, so empty) | Account id, month, grant key (the export's cluster key), nothing else | The owner; the server | This month and the one before, deleted nightly (job set in its own migration); with the account |
+| `free_opens` (the meter, M4; built and switched off, so empty) | Account id, month, grant key (the export's cluster key), nothing else. A row only for an open that counts toward the limit; an open that doesn't count stores none | The owner; the server | This month and the one before, deleted nightly (job set in its own migration); with the account |
 
 Download my data (M9) is not built, so account data is exported by hand on request (email to ren@solutionsbyrich.com); when it is built it must include the monthly note's saved profile, the reminder step labels and the `free_opens` rows (a manual export includes them too). An opt-in for funder email does not exist yet (Decision 2b is not decided and was not built with the account emails). The change that adds it must keep an opted-in funder's address until 90 days after the listing closes or after they unsubscribe.
 

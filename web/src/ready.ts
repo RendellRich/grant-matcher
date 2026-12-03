@@ -12,9 +12,12 @@ export interface ReadyCheck {
   state: ReadyState;
   label: string; // a few words for the card
   note: string; // one sentence for the details
-  noRound?: boolean; // an open call that is only forecast, or lists no open window (the meter, lanes.ts)
 }
 export interface Readiness { checks: ReadyCheck[]; covered: string[] }
+
+/** Open checks of calls that are only forecast, or list no open window, for the meter (lanes.ts). Kept beside the check,
+ *  not on it, so no search answer changes. */
+export const NO_ROUND = new WeakSet<ReadyCheck>();
 
 /** Profile facts the checks need; anything missing reads as "don't know", which never says you're set. */
 export type ReadyProfile = Pick<Profile, "has501c3" | "canCostShare"> & Partial<Pick<Profile, "fiscalSponsor" | "registrations" | "today">>;
@@ -205,9 +208,9 @@ export function floridaReadiness(r: FloridaRec, p: ReadyProfile, lines: string[]
   if (r.by_invitation === true) {
     checks.push({ key: "invite", state: "check", label: "By invitation", note: "Only organizations that were invited, or recommended for funding before, may apply; read Who can apply." });
   }
-  const window = windowCheck(r, local, call, p.today ?? new Date());
+  checks.push(windowCheck(r, local, call, p.today ?? new Date()));
   // A forecast can carry a future date, so its label alone can read "Open now".
-  checks.push(r.status === "forecasted" ? { ...window, noRound: true } : window);
+  if (r.status === "forecasted") NO_ROUND.add(checks[checks.length - 1]);
   const status = ["Taking applications now", "Taking applications with no set deadline", "Applications open ", "Between rounds:"];
   return { checks, covered: [...coveredBy(checks, lines), ...lines.filter((x) => startsAny(x, status))] };
 }
@@ -241,7 +244,11 @@ function windowCheck(r: FloridaRec, local: boolean, call: boolean, today: Date):
   if (local) {
     return { key: "open", state: "check", label: "Between rounds", note: "No application window is open now; the Deadlines line says when the next round is expected." };
   }
-  if (call) return { key: "open", state: "check", label: "Check the dates", note: "The portal lists no open window; read the Deadlines line.", noRound: true };
+  if (call) {
+    const none: ReadyCheck = { key: "open", state: "check", label: "Check the dates", note: "The portal lists no open window; read the Deadlines line." };
+    NO_ROUND.add(none);
+    return none;
+  }
   return { key: "open", state: "check", label: "Ask when it funds", note: "The state catalog lists programs, not open calls: ask the agency when it next takes applications." };
 }
 

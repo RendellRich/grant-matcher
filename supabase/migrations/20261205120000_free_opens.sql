@@ -1,5 +1,5 @@
--- The free plan's meter (M4, docs/billing.md "The meter"): which full grants a free account opened this month.
--- Three columns and nothing else: the account, the month and the grant's cluster key (grantmatch/dedup.py,
+-- The free plan's meter (M4, docs/billing.md "The meter"): the opens that count toward a free account's monthly limit.
+-- An open that doesn't count (a dead link, a passed date, no open round) stores no row. Three columns and nothing else: the account, the month and the grant's cluster key (grantmatch/dedup.py,
 -- docs/freshness.md). No grant text, title, profile or time of day. The owner may read their rows; only the search
 -- function (service role) writes them, through free_opens_month(). Nothing is written while the METER switch is off.
 create table public.free_opens (

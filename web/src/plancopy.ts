@@ -84,7 +84,7 @@ export const OPEN_FAILED = "That didn't open. Check your connection and try agai
 export const OPEN_GONE = "This listing changed since your search, so nothing was used. Reload the page to see the latest.";
 export const METER_FULL_HEADING = `You've used this month's ${METER_SIZE} full grants`;
 export const meterFullText = (resets: string) =>
-  `You get ${METER_SIZE} more on ${resets}. Until then, the grants you opened stay open, and every listing keeps its title, deadline and cautions. Pro opens every match, with no monthly limit.`;
+  `You get ${METER_SIZE} more on ${resets}. Until then, the ${METER_SIZE} grants you used them on stay open, and every listing keeps its title, deadline and cautions. Pro opens every match, with no monthly limit.`;
 /** The lock card's text for a free account while the meter is on. */
 export const METER_LOCK = `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. Pro shows ${PRO_SHOWS}.`;
 
