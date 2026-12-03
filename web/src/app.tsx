@@ -7,8 +7,9 @@ import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, 
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, FREE_LOCK, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, METER_FULL_HEADING, METER_LOCK, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
+import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
+import { canOpen, meterView } from "./lanes";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
@@ -422,11 +423,12 @@ export function App() {
   }
   /** The explicit open control on a closed card. With the month used up, only cards that cost nothing keep it. */
   const unlock = (e: Entry) => {
-    if (!meter || !e.closed || (!meter.left && !e.closed.free)) return null;
+    if (!canOpen(e, meter)) return null;
+    const free = e.closed!.free;
     return (
       <div class="meter-open">
         <button type="button" class="btn" {...busyBtn(opening === e.cluster, () => void openFull(e))}>
-          {opening === e.cluster ? OPENING_GRANT : e.closed.free ? showNotCounted(e.closed.free) : showFull(meter.left)}
+          {opening === e.cluster ? OPENING_GRANT : free ? showNotCounted(free) : showFull(meter!.left)}
           <span class="sr-only">: {e.title}</span>
         </button>
         {openProblem?.key === e.cluster ? <p class="quiet">{openProblem!.text}</p> : null}
@@ -1492,12 +1494,13 @@ export function App() {
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
       : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
       : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.` : "";
+    const view = meterView(meter, more);
     return (
       <>
         {tally(k, caption)}
-        {meter ? <p class="meter-line">{meterLeft(meter.left, resetDay(meter.resets))}</p> : null}
+        {view.line ? <p class="meter-line">{view.line}</p> : null}
         {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} unlock={meter ? unlock : undefined} /> : null}
-        {meter && !meter.left ? meterFullCard(k, meter.resets) : more > 0 ? lockCard(k, more) : null}
+        {view.after === "full" ? meterFullCard(k, meter!.resets) : view.after === "lock" ? lockCard(k, more) : null}
       </>
     );
   }
@@ -1534,7 +1537,7 @@ export function App() {
           ) : (
             <>
               <h3 id={`lock-${k}`}>{heading}</h3>
-              <p>{pv!.meter ? METER_LOCK : FREE_LOCK}</p>
+              <p>{meterView(meter, more).lockText}</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" {...busyBtn(billBusy, () => upgrade("pro"))}>{GET_PRO_MONTH}</button>
                 <button type="button" class="link-btn" {...busyBtn(billBusy, () => upgrade("pro", "year"))}>{GET_PRO_YEAR}</button>

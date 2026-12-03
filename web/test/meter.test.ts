@@ -4,9 +4,10 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Entry } from "../src/entries";
-import { noCharge } from "../src/lanes";
+import { canOpen, meterView, noCharge } from "../src/lanes";
 import * as copy from "../src/plancopy";
 import { BLANK, type ProfileForm } from "../src/profile";
+import { floridaReadiness } from "../src/ready";
 import type { FloridaRec } from "../src/score";
 import { FREE_SIZE, preview } from "../src/server/preview";
 import { toggle } from "../src/shortlist";
@@ -99,6 +100,21 @@ describe("with the switch off", () => {
     expect(rpc).toEqual([]);
     expect(events).not.toContain("meter_full");
   });
+
+  it("draws no meter line or open button, and the lock card as before", async () => {
+    delete env.METER;
+    const body = await call();
+    expect(body.meter).toBeUndefined();
+    expect(meterView(body.meter, 3)).toEqual({ line: null, after: "lock", lockText: copy.FREE_LOCK });
+    expect(meterView(body.meter, 0).after).toBeNull();
+    expect(list(body).length).toBeGreaterThan(0);
+    for (const e of list(body)) expect(canOpen(e, body.meter)).toBe(false);
+    // the page draws both only through those two checks
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain('{view.line ? <p class="meter-line">{view.line}</p> : null}');
+    expect(app).toContain("if (!canOpen(e, meter)) return null;");
+    expect(app.match(/class="meter-(open|line)"/g)).toHaveLength(2);
+  });
 });
 
 describe("with the switch on", () => {
@@ -113,6 +129,7 @@ describe("with the switch on", () => {
       expect(e.ready?.length).toBeGreaterThan(0);
       expect([e.fits, e.also, e.status]).toEqual([[], [], []]);
       expect(e.fit?.why ?? []).toEqual([]);
+      expect([e.grants, e.grantsWhere, e.spark]).toEqual([undefined, undefined, undefined]);
       expect(e.covered?.filter((x) => !e.cautions.includes(x)) ?? []).toEqual([]);
       expect(e.rows?.every((r) => r.label === "Deadlines" || r.label === "Source")).toBe(true);
     }
@@ -204,6 +221,17 @@ describe("what costs nothing to open", () => {
     expect(noCharge({ ready: [{ key: "invite", state: "check", label: "By invitation", note: "" }] }, now)).toBe("invite");
     for (const l of ["No unsolicited requests", "Not taking requests"]) expect(noCharge(open(l), now)).toBe("closed");
     for (const l of ["Between rounds", "Not open yet", "Opens Mar 1"]) expect(noCharge(open(l), now)).toBe("round");
+  });
+  it("is a forecast or a call with no open window, but not a foundation cycle that names its dates", () => {
+    const why = (over: Partial<FloridaRec>) =>
+      noCharge({ ready: floridaReadiness(rec("x", over), { has501c3: "Yes", canCostShare: true, today: now }).checks }, now);
+    expect(why({ status: "forecasted", closes: "2027-03-01" })).toBe("round");
+    expect(why({ status: "forecasted" })).toBe("round");
+    expect(why({ status: "active", deadlines: "See the notice." })).toBe("round");
+    expect(why({ status: "active", closes: "2027-03-01" })).toBeNull();
+    expect(why({ status: "active", deadlines: "Ongoing" })).toBeNull();
+    // the same "Check the dates" label, with named dates: charged
+    expect(why({ level: "Community foundation", entry_kind: "cf_cycle", deadlines: "Due April 1 each year." })).toBeNull();
   });
   it("is not a grant that is open, closes today or doesn't say", () => {
     expect(noCharge({ closes: "2026-12-03", sortClose: new Date(2026, 11, 3).getTime() }, now)).toBeNull();

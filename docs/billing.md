@@ -146,9 +146,9 @@ With `METER` unset the search function never reads or writes `free_opens`, and t
 
 With `METER=on`, for a signed-in free account only (a paid, trial, `past_due` or Exceed the Odds account gets full results as before and is never counted; visitors keep their preview of 3):
 
-- **What shows.** The top 10 of each list stays. A closed card has the title, funder, tier, deadline, "Can we apply?", "Check first", the cautions and the source link. Why it fits, how to apply, full eligibility and past grants are not sent to the page until the card is opened.
+- **What shows.** The top 10 of each list stays. A closed card has the title, funder, tier, deadline, "Can we apply?", "Check first", the cautions and the source link. Why it fits, how to apply, full eligibility, the list of past grants, the in-state summary line and the grants-per-year chart are not sent to the page until the card is opened. The facts line keeps its grant count and total.
 - **Opening.** Only the card's "Show full grant (uses 1 of 5)" button opens it. Showing the details, Enter or Space on them, searching again and a second device never use one. The page sends the same search with the grant's cluster key; the function takes the account from the verified token, checks the plan, ranks again, accepts only a key it is offering that account, and counts it in `free_opens_month()` (month in US Eastern time, 5 places, one open at a time).
-- **Never counted.** A link that didn't open, a date that has passed, by invitation only, not taking requests, or no round open now (between rounds, not open yet). The button says which. These are shown full for that visit and cost nothing to open again.
+- **Never counted.** A link that didn't open, a date that has passed, by invitation only, not taking requests, or no round open now (between rounds, not open yet, forecast, or an open call that lists no open window). The button says which. These are shown full for that visit and cost nothing to open again.
 - **Free anyway.** Posted calls, community foundation cycles, your own county's programs and licence-only noncommercial stubs. Funders to approach are not part of a free preview, so they are outside the meter.
 - **Opened grants stay open** for the rest of the month, even if they drop out of the top 10 (while they still match the profile). A grant listed twice has one cluster key, so it counts once.
 - **Meter full.** An ordinary section after the list: "You've used this month's 5 full grants", the date more arrive, and Compare plans (the in-app Plans view).
@@ -159,7 +159,11 @@ Limits: an entry from a data file with no `cluster` key is shown in full and not
 
 ## Steps for Ren: switching the meter on
 
-Nothing here has been done. Ren's checkpoint: do not switch it on without him. Gates first: the accuracy gate passes (`docs/accuracy-gate.md`), and the paid plan's gates for M4 are met, including the in-app notice to existing free accounts at least 14 days before (not built), the A9 access walk with the meter in it (axe, screen readers, forced colors, 200% zoom), and Ren's approval of the Privacy wording. Switch on at the start of a month (January 1 if the gates clear by December 22, otherwise February 1), never mid-month.
+Nothing here has been done.
+
+**Before this code merges:** Ren approves the new Privacy wording in `docs/policies/privacy.md` (gate G5). Merging publishes it, even with the switch off.
+
+Ren's checkpoint: do not switch it on without him. Gates first: the accuracy gate passes (`docs/accuracy-gate.md`), and the paid plan's gates for M4 are met, including the in-app notice to existing free accounts at least 14 days before (not built), and the A9 access walk with the meter in it (axe, screen readers, forced colors, 200% zoom). Switch on at the start of a month (January 1 if the gates clear by December 22, otherwise February 1), never mid-month.
 
 Do them in this order:
 
