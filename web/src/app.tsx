@@ -405,21 +405,29 @@ export function App() {
     setOpening(key); setOpenProblem(null);
     const r = await openGrant(applied, vector, key);
     setOpening("");
-    if (r === "stale") { setRecheck((n) => n + 1); document.getElementById("results")?.focus(); return; } // the button may go away
+    if (r && "state" in r) { // a plain search came back: show it, with focus on the card if it is still there
+      if (r.state === "preview" && Object.values(r.lists).some((l) => l.some((x) => x.key === e.key))) focusTitle(e.key);
+      else document.getElementById("results")?.focus();
+      setGate((g) => (g === asked ? r : g));
+      return;
+    }
     if (!r || r.opened === "gone") {
       const text = r ? OPEN_GONE : OPEN_FAILED;
       setOpenProblem({ key, text }); announce(text);
       return; // the button stays, so focus stays
     }
-    // The button goes away, so focus moves to the card's title (the same node before and after) rather than falling to the
-    // page. Left alone if the person has moved on.
-    const card = document.querySelector(`li[data-k="${e.key}"]`);
-    if (card?.querySelector(".meter-open")?.contains(document.activeElement)) card.querySelector<HTMLElement>(".entry-title > *")?.focus();
+    focusTitle(e.key);
     // A newer search's results are left alone; it carries its own meter.
     setGate((g) => (g !== asked || g.state !== "preview" ? g : {
       ...g, meter: r.meter,
       lists: Object.fromEntries(Object.entries(g.lists).map(([k, list]) => [k, list.map((x) => (x.cluster === key && r.entry ? r.entry : x))])),
     }));
+  }
+  /** The button is about to go away, so focus moves to the card's title (the same node before and after) rather than
+   *  falling to the page. Left alone if the person has moved on. */
+  function focusTitle(key: string) {
+    const card = document.querySelector(`li[data-k="${key}"]`);
+    if (card?.querySelector(".meter-open")?.contains(document.activeElement)) card.querySelector<HTMLElement>(".entry-title > *")?.focus();
   }
   /** The explicit open control on a closed card. With the month used up, only cards that cost nothing keep it. */
   const unlock = (e: Entry) => {

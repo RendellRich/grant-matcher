@@ -20,7 +20,7 @@ We hold your email address and, if you use them, what you save: your profile, yo
 
 On a paid plan your profile and shortlist are saved to your account so they follow you between devices. You can turn that off, and turning it off deletes the saved copy.
 
-A monthly limit on full grants for free accounts is built but not switched on. When it is on, we record only the opens that count toward the limit: your account, the month and the grant's key, and nothing else. An open that doesn't count, such as a listing with no open round, a passed date or a link that didn't open, is not recorded. Paid and trial accounts are not counted.
+A monthly limit on full grants for free accounts is built but not switched on. When it is on, we record which full grants count toward your limit: your account, the month and the grant's key, and nothing else. Paid and trial accounts are not counted.
 
 ## Emails
 
@@ -64,7 +64,7 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 - Saved profiles, shortlists, weekly email settings and reminders: deleted one year after a paid plan ends. Your account stays, on the Free plan.
 - The monthly note's saved profile: deleted when you turn the note off, or when you move to a paid plan.
 - Search log: 13 months.
-- Opens that count toward a free account's monthly limit (once it is switched on): this month and the one before.
+- Full grants you open on a free account (once the monthly limit is on): this month and the one before.
 - Funder and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request.
 - Billing records: Stripe and our billing log keep what we need for accounts and tax.
 

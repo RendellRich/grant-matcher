@@ -10,7 +10,7 @@
 // The meter (off unless the secret METER is "on", docs/billing.md): a free account's matches come as closed cards, and
 // { ...the same search, "open": cluster key } opens one, counted by public.free_opens_month(). The account comes from
 // the verified token, and the plan, month, limit and key are all checked here. Paid, trial and ETO accounts get the
-// full results above and never reach it.
+// full results above and never reach it. If the meter can't be reached, the search is answered as with the meter off.
 //
 // It also counts funnel events (public.funnel_daily, _shared/funnel.ts), with nothing about who sent them: its
 // own searches and previews, and { "event": name } from the page.
@@ -134,14 +134,22 @@ async function userOf(token: string | null): Promise<string | null> {
 }
 
 interface Opens { keys: string[]; spent: boolean; resets: string }
-/** This month's opened keys, after opening `key` when one is given and the account has room. */
-async function freeOpens(owner: string, key: string | null = null): Promise<Opens> {
-  const res = await fetch(`${BASE}/rest/v1/rpc/free_opens_month`, {
-    method: "POST", headers: { ...service, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_owner: owner, p_limit: METER_SIZE, p_key: key }),
-  });
-  if (!res.ok) throw new Error(`free_opens_month ${res.status}`);
-  return (await res.json()) as Opens;
+/** This month's opened keys, after opening `key` when one is given and the account has room. null when the meter can't
+ *  be reached, and the search goes through unmetered. The log gets a status or an error's kind, never its text, which
+ *  could carry the account or the key. */
+async function freeOpens(owner: string, key: string | null = null): Promise<Opens | null> {
+  const failed = (why: string | number) => { console.error("meter unavailable, served unmetered:", why); return null; };
+  try {
+    const res = await fetch(`${BASE}/rest/v1/rpc/free_opens_month`, {
+      method: "POST", headers: { ...service, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_owner: owner, p_limit: METER_SIZE, p_key: key }),
+    });
+    if (!res.ok) return failed(res.status);
+    const body = (await res.json()) as Opens | null;
+    return Array.isArray(body?.keys) ? body : failed("unexpected answer");
+  } catch (e) {
+    return failed(e instanceof Error ? e.name : "error");
+  }
 }
 const meterOf = (o: Opens) => ({ left: Math.max(0, METER_SIZE - o.keys.length), resets: o.resets });
 
@@ -234,10 +242,12 @@ export async function handle(req: Request): Promise<Response> {
     ]);
     const src: RankSources = { fed, fdn, fl, flState: form.state, counties };
     // Only a free account gets here signed in, so only a free account is ever metered.
-    const meter = uid !== null && Deno.env.get("METER") === "on" ? await freeOpens(uid) : null;
-    const { withheld, ...pv } = user
-      ? preview(form, src, vector, new Date(), FREE_SIZE, true, meter ? new Set(meter.keys) : undefined)
+    let meter = uid !== null && Deno.env.get("METER") === "on" ? await freeOpens(uid) : null;
+    const view = (opened?: ReadonlySet<string>) => user
+      ? preview(form, src, vector, new Date(), FREE_SIZE, true, opened)
       : preview(form, src, vector, new Date(), PREVIEW_SIZE);
+    const { withheld, ...first } = view(meter ? new Set(meter.keys) : undefined);
+    let pv = first;
     if (meter && wanted !== null) {
       const full = withheld!.get(wanted);
       const answer = (opened: "ok" | "full" | "gone", now: Opens, entry?: unknown) =>
@@ -249,10 +259,14 @@ export async function handle(req: Request): Promise<Response> {
       }
       if (noCharge(full, new Date())) return answer("ok", meter, full); // checked at open time; nothing is written
       const after = await freeOpens(uid!, wanted);
-      if (!after.keys.includes(wanted)) return answer("full", after);
-      // Once per account per month: the open that used the last place.
-      if (after.spent && after.keys.length === METER_SIZE) await bump(BASE, SERVICE, "meter_full");
-      return answer("ok", after, full);
+      if (after) {
+        if (!after.keys.includes(wanted)) return answer("full", after);
+        // Once per account per month: the open that used the last place.
+        if (after.spent && after.keys.length === METER_SIZE) await bump(BASE, SERVICE, "meter_full");
+        return answer("ok", after, full);
+      }
+      meter = null; // it failed at the open: answer this search as with the meter off
+      pv = view();
     }
     await Promise.all([counted(ran), counted("preview_shown")]);
     return reply(origin, 200, {

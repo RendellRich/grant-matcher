@@ -52,7 +52,7 @@ describe("the Privacy page against docs/data-inventory.md", () => {
       "auth.users": "Signing in", accounts: "your email address", profiles: "your profile", shortlist_items: "your shortlist",
       reminders: "reminder dates", search_log: "log of when you searched", billing_events: "Billing records", eto_jti: "one-time code",
       eto_access: "full search access", submissions: "contact email", removal_requests: "removal", funnel_daily: "one number per day",
-      match_runs: "", email_log: "", "private.job_tokens": "", free_opens: "opens that count toward the limit",
+      match_runs: "", email_log: "", "private.job_tokens": "", free_opens: "full grants count toward your limit",
     };
     const tables = [...inventory.split("## Database tables")[1].split("### Funnel events")[0].matchAll(/^\| `([\w.]+)`/gm)].map((m) => m[1]);
     expect(tables.length).toBeGreaterThan(10);

@@ -37,10 +37,11 @@ export function laneOf(e: Pick<Entry, "entryKind" | "counties" | "nc" | "barType
 }
 
 /** Why opening a grant doesn't use one of the month's full grants (the meter). plancopy.ts has the words. */
-export type NoCharge = "link" | "passed" | "invite" | "closed" | "round";
+export type NoCharge = "link" | "passed" | "invite" | "closed" | "round" | "undated" | "noapply";
 
 /** Checked when the card is built and again when it is opened: a link that didn't open, a date that has passed, by
- *  invitation only, not taking requests, or no round open. The open-check labels are ready.ts's own. */
+ *  invitation only, not taking requests, no round open, no dates listed, or no way to apply listed. The open-check
+ *  labels are ready.ts's own. */
 export function noCharge(e: Pick<Entry, "dead" | "sortClose" | "closes" | "ready">, now: Date): NoCharge | null {
   if (e.dead) return "link";
   const today = now.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -49,7 +50,9 @@ export function noCharge(e: Pick<Entry, "dead" | "sortClose" | "closes" | "ready
   const open = check?.label ?? "";
   if (open === "Invitation only" || e.ready?.some((c) => c.key === "invite")) return "invite";
   if (open === "No unsolicited requests" || open === "Not taking requests") return "closed";
-  return (check && NO_ROUND.has(check)) || open === "Between rounds" || open === "Not open yet" || open.startsWith("Opens ") ? "round" : null;
+  if ((check && NO_ROUND.has(check)) || open === "Between rounds" || open === "Not open yet" || open.startsWith("Opens ")) return "round";
+  if (open === "Dates not posted" || open === "Ask when it funds") return "undated";
+  return open === "No process listed" ? "noapply" : null;
 }
 
 /** What a preview tab draws of the meter. With no meter in the server's answer (the switch is off) there is no line, and

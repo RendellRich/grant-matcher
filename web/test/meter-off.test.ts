@@ -88,6 +88,7 @@ describe("the meter switched off", () => {
     const closed = Object.fromEntries(body.lists.fl.map((e: { cluster: string; closed?: unknown }) => [e.cluster, e.closed]));
     expect(closed["lnk:forecast"]).toEqual({ free: "round" });
     expect(closed["lnk:no-window"]).toEqual({ free: "round" });
+    expect(closed["lnk:catalog"]).toEqual({ free: "undated" });
     expect(closed["lnk:open-call"]).toEqual({});
     expect(JSON.stringify(body)).not.toContain("noRound");
   });

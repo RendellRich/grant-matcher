@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { openGrant } from "../src/access";
 import type { Entry } from "../src/entries";
 import { canOpen, meterView, noCharge } from "../src/lanes";
 import * as copy from "../src/plancopy";
@@ -26,8 +27,8 @@ function rec(id: string, over: Partial<FloridaRec> = {}): FloridaRec {
   } as FloridaRec;
 }
 const county = (id: string) => rec(id, { level: "County", entry_kind: "local", counties: ["Manatee"], rolling: true });
-// Seven catalog programs and a statewide one between rounds (both metered), and one of the person's own county (free).
-const RECORDS = [...["a", "b", "c", "d", "e", "f", "g"].map((id) => rec(id)), county("mine"),
+// Seven open calls with no deadline and a statewide program between rounds (both metered), and one of the person's own county (free).
+const RECORDS = [...["a", "b", "c", "d", "e", "f", "g"].map((id) => rec(id, { status: "active", deadlines: "Ongoing" })), county("mine"),
   rec("rounds", { level: "State", entry_kind: "local", counties: [] })];
 
 const files: Record<string, Uint8Array> = {
@@ -42,6 +43,8 @@ let plan: Record<string, unknown> = { full: false, plan: "free" };
 let keys: string[] = [];
 let rpc: Record<string, unknown>[] = [];
 let events: string[] = [];
+// How free_opens_month fails, and on which call: the search's read (no key) or the open (a key).
+let broken: { on: "read" | "open"; answer: () => Promise<Response> } | null = null;
 const env: Record<string, string> = { SUPABASE_URL: BASE, SUPABASE_SERVICE_ROLE_KEY: "service", SUPABASE_ANON_KEY: "anon" };
 
 function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
@@ -60,6 +63,7 @@ function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<R
   if (path === "/rest/v1/rpc/free_opens_month") {
     const args = sent();
     rpc.push({ ...args, auth: new Headers(init?.headers).get("authorization") });
+    if (broken && (broken.on === "read") === (args.p_key === null)) return broken.answer();
     const spent = args.p_key !== null && !keys.includes(args.p_key) && keys.length < args.p_limit;
     if (spent) keys = [...keys, args.p_key];
     return ok({ keys, spent, resets: "2027-01-01" });
@@ -73,7 +77,7 @@ beforeAll(async () => {
   vi.stubGlobal("fetch", fakeFetch);
   handle = (await import("../../supabase/functions/search/index")).handle;
 });
-beforeEach(() => { env.METER = "on"; plan = { full: false, plan: "free" }; keys = []; rpc = []; events = []; });
+beforeEach(() => { env.METER = "on"; plan = { full: false, plan: "free" }; keys = []; rpc = []; events = []; broken = null; });
 
 async function call(extra: Record<string, unknown> = {}, token = USER, f: ProfileForm = form) {
   const res = await handle(new Request(`${BASE}/functions/v1/search`, {
@@ -210,6 +214,46 @@ describe("with the switch on", () => {
   });
 });
 
+describe("a meter that can't be reached", () => {
+  const secret = `${UID} lnk:a`;
+  const failures: [string, () => Promise<Response>][] = [
+    ["an error status", () => Promise.resolve(new Response(secret, { status: 500 }))],
+    ["an answer that isn't JSON", () => Promise.resolve(new Response(secret))],
+    ["an empty answer", () => Promise.resolve(new Response("null"))],
+    ["no connection", () => Promise.reject(new TypeError(`error sending request ${secret}`))],
+  ];
+  it.each(failures)("lets the search through as with the meter off, on %s", async (_name, answer) => {
+    delete env.METER;
+    const off = await call();
+    env.METER = "on";
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      broken = { on: "read", answer };
+      expect(await call()).toEqual(off);
+      expect(await call({ open: "lnk:a" })).toEqual(off);
+      broken = { on: "open", answer };
+      expect(await call({ open: "lnk:a" })).toEqual(off);
+      expect(logged).toHaveBeenCalledTimes(3);
+      const text = logged.mock.calls.flat().map(String).join(" ");
+      expect(text).toContain("meter unavailable");
+      expect(text).not.toContain(UID);
+      expect(text).not.toContain("lnk:");
+      expect(keys).toEqual([]);
+      expect(events).not.toContain("meter_full");
+    } finally { logged.mockRestore(); }
+  });
+  it("gives the page that plain search to show when it happens on an open", async () => {
+    delete env.METER;
+    const off = await call();
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response(JSON.stringify(off))));
+    try {
+      const r = await openGrant(form, null, "lnk:a");
+      expect(r).toMatchObject({ state: "preview", reason: "free" });
+      expect((r as { meter?: unknown }).meter).toBeUndefined();
+    } finally { vi.stubGlobal("fetch", fakeFetch); }
+  });
+});
+
 describe("what costs nothing to open", () => {
   const now = new Date(2026, 11, 3, 12);
   const open = (label: string) => ({ ready: [{ key: "open" as const, state: "check" as const, label, note: "" }] });
@@ -233,9 +277,15 @@ describe("what costs nothing to open", () => {
     // the same "Check the dates" label, with named dates: charged
     expect(why({ level: "Community foundation", entry_kind: "cf_cycle", deadlines: "Due April 1 each year." })).toBeNull();
   });
-  it("is not a grant that is open, closes today or doesn't say", () => {
+  it("is a listing with no dates or no way to apply listed", () => {
+    for (const l of ["Dates not posted", "Ask when it funds"]) expect(noCharge(open(l), now)).toBe("undated");
+    expect(noCharge(open("No process listed"), now)).toBe("noapply");
+    expect(copy.showNotCounted("undated")).toBe("Show full grant (not counted: no dates listed)");
+    expect(copy.showNotCounted("noapply")).toBe("Show full grant (not counted: no way to apply listed)");
+  });
+  it("is not a grant that is open, closes today or only asks for a look at its dates", () => {
     expect(noCharge({ closes: "2026-12-03", sortClose: new Date(2026, 11, 3).getTime() }, now)).toBeNull();
-    for (const l of ["Open now", "Dates not posted", "No process listed", "Ask when it funds"]) expect(noCharge(open(l), now)).toBeNull();
+    for (const l of ["Open now", "Open, no deadline", "Check the dates", "Says how to apply"]) expect(noCharge(open(l), now)).toBeNull();
     expect(noCharge({}, now)).toBeNull();
   });
 });

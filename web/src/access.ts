@@ -60,14 +60,14 @@ async function askSearch(body: unknown, signal?: AbortSignal): Promise<Response>
 }
 
 export interface Opened { opened: "ok" | "full" | "gone"; entry?: Entry; meter: Meter }
-/** Opens one closed card (the meter). "stale": the server no longer meters this page (signed out, now paid, or the
- *  switch is off), so ask the gate again. null: it didn't get through. */
-export async function openGrant(form: ProfileForm, vector: number[] | null, open: string): Promise<Opened | "stale" | null> {
+/** Opens one closed card (the meter). A Gate comes back when the server answered with a plain search instead (the meter
+ *  couldn't be reached or is switched off, signed out, or now paid): show that. null: it didn't get through. */
+export async function openGrant(form: ProfileForm, vector: number[] | null, open: string): Promise<Opened | Gate | null> {
   try {
     const res = await askSearch({ form, vector, open });
     if (!res.ok) return null;
     const body = await res.json();
-    return body?.opened && body.meter ? (body as Opened) : "stale";
+    return body?.opened && body.meter ? (body as Opened) : toGate(body);
   } catch { return null; }
 }
 
@@ -77,6 +77,10 @@ export async function search(form: ProfileForm, vector: number[] | null, signal?
   const res = await askSearch({ form, vector }, signal);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) return { state: "error", message: body.error ?? "Search is unavailable right now. Try again in a minute." };
+  return toGate(body);
+}
+
+function toGate(body: any): Gate {
   if (body.access === "full") return { state: "full", files: body.files ?? {}, plan: body.plan ?? null };
   const lists = body.lists && typeof body.lists === "object" ? body.lists : {};
   return {

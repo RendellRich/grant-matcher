@@ -77,7 +77,7 @@ export const meterLeft = (left: number, resets: string) => `${left} of ${METER_S
 export const resetDay = (iso: string) =>
   new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 /** Why opening a card uses no full grant (lanes.ts noCharge). */
-const NO_CHARGE_WHY = { link: "its link didn't open", passed: "its date has passed", invite: "by invitation", closed: "not taking requests", round: "no round open now" };
+const NO_CHARGE_WHY = { link: "its link didn't open", passed: "its date has passed", invite: "by invitation", closed: "not taking requests", round: "no round open now", undated: "no dates listed", noapply: "no way to apply listed" };
 export const showNotCounted = (why: keyof typeof NO_CHARGE_WHY) => `Show full grant (not counted: ${NO_CHARGE_WHY[why]})`;
 export const OPENING_GRANT = "Opening the grant";
 export const OPEN_FAILED = "That didn't open. Check your connection and try again. A grant you already opened is never counted twice.";
