@@ -44,7 +44,7 @@ let keys: string[] = [];
 let rpc: Record<string, unknown>[] = [];
 let events: string[] = [];
 // How free_opens_month fails, and on which call: the search's read (no key) or the open (a key).
-let broken: { on: "read" | "open"; answer: () => Promise<Response> } | null = null;
+let broken: { on: "read" | "open"; answer: (init?: RequestInit) => Promise<Response> } | null = null;
 const env: Record<string, string> = { SUPABASE_URL: BASE, SUPABASE_SERVICE_ROLE_KEY: "service", SUPABASE_ANON_KEY: "anon" };
 
 function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
@@ -63,7 +63,7 @@ function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<R
   if (path === "/rest/v1/rpc/free_opens_month") {
     const args = sent();
     rpc.push({ ...args, auth: new Headers(init?.headers).get("authorization") });
-    if (broken && (broken.on === "read") === (args.p_key === null)) return broken.answer();
+    if (broken && (broken.on === "read") === (args.p_key === null)) return broken.answer(init);
     const spent = args.p_key !== null && !keys.includes(args.p_key) && keys.length < args.p_limit;
     if (spent) keys = [...keys, args.p_key];
     return ok({ keys, spent, resets: "2027-01-01" });
@@ -242,6 +242,27 @@ describe("a meter that can't be reached", () => {
       expect(events).not.toContain("meter_full");
     } finally { logged.mockRestore(); }
   });
+  it("gives up on a call that never answers after about 3 s, on a read and on an open", async () => {
+    delete env.METER;
+    const off = await call();
+    env.METER = "on";
+    // Answers nothing; only the caller's own signal ends it.
+    const hang = (init?: RequestInit) => new Promise<Response>((_, reject) => {
+      init?.signal?.addEventListener("abort", () => reject(init.signal!.reason));
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      for (const [on, extra] of [["read", {}], ["open", { open: "lnk:a" }]] as const) {
+        broken = { on, answer: hang };
+        const started = Date.now();
+        expect(await call(extra)).toEqual(off);
+        expect(Date.now() - started).toBeGreaterThanOrEqual(2900);
+        expect(Date.now() - started).toBeLessThan(4500);
+      }
+      expect(logged.mock.calls.map((c) => c[1])).toEqual(["TimeoutError", "TimeoutError"]);
+      expect(keys).toEqual([]);
+    } finally { logged.mockRestore(); }
+  }, 12_000);
   it("gives the page that plain search to show when it happens on an open", async () => {
     delete env.METER;
     const off = await call();
