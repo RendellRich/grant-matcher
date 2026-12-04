@@ -693,6 +693,19 @@ describe("grantee names on a free account's and a visitor's match cards", () => 
     checkNames(again, sample);
   });
 
+  it("saves none of it to the shortlist, so an upgrade isn't left with blank names", async () => {
+    const e = fdnCards(await call({}, "anon"))[0];
+    expect(e.namesWithheld).toBe(true);
+    const [saved] = toggle([], e);
+    expect(saved).not.toHaveProperty("grants");
+    expect(saved).not.toHaveProperty("namesWithheld");
+    expect(grantSummary(saved)).not.toContain(copy.NAMES_WITHHELD);
+    expect(saved.title).toBe(e.title);
+    const named = rankAll(form, SRC, null).fdn![0]; // a card with its names is saved whole
+    expect(toggle([], named)[0].grants).toEqual(named.grants);
+    expect(e.grants!.length).toBeGreaterThan(0); // the card on screen is untouched
+  });
+
   it("says so on the card and in its summary, without an empty name", async () => {
     const e = fdnCards(await call({}, "anon"))[0];
     const page = await draw(h(EntryView, { e, marked: false, onMark: noop }));

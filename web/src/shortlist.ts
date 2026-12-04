@@ -43,6 +43,7 @@ export function toggle(items: Item[], e: Entry, now: Date = new Date()): Item[] 
   if (items.some((x) => x.key === e.key)) return items.filter((x) => x.key !== e.key);
   const { isNew: _drop, factsOnly, closed: _meter, ...rest } = e; // "new" is about one visit, not worth keeping
   if (factsOnly) rest.status = []; // nor the plan note on a facts card, which would outlive an upgrade
+  if (rest.namesWithheld) { delete rest.namesWithheld; delete rest.grants; } // nor a grant list with the names left off
   return [...items, { ...rest, stage: "saved", stageAt: now.toISOString(), at: now.toISOString() }];
 }
 
