@@ -103,14 +103,15 @@ async function source<T>(name: string) {
   const have = await tags();
   if (!have.has(`${name}.f16`)) return null;
   const file = have.has(`${name}.slim.json.gz`) ? `${name}.slim.json.gz` : `${name}.json.gz`;
-  const slim = file !== `${name}.json.gz`;
   return cached(`${file}|source`, async () => {
     const [payload, raw] = await Promise.all([
-      parseJson<{ records: T[]; vec_ids: string[]; dim: number }>(await download(file)),
+      parseJson<{ records: T[]; vec_ids: string[]; dim: number; proof?: number }>(await download(file)),
       download(`${name}.f16`),
     ]);
     const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
-    return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim), slim };
+    // A slim copy uploaded before grantmatch/server_data.py marked them has lost the names a sample card reads.
+    const stale = file !== `${name}.json.gz` && payload.proof !== 1;
+    return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim), stale };
   });
 }
 
@@ -196,15 +197,16 @@ async function claimSample(owner: string, pick: string | null): Promise<string |
 }
 
 /** A free account's "Funders to approach", or nothing when the profile doesn't ask for foundations. */
-async function prospectsFor(owner: string, form: ProfileForm, src: RankSources & { fdn: { slim?: boolean } | null }, own: boolean) {
+async function prospectsFor(owner: string, form: ProfileForm, src: RankSources & { fdn: { stale?: boolean } | null }, own: boolean) {
   if (!src.fdn || isBlank(form) || !shownSources(form, false).includes("fdn")) return undefined;
   try {
     const list = rankForFree(form, src);
-    const slim = src.fdn.slim === true;
+    const stale = src.fdn.stale === true;
     // Only the person's own work claims the sample, so looking at an example profile doesn't use it up. The pick is
-    // the server's: the page can say "this is mine", never which funder.
-    const pick = own ? pickSample(list, slim) : undefined;
-    return freeProspects(list, form.state, await claimSample(owner, pick ? `${form.state}:${pick.rec.ein}` : null), own, slim);
+    // the server's: the page can say "this is mine", never which funder. A claim is for good, so none is made from an
+    // old file that could only offer a funder with few listed grants.
+    const pick = own && !stale ? pickSample(list) : undefined;
+    return freeProspects(list, form.state, await claimSample(owner, pick ? `${form.state}:${pick.rec.ein}` : null), own, stale);
   } catch (e) {
     console.error("prospects failed:", e instanceof Error ? e.message : String(e));
     return undefined;

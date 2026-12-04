@@ -1553,7 +1553,7 @@ export function App() {
           ) : (
             <>
               <h3 id={`lock-${k}`}>{heading}</h3>
-              <p>{meterView(meter, more).lockText}</p>
+              <p>{meterView(meter, more, pv!.prospects?.sampleState === "shown").lockText}</p>
               <div class="lock-actions">
                 <button type="button" class="btn primary" {...busyBtn(billBusy, () => upgrade("pro"))}>{GET_PRO_MONTH}</button>
                 <button type="button" class="link-btn" {...busyBtn(billBusy, () => upgrade("pro", "year"))}>{GET_PRO_YEAR}</button>

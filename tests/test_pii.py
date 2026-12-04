@@ -326,7 +326,22 @@ def test_the_slim_copy_keeps_what_a_sample_card_reads_of_later_grants():
     assert named == {"city": "TAMPA", "state": "FL", "purpose": "reading", "_city_title": "Tampa", "to": "A CENTER", "_to": "A Center", "amount": 500, "o": 1}
     assert set(other) == {"city", "state", "purpose", "_city_title"}  # not vouched for, so no name
     assert person["p"] == 1 and "to" not in person
-    assert slim["_proof"] == 1 and "_proof" not in server_data.slim_record({"ein": "2", "sample_grants": rows[:3]})
+
+
+def test_the_slim_file_is_marked_so_the_search_function_knows_it_kept_those_names(tmp_path):
+    (tmp_path / "foundations-FL.json.gz").write_bytes(gzip.compress(json.dumps({"records": [{"ein": "1"}]}).encode()))
+    (made,) = server_data.write_slim(tmp_path)
+    assert json.loads(gzip.decompress(made.read_bytes()))["proof"] == 1
+
+
+def test_the_streamlit_app_and_the_export_apply_suppressed_json_alike(monkeypatch):
+    monkeypatch.setattr(export_web, "suppressed", lambda: ({"999999999"}, {"888888888", "xx-1"}))
+    got = export_web.apply_suppressed([copy.deepcopy(FOUNDATION), dict(copy.deepcopy(FOUNDATION), ein="888888888"), dict(PROGRAM, id="xx-1")])
+    assert [r["ein"] for r in got] == ["999999999"]
+    assert got[0]["apply"] == {} and got[0]["top_recipients"] == [] and all(not g["to"] and "o" not in g for g in got[0]["sample_grants"])
+    app = (ROOT / "app.py").read_text(encoding="utf-8")
+    body = app[app.index("def load_foundations"):app.index("def load_florida")]
+    assert "return apply_suppressed(records), stamp, vecs" in body
 
 
 def test_the_snapshots_and_hand_kept_files_come_out_clean():

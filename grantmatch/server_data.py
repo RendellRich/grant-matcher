@@ -7,7 +7,9 @@ Signed-in accounts get short-lived links to the files there; visitors get a prev
 ranks itself, and for that it reads a slim copy of each state's foundations: every sample grant keeps the
 city, state and purpose the score uses, but only the first eight, which the page shows, keep the rest (and a later
 grant to a nameable organization keeps its name and amount, for a free account's one sample card).
-California's file is much smaller that way, which keeps a function worker under its memory limit.
+The slim copy is smaller than the full file (Florida: by about a quarter, with every recipient name counted as an
+organization), which helps keep a function worker under its memory limit. California has not been measured since the
+later names were kept.
 
 Run:
   python -m grantmatch.server_data slim export/           # write the .slim.json.gz copies
@@ -44,8 +46,6 @@ def slim_record(r: dict) -> dict:
         {k: g.get(k) for k in SCORED + (NAMED if g.get("o") == 1 else ("p",)) if k in g}
         for g in samples[SHOWN:] if isinstance(g, dict)
     ]
-    if len(samples) > SHOWN:
-        out["_proof"] = 1  # says the later grants kept the above; the search function draws no sample without it
     return out
 
 
@@ -56,6 +56,8 @@ def write_slim(folder: Path) -> list[Path]:
             continue
         payload = json.loads(gzip.decompress(path.read_bytes()))
         payload["records"] = [slim_record(r) for r in payload["records"]]
+        # Says the later grants kept what a sample card reads. The search function claims no free sample without it.
+        payload["proof"] = 1
         target = path.with_name(path.name.replace(".json.gz", ".slim.json.gz"))
         target.write_bytes(gzip.compress(json.dumps(payload, separators=(",", ":")).encode("utf-8"), mtime=0))
         made.append(target)

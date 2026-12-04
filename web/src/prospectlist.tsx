@@ -9,7 +9,7 @@ import { placeName } from "./prospectproof";
 import { FitBlock, ReadyLine, busyBtn } from "./ui";
 import { CorrectLink } from "./correct";
 import { track } from "./access";
-import { COMPARE_PLANS, GET_PRO_MONTH, HIDE_CANNOT, PROSPECTS_ANCHOR, PROSPECTS_INTRO, SAMPLE_GONE, SAMPLE_NONE, SAMPLE_OWN, SAMPLE_REST, SAMPLE_TAG, SAMPLE_UNAVAILABLE, sampleElsewhere } from "./plancopy";
+import { COMPARE_PLANS, GET_PRO_MONTH, HIDE_CANNOT, PROSPECTS_ANCHOR, PROSPECTS_ANCHOR_CHECKS, PROSPECTS_INTRO, SAMPLE_GONE, SAMPLE_NONE, SAMPLE_OWN, SAMPLE_REST, SAMPLE_TAG, SAMPLE_UNAVAILABLE, sampleElsewhere } from "./plancopy";
 import { cannotApply } from "./ready";
 import { STATE_NAMES } from "./profile";
 import type { FreeProspects } from "./server/prospects-preview";
@@ -224,7 +224,7 @@ export function FreeProspectSection(p: {
         <p class="empty">No foundations without an open call give where you work yet. Add key words or your county, or look through the matches above.</p>
       ) : (
         <>
-          <p>{PROSPECTS_ANCHOR}</p>
+          <p>{sampleState === "shown" ? PROSPECTS_ANCHOR : PROSPECTS_ANCHOR_CHECKS}</p>
           <div class="lock-actions">
             <button type="button" class="btn primary" {...busyBtn(p.busy, p.onUpgrade)}>{GET_PRO_MONTH}</button>
             <a class="link-btn" href="#/plans" onClick={() => track("plans_view")}>{COMPARE_PLANS}</a>

@@ -20,15 +20,10 @@ export function rankForFree(f: ProfileForm, src: RankSources, now: Date = new Da
   return rankProspects(src.fdn!.records, toProfile(f, now), f.state, expandCities(f.cities, src.counties), (r) => siteHref(r._site ?? ""), KINDS);
 }
 
-/** The search function reads a slim copy of each state's foundations (grantmatch/server_data.py): beyond the first 8
- *  listed grants a record has names only when it is marked `_proof`. An unmarked longer record can't be drawn truthfully. */
-const whole = (x: Prospect, slim: boolean) => !slim || (x.rec.sample_grants?.length ?? 0) <= 8 || Boolean((x.rec as { _proof?: number })._proof);
-
 /** The sample to claim: the best fit that shows what Pro adds (a proof sentence and peers), else the best fit with
  *  anything from its listed grants. A funder whose names are hidden has neither, so it is never the sample. */
-export function pickSample(list: Prospect[], slim: boolean): Prospect | undefined {
-  const can = list.filter((x) => whole(x, slim));
-  return can.find((x) => x.proof.sentence && x.peers.length) ?? can.find((x) => x.proof.themes.length);
+export function pickSample(list: Prospect[]): Prospect | undefined {
+  return list.find((x) => x.proof.sentence && x.peers.length) ?? list.find((x) => x.proof.themes.length);
 }
 
 const filing = (u: unknown) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");
@@ -46,12 +41,14 @@ function card(x: Prospect): Prospect {
   };
 }
 
-/** `claimed` is the account's one sample as "ST:EIN": null when it has none yet, undefined when it couldn't be read. */
-export function freeProspects(list: Prospect[], state: string, claimed: string | null | undefined, own: boolean, slim: boolean): FreeProspects {
+/** `claimed` is the account's one sample as "ST:EIN": null when it has none yet, undefined when it couldn't be read.
+ *  `stale`: the state's file is a slim copy from before the later grants kept their names (grantmatch/server_data.py),
+ *  so no card can be drawn truthfully from it and none is claimed. */
+export function freeProspects(list: Prospect[], state: string, claimed: string | null | undefined, own: boolean, stale = false): FreeProspects {
   const [st, ein] = (claimed ?? "").split(":");
-  const found = st === state ? list.find((x) => x.rec.ein === ein && whole(x, slim)) : undefined;
-  const sampleState: SampleState = claimed === undefined ? "unavailable" : claimed === null ? (own ? "none" : "own")
-    : found ? "shown" : st === state ? "gone" : "elsewhere";
+  const found = st === state && !stale ? list.find((x) => x.rec.ein === ein) : undefined;
+  const sampleState: SampleState = claimed === undefined || (stale && (claimed === null || st === state)) ? "unavailable"
+    : claimed === null ? (own ? "none" : "own") : found ? "shown" : st === state ? "gone" : "elsewhere";
   const rows = list.filter((x) => x !== found).map((x): FreeRow => {
     const r = x.rec;
     return {

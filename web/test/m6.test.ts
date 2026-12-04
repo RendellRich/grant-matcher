@@ -6,6 +6,7 @@ import { h, render, type ComponentChild } from "preact";
 import { act } from "preact/test-utils";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { CORRECT_LINK, CorrectPage, NOT_TAKEN, REVIEW_TIME, correctHref, funderOf } from "../src/correct";
+import { meterView } from "../src/lanes";
 import { narrow, NO_NARROW, type Entry } from "../src/entries";
 import { NcList } from "../src/ncstubs";
 import * as copy from "../src/plancopy";
@@ -83,12 +84,15 @@ let claims: { p_owner: string; p_pick: string | null }[] = [];
 let opens: unknown[] = [];
 const env: Record<string, string> = {};
 let fdnRecords = FOUNDATIONS;
+let slimCopy: { proof?: number } | null = null;
+let opened: string[] = [];
 let tag = 0;
 
 const files = (): Record<string, Uint8Array> => ({
   "meta.json": new TextEncoder().encode(JSON.stringify({ states: ["FL"] })),
   "foundations-FL.json.gz": new Uint8Array(gzipSync(JSON.stringify({ records: fdnRecords, vec_ids: [], dim: 384 }))),
   "foundations-FL.f16": new Uint8Array(0),
+  ...(slimCopy ? { "foundations-FL.slim.json.gz": new Uint8Array(gzipSync(JSON.stringify({ records: fdnRecords, vec_ids: [], dim: 384, ...slimCopy }))) } : {}),
   "florida.json.gz": new Uint8Array(gzipSync(JSON.stringify({ records: PROGRAMS, vec_ids: [], dim: 384 }))),
   "florida.f16": new Uint8Array(0),
   "counties-FL.json": new TextEncoder().encode(JSON.stringify(COUNTIES)),
@@ -112,11 +116,20 @@ function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<R
     held ??= sent().p_pick; // coalesce(sample_prospect, p_pick)
     return ok(held);
   }
-  if (path === "/rest/v1/rpc/free_opens_month") { if (sent().p_key !== null) opens.push(sent()); return ok({ keys: [], spent: false, resets: "2027-02-01" }); }
+  if (path === "/rest/v1/rpc/free_opens_month") {
+    const { p_key } = sent();
+    if (p_key !== null) { opens.push(sent()); if (!opened.includes(p_key)) opened.push(p_key); }
+    return ok({ keys: opened, spent: p_key !== null, resets: "2027-02-01" });
+  }
   return ok(null);
 }
 
 let handle: (req: Request) => Promise<Response>;
+/** A new copy of the search function, with nothing cached. */
+async function freshFunction() {
+  vi.resetModules();
+  handle = (await import("../../supabase/functions/search/index")).handle;
+}
 beforeAll(async () => {
   (globalThis as Record<string, unknown>).Deno = { env: { get: (k: string) => env[k] } };
   vi.stubGlobal("fetch", fakeFetch);
@@ -124,7 +137,7 @@ beforeAll(async () => {
   handle = (await import("../../supabase/functions/search/index")).handle;
 });
 afterAll(() => vi.unstubAllGlobals());
-beforeEach(() => { paid = false; held = null; claimBroken = false; claims = []; opens = []; fdnRecords = FOUNDATIONS; delete env.METER; });
+beforeEach(() => { paid = false; held = null; claimBroken = false; claims = []; opens = []; opened = []; slimCopy = null; tag += 1; fdnRecords = FOUNDATIONS; delete env.METER; });
 
 async function call(extra: Record<string, unknown> = { own: true }, token = USER, f: ProfileForm = form) {
   const res = await handle(new Request(`${BASE}/functions/v1/search`, {
@@ -226,14 +239,24 @@ describe("what the search function sends about funders to approach", () => {
     expect(await call({ own: true }, USER, { ...form, funder_types: ["federal", "florida"] })).not.toHaveProperty("prospects");
   });
 
-  it("never draws a sample from a slim record that lost the later names", () => {
-    const long = foundation("591000001", "Bayside Reading Foundation", {}, 10);
-    const list = (r: FoundationRec) => rankForFree(form, { ...SRC, fdn: { records: [r], vecs: noVecs } });
-    expect(pickSample(list(long), false)).toBeDefined();
-    expect(pickSample(list(long), true)).toBeUndefined(); // an old slim copy: no marker
-    expect(freeProspects(list(long), "FL", "FL:591000001", true, true).sampleState).toBe("gone");
-    expect(pickSample(list({ ...long, _proof: 1 } as FoundationRec), true)).toBeDefined();
-    expect(pickSample(list(foundation("591000002", "Harbor Learning Fund")), true)).toBeDefined(); // 8 or fewer: nothing was cut
+  it("claims no sample from a slim file uploaded before it kept the names, and does from a marked one", async () => {
+    const usual = handle;
+    slimCopy = {}; // the deploy window: new function, old files
+    await freshFunction(); // the function caches the bucket's listing
+    for (const extra of [{ own: true }, {}]) {
+      const p = (await call(extra)).prospects as FreeProspects;
+      expect(p.sampleState).toBe("unavailable");
+      expect(p).not.toHaveProperty("sample");
+    }
+    expect(claims.every((c) => c.p_pick === null)).toBe(true);
+    expect(held).toBeNull(); // nothing was used up
+    held = "FL:591000001"; // claimed earlier: not drawn from an old file either
+    expect((await call()).prospects.sampleState).toBe("unavailable");
+    held = null; slimCopy = { proof: 1 };
+    await freshFunction();
+    expect((await call()).prospects.sampleState).toBe("shown");
+    expect(held).toMatch(/^FL:\d{9}$/);
+    handle = usual;
   });
 
   it("reads a slim record whose later grants have no name at all", () => {
@@ -249,7 +272,7 @@ describe("what the search function sends about funders to approach", () => {
     expect(x.proof.sentence).toBe("");
     expect(x.proof.themes).toEqual([]);
     expect(x.peers).toEqual([]);
-    expect(pickSample([x], false)).toBeUndefined();
+    expect(pickSample([x])).toBeUndefined();
   });
 });
 
@@ -594,5 +617,37 @@ describe("the anchor's words", () => {
     for (const s of [copy.FREE_LOCK, copy.METER_LOCK, copy.PROSPECTS_ANCHOR, ...copy.planRows().filter((r) => r.plan).map((r) => r.shows)]) expect(s).toContain(copy.PRO_PROSPECTS);
     for (const s of [copy.METER_LOCK, copy.meterFullText("January 1")]) expect(s).toContain(copy.PROSPECTS_NO_SLOT);
     expect([copy.FREE_PROSPECTS, copy.PRO_PROSPECTS, copy.SAMPLE_TAG, copy.PROSPECTS_ANCHOR].join(" ")).not.toMatch(/9,181|\u2014/);
+  });
+});
+
+// ---------------------------------------------------------------- "1 of them in full" only while it is there
+
+describe("the promise of a sample", () => {
+  const section = async (data: FreeProspects) => {
+    const page = await draw(h(FreeProspectSection, { data, stateName: "Florida", state: "FL", cities: [], busy: false, onUpgrade: noop }));
+    const text = page.textContent;
+    await done(page);
+    return text;
+  };
+  it("is made above the list only when the sample is shown", async () => {
+    const data = (await call()).prospects as FreeProspects;
+    expect(await section(data)).toContain(copy.PROSPECTS_ANCHOR);
+    const { sample: _s, ...rest } = data;
+    for (const sampleState of ["own", "elsewhere", "gone", "none", "unavailable"] as const) {
+      const text = await section({ ...rest, sampleState, sampleIn: "GA" });
+      expect(text, sampleState).toContain(copy.PROSPECTS_ANCHOR_CHECKS);
+      expect(text, sampleState).not.toContain("1 of them in full");
+    }
+  });
+  it("and the same on the lock card, meter on or off", () => {
+    const meter = { left: 3, resets: "2027-02-01" };
+    expect([meterView(null, 1, true).lockText, meterView(meter, 1, true).lockText]).toEqual([copy.FREE_LOCK, copy.METER_LOCK]);
+    expect([meterView(null, 1, false).lockText, meterView(meter, 1, false).lockText]).toEqual([copy.FREE_LOCK_CHECKS, copy.METER_LOCK_CHECKS]);
+    for (const s of [copy.FREE_LOCK_CHECKS, copy.METER_LOCK_CHECKS, copy.PROSPECTS_ANCHOR_CHECKS]) {
+      expect(s).toContain(copy.FREE_CHECKS);
+      expect(s).not.toContain("1 of them");
+      expect(s).toContain(copy.PRO_PROSPECTS);
+    }
+    expect(readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8")).toContain('meterView(meter, more, pv!.prospects?.sampleState === "shown").lockText');
   });
 });

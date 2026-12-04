@@ -45,11 +45,15 @@ export const foundingLine = (plan: PaidPlan) =>
   `Founding price: enter code ${FOUNDING[plan].code} at checkout for ${money(FOUNDING[plan].cents)} a month. First-time customers only, monthly plan only, while the first 50 last.`;
 
 // ---------- Funders to approach, Pro's anchor (M6). Every plan and meter sentence below says the same two things ----------
-export const FREE_PROSPECTS = `the "Can we apply?" checks on every funder to approach, and 1 of them in full`;
+export const FREE_CHECKS = `the "Can we apply?" checks on every funder to approach`;
+export const FREE_PROSPECTS = `${FREE_CHECKS}, and 1 of them in full`;
 export const PRO_PROSPECTS = "every funder to approach in full, with proof and peers";
 export const PROSPECTS_NO_SLOT = "Funders to approach never use a full grant.";
 export const PROSPECTS_INTRO = "Foundations with no open call that likely give to groups like yours, from their latest IRS returns. Most never post a call, so these are for a letter of inquiry or an introduction, not an application deadline.";
-export const PROSPECTS_ANCHOR = `Your free account shows ${FREE_PROSPECTS}. Pro shows ${PRO_PROSPECTS}.`;
+const anchor = (free: string) => `Your free account shows ${free}. Pro shows ${PRO_PROSPECTS}.`;
+export const PROSPECTS_ANCHOR = anchor(FREE_PROSPECTS);
+/** While the page has no sample to show: it doesn't promise one in full. */
+export const PROSPECTS_ANCHOR_CHECKS = anchor(FREE_CHECKS);
 export const SAMPLE_TAG = "Your free sample, in full. It doesn't use a full grant.";
 export const SAMPLE_OWN = "Search with your own work to get your free sample.";
 export const sampleElsewhere = (state: string) => `Your free sample is a funder from a search in ${state}. Search ${state} again to see it.`;
@@ -66,7 +70,10 @@ export const PRO_SHOWS = `every match and ${PRO_PROSPECTS}, plus the filters, th
 export const SIGNIN_NOTE = `We'll email you a sign-in code. There's no password. A new email address gets a free account, which shows ${FREE_SHOWS}.`;
 export const META_DESCRIPTION = `Grant search for small nonprofits. Ranks federal grants, foundations and state programs against your mission and says why each one fits. See ${VISITOR_SHOWS} with no account, the ${FREE_SHOWN} best in each list with a free account, and every match with Pro.`;
 export const VISITOR_LOCK = `A free account shows ${FREE_SHOWS}. No password: we email you a code.`;
-export const FREE_LOCK = `Free accounts see ${FREE_SHOWS}. They also see ${FREE_PROSPECTS}. Pro shows ${PRO_SHOWS}.`;
+const freeLock = (prospects: string) => `Free accounts see ${FREE_SHOWS}. They also see ${prospects}. Pro shows ${PRO_SHOWS}.`;
+export const FREE_LOCK = freeLock(FREE_PROSPECTS);
+/** The lock card's text while this page shows no sample. */
+export const FREE_LOCK_CHECKS = freeLock(FREE_CHECKS);
 export const FREE_PLAN_LINE = `Free plan: ${FREE_SHOWS}.`;
 
 // ---------- numbers: Strong first, then what else is worth a look ----------
@@ -101,7 +108,9 @@ export const METER_FULL_HEADING = `You've used this month's ${METER_SIZE} full g
 export const meterFullText = (resets: string) =>
   `You get ${METER_SIZE} more on ${resets}. Until then, the ${METER_SIZE} grants you used them on stay open, and every listing keeps its title, deadline and cautions. ${PROSPECTS_NO_SLOT} Pro opens every match, with no monthly limit.`;
 /** The lock card's text for a free account while the meter is on. */
-export const METER_LOCK = `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. They also see ${FREE_PROSPECTS}. ${PROSPECTS_NO_SLOT} Pro shows ${PRO_SHOWS}.`;
+const meterLock = (prospects: string) => `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. They also see ${prospects}. ${PROSPECTS_NO_SLOT} Pro shows ${PRO_SHOWS}.`;
+export const METER_LOCK = meterLock(FREE_PROSPECTS);
+export const METER_LOCK_CHECKS = meterLock(FREE_CHECKS);
 
 // ---------- the notice before the meter starts (shown only while the server sends the start day) ----------
 export const noticeHeading = (day: string) => `A monthly limit on full grants starts ${day}`;

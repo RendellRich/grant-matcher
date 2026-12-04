@@ -15,6 +15,7 @@ import os
 
 from grantmatch import embed
 from grantmatch import states as registry
+from grantmatch.export_web import apply_suppressed
 from grantmatch.display import (STATE_NAMES, STATES, assistance_label, bracket_caps, format_address, plural,
                                 present, record_website_problem, shouting as _shouting, tidy_name, tidy_text)
 from grantmatch import ui_workspace as uiw
@@ -290,7 +291,7 @@ def load_foundations(state: str):
         records += payload["foundations"]
         stamp = stamp or payload.get("fetched_at", "")
         vecs.update(_vectors(f"{prefix}-{state}.npz", f"{folder}/{state}.npz"))
-    return records, stamp, vecs
+    return apply_suppressed(records), stamp, vecs
 
 
 @st.cache_data(ttl=24 * 3600, show_spinner="Loading Florida programs")
@@ -1058,7 +1059,7 @@ with TAB["fdn"]:
                     if grants:
                         local = sum(1 for g in grants if g.get("state") == state)
                         items = "".join(
-                            f"<li><b>{_esc(tidy_name(g.get('to')))}</b>"
+                            f"<li><b>{_esc(tidy_name(g.get('to')) or 'Name not shown')}</b>"
                             f"{SEP}<span class='place'>{_esc(tidy_name(g.get('city'), 'city'))}, "
                             f"{_esc(g.get('state', ''))}</span>"
                             f"{SEP}${float(g.get('amount') or 0):,.0f}"

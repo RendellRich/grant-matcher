@@ -19,17 +19,19 @@ In `web/`, with the service key in your own environment, never in a file:
    - Remove a foundation: add its EIN to `rows`. Remove a hand-kept program: add its record id (`local-...`) to `rows`.
    - Correct a hand-kept program: edit `data/local-ST.json`. Foundation facts come from its IRS return and can't be rewritten here; the choices are to hide or remove.
    - A grantee asking to be taken off a funder's list: the request names the grantee and "listed under" the funder, with the funder's EIN. Grantee names can only be hidden funder by funder (`eins`). There is no switch that hides one grantee everywhere.
+   `data/suppressed.json` is applied by the site export and the Streamlit workspace. It does not take names out of the public `data-latest` release files, the data snapshot in `data/`, or their git history: those still hold the funder's grant list as its IRS return gives it. Say so if the funder asks. Funders already saved to the private workspace keep the copy they were saved with.
 4. Commit and merge the change. It takes effect at the next site build after the merge (`data/suppressed.json` is not one of the paths that starts a build; the Grants.gov refresh starts one twice a day).
 5. Record the check: `npm run review-posted -- removal-done <id> "<who checked>" "<how it was checked>"`. The database refuses to mark a card request done without both. Put no names of other people or email addresses in the note.
 6. `npm run review-posted -- prune` as before. It keeps acted-on card requests as the record of each check; the nightly job still clears their contact email (90 days after the answer) and address hash (90 days after sending).
 
 ## "Funders to approach" for free accounts
 
-- Built in the `search` function (`web/src/server/prospects-preview.ts`). A free account gets every prospect's name, label, "Can we apply?" checks and filings link, plus one full card with proof and peers. A visitor gets none. Paid accounts rank the full list in the browser, as before.
+- Built in the `search` function (`web/src/server/prospects-preview.ts`). A free account gets every prospect's name, label, "Can we apply?" checks and filings link, plus one full card with proof and peers. A visitor gets none. The page says "1 of them in full" above the list and on the lock card only while the sample is on screen; the Plans view describes the plan and always says it. Paid accounts rank the full list in the browser, as before.
 - Not behind `METER`: it only adds to what a free account saw before (no prospects at all), and uses no full grant. The wording on the lock card, meter and Plans view is in `web/src/plancopy.ts`.
 - The sample is one funder per account, kept in `accounts.sample_prospect` as `ST:EIN`. The server picks it (the best fit that has a proof sentence and peers) the first time the account searches its own work, not an example. Later searches, new key words, new cities and other states don't change it.
 - Limits: the one funder's proof and peers are ranked against the current search, so changing key words can bring up other grantees of that same funder. A different email address is a different account with its own sample. If a data refresh drops the funder from the list, the account sees "Your free sample isn't on this list." and gets no new one; to reset one by hand: `update public.accounts set sample_prospect = null where id = '...';`
 - Separately, a free account's top-10 foundation matches still list their largest grants (grantee names the export allows), as before M6. The meter, when on, holds those back until a card is opened.
+- A slim foundation file uploaded before this change is marked old (no `proof` field): no sample is claimed or drawn from it.
 - The "Hide ones we can't apply for" filter is drawn only on full (paid) results.
 
 ## Deploy order
@@ -42,4 +44,4 @@ What happens if the order slips, or one run is late:
 
 - Site published before the functions: no "Funders to approach" section for free accounts (the page draws it only from the function's answer). The correction page says it couldn't take the request and gives the email address. The Plans and lock wording would mention the free sample before it is served.
 - Functions deployed before the migration: card requests fail with the same email fallback, posting removals still work, and free accounts see the checks but "The free sample isn't available right now."
-- Functions deployed before the new foundation files are uploaded: a funder with more than 8 listed grants is not used as a sample until they are.
+- Functions deployed before the new foundation files are uploaded: no sample is claimed or shown ("The free sample isn't available right now.") until they are. Nothing is used up.

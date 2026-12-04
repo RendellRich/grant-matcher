@@ -485,6 +485,17 @@ def suppress_funder(rec: dict) -> None:
                     g[k] = ""
 
 
+def apply_suppressed(records: list[dict]) -> list[dict]:
+    """data/suppressed.json on a set of records: listed rows dropped, a listed funder's names and apply text taken off.
+    The export and the Streamlit app (app.py load_foundations) both go through here."""
+    eins, rows = suppressed()
+    kept = [r for r in records if str(r.get("id") or r.get("ein") or "") not in rows]
+    for r in kept:
+        if str(r.get("ein", "")) in eins:
+            suppress_funder(r)
+    return kept
+
+
 # Filled by main() from the IRS master file; empty means no recipient name is shipped.
 BMF_NAMES: set[str] = set()
 FILE_VERSION = 2  # 2: personal data is taken out before the files are written
@@ -493,11 +504,9 @@ FILE_VERSION = 2  # 2: personal data is taken out before the files are written
 def prepare(name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> tuple[dict, list[str], np.ndarray]:
     """One file's records as they may be shipped: personal data taken out, non-commercial listings split off."""
     # Every record file goes through here, so none is shipped without the scrub or the non-commercial split.
-    eins, rows = suppressed()
-    records = [r for r in payload.get("records", []) if str(r.get("id") or r.get("ein") or "") not in rows]
+    rows = suppressed()[1]
+    records = apply_suppressed(payload.get("records", []))
     for r in records:
-        if str(r.get("ein", "")) in eins:
-            suppress_funder(r)
         scrub(r, BMF_NAMES)
     state = payload.get("state") or ("FL" if name == "florida" else "")
     records, stubs = noncommercial.split(records, state)
