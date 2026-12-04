@@ -7,9 +7,8 @@ Signed-in accounts get short-lived links to the files there; visitors get a prev
 ranks itself, and for that it reads a slim copy of each state's foundations: every sample grant keeps the
 city, state and purpose the score uses, but only the first eight, which the page shows, keep the rest (and a later
 grant to a nameable organization keeps its name and amount, for a free account's one sample card).
-The slim copy is smaller than the full file (Florida: by about a quarter, with every recipient name counted as an
-organization), which helps keep a function worker under its memory limit. California has not been measured since the
-later names were kept.
+The slim copy is smaller than the full file, which helps keep a function worker under its memory limit. California has
+not been measured since the later names were kept.
 
 Run:
   python -m grantmatch.server_data slim export/           # write the .slim.json.gz copies

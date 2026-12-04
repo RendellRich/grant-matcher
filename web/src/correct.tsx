@@ -85,7 +85,7 @@ export function CorrectPage() {
       {Back}
       <h1 id="cx-h" tabIndex={-1} ref={h1}>Ask for a correction or removal</h1>
       <p>For foundations and other organizations listed here. A person checks each request against the organization's public website or email domain, and handles it {REVIEW_TIME}. Nothing changes until it is checked.</p>
-      <p class="quiet">Foundation facts come from the foundation's own IRS return. We can hide names, proof sentences and how-to-apply text, or remove a listing. We send no email.</p>
+      <p class="quiet">On this site we can hide grantee names, proof sentences and how-to-apply text, or remove a listing. That doesn't change the IRS return or our public data files. We send no email.</p>
       <form class="post-form" onSubmit={submit} noValidate>
         {list.length ? (
           <div class="error-summary" role="alert" tabIndex={-1} ref={summary}>
