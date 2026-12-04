@@ -1,0 +1,45 @@
+# Corrections, removals and the free sample (M6)
+
+## What visitors see
+
+Every foundation card, every "Funders to approach" card and row, every grantee named on one ("Organizations like yours it funded"), every community foundation cycle, regional funder and United Way program, and every facts-only stub carries "Is this your organization? Ask for a correction or removal". Government and federal program cards, "Local funders to ask" (local governments) and funders' own postings (they have "Request removal of a posting") don't. Emails, CSV, calendar files and one-page summaries are not cards and carry no link.
+
+The link opens `#/correct` with the name and EIN filled in. The request goes to the `post-grant` function (`kind: "listing"`) under the same limits as posting removals (2 an hour and 5 a day per caller, 300 a day for the site) and is stored as pending in `public.removal_requests`. It changes nothing on its own, and no email is sent either way.
+
+## Reviewing requests (Ren)
+
+The page and the Privacy page promise "within 10 business days". Aim for 7, so look at least weekly.
+
+In `web/`, with the service key in your own environment, never in a file:
+
+1. `npm run review-posted -- list-removals`
+2. **Check that the sender speaks for the organization.** The EIN was filled in from the card and proves nothing, and the name is whatever they typed. Find the organization's own public website yourself (start from the EIN on ProPublica, or a search; don't use a link the sender gave). The contact email's domain should be that site's domain, or the site itself should say the same thing the request asks. If you can't tell, don't act: `npm run review-posted -- removal-dismiss <id>`.
+3. Make the change by hand. Nothing writes `data/suppressed.json` for you.
+   - Hide peer names and proof sentences (this also hides the how-to-apply text): add the funder's EIN to `eins`.
+   - Remove a foundation: add its EIN to `rows`. Remove a hand-kept program: add its record id (`local-...`) to `rows`.
+   - Correct a hand-kept program: edit `data/local-ST.json`. Foundation facts come from its IRS return and can't be rewritten here; the choices are to hide or remove.
+   - A grantee asking to be taken off a funder's list: the request names the grantee and "listed under" the funder, with the funder's EIN. Grantee names can only be hidden funder by funder (`eins`). There is no switch that hides one grantee everywhere.
+4. Commit and merge the change. It takes effect at the next site build after the merge (`data/suppressed.json` is not one of the paths that starts a build; the Grants.gov refresh starts one twice a day).
+5. Record the check: `npm run review-posted -- removal-done <id> "<who checked>" "<how it was checked>"`. The database refuses to mark a card request done without both. Put no names of other people or email addresses in the note.
+6. `npm run review-posted -- prune` as before. It keeps acted-on card requests as the record of each check; the nightly job still clears their contact email (90 days after the answer) and address hash (90 days after sending).
+
+## "Funders to approach" for free accounts
+
+- Built in the `search` function (`web/src/server/prospects-preview.ts`). A free account gets every prospect's name, label, "Can we apply?" checks and filings link, plus one full card with proof and peers. A visitor gets none. Paid accounts rank the full list in the browser, as before.
+- Not behind `METER`: it only adds to what a free account saw before (no prospects at all), and uses no full grant. The wording on the lock card, meter and Plans view is in `web/src/plancopy.ts`.
+- The sample is one funder per account, kept in `accounts.sample_prospect` as `ST:EIN`. The server picks it (the best fit that has a proof sentence and peers) the first time the account searches its own work, not an example. Later searches, new key words, new cities and other states don't change it.
+- Limits: the one funder's proof and peers are ranked against the current search, so changing key words can bring up other grantees of that same funder. A different email address is a different account with its own sample. If a data refresh drops the funder from the list, the account sees "Your free sample isn't on this list." and gets no new one; to reset one by hand: `update public.accounts set sample_prospect = null where id = '...';`
+- Separately, a free account's top-10 foundation matches still list their largest grants (grantee names the export allows), as before M6. The meter, when on, holds those back until a card is opened.
+- The "Hide ones we can't apply for" filter is drawn only on full (paid) results.
+
+## Deploy order
+
+1. **Before merging**, apply `supabase/migrations/20261206120000_corrections_and_sample.sql` (Supabase, SQL editor, once, the whole file). It only adds, so the live functions keep working. Check: `select column_name from information_schema.columns where table_name = 'removal_requests' and column_name in ('request_type', 'verified_by');` returns two rows, and `select proname from pg_proc where proname = 'claim_sample_prospect';` returns one.
+2. Merge. The push redeploys the functions (Deploy functions) and the site (Deploy site); the site build also re-uploads the foundation files with the slim copy the sample needs.
+3. Check both runs succeeded. Then send nothing to the live form just to test it unless you mean to review it.
+
+What happens if the order slips, or one run is late:
+
+- Site published before the functions: no "Funders to approach" section for free accounts (the page draws it only from the function's answer). The correction page says it couldn't take the request and gives the email address. The Plans and lock wording would mention the free sample before it is served.
+- Functions deployed before the migration: card requests fail with the same email fallback, posting removals still work, and free accounts see the checks but "The free sample isn't available right now."
+- Functions deployed before the new foundation files are uploaded: a funder with more than 8 listed grants is not used as a sample until they are.

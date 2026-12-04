@@ -2,6 +2,7 @@ import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { seen, SideFigure, Spark, useFlip } from "./live";
 import { track } from "./access";
+import { CorrectLink, funderOf } from "./correct";
 import { checkedLabel, DEAD_LINK, type Entry } from "./entries";
 import { AlsoListed } from "./listed";
 import { fitView } from "./fit";
@@ -105,6 +106,7 @@ export function EntryView(p: {
   unlock?: (e: Entry) => preact.ComponentChildren;
 }) {
   const { e } = p;
+  const funder = funderOf(e);
   // Lines the "Can we apply?" checks and the fit lines already say stay off the card (the filters still read them).
   const covered = new Set(e.covered ?? []);
   const view = fitView(e, e.dead ? [DEAD_LINK] : []);
@@ -187,6 +189,7 @@ export function EntryView(p: {
         )}
         <Details e={e} rest={rest} place={p.place} />
       </div>
+      {funder ? <CorrectLink {...funder} /> : null}
       </div>
       <Ledger score={e.score} tier={e.tier} />
     </article>
@@ -235,7 +238,7 @@ function fitGroup(id: string, head: string, lines: string[], good: boolean) {
 const SR: Record<ReadyCheck["state"], string> = { ok: "Fine: ", check: "Check: ", no: "Stops you: " };
 
 /** "Can we apply?" on the card: a few words per check on one wrapping line; the details give the sentences. */
-function ReadyLine({ checks, id }: { checks: ReadyCheck[]; id: string }) {
+export function ReadyLine({ checks, id }: { checks: Pick<ReadyCheck, "key" | "state" | "label">[]; id: string }) {
   return (
     <div class="can-apply">
       <span class="can-apply-head" id={id}>Can we apply?<span class="sr-only"> {readySummary(checks)}.</span></span>

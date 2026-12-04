@@ -7,6 +7,11 @@
 //    ranks them itself, the way it always has.
 // public.record_search() says which plan the account has and logs each search once a month, as a hash.
 //
+// "Funders to approach" (web/src/server/prospects-preview.ts): a free account also gets every prospect's name and
+// "Can we apply?" checks, and one full card, the one public.claim_sample_prospect() holds for it. A visitor gets none.
+// It is not behind METER: it only adds to what a free account sees, and uses no full grant. If it fails, the search is
+// answered without it.
+//
 // The meter (off unless the secret METER is "on", docs/billing.md): a free account's matches come as closed cards, and
 // { ...the same search, "open": cluster key } opens one, counted by public.free_opens_month(). The account comes from
 // the verified token, and the plan, month, limit and key are all checked here. Paid, trial and ETO accounts get the
@@ -21,11 +26,12 @@
 //
 // The data lives in the private "data" bucket, which only the service role reads. Built into one file by
 // `npm run build:fn` in web/, which bundles the scoring code, and deployed with that file as index.ts.
-import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature } from "../../../web/src/server/preview";
+import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature, shownSources } from "../../../web/src/server/preview";
+import { freeProspects, pickSample, rankForFree } from "../../../web/src/server/prospects-preview";
 import { noCharge, NOTICE_HIDDEN } from "../../../web/src/lanes";
 import { METER_SIZE } from "../../../web/src/plancopy";
 import { parseProfile, type ProfileForm } from "../../../web/src/profile";
-import type { RankSources } from "../../../web/src/rank";
+import { isBlank, type RankSources } from "../../../web/src/rank";
 import { decodeF16 } from "../../../web/src/vectors";
 import { bump, PAGE_EVENTS } from "../_shared/funnel";
 
@@ -97,13 +103,14 @@ async function source<T>(name: string) {
   const have = await tags();
   if (!have.has(`${name}.f16`)) return null;
   const file = have.has(`${name}.slim.json.gz`) ? `${name}.slim.json.gz` : `${name}.json.gz`;
+  const slim = file !== `${name}.json.gz`;
   return cached(`${file}|source`, async () => {
     const [payload, raw] = await Promise.all([
       parseJson<{ records: T[]; vec_ids: string[]; dim: number }>(await download(file)),
       download(`${name}.f16`),
     ]);
     const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
-    return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim) };
+    return { records: payload.records, vecs: decodeF16(buf, payload.vec_ids, payload.dim), slim };
   });
 }
 
@@ -170,6 +177,40 @@ async function freeOpens(owner: string, key: string | null = null): Promise<Open
 }
 const meterOf = (o: Opens) => ({ left: Math.max(0, METER_SIZE - o.keys.length), resets: o.resets });
 
+/** The account's one free sample as "ST:EIN", claiming `pick` first when it has none. undefined when the database
+ *  can't say, and then no sample is shown. */
+async function claimSample(owner: string, pick: string | null): Promise<string | null | undefined> {
+  try {
+    const res = await fetch(`${BASE}/rest/v1/rpc/claim_sample_prospect`, {
+      method: "POST", headers: { ...service, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_owner: owner, p_pick: pick }),
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) { console.error("sample unavailable:", res.status); return undefined; }
+    const held = (await res.json()) as unknown;
+    return typeof held === "string" ? held : held === null ? null : undefined;
+  } catch (e) {
+    console.error("sample unavailable:", e instanceof Error ? e.name : "error");
+    return undefined;
+  }
+}
+
+/** A free account's "Funders to approach", or nothing when the profile doesn't ask for foundations. */
+async function prospectsFor(owner: string, form: ProfileForm, src: RankSources & { fdn: { slim?: boolean } | null }, own: boolean) {
+  if (!src.fdn || isBlank(form) || !shownSources(form, false).includes("fdn")) return undefined;
+  try {
+    const list = rankForFree(form, src);
+    const slim = src.fdn.slim === true;
+    // Only the person's own work claims the sample, so looking at an example profile doesn't use it up. The pick is
+    // the server's: the page can say "this is mine", never which funder.
+    const pick = own ? pickSample(list, slim) : undefined;
+    return freeProspects(list, form.state, await claimSample(owner, pick ? `${form.state}:${pick.rec.ein}` : null), own, slim);
+  } catch (e) {
+    console.error("prospects failed:", e instanceof Error ? e.message : String(e));
+    return undefined;
+  }
+}
+
 interface Count { full: boolean; plan?: string; repeat?: boolean }
 async function recordSearch(token: string, sig: string): Promise<Count> {
   const res = await fetch(`${BASE}/rest/v1/rpc/record_search`, {
@@ -210,7 +251,7 @@ export async function handle(req: Request): Promise<Response> {
   if (req.method !== "POST") return reply(origin, 405, { error: "POST only" });
   const text = await req.text();
   if (text.length > MAX_BODY) return reply(origin, 413, { error: "Request too large" });
-  let form: ProfileForm, vector: number[] | null, wanted: string | null;
+  let form: ProfileForm, vector: number[] | null, wanted: string | null, own = false;
   try {
     const body = JSON.parse(text);
     if (typeof body?.event === "string") {
@@ -221,6 +262,7 @@ export async function handle(req: Request): Promise<Response> {
     form = parseProfile(JSON.stringify(body.form));
     vector = readVector(body.vector);
     wanted = typeof body.open === "string" ? body.open : null;
+    own = body.own === true;
   } catch {
     return reply(origin, 400, { error: "Send a profile" });
   }
@@ -288,8 +330,10 @@ export async function handle(req: Request): Promise<Response> {
     }
     await Promise.all([counted(ran), counted("preview_shown")]);
     const notice = who ? noticeStart() : null; // as above, a signed-in account here is a free one
+    const prospects = uid !== null ? await prospectsFor(uid, form, src, own) : undefined; // free accounts only
     return reply(origin, 200, {
       access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null, ...(meter ? { meter: meterOf(meter) } : {}),
+      ...(prospects ? { prospects } : {}),
       ...(notice ? { notice, ...(who!.hid === notice ? { noticeHidden: true } : {}) } : {}),
     });
   } catch (e) {

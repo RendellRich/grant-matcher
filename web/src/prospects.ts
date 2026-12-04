@@ -7,6 +7,7 @@ import { isAccepting, namesSomeone } from "./accepting";
 import { applyContacts } from "./contact";
 export { businessEmail, withoutContacts } from "./contact";
 import { budgetOf, type FitLine } from "./fit";
+import { foundationReadiness, type ReadyCheck } from "./ready";
 import { doorFor, PEOPLE_PURPOSE, placeName, peersFor, proofFor, type Door, type Peer, type Proof } from "./prospectproof";
 import { keywordHits, money, NO_UNSOLICITED, SCHOLARSHIP, SCHOLARSHIP_SHARE, STATE_NAMES, asks501c3, type FoundationRec, type Profile } from "./score";
 
@@ -261,6 +262,8 @@ export interface Prospect {
   facts: GivingFacts;
   history: string[];
   approach: Approach;
+  /** "Can we apply?" (ready.ts). */
+  ready: ReadyCheck[];
   /** Proof it funds work like yours, how to get in the door, and peer organizations (src/prospectproof.ts). Display only: no score reads them. */
   proof: Proof;
   door: Door;
@@ -320,13 +323,35 @@ export function prospectFor(r: FoundationRec, p: Pick<Profile, "keywords" | "bud
   // Closed to requests is the first thing to read, ahead of every other check.
   if (closed && asks && "check" in asks) lines.check = [asks.check.text, ...lines.check.filter((t) => t !== asks.check.text)];
   const placeOk = share >= 0.5 || (county !== null && "why" in county);
-  const facts = givingFacts(r);
+  // The card's own parts are worked out when first read: ranking needs none of them, and the search function ranks a
+  // whole state for a free account but draws only one card in full.
+  const facts = once(() => givingFacts(r));
+  const history = once(() => givingLines(facts()));
+  const how = once(() => approach(r, siteHref));
+  const proof = once(() => proofFor(r, p.keywords, cities, state));
+  const door = once(() => doorFor(r, p.today));
+  const peers = once(() => peersFor(r, p.keywords, cities, state));
+  const ready = once(() => readyFor(r, p));
   return {
     rec: r, score: Math.max(0, Math.min(100, Math.round(points))),
     label: placeOk && hits.length && !closed ? "Likely prospect" : "Possible prospect",
-    why: lines.why, check: lines.check, facts, history: givingLines(facts), approach: approach(r, siteHref),
-    proof: proofFor(r, p.keywords, cities, state), door: doorFor(r, p.today), peers: peersFor(r, p.keywords, cities, state),
+    why: lines.why, check: lines.check,
+    get facts() { return facts(); }, get history() { return history(); }, get approach() { return how(); }, get proof() { return proof(); },
+    get door() { return door(); }, get peers() { return peers(); }, get ready() { return ready(); },
   };
+}
+
+const once = <T>(make: () => T): (() => T) => { let v: T | undefined; return () => (v ??= make()); };
+
+/** The same checks a foundation's match card shows, with the two "closed to requests" cautions the scorer would give. */
+function readyFor(r: FoundationRec, p: Pick<Profile, "has501c3" | "fiscalSponsor">): ReadyCheck[] {
+  const a = (r.apply ?? {}) as Record<string, string>;
+  const lines = [
+    ...(r.preselected_only ? ["Says it only funds preselected organizations"] : []),
+    ...(NO_UNSOLICITED.test(a.restrictions ?? "") ? ["Says it does not accept unsolicited requests"] : []),
+  ];
+  return foundationReadiness({ ...r, in_state: 0 }, { has501c3: p.has501c3, fiscalSponsor: p.fiscalSponsor, canCostShare: false },
+    asks501c3(r), Boolean(a.materials || a.contact || a.listed), lines).checks;
 }
 
 /** Prospects best fit first. Equal scores go to the one with more grants to your state, then the name. */

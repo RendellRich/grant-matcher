@@ -97,7 +97,7 @@ export function orgName(raw: string | undefined, known: Set<string> = new Set())
 const personRow = (g: SampleGrant) => {
   if (g.p === 1) return true; // the export took the name out and noted it read as a person's (export_web.py)
   if (PEOPLE_PURPOSE.test(`${g.purpose ?? ""} ${g._purpose ?? ""}`)) return true;
-  const n = squash(g._to ?? g.to);
+  const n = squash(g._to ?? g.to ?? ""); // the server's slim copy drops the names it can't show
   const toks = n.split(" ");
   const first = toks[0].toLowerCase().replace(/\W/g, "");
   return /^[\p{L}.'-]+(?: [\p{L}.'-]+){1,2}$/u.test(n) && toks.length <= 3 && (FIRST_NAMES.has(first) || toks.some((w) => /^[A-Za-z]\.?$/.test(w))) && !STRONG_ORG.test(n) && !FUNDISH.test(n) && !TOPIC.test(n) && !/\b(?:inc|llc|corp|co|ltd)\b/i.test(n);

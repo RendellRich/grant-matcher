@@ -213,6 +213,42 @@ export function validateRemoval(raw: unknown): RemovalVerdict {
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, clean: { program_name, org_website, apply_url, contact_email, reason } };
 }
 
+// ---------- asking for a funder's listing to be corrected or removed ----------
+
+/** The request types the "Is this your organization?" form sends. "hide_peers" asks for the funder setting that hides
+ *  peer names and proof sentences (data/suppressed.json). */
+export const LISTING_ASKS = {
+  correction: "Correct something on the listing",
+  hide_peers: "Hide the names of groups we funded, and the proof sentences",
+  removal: "Remove the listing",
+} as const;
+export type ListingAsk = keyof typeof LISTING_ASKS;
+export interface ListingClean { request_type: ListingAsk; org_name: string; ein: string | null; contact_email: string; reason: string }
+export type ListingVerdict =
+  | { ok: true; clean: ListingClean; honeypot?: undefined }
+  | { ok: false; honeypot: true }
+  | { ok: false; honeypot?: false; errors: Record<string, string> };
+
+/** Anyone can send this and the EIN is pre-filled from the card, so it proves nothing: a person checks every request
+ *  before anything changes (docs/corrections.md). */
+export function validateListing(raw: unknown): ListingVerdict {
+  const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  if (tidy(b.url_confirm)) return { ok: false, honeypot: true };
+  const errors: Record<string, string> = {};
+  const request_type = tidy(b.request_type) as ListingAsk;
+  if (!Object.hasOwn(LISTING_ASKS, request_type)) errors.request_type = "Choose what you want.";
+  const org_name = tidy(b.org_name), reason = tidy(b.reason), contact_email = tidy(b.contact_email).toLowerCase();
+  const ein = tidy(b.ein).replace(/[\s-]/g, "");
+  if (org_name.length < 2 || org_name.length > 200) errors.org_name = "Enter the organization's name.";
+  if (ein && !/^\d{9}$/.test(ein)) errors.ein = "An EIN has 9 numbers, such as 12-3456789. Leave it empty if there is none.";
+  if (!EMAIL.test(contact_email) || contact_email.length > 254) errors.contact_email = "Enter an email address the Grant Matcher team can check.";
+  if (reason.length > 300) errors.reason = "Keep this to 300 characters or fewer.";
+  else if (request_type === "correction" && reason.length < 10) errors.reason = "Say what is wrong and what it should say.";
+  if (!(b.agree === true || b.agree === "true" || b.agree === "on")) errors.agree = "Confirm that you speak for this organization.";
+  return Object.keys(errors).length ? { ok: false, errors }
+    : { ok: true, clean: { request_type, org_name, ein: ein || null, contact_email, reason } };
+}
+
 /** The key a caller is rate-limited under: an IPv4 address as is, an IPv6 address by its /64 (one household or one attacker
  *  holds a whole /64, so per-address keys would let one range fill the site cap). null when it isn't an address. */
 export function ipKey(raw: string | null | undefined): string | null {

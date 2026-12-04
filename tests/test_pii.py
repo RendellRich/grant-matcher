@@ -294,6 +294,41 @@ def test_suppressed_funders_and_rows_are_left_out(tmp_path, monkeypatch):
     assert all(re.fullmatch(r"\d{9}", e) for e in real["eins"]) and all(" " not in k for k in real["rows"])
 
 
+def test_a_hidden_funder_ships_no_peer_mark_so_the_page_builds_no_proof(tmp_path, monkeypatch):
+    """web/src/prospectproof.ts builds proof sentences and peers only from grants marked "o" (web/test/m6.test.ts)."""
+    monkeypatch.setattr(export_web, "BMF_NAMES", ORGS)
+    monkeypatch.setattr(export_web, "suppressed", lambda: ({"999999999"}, set()))
+    rec = copy.deepcopy(FOUNDATION)
+    for g in rec["sample_grants"]:
+        g["o"] = 1
+    rec["sample_grants"] = rec["sample_grants"] * 6  # longer than the slim copy keeps in full
+    export_web.write(tmp_path, "foundations-FL", {"state": "FL", "records": [rec]}, ["999999999"], np.zeros((1, 384), dtype=np.float16))
+    server_data.write_slim(tmp_path)
+    for name in ("foundations-FL.json.gz", "foundations-FL.slim.json.gz"):
+        got = json.loads(gzip.decompress((tmp_path / name).read_bytes()))["records"][0]
+        assert got["top_recipients"] == []
+        assert all("o" not in g and not g.get("to") and not g.get("_to") for g in got["sample_grants"]), name
+
+
+def test_a_removed_foundation_is_named_by_its_ein_in_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(export_web, "suppressed", lambda: (set(), {"999999999"}))
+    export_web.write(tmp_path, "foundations-FL", {"state": "FL", "records": [copy.deepcopy(FOUNDATION)]}, ["999999999"], np.zeros((1, 384), dtype=np.float16))
+    got = json.loads(gzip.decompress((tmp_path / "foundations-FL.json.gz").read_bytes()))
+    assert got["records"] == [] and got["vec_ids"] == []
+
+
+def test_the_slim_copy_keeps_what_a_sample_card_reads_of_later_grants():
+    grant = {"city": "TAMPA", "state": "FL", "purpose": "reading", "_city_title": "Tampa", "to": "A CENTER", "_to": "A Center",
+             "amount": 500, "_purpose": "Reading"}
+    rows = [dict(grant, o=1)] * server_data.SHOWN + [dict(grant, o=1), dict(grant), dict(grant, to="", _to="", p=1)]
+    slim = server_data.slim_record({"ein": "1", "sample_grants": rows})
+    named, other, person = slim["sample_grants"][server_data.SHOWN:]
+    assert named == {"city": "TAMPA", "state": "FL", "purpose": "reading", "_city_title": "Tampa", "to": "A CENTER", "_to": "A Center", "amount": 500, "o": 1}
+    assert set(other) == {"city", "state", "purpose", "_city_title"}  # not vouched for, so no name
+    assert person["p"] == 1 and "to" not in person
+    assert slim["_proof"] == 1 and "_proof" not in server_data.slim_record({"ein": "2", "sample_grants": rows[:3]})
+
+
 def test_the_snapshots_and_hand_kept_files_come_out_clean():
     """The data/ snapshot through the scrub, and every hand-kept program as it is committed."""
     found = []

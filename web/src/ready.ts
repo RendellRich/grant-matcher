@@ -288,8 +288,11 @@ export function foundationReadiness(r: FoundationOut, p: ReadyProfile, asks501: 
   return { checks, covered };
 }
 
+/** Something stops them: what "Hide ones we can't apply for" (Pro) takes out. "Check" lines never count. */
+export const cannotApply = (checks: Pick<ReadyCheck, "state">[] | undefined): boolean => Boolean(checks?.some((c) => c.state === "no"));
+
 /** One line for screen readers and the details: how many checks need a look. */
-export function readySummary(checks: ReadyCheck[]): string {
+export function readySummary(checks: Pick<ReadyCheck, "state">[]): string {
   const no = checks.filter((c) => c.state === "no").length;
   const check = checks.filter((c) => c.state === "check").length;
   if (no) return `${no} ${no === 1 ? "thing stops" : "things stop"} you${check ? `, ${check} to check` : ""}`;

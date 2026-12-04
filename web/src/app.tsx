@@ -8,7 +8,7 @@ import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, 
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
+import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import { canOpen, meterView } from "./lanes";
 import {
@@ -38,13 +38,14 @@ import { LegalLinks } from "./legallinks";
 import { PostLinks, PostedView } from "./post";
 import { postedFor, POSTED_TITLE, toScorerRec, type PostedRec } from "./posting";
 import { EmailOff, WeeklyEmail } from "./weekly";
-import { ProspectSection } from "./prospectlist";
+import { FreeProspectSection, ProspectSection } from "./prospectlist";
 import { FunderPlaces } from "./funderplaceview";
 import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
 import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, TasteNote, type MarkAction, type TasteActions } from "./ui";
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
+import { cannotApply } from "./ready";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {
@@ -360,7 +361,7 @@ export function App() {
     const ctl = new AbortController();
     setChecking(true);
     const timer = window.setTimeout(() => {
-      search(applied, vector, ctl.signal)
+      search(applied, vector, ctl.signal, ownProfile)
         .then((g) => { if (!ctl.signal.aborted) { setGate(g); setChecking(false); } })
         .catch(() => { if (!ctl.signal.aborted) { setGate({ state: "error", message: "Search is unavailable right now. Check your connection and try again." }); setChecking(false); } });
     }, 250);
@@ -485,11 +486,12 @@ export function App() {
 
   const [counties, setCounties] = useState<Record<string, Record<string, string[]> | null>>({});
   const [countyShapes, setCountyShapes] = useState<Record<string, CountyShape | null>>({});
+  const hasSample = Boolean(pv?.prospects?.sample); // a free account's one full prospect card has its county map too
   useEffect(() => {
-    if (!full || vst in countyShapes) return;
+    if ((!full && !hasSample) || vst in countyShapes) return;
     setCountyShapes((m) => ({ ...m, [vst]: null }));
     loadCountyMap(vst).then((c) => setCountyShapes((m) => ({ ...m, [vst]: c }))).catch(() => undefined);
-  }, [full, vst]);
+  }, [full, hasSample, vst]);
   const countyCountCache = useRef<{ sig: string; out: Map<string, number> } | null>(null);
   /** Counts per county for the map, worked out once per list. */
   function countyCounts(state: string, keys: Set<string>): Map<string, number> {
@@ -1367,7 +1369,7 @@ export function App() {
     const onCount = filtersOn(k);
     const countyList = countyChoices(counties[vst]);
     const withRecord = fdnByCounty ? count((e) => !fdnByCounty.outside.has(e.key) && !fdnByCounty.unrecorded.has(e.key)) : null;
-    type Flag = "apply" | "open" | "local" | "no501" | "cycle" | "corp" | "steady" | "firstTime" | "newHere" | "onRecord" | "fresh";
+    type Flag = "apply" | "open" | "local" | "no501" | "cycle" | "corp" | "steady" | "firstTime" | "newHere" | "onRecord" | "fresh" | "canApply";
     const sizeLabel = n.size ? SIZE_BANDS[n.size]?.[0] : "";
     const reachLabel = n.reach === "state" ? `Mostly in ${STATE_NAMES[st] ?? st}` : n.reach === "national" ? "Nationally" : "";
     const placeLabel = [away ? vName : "", county ? readable(county) : ""].filter(Boolean).join(", ");
@@ -1386,6 +1388,8 @@ export function App() {
       ["no501", "No 501(c)(3) proof", count((e) => !e.asks501c3), applied.has_501c3 !== "Yes"],
       ["corp", "Company foundations", count((e) => e.corp), pool.some((e) => e.corp)],
     ] : [];
+    // Every source: what a "Can we apply?" check says stops them. These filters are drawn on Pro's full results only.
+    if (pool.some((e) => cannotApply(e.ready))) chips.push(["canApply", HIDE_CANNOT, count((e) => !cannotApply(e.ready)), true]);
     if (newCount && since) chips.push(["fresh", `New since ${etoSeen ? "ETO last looked" : "your last visit"} on ${fmtVisit(since)}`, newCount, true]);
     return (
       <div class={`narrow${filtersOpen ? " open" : ""}`}>
@@ -1511,6 +1515,8 @@ export function App() {
         {view.line ? <p class="meter-line">{view.line}</p> : null}
         {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} unlock={meter ? unlock : undefined} /> : null}
         {view.after === "full" ? meterFullCard(k, meter!.resets) : view.after === "lock" ? lockCard(k, more) : null}
+        {k === "fdn" && pv!.prospects ? <FreeProspectSection data={pv!.prospects} stateName={stName} state={st} cities={cityList}
+          kit={placeKit} busy={billBusy} onUpgrade={() => upgrade("pro")} /> : null}
       </>
     );
   }

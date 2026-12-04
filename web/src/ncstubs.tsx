@@ -1,6 +1,7 @@
 // Listings from sources that bar commercial use: facts only, from the public nc-ST.json file (grantmatch/noncommercial.py).
 // They are never in the paid data files, so no score, count, download, calendar file or email includes one.
 import { useEffect, useState } from "preact/hooks";
+import { CorrectLink } from "./correct";
 
 export interface NcStub {
   id: string; title: string; area: string; opens: string; closes: string;
@@ -29,6 +30,7 @@ export function NcList({ list, stateName }: { list: NcStub[]; stateName: string 
                 Source page<span class="sr-only"> for {s.title} (opens in a new tab)</span>
               </a></p>
               <p class="quiet">{s.credit}</p>
+              <CorrectLink name={s.title} />
             </div>
           </li>
         ))}

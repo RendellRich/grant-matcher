@@ -465,14 +465,17 @@ def program_vectors(records: list[dict], raw: bytes | None) -> tuple[list[str], 
 
 
 def suppressed(path: Path | None = None) -> tuple[set[str], set[str]]:
-    """data/suppressed.json: EINs whose peer names and how-to-apply text aren't shipped, and record ids not shipped at
-    all. It holds no names."""
+    """data/suppressed.json: EINs whose peer names, proof sentences and how-to-apply text aren't shipped, and records
+    not shipped at all (a program's record id, or a foundation's EIN). It holds no names, and nothing writes it: a
+    person edits it after checking a request (docs/corrections.md)."""
     path = path or LOCAL / "suppressed.json"
     got = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     return {str(e) for e in got.get("eins", [])}, {str(k) for k in got.get("rows", [])}
 
 
 def suppress_funder(rec: dict) -> None:
+    # Taking "o" off every grant is what hides the site's peer names and proof sentences: web/src/prospectproof.ts
+    # builds both only from grants that carry it (web/test/m6.test.ts).
     rec["apply"], rec["_apply"], rec["top_recipients"] = {}, {}, []
     for g in rec.get("sample_grants") or []:
         if isinstance(g, dict):
@@ -491,7 +494,7 @@ def prepare(name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> tuple
     """One file's records as they may be shipped: personal data taken out, non-commercial listings split off."""
     # Every record file goes through here, so none is shipped without the scrub or the non-commercial split.
     eins, rows = suppressed()
-    records = [r for r in payload.get("records", []) if str(r.get("id", "")) not in rows]
+    records = [r for r in payload.get("records", []) if str(r.get("id") or r.get("ein") or "") not in rows]
     for r in records:
         if str(r.get("ein", "")) in eins:
             suppress_funder(r)
