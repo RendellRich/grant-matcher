@@ -48,7 +48,7 @@ A dismissed request is deleted by `prune` 60 days after it is closed, and an una
 
 ## Deploy order
 
-0. **Before merging, Ren re-approves the changed `docs/policies/privacy.md`** (gate G5: it covers new request data, and merging publishes it). Its effective date still says December 3, 2026: set it to the merge day, at merge.
+0. **Privacy:** Ren approved the changed `docs/policies/privacy.md` on December 4, 2026 (gate G5). Its effective date reads December 4, 2026: if the merge is later, set it to the merge day first.
 1. **Before merging**, apply `supabase/migrations/20261206120000_corrections_and_sample.sql` (Supabase, SQL editor, once, the whole file). It is safe for the functions that are live now. Check: `select column_name from information_schema.columns where table_name = 'removal_requests' and column_name in ('request_type', 'verified_by');` returns two rows, `select proname from pg_proc where proname = 'claim_sample_prospect';` returns one, and `select proname from pg_proc where proname = 'apply_retention' and prosrc like '%set reason%';` returns one.
 2. Merge. The push redeploys the functions (Deploy functions) and the site (Deploy site); the site build also re-uploads the foundation files with the slim copy the sample needs.
 3. Check both runs succeeded. Then send nothing to the live form just to test it unless you mean to review it.

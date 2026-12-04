@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 3, 2026.
+Effective December 4, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
 
