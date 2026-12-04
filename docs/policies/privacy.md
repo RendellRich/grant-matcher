@@ -34,7 +34,7 @@ Exceed the Odds sends us your email address to sign you in. We keep a one-time c
 
 ## If you post a grant or ask for a correction or removal
 
-We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public. For a correction or removal asked from a listing's card, we also keep the organization's name and EIN, the kind of change you asked for, anything you typed, and who checked it and how. None of that is public.
+We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public. For a request to remove a posting, we also keep the program's name and links and anything you typed. For a correction or removal asked from a listing's card, we also keep the organization's name and EIN, the kind of change you asked for, anything you typed, and who checked it and how. None of that is public.
 
 ## Counts
 
