@@ -9,8 +9,9 @@
 //
 // "Funders to approach" (web/src/server/prospects-preview.ts): a free account also gets every prospect's name and
 // "Can we apply?" checks, and one full card, the one public.claim_sample_prospect() holds for it. A visitor gets none.
-// It is not behind METER: it only adds to what a free account sees, and uses no full grant. If it fails, the search is
-// answered without it.
+// It is not behind METER, and uses no full grant. If it fails, the search is answered without it.
+// So that this holds, a visitor's and a free account's foundation match cards (opened ones too) don't name the grantees
+// of a funder that is also one to approach, except the claimed sample (withholdNames).
 //
 // The meter (off unless the secret METER is "on", docs/billing.md): a free account's matches come as closed cards, and
 // { ...the same search, "open": cluster key } opens one, counted by public.free_opens_month(). The account comes from
@@ -27,7 +28,8 @@
 // The data lives in the private "data" bucket, which only the service role reads. Built into one file by
 // `npm run build:fn` in web/, which bundles the scoring code, and deployed with that file as index.ts.
 import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature, shownSources } from "../../../web/src/server/preview";
-import { freeProspects, pickSample, rankForFree } from "../../../web/src/server/prospects-preview";
+import type { Entry } from "../../../web/src/entries";
+import { freeProspects, pickSample, rankForFree, withholdNames } from "../../../web/src/server/prospects-preview";
 import { noCharge, NOTICE_HIDDEN } from "../../../web/src/lanes";
 import { METER_SIZE } from "../../../web/src/plancopy";
 import { parseProfile, type ProfileForm } from "../../../web/src/profile";
@@ -305,6 +307,7 @@ export async function handle(req: Request): Promise<Response> {
     const src: RankSources = { fed, fdn, fl, flState: form.state, counties };
     // Only a free account gets here signed in, so only a free account is ever metered.
     let meter = uid !== null && Deno.env.get("METER") === "on" ? await freeOpens(uid) : null;
+    const hide = (entries: Entry[], sample?: string) => (src.fdn ? withholdNames(entries, form, src.fdn.records, sample) : entries);
     const view = (opened?: ReadonlySet<string>) => user
       ? preview(form, src, vector, new Date(), FREE_SIZE, true, opened)
       : preview(form, src, vector, new Date(), PREVIEW_SIZE);
@@ -312,8 +315,14 @@ export async function handle(req: Request): Promise<Response> {
     let pv = first;
     if (meter && wanted !== null) {
       const full = withheld!.get(wanted);
-      const answer = (opened: "ok" | "full" | "gone", now: Opens, entry?: unknown) =>
-        reply(origin, 200, { access: "preview", opened, entry, meter: meterOf(now) });
+      const answer = async (opened: "ok" | "full" | "gone", now: Opens, entry?: Entry) => {
+        let sent = entry;
+        if (entry?.source === "fdn") {
+          const [state, ein] = ((await claimSample(uid!, null)) ?? "").split(":"); // read only
+          sent = hide([entry], state === form.state ? ein : undefined)[0];
+        }
+        return reply(origin, 200, { access: "preview", opened, entry: sent, meter: meterOf(now) });
+      };
       // Only a card this search offers can be opened. One already open (a second tab) is sent again; nothing is used.
       if (!full) {
         const open = Object.values(pv.lists).flat().find((e) => e.cluster === wanted && !e.factsOnly);
@@ -333,8 +342,9 @@ export async function handle(req: Request): Promise<Response> {
     await Promise.all([counted(ran), counted("preview_shown")]);
     const notice = who ? noticeStart() : null; // as above, a signed-in account here is a free one
     const prospects = uid !== null ? await prospectsFor(uid, form, src, own) : undefined; // free accounts only
+    const lists = Object.fromEntries(Object.entries(pv.lists).map(([k, list]) => [k, hide(list, prospects?.sample?.rec.ein)]));
     return reply(origin, 200, {
-      access: "preview", reason: user ? "free" : "visitor", ...pv, plan: count?.plan ?? null, ...(meter ? { meter: meterOf(meter) } : {}),
+      access: "preview", reason: user ? "free" : "visitor", ...pv, lists, plan: count?.plan ?? null, ...(meter ? { meter: meterOf(meter) } : {}),
       ...(prospects ? { prospects } : {}),
       ...(notice ? { notice, ...(who!.hid === notice ? { noticeHidden: true } : {}) } : {}),
     });

@@ -9,6 +9,7 @@ import { fitView } from "./fit";
 import { readySummary, type ReadyCheck } from "./ready";
 import { noticesFor } from "./disclaimers";
 import { download } from "./exports";
+import { NAMES_WITHHELD } from "./plancopy";
 import { grantSummary, summaryFileName } from "./summary";
 
 // ---------- icons: one stroke family, 1.75px at 20px ----------
@@ -291,9 +292,10 @@ function Details({ e, rest, place }: { e: Entry; rest: string[]; place?: (e: Ent
         {e.grants?.length ? (
           <>
             <p class="sub">Largest grants ({e.grantsWhere})</p>
+            {e.namesWithheld ? <p class="quiet">{NAMES_WITHHELD}</p> : null}
             <ul class="grants">
               {e.grants.map((g, i) => (
-                <li key={i}><strong>{g.to}</strong><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>
+                <li key={i}>{g.to ? <><strong>{g.to}</strong><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}
                   <span class="nowrap">{g.place}</span><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>
                   <span class="num">{g.amount}</span>
                   {g.purpose ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{g.purpose}</> : null}

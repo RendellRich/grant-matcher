@@ -54,6 +54,8 @@ const anchor = (free: string) => `Your free account shows ${free}. Pro shows ${P
 export const PROSPECTS_ANCHOR = anchor(FREE_PROSPECTS);
 /** While the page has no sample to show: it doesn't promise one in full. */
 export const PROSPECTS_ANCHOR_CHECKS = anchor(FREE_CHECKS);
+/** On a match card whose funder is also one to approach (server/prospects-preview.ts withholdNames). */
+export const NAMES_WITHHELD = "Grantee names are left out here. This funder is also one to approach, and who it funded comes with Pro.";
 export const SAMPLE_TAG = "Your free sample, in full. It doesn't use a full grant.";
 export const SAMPLE_OWN = "Search with your own work to get your free sample.";
 export const sampleElsewhere = (state: string) => `Your free sample is a funder from a search in ${state}. Search ${state} again to see it.`;

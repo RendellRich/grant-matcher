@@ -272,20 +272,28 @@ export interface Prospect {
 
 export type KindFilter = (kind: string) => boolean;
 
-/** One foundation as a prospect, or null when the data says it isn't one: an open call (shown in the match list), a foundation
- *  accepting applications (shown in its own group, accepting.ts), too few grants to read, a scholarship fund, no sign it gives in your state, a community foundation for another place,
- *  or a company program limited to places that aren't yours. */
+/** Whether a foundation is a funder to approach for a state, and not: one with an open call (shown in the match list) or
+ *  accepting applications (shown in its own group, accepting.ts), one with too few grants to read, a scholarship fund, one
+ *  with no sign it gives in the state, a community foundation for another place, or a company program limited to places
+ *  that aren't yours. `mine` is the profile's cities, lower case. */
+export function isProspect(r: FoundationRec, today: Date, state: string, mine: Set<string> = new Set()): boolean {
+  const n = r.grant_count ?? 0;
+  if (hasOpenCall(r) || n < MIN_GRANTS || scholarshipFund(r) || isAccepting(r, today)) return false;
+  if ((r.kind || "Private foundation") === "Community foundation" && r.state !== state) return false;
+  if (r._corp?.places?.length && mine.size && !r._corp.places.some((x) => mine.has(x))) return false;
+  const inState = r.recipient_states?.[state] ?? 0;
+  // It has to give in the state in more than a stray grant: a fifth of its grants, or three of them.
+  return inState / n >= MIN_SHARE || inState >= MIN_GRANTS_HERE;
+}
+
+/** One foundation as a prospect, or null when the data says it isn't one (isProspect). */
 export function prospectFor(r: FoundationRec, p: Pick<Profile, "keywords" | "budgetBand" | "has501c3" | "fiscalSponsor" | "today" | "state">,
   state: string, cities: string[], siteHref: string): Prospect | null {
   const n = r.grant_count ?? 0;
-  if (hasOpenCall(r) || n < MIN_GRANTS || scholarshipFund(r) || isAccepting(r, p.today)) return null;
   const kind = r.kind || "Private foundation";
-  if (kind === "Community foundation" && r.state !== state) return null;
   const mine = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
-  if (r._corp?.places?.length && mine.size && !r._corp.places.some((x) => mine.has(x))) return null;
+  if (!isProspect(r, p.today, state, mine)) return null;
   const inState = r.recipient_states?.[state] ?? 0;
-  // It has to give in the state in more than a stray grant: a fifth of its grants, or three of them.
-  if (inState / n < MIN_SHARE && inState < MIN_GRANTS_HERE) return null;
 
   const rules: ProspectRule[] = [];
   let points = 0;

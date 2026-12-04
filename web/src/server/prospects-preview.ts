@@ -2,12 +2,13 @@
 // funder its name, label, "Can we apply?" checks and filings link, and one full card (proof and peers) for the one
 // funder the account has claimed. Paid accounts get the data files and rank the full list in the browser.
 import { withoutCareOf } from "../accepting";
-import { siteHref } from "../entries";
+import { siteHref, type Entry } from "../entries";
 import { expandCities, type ProfileForm } from "../profile";
 import { placeName } from "../prospectproof";
-import { rankProspects, type Prospect } from "../prospects";
+import { isProspect, rankProspects, type Prospect } from "../prospects";
 import type { ReadyCheck } from "../ready";
 import { KINDS, toProfile, type RankSources } from "../rank";
+import type { FoundationRec } from "../score";
 
 /** "shown": the card is here. "own": none claimed, and this search can't claim one (an example profile). "elsewhere":
  *  claimed on a search in another state. "gone": claimed, but not on this list now. "none": nothing here can be a sample.
@@ -24,6 +25,22 @@ export function rankForFree(f: ProfileForm, src: RankSources, now: Date = new Da
  *  anything from its listed grants. A funder whose names are hidden has neither, so it is never the sample. */
 export function pickSample(list: Prospect[]): Prospect | undefined {
   return list.find((x) => x.proof.sentence && x.peers.length) ?? list.find((x) => x.proof.themes.length);
+}
+
+/** Who a funder to approach has funded is Pro's, so a free account's or a visitor's match card for one keeps its grants
+ *  without the grantee names. `sample` is the EIN of the account's one full card, which keeps them. Judged without the
+ *  profile's cities, and in every state the funder gives in, so changing a search can't bring the names back. A card whose
+ *  record can't be found loses them too. */
+export function withholdNames(entries: Entry[], f: ProfileForm, records: FoundationRec[], sample = "", now: Date = new Date()): Entry[] {
+  const { today } = toProfile(f, now);
+  return entries.map((e) => {
+    if (e.source !== "fdn" || !e.grants?.length) return e;
+    const ein = e.key.slice(4);
+    if (ein === sample) return e;
+    const r = records.find((x) => x.ein === ein);
+    if (r && ![f.state, r.state, ...Object.keys(r.recipient_states ?? {})].some((s) => isProspect(r, today, s))) return e;
+    return { ...e, grants: e.grants.map((g) => ({ ...g, to: "" })), namesWithheld: true };
+  });
 }
 
 const filing = (u: unknown) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : "");

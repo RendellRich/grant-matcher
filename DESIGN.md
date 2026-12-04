@@ -374,6 +374,8 @@ Below the foundation matches, under a 2px cloth rule, "Funders to approach" in t
 
 **Free accounts.** The same section, built from only what the search function sends: the intro and count, one plain sentence saying what Free and Pro each show, a primary Pro button with "Compare plans", then the one sample (a bold line "Your free sample, in full. It doesn't use a full grant." over the full card) or a note saying why there is none, then every other funder as a short ruled row: name, prospect label, kind and place, "Can we apply?", its filings link and the correction link. Rows show ten at a time; "Show 10 more" moves focus to the first new name. No blur, overlay or placeholder.
 
+**Grantee names left out.** On a visitor's or free account's foundation match card whose funder is also one to approach, "Largest grants" keeps place, amount and purpose, drops the name (no empty bold, no placeholder) and says why in one quiet line above the list (`NAMES_WITHHELD`). The copied and downloaded summary says the same.
+
 **Correction link.** "Is this your organization? Ask for a correction or removal", an ordinary accent link at 0.875rem with a 44px target, last on every foundation, community foundation, regional funder, United Way and facts-only card, under each grantee on a peer list, and on a prospect card above its peers. Screen readers hear the organization's name after it. It opens `#/correct`, a form page like the posting rules, pre-filled; "Back to Grant Matcher" returns focus to that link.
 
 **"Hide ones we can't apply for".** Paid results only: a filter chip on every source's list, and a checkbox on the Pro Funders to approach list with a spoken count of what it hid. It takes out only what a "Can we apply?" check says stops you.

@@ -38,6 +38,7 @@ export interface Entry {
   noApplyInfo?: boolean;
   grants?: GrantRow[];
   grantsWhere?: string;
+  namesWithheld?: boolean; // the server left the grantee names off: this funder is also one to approach (M6)
   sortClose?: number | null;
   filingClose?: number | null; // "accepting applications" cards: a date read from the IRS filing; never the shortlist's due date
   sortAward?: number | null;

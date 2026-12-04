@@ -4,6 +4,7 @@ import { noticeLines } from "./disclaimers";
 import { callState, checkedLabel, DEAD_LINK, type Entry } from "./entries";
 import { fitView } from "./fit";
 import { readySummary } from "./ready";
+import { NAMES_WITHHELD } from "./plancopy";
 
 const SOURCE: Record<Entry["source"], string> = { fed: "Federal grant", fdn: "Foundation", fl: "State or local program" };
 const STATE_WORD = { ok: "OK", check: "Check", no: "Stops you" } as const;
@@ -60,7 +61,8 @@ export function grantSummary(e: Entry, today: Date = new Date()): string {
   if (e.eligibility) out.push(...section("Eligibility notes", [clip(e.eligibility, 500)]));
   if (e.grants?.length) {
     out.push(...section(`Largest grants (${e.grantsWhere || "latest return"})`,
-      e.grants.slice(0, 5).map((g) => `- ${g.to}, ${g.place}, ${g.amount}${g.purpose ? `: ${clip(g.purpose, 120)}` : ""}`)));
+      [...(e.namesWithheld ? [NAMES_WITHHELD] : []),
+        ...e.grants.slice(0, 5).map((g) => `- ${g.to ? `${g.to}, ` : ""}${g.place}, ${g.amount}${g.purpose ? `: ${clip(g.purpose, 120)}` : ""}`)]));
   }
   out.push(...section("Required notice", noticeLines([e.key])));
   out.push("", "---", `From Grant Matcher on ${day(today)}. Check the funder's own page before you apply; deadlines and rules change.`);

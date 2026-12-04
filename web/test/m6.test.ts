@@ -7,6 +7,8 @@ import { act } from "preact/test-utils";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { CORRECT_LINK, CorrectPage, NOT_TAKEN, REVIEW_TIME, correctHref, funderOf } from "../src/correct";
 import { meterView } from "../src/lanes";
+import { preview, PREVIEW_SIZE } from "../src/server/preview";
+import { grantSummary } from "../src/summary";
 import { narrow, NO_NARROW, type Entry } from "../src/entries";
 import { NcList } from "../src/ncstubs";
 import * as copy from "../src/plancopy";
@@ -617,6 +619,89 @@ describe("the anchor's words", () => {
     for (const s of [copy.FREE_LOCK, copy.METER_LOCK, copy.PROSPECTS_ANCHOR, ...copy.planRows().filter((r) => r.plan).map((r) => r.shows)]) expect(s).toContain(copy.PRO_PROSPECTS);
     for (const s of [copy.METER_LOCK, copy.meterFullText("January 1")]) expect(s).toContain(copy.PROSPECTS_NO_SLOT);
     expect([copy.FREE_PROSPECTS, copy.PRO_PROSPECTS, copy.SAMPLE_TAG, copy.PROSPECTS_ANCHOR].join(" ")).not.toMatch(/9,181|\u2014/);
+  });
+});
+
+// ---------------------------------------------------------------- grantee names on match cards
+
+// The same funders, plus one that is not a funder to approach (its website says applications are open).
+const MATCHED = [...FOUNDATIONS, foundation("591000009", "Open Call Reading Fund", { _cycle: { s: "open", at: "2026-11-20" } } as Partial<FoundationRec>)];
+const NOT_ONE = "fdn:591000009";
+
+describe("grantee names on a free account's and a visitor's match cards", () => {
+  const usual = { fdn: { records: MATCHED, vecs: noVecs } };
+  const fdnCards = (body: { lists: Record<string, Entry[]> }) => (body.lists.fdn ?? []).filter((e) => e.grants?.length);
+  const named = (e: Entry) => e.grants!.some((g) => g.to);
+  const withheld = (e: Entry) => !named(e) && e.namesWithheld === true;
+  /** `except` is the one card that keeps its names beside the funder that is not one to approach. */
+  function checkNames(cards: Entry[], except?: string) {
+    for (const e of cards) {
+      if (e.key === NOT_ONE || e.key === except) { expect(named(e), e.title).toBe(true); expect(e.namesWithheld).toBeUndefined(); }
+      else { expect(withheld(e), e.title).toBe(true); expect(JSON.stringify(e)).not.toMatch(new RegExp(GRANTEES.join("|"))); }
+    }
+  }
+  beforeAll(freshFunction);
+  beforeEach(() => { fdnRecords = MATCHED; });
+
+  it("leaves a visitor no grantee of a funder to approach, and everything else on the card", async () => {
+    await freshFunction();
+    const body = await call({ own: true }, "anon");
+    const cards = fdnCards(body);
+    expect(cards.length).toBeGreaterThan(0);
+    checkNames(cards);
+    const full = preview(form, { ...SRC, ...usual }, null, new Date(), PREVIEW_SIZE).lists.fdn!;
+    for (const e of cards) {
+      const was = JSON.parse(JSON.stringify(full.find((x) => x.key === e.key))) as Entry;
+      const strip = ({ grants: _g, namesWithheld: _n, ...rest }: Entry) => rest;
+      expect(strip(e)).toEqual(strip(was));
+      expect(e.grants!.map(({ to: _t, ...g }) => g)).toEqual(was.grants!.map(({ to: _t, ...g }) => g));
+    }
+  });
+
+  it("keeps a free account's names only on its sample and on funders that aren't ones to approach", async () => {
+    const body = await call({ own: true });
+    const sample = `fdn:${body.prospects.sample.rec.ein}`;
+    const cards = fdnCards(body);
+    expect(cards.map((e) => e.key)).toEqual(expect.arrayContaining([sample, NOT_ONE]));
+    expect(cards.filter(withheld).length).toBeGreaterThan(2);
+    checkNames(cards, sample);
+    // other key words and cities, or an example profile, bring none back
+    for (const f of [{ ...form, cities: "Miami" }, { ...form, keywords: "arts" }]) checkNames(fdnCards(await call({}, USER, f)), sample);
+    // nothing claimed: no exception at all
+    held = null;
+    checkNames(fdnCards(await call({})));
+  });
+
+  it("does the same with the meter on, on opened cards too", async () => {
+    env.METER = "on";
+    const first = await call({ own: true });
+    const sample = `fdn:${first.prospects.sample.rec.ein}`;
+    const closed = (first.lists.fdn as Entry[]).filter((e) => e.closed);
+    expect(closed.length).toBeGreaterThan(2);
+    const other = closed.find((e) => e.key !== sample && e.key !== NOT_ONE)!;
+    const reply = await call({ open: other.cluster });
+    expect(reply.opened).toBe("ok");
+    expect(reply.entry.key).toBe(other.key);
+    expect(withheld(reply.entry)).toBe(true);
+    expect(JSON.stringify(reply)).not.toMatch(new RegExp(GRANTEES.join("|")));
+    const mine = closed.find((e) => e.key === sample)!;
+    expect(named((await call({ open: mine.cluster })).entry)).toBe(true);
+    // cards the account has used full grants on stay open on the next search, still without the names
+    opened = [other.cluster!, mine.cluster!];
+    const again = fdnCards(await call({ own: true }));
+    expect(again.map((e) => e.key)).toEqual(expect.arrayContaining([other.key, mine.key]));
+    checkNames(again, sample);
+  });
+
+  it("says so on the card and in its summary, without an empty name", async () => {
+    const e = fdnCards(await call({}, "anon"))[0];
+    const page = await draw(h(EntryView, { e, marked: false, onMark: noop }));
+    expect(page.textContent).toContain(copy.NAMES_WITHHELD);
+    expect(page.all((n) => cls(n).includes("grants"))[0].all((n) => n.localName === "strong")).toHaveLength(0);
+    await done(page);
+    expect(grantSummary(e)).toContain(copy.NAMES_WITHHELD);
+    expect(grantSummary(e)).not.toContain("- , ");
+    expect(copy.NAMES_WITHHELD).not.toMatch(/asked|hidden/i);
   });
 });
 
