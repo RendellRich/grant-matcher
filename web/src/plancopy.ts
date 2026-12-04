@@ -44,14 +44,38 @@ export const FOUNDING: Record<PaidPlan, { code: string; cents: number }> = {
 export const foundingLine = (plan: PaidPlan) =>
   `Founding price: enter code ${FOUNDING[plan].code} at checkout for ${money(FOUNDING[plan].cents)} a month. First-time customers only, monthly plan only, while the first 50 last.`;
 
+// ---------- Funders to approach, Pro's anchor (M6). Every plan and meter sentence below says the same two things ----------
+export const FREE_CHECKS = `the "Can we apply?" checks on every funder to approach`;
+export const FREE_PROSPECTS = `${FREE_CHECKS}, and 1 of them in full`;
+export const PRO_PROSPECTS = "every funder to approach in full, with proof and peers";
+export const PROSPECTS_NO_SLOT = "Funders to approach never use a full grant.";
+export const PROSPECTS_INTRO = "Foundations with no open call that likely give to groups like yours, from their latest IRS returns. Most never post a call, so these are for a letter of inquiry or an introduction, not an application deadline.";
+const anchor = (free: string) => `Your free account shows ${free}. Pro shows ${PRO_PROSPECTS}.`;
+export const PROSPECTS_ANCHOR = anchor(FREE_PROSPECTS);
+/** While the page has no sample to show: it doesn't promise one in full. */
+export const PROSPECTS_ANCHOR_CHECKS = anchor(FREE_CHECKS);
+/** On a match card whose funder is also one to approach (server/prospects-preview.ts withholdNames). */
+export const NAMES_WITHHELD = "Grantee names are left out here. This funder is also one to approach, and who it funded comes with Pro.";
+export const SAMPLE_TAG = "Your free sample, in full. It doesn't use a full grant.";
+export const SAMPLE_OWN = "Search with your own work to get your free sample.";
+export const sampleElsewhere = (state: string) => `Your free sample is a funder from a search in ${state}. Search ${state} again to see it.`;
+export const SAMPLE_GONE = "Your free sample isn't on this list.";
+export const SAMPLE_NONE = "No funder on this list can be shown as a sample yet.";
+export const SAMPLE_UNAVAILABLE = "The free sample isn't available right now.";
+export const SAMPLE_REST = "The checks on the others";
+export const HIDE_CANNOT = "Hide ones we can't apply for";
+
 // ---------- what each plan shows (the lock card, the sign-in note, the meta description) ----------
 export const FREE_SHOWS = `the ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs`;
 export const VISITOR_SHOWS = `the ${VISITOR_SHOWN} best matches`;
-export const PRO_SHOWS = "every match, with the filters, the downloads and the deadline calendar, and emails you new strong matches each week";
+export const PRO_SHOWS = `every match and ${PRO_PROSPECTS}, plus the filters, the downloads and the deadline calendar, and emails you new strong matches each week`;
 export const SIGNIN_NOTE = `We'll email you a sign-in code. There's no password. A new email address gets a free account, which shows ${FREE_SHOWS}.`;
 export const META_DESCRIPTION = `Grant search for small nonprofits. Ranks federal grants, foundations and state programs against your mission and says why each one fits. See ${VISITOR_SHOWS} with no account, the ${FREE_SHOWN} best in each list with a free account, and every match with Pro.`;
 export const VISITOR_LOCK = `A free account shows ${FREE_SHOWS}. No password: we email you a code.`;
-export const FREE_LOCK = `Free accounts see ${FREE_SHOWS}. Pro shows ${PRO_SHOWS}.`;
+const freeLock = (prospects: string) => `Free accounts see ${FREE_SHOWS}. They also see ${prospects}. Pro shows ${PRO_SHOWS}.`;
+export const FREE_LOCK = freeLock(FREE_PROSPECTS);
+/** The lock card's text while this page shows no sample. */
+export const FREE_LOCK_CHECKS = freeLock(FREE_CHECKS);
 export const FREE_PLAN_LINE = `Free plan: ${FREE_SHOWS}.`;
 
 // ---------- numbers: Strong first, then what else is worth a look ----------
@@ -84,9 +108,11 @@ export const OPEN_FAILED = "That didn't open. Check your connection and try agai
 export const OPEN_GONE = "This listing changed since your search, so nothing was used. Reload the page to see the latest.";
 export const METER_FULL_HEADING = `You've used this month's ${METER_SIZE} full grants`;
 export const meterFullText = (resets: string) =>
-  `You get ${METER_SIZE} more on ${resets}. Until then, the ${METER_SIZE} grants you used them on stay open, and every listing keeps its title, deadline and cautions. Pro opens every match, with no monthly limit.`;
+  `You get ${METER_SIZE} more on ${resets}. Until then, the ${METER_SIZE} grants you used them on stay open, and every listing keeps its title, deadline and cautions. ${PROSPECTS_NO_SLOT} Pro opens every match, with no monthly limit.`;
 /** The lock card's text for a free account while the meter is on. */
-export const METER_LOCK = `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. Pro shows ${PRO_SHOWS}.`;
+const meterLock = (prospects: string) => `Free accounts see the ${FREE_SHOWN} best matches in each list and open ${METER_SIZE} in full each month. They also see ${prospects}. ${PROSPECTS_NO_SLOT} Pro shows ${PRO_SHOWS}.`;
+export const METER_LOCK = meterLock(FREE_PROSPECTS);
+export const METER_LOCK_CHECKS = meterLock(FREE_CHECKS);
 
 // ---------- the notice before the meter starts (shown only while the server sends the start day) ----------
 export const noticeHeading = (day: string) => `A monthly limit on full grants starts ${day}`;
@@ -97,6 +123,7 @@ export const NOTICE_STAYS = "What stays free:";
 export const NOTICE_FREE = [
   `Searching, and the ${FREE_SHOWN} best matches in each list with their deadlines, "Can we apply?" checks, cautions and source links.`,
   "Community foundation cycles, your county's programs and calls posted by funders, in full.",
+  `Funders to approach: ${FREE_PROSPECTS}. None of that counts toward the ${METER_SIZE}.`,
   `These never count toward the ${METER_SIZE}: a grant whose link didn't open or date has passed, that is by invitation only or not taking requests, that has no round open, or that lists no dates or no way to apply.`,
 ];
 export const NOTICE_HIDE = "Hide this notice";
@@ -206,11 +233,11 @@ export function planRows(showFounding: boolean = SHOW_FOUNDING): PlanRow[] {
   });
   return [
     free("none", "No account", `The ${VISITOR_SHOWN} best matches`),
-    { ...free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs`), email: FREE_EMAIL },
+    { ...free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs. Also ${FREE_PROSPECTS}`), email: FREE_EMAIL },
     ...PRICES.map((o): PlanRow => ({
       id: `${o.plan}-${o.interval}`, name: `${PLAN_NAME[o.plan]}, ${o.interval === "year" ? "yearly" : "monthly"}`, plan: o.plan, interval: o.interval,
       price: o.interval === "year" ? `${money(o.cents)} a year in total` : priceLine(o), billed: billedLine(o.interval),
-      shows: "Every match", tools: yn(true), email: yn(true), saved: yn(true), clients: yn(o.plan === "consultant"),
+      shows: `Every match, and ${PRO_PROSPECTS}`, tools: yn(true), email: yn(true), saved: yn(true), clients: yn(o.plan === "consultant"),
       renewal: `${RENEWAL} ${CANCEL}`,
       founding: showFounding && o.interval === "month" ? foundingLine(o.plan) : null,
     })),

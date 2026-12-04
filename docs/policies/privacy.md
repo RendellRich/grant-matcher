@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 3, 2026.
+Effective December 4, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
 
@@ -16,7 +16,7 @@ You sign in with a code we email you, or with Google. If you choose Google, Goog
 
 ## With an account
 
-We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates (with which required step each date is, such as a letter of intent), the profile saved for the weekly email or the monthly note, the grant keys those emails have already told you about, when the last one was sent, and on Consultant your clients' profiles under the names you give them, and, if you hide the notice about the monthly limit, that limit's start date. We keep a log of when you searched, with a one-way code for each search instead of its words.
+We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates (with which required step each date is, such as a letter of intent), the profile saved for the weekly email or the monthly note, the grant keys those emails have already told you about, when the last one was sent, and on Consultant your clients' profiles under the names you give them, and, if you hide the notice about the monthly limit, that limit's start date, and on a free account which funder to approach is your one full sample. We keep a log of when you searched, with a one-way code for each search instead of its words.
 
 On a paid plan your profile and shortlist are saved to your account so they follow you between devices. You can turn that off, and turning it off deletes the saved copy.
 
@@ -26,15 +26,15 @@ A monthly limit on full grants for free accounts is built but not switched on. W
 
 We email sign-in codes. Every other email is off until you turn it on, goes only to your own account's address, and has a link at the bottom (and a button in your mail app) that turns it off with one press. A free account can turn on deadline reminders for up to 3 grants at a time, and a monthly note that says how many new Strong matches your saved profile has. A Pro account can turn on the weekly email, which also lists what changed on your saved shortlist, and reminders for every grant. Turning an email off deletes the profile and dates saved for it.
 
-Posting a grant or asking for a removal sends no email, and we never write to the contact email you give there. Payment receipts and renewal reminders come from Stripe.
+Posting a grant, or asking for a correction or removal, sends no email, and we never write to the contact email you give there. Payment receipts and renewal reminders come from Stripe.
 
 ## If you sign in through Exceed the Odds
 
 Exceed the Odds sends us your email address to sign you in. We keep a one-time code so the sign-in can't be reused, cleared at a later sign-in once it is an hour old. We also keep a record of your full search access, which lasts 12 hours; the record stays until your account is deleted.
 
-## If you post a grant or ask for a removal
+## If you post a grant or ask for a correction or removal
 
-We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public.
+We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public. For a request to remove a posting, we also keep the program's name and links and anything you typed. For a correction or removal asked from a listing's card, we also keep the organization's name and EIN, the kind of change you asked for, anything you typed, and who checked it and how. None of that is public.
 
 ## Counts
 
@@ -65,7 +65,7 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 - The monthly note's saved profile: deleted when you turn the note off, or when you move to a paid plan.
 - Search log: 13 months.
 - Full grants you open on a free account (once the monthly limit is on): this month and the one before.
-- Funder and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request.
+- Funder, correction and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request. For a correction or removal asked from a listing's card, what you typed is cleared 90 days after we answer. If we act on it, we keep the organization's name and EIN, the kind of change, and who checked it and how, with no end date, as the record of our check.
 - Billing records: Stripe and our billing log keep what we need for accounts and tax.
 
 ## Download or delete your data
@@ -74,7 +74,7 @@ Email ren@solutionsbyrich.com from the address on your account with the subject 
 
 ## Correct or remove a listing
 
-For a grant you posted, use "Request removal of a posting" on the Posting rules page (linked at the bottom of the site). For anything else about your organization, email ren@solutionsbyrich.com.
+For a foundation or other funder listing, use the "Is this your organization? Ask for a correction or removal" link on its card. We check each request against the organization's public website or email domain and handle it within 10 business days. For a grant you posted, use "Request removal of a posting" on the Posting rules page (linked at the bottom of the site). For anything else about your organization, email ren@solutionsbyrich.com.
 
 ## Consultants
 

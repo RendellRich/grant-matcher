@@ -3,16 +3,19 @@
 //
 //   POST { ...form fields }                ->  { ok: true }  or  { errors: { field: message } }  or  429 { error }
 //   POST { kind: "removal", ...fields }    ->  the same, stored in public.removal_requests
+//   POST { kind: "listing", request_type, ...fields }  ->  { ok: true, received: "listing" }: a correction or removal asked
+//     from a funder's card. Stored in public.removal_requests under the same limits. It changes nothing by itself: a
+//     person checks it first (docs/corrections.md).
 //
 // The browser roles have no access to the tables (supabase/migrations/20261201120000_submissions.sql), so this function
 // (service role) is the only way in. It checks length limits, personal data, the apply link and a hidden honeypot field
 // (web/src/posting.ts), turns most callers away on the early counts, and public.insert_submission checks them again and
 // inserts under one lock. Limits: 2 an hour and 5 a day per caller (an IPv4 address or an IPv6 /64, keyed hash), and 300 a
-// day for the site (100 for removal requests). It sends no email, ever (account emails are opt-in and come from weekly-email and deadline-reminders, never to a posting's contact email). Nothing from the body is logged.
+// day for the site, and a separate 300 a day for removal and correction requests. It sends no email, ever (account emails are opt-in and come from weekly-email and deadline-reminders, never to a posting's contact email). Nothing from the body is logged.
 // The caller's address comes from cf-connecting-ip, else the last x-forwarded-for entry (the one the platform's proxy added).
 // With neither, the request is refused: pooling everyone under one key would cap the whole site at two posts an hour.
 // Built into one file by `npm run build:post` in web/ and deployed with the other bundled functions.
-import { ipKey, MAX_BODY, RATE, rateVerdict, validateRemoval, validateSubmission } from "../../../web/src/posting";
+import { ipKey, MAX_BODY, RATE, rateVerdict, validateListing, validateRemoval, validateSubmission } from "../../../web/src/posting";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -64,9 +67,13 @@ export async function handle(req: Request): Promise<Response> {
   if (raw.length > MAX_BODY) return reply(origin, 413, { error: "That is too long to send." });
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return reply(origin, 400, { error: "Bad request." }); }
-  const removal = typeof body === "object" && body !== null && (body as { kind?: unknown }).kind === "removal";
-  const v = removal ? validateRemoval(body) : validateSubmission(body);
-  if (!v.ok && v.honeypot) return reply(origin, 200, { ok: true }); // looks like success to a bot; nothing is stored
+  const kind = typeof body === "object" && body !== null ? (body as { kind?: unknown }).kind : undefined;
+  const listing = kind === "listing";
+  const removal = listing || kind === "removal";
+  const v = listing ? validateListing(body) : removal ? validateRemoval(body) : validateSubmission(body);
+  // The page takes "received" as proof that this version, not an older one, took a card's request.
+  const taken = { ok: true, ...(listing ? { received: "listing" } : {}) };
+  if (!v.ok && v.honeypot) return reply(origin, 200, taken); // looks like success to a bot; nothing is stored
   if (!v.ok) return reply(origin, 400, { errors: v.errors });
   try {
     const hash = await ipHash(req);
@@ -95,7 +102,7 @@ export async function handle(req: Request): Promise<Response> {
     if (!ins.ok) throw new Error(`insert ${ins.status}`);
     const verdict = (await ins.json()) as string;
     if (verdict === "ip" || verdict === "site") return reply(origin, 429, { error: "We are not taking more from you right now. Please try again tomorrow." });
-    return reply(origin, 200, { ok: true }); // "dup" (this program is already waiting or listed) looks like success too
+    return reply(origin, 200, taken); // "dup" (this program is already waiting or listed) looks like success too
   } catch (e) {
     console.error("post-grant failed:", e instanceof Error ? e.message : "error");
     return reply(origin, 500, { error: "Posting is unavailable right now. Please try again later." });

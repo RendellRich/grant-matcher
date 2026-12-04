@@ -781,6 +781,10 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .door-basis { margin: 0 0 .5rem; font-size: .875rem; }
 .proof { margin: 0 0 .375rem; }
 .prospect .peers a { display: inline-flex; align-items: center; min-height: 44px; }
+.correct { margin: 0; font-size: .875rem; }
+.correct a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.sample-tag { margin-top: .5rem; font-weight: 700; }
+.prospects .lock-actions { margin-bottom: .5rem; }
 /* Where an "accepting applications" card's facts come from (accepting.ts), and its links, always on the card's face. */
 .filing-note { margin: .25rem 0 .5rem; padding-left: .625rem; border-left: 3px solid var(--accent); font-size: .875rem; line-height: 1.5; color: var(--muted); }
 .filing-note a { display: inline-flex; align-items: center; min-height: 24px; margin-left: .5rem; }

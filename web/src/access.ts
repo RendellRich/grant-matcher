@@ -8,6 +8,7 @@ import type { Entry, SourceKey } from "./entries";
 import { NOTICE_HIDDEN } from "./lanes";
 import type { ProfileForm } from "./profile";
 import type { Counts } from "./server/preview";
+import type { FreeProspects } from "./server/prospects-preview";
 import type { PlanView } from "../../supabase/functions/_shared/billing-core";
 import { CODE_BAD, COOLDOWN } from "./plancopy";
 
@@ -28,7 +29,7 @@ export type Gate =
   | { state: "checking" }
   | { state: "full"; files: Partial<Record<SourceKey, FileLink | null>>; plan: string | null }
   | { state: "preview"; reason: "visitor" | "free"; counts: Partial<Record<SourceKey, Counts>>; source: SourceKey | null;
-      lists: Partial<Record<SourceKey, Entry[]>>; plan: string | null; meter?: Meter; notice?: string; noticeHidden?: boolean }
+      lists: Partial<Record<SourceKey, Entry[]>>; plan: string | null; meter?: Meter; notice?: string; noticeHidden?: boolean; prospects?: FreeProspects }
   | { state: "error"; message: string };
 
 /** A free account's meter, only while the server has it switched on: full grants left, and the day more arrive. */
@@ -72,10 +73,11 @@ export async function openGrant(form: ProfileForm, vector: number[] | null, open
   } catch { return null; }
 }
 
-/** Asks the gate for this profile. */
-export async function search(form: ProfileForm, vector: number[] | null, signal?: AbortSignal): Promise<Gate> {
+/** Asks the gate for this profile. `own`: the profile is the person's, not an example, so a free account may claim its
+ *  one funder-to-approach sample on it. */
+export async function search(form: ProfileForm, vector: number[] | null, signal?: AbortSignal, own = false): Promise<Gate> {
   if (!SUPABASE_KEY) return { state: "error", message: "Search isn't set up on this copy of the site." };
-  const res = await askSearch({ form, vector }, signal);
+  const res = await askSearch({ form, vector, ...(own ? { own } : {}) }, signal);
   const body = await res.json().catch(() => ({}));
   if (!res.ok) return { state: "error", message: body.error ?? "Search is unavailable right now. Try again in a minute." };
   return toGate(body);
@@ -88,6 +90,8 @@ function toGate(body: any): Gate {
     state: "preview", reason: body.reason === "free" ? "free" : "visitor", counts: body.counts ?? {}, source: body.source ?? null,
     lists: Object.fromEntries(Object.entries(lists).filter(([, v]) => Array.isArray(v))), plan: body.plan ?? null,
     ...(body.meter ? { meter: body.meter as Meter } : {}),
+    // Absent from an older search function: the page then draws no section and promises nothing.
+    ...(Array.isArray(body.prospects?.rows) ? { prospects: body.prospects as FreeProspects } : {}),
     ...(typeof body.notice === "string" ? { notice: body.notice, noticeHidden: body.noticeHidden === true } : {}),
   };
 }

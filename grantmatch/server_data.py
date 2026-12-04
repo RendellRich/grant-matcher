@@ -5,8 +5,10 @@ the site (meta, examples, coverage, changes, counties, the local funder director
 Supabase bucket "data".
 Signed-in accounts get short-lived links to the files there; visitors get a preview the search function
 ranks itself, and for that it reads a slim copy of each state's foundations: every sample grant keeps the
-city, state and purpose the score uses, but only the first eight, which the page shows, keep the rest.
-California's file is about a third smaller that way, which keeps a function worker under its memory limit.
+city, state and purpose the score uses, but only the first eight, which the page shows, keep the rest (and a later
+grant to a nameable organization keeps its name and amount, for a free account's one sample card).
+The slim copy is smaller than the full file, which helps keep a function worker under its memory limit. California has
+not been measured since the later names were kept.
 
 Run:
   python -m grantmatch.server_data slim export/           # write the .slim.json.gz copies
@@ -28,6 +30,9 @@ import requests
 
 SHOWN = 8  # sample grants the page shows for a foundation (web/src/entries.ts)
 SCORED = ("city", "state", "purpose", "_city_title")
+# What a free account's one funder-to-approach sample reads of a later grant to an organization that may be named
+# ("o", grantmatch/peerorgs.py): web/src/prospectproof.ts proofFor and peersFor. "p" marks a grant to a person.
+NAMED = ("to", "_to", "amount", "o", "ein")
 # foundation-states.json is not here: it goes to the bucket (UPLOAD) for the email guard and is not put on the public site.
 PUBLIC = re.compile(r"^(meta|examples|coverage|changes)\.json$|^(counties|countymap|funders|nc)-[A-Z]{2}\.json$")
 UPLOAD = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*(\.slim)?\.(json|json\.gz|f16)$")
@@ -37,7 +42,8 @@ def slim_record(r: dict) -> dict:
     samples = r.get("sample_grants") or []
     out = dict(r)
     out["sample_grants"] = samples[:SHOWN] + [
-        {k: g.get(k) for k in SCORED if k in g} for g in samples[SHOWN:] if isinstance(g, dict)
+        {k: g.get(k) for k in SCORED + (NAMED if g.get("o") == 1 else ("p",)) if k in g}
+        for g in samples[SHOWN:] if isinstance(g, dict)
     ]
     return out
 
@@ -49,6 +55,8 @@ def write_slim(folder: Path) -> list[Path]:
             continue
         payload = json.loads(gzip.decompress(path.read_bytes()))
         payload["records"] = [slim_record(r) for r in payload["records"]]
+        # Says the later grants kept what a sample card reads. The search function claims no free sample without it.
+        payload["proof"] = 1
         target = path.with_name(path.name.replace(".json.gz", ".slim.json.gz"))
         target.write_bytes(gzip.compress(json.dumps(payload, separators=(",", ":")).encode("utf-8"), mtime=0))
         made.append(target)

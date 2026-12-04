@@ -6,7 +6,7 @@ import {
 } from "./score";
 import { STATE_NAMES, SUPPORT_TYPES, splitList, type ProfileForm } from "./profile";
 import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
-import { federalReadiness, floridaReadiness, foundationReadiness, NAMES_DATES, type ReadyCheck } from "./ready";
+import { cannotApply, federalReadiness, floridaReadiness, foundationReadiness, NAMES_DATES, type ReadyCheck } from "./ready";
 import type { Profile } from "./score";
 import type { EntryKind, NoCharge } from "./lanes";
 
@@ -38,6 +38,7 @@ export interface Entry {
   noApplyInfo?: boolean;
   grants?: GrantRow[];
   grantsWhere?: string;
+  namesWithheld?: boolean; // the server left the grantee names off: this funder is also one to approach (M6)
   sortClose?: number | null;
   filingClose?: number | null; // "accepting applications" cards: a date read from the IRS filing; never the shortlist's due date
   sortAward?: number | null;
@@ -430,6 +431,7 @@ export interface Narrow {
   newHere?: boolean; // only foundations that started giving in the person's places in their latest year
   onRecord?: boolean; // with a county picked, only foundations with something on file there (placefilter.ts)
   not?: Set<string>; // keys the county filter takes out (placefilter.ts)
+  canApply?: boolean; // hide the ones a "Can we apply?" check says stop you (Pro: the filters are only drawn on full results)
 }
 
 export const NO_NARROW: Narrow = {
@@ -457,7 +459,7 @@ function haystack(e: Entry): string {
 }
 
 export function isNarrowed(n: Narrow): boolean {
-  return Boolean(n.q.trim() || n.size || n.before || n.agency || n.apply || n.open || n.local || n.no501 || n.fresh || n.cycle || n.reach || n.corp || n.steady || n.firstTime || n.newHere || n.not);
+  return Boolean(n.q.trim() || n.size || n.before || n.agency || n.apply || n.open || n.local || n.no501 || n.fresh || n.cycle || n.reach || n.corp || n.steady || n.firstTime || n.newHere || n.not || n.canApply);
 }
 
 /** Entries that pass every filter that applies to their source. Every word typed must appear. */
@@ -469,6 +471,7 @@ export function narrow(entries: Entry[], n: Narrow): Entry[] {
   return entries.filter((e) => {
     if (n.not?.has(e.key)) return false;
     if (n.fresh && !e.isNew) return false;
+    if (n.canApply && cannotApply(e.ready)) return false;
     if (words.length && !words.every((w) => haystack(e).includes(w))) return false;
     if (n.agency && e.agency !== n.agency) return false;
     if (band) {

@@ -6,7 +6,13 @@ import { siteHref } from "./entries";
 import { money } from "./score";
 import { withoutCareOf } from "./accepting";
 import { placeName } from "./prospectproof";
-import { FitBlock } from "./ui";
+import { FitBlock, ReadyLine, busyBtn } from "./ui";
+import { CorrectLink } from "./correct";
+import { track } from "./access";
+import { COMPARE_PLANS, GET_PRO_MONTH, HIDE_CANNOT, PROSPECTS_ANCHOR, PROSPECTS_ANCHOR_CHECKS, PROSPECTS_INTRO, SAMPLE_GONE, SAMPLE_NONE, SAMPLE_OWN, SAMPLE_REST, SAMPLE_TAG, SAMPLE_UNAVAILABLE, sampleElsewhere } from "./plancopy";
+import { cannotApply } from "./ready";
+import { STATE_NAMES } from "./profile";
+import type { FreeProspects } from "./server/prospects-preview";
 import { Spark, type CountyShape } from "./live";
 import { FunderPlaces } from "./funderplaceview";
 import { sortGaveNear } from "./funderplaces";
@@ -51,8 +57,9 @@ function Proof({ x, id, state }: { x: Prospect; id: string; state: string }) {
   );
 }
 
-/** Peer organizations (never people) it funded that look most like yours. */
-function Peers({ x, id }: { x: Prospect; id: string }) {
+/** Peer organizations (never people) it funded that look most like yours. Each has its own way to ask to be taken off,
+ *  carrying the listing's EIN (a return's grant list gives none for the grantee). */
+function Peers({ x, id, funder }: { x: Prospect; id: string; funder: string }) {
   if (!x.peers.length) return null;
   return (
     <section aria-labelledby={`${id}-r`}>
@@ -62,6 +69,7 @@ function Peers({ x, id }: { x: Prospect; id: string }) {
           <li key={q.name}>
             {q.href ? <a href={q.href} target="_blank" rel="noopener">{q.name}<span class="sr-only"> on ProPublica (opens in a new tab)</span></a> : q.name}
             <span class="quiet">, {q.place}{q.amount ? `, ${money(q.amount)}` : ""}{q.why ? ` (${q.why})` : ""}</span>
+            <CorrectLink name={`${q.name}, listed under ${funder}`} ein={x.rec.ein} />
           </li>
         ))}
       </ul>
@@ -94,6 +102,7 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
         <span class="catalog">{r.kind ?? "Private foundation"}</span>
         <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{[placeName({ city: r._city || r.city }), r.state].filter(Boolean).join(", ")}</span>
       </p>
+      {x.ready?.length ? <ReadyLine checks={x.ready} id={`${id}-ready`} /> : null}
       {state ? <GivingFigures x={x} state={state} cities={cities} /> : null}
       {state && kit ? <FunderPlaces rec={r} name={name} uid={`${id}-map`} state={state} {...kit} /> : null}
       <Proof x={x} id={id} state={state} />
@@ -119,7 +128,9 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
         ) : null}
         {safe(r.url) ? <p class="quiet approach-src"><a href={r.url} target="_blank" rel="noopener">Its tax filings on ProPublica<span class="sr-only"> (opens in a new tab)</span></a></p> : null}
       </section>
-      <Peers x={x} id={id} />
+      {/* Above the peers, so the funder's link isn't read as the last grantee's. */}
+      <CorrectLink name={name} ein={r.ein} />
+      <Peers x={x} id={id} funder={name} />
     </article>
   );
 }
@@ -132,16 +143,18 @@ export function ProspectSection(p: {
 }) {
   const [shown, setShown] = useState(PAGE);
   const [sort, setSort] = useState<"fit" | "near">("fit");
-  const list = useMemo(() => sort === "near" && p.state ? sortGaveNear(p.prospects, p.state, p.kit?.counties, p.kit?.mine ?? new Set()) : p.prospects,
+  const [hide, setHide] = useState(false);
+  const sorted = useMemo(() => sort === "near" && p.state ? sortGaveNear(p.prospects, p.state, p.kit?.counties, p.kit?.mine ?? new Set()) : p.prospects,
     [sort, p.prospects, p.state, p.kit?.counties, p.kit?.mine]);
+  const list = useMemo(() => (hide ? sorted.filter((x) => !cannotApply(x.ready)) : sorted), [hide, sorted]);
+  const hidden = p.prospects.length - list.length;
   const n = Math.min(shown, list.length);
   const more = Math.min(PAGE, list.length - n);
   return (
     <section class="prospects" aria-labelledby="prospects-h">
       <h2 id="prospects-h">Funders to approach</h2>
       <p class="quiet">
-        Foundations with no open call that likely give to groups like yours, from their latest IRS returns. Most never post a call, so
-        these are for a letter of inquiry or an introduction, not an application deadline. {p.busy || !p.on ? "" : `${p.prospects.length.toLocaleString("en-US")} found for ${p.stateName}.`}
+        {PROSPECTS_INTRO} {p.busy || !p.on ? "" : `${p.prospects.length.toLocaleString("en-US")} found for ${p.stateName}.`}
       </p>
       <label class="check">
         <input type="checkbox" checked={p.on} onChange={(e) => p.onToggle((e.target as HTMLInputElement).checked)} />
@@ -167,18 +180,91 @@ export function ProspectSection(p: {
                   : "Best fit first."}</p>
               </div>
             ) : null}
+            <label class="check">
+              <input type="checkbox" checked={hide} onChange={(e) => { setHide((e.target as HTMLInputElement).checked); setShown(PAGE); }} />
+              <span>{HIDE_CANNOT}</span>
+            </label>
+            <p class="quiet" role="status">{hide ? `${hidden.toLocaleString("en-US")} hidden because something stops you from applying.` : ""}</p>
             <ol class="entries">
               {list.slice(0, n).map((x, i) => (
                 <li key={x.rec.ein}><ProspectCard x={x} id={`prospect-${i + 1}`} state={p.state} cities={p.cities} kit={p.kit} /></li>
               ))}
             </ol>
             <div class="list-end">
-              <p class="count">{n < p.prospects.length ? `Showing the top ${n} of ${p.prospects.length.toLocaleString("en-US")} funders to approach.` : `Showing all ${p.prospects.length.toLocaleString("en-US")} funders to approach.`}</p>
-              {n < p.prospects.length ? <button type="button" class="btn" onClick={() => setShown(n + more)}>Show {more} more</button> : null}
+              <p class="count">{n < list.length ? `Showing the top ${n} of ${list.length.toLocaleString("en-US")} funders to approach.` : `Showing all ${list.length.toLocaleString("en-US")} funders to approach.`}</p>
+              {n < list.length ? <button type="button" class="btn" onClick={() => setShown(n + more)}>Show {more} more</button> : null}
             </div>
           </>
         )
       ) : null}
+    </section>
+  );
+}
+
+const SAMPLE_NOTES = { own: SAMPLE_OWN, gone: SAMPLE_GONE, none: SAMPLE_NONE, unavailable: SAMPLE_UNAVAILABLE };
+
+/** A free account's view, drawn only from what the search function sent: the one sample in full, and for every other
+ *  funder its name, its "Can we apply?" checks and its filings. No proof or peers of theirs ever reach the page. */
+export function FreeProspectSection(p: {
+  data: FreeProspects; stateName: string; state: string; cities: string[]; kit?: PlaceKit; busy: boolean; onUpgrade: () => void;
+}) {
+  const [shown, setShown] = useState(PAGE);
+  const { sample, rows, total, sampleState } = p.data;
+  const n = Math.min(shown, rows.length);
+  const more = Math.min(PAGE, rows.length - n);
+  /** Focus goes to the first row just shown, so it isn't lost when the button goes away. */
+  const showMore = () => { setShown(n + more); window.setTimeout(() => document.getElementById(`free-prospect-${n}`)?.focus(), 50); };
+  const note = sampleState === "shown" ? "" : sampleState === "elsewhere"
+    ? sampleElsewhere((STATE_NAMES as Record<string, string>)[p.data.sampleIn ?? ""] ?? "another state") : SAMPLE_NOTES[sampleState];
+  return (
+    <section class="prospects" aria-labelledby="prospects-h">
+      <h2 id="prospects-h">Funders to approach</h2>
+      <p class="quiet">{PROSPECTS_INTRO} {total.toLocaleString("en-US")} found for {p.stateName}.</p>
+      {total === 0 ? (
+        <p class="empty">No foundations without an open call give where you work yet. Add key words or your county, or look through the matches above.</p>
+      ) : (
+        <>
+          <p>{sampleState === "shown" ? PROSPECTS_ANCHOR : PROSPECTS_ANCHOR_CHECKS}</p>
+          <div class="lock-actions">
+            <button type="button" class="btn primary" {...busyBtn(p.busy, p.onUpgrade)}>{GET_PRO_MONTH}</button>
+            <a class="link-btn" href="#/plans" onClick={() => track("plans_view")}>{COMPARE_PLANS}</a>
+          </div>
+          {sample ? (
+            <>
+              <p class="sample-tag">{SAMPLE_TAG}</p>
+              <ol class="entries"><li><ProspectCard x={sample} id="prospect-sample" state={p.state} cities={p.cities} kit={p.kit} /></li></ol>
+            </>
+          ) : <p class="note">{note}</p>}
+          {rows.length ? (
+            <>
+              <h3 class="section-head">{sample ? SAMPLE_REST : "Can we apply?"}</h3>
+              <ol class="entries">
+                {rows.slice(0, n).map((x, i) => (
+                  <li key={x.ein}>
+                    <article class="entry prospect" aria-labelledby={`free-prospect-${i}`}>
+                      <div class="entry-top">
+                        <h4 class="entry-title" id={`free-prospect-${i}`} tabIndex={-1}>{x.name}</h4>
+                        <div class="entry-head"><span class={`prospect-label${x.label === "Likely prospect" ? " likely" : ""}`}>{x.label}</span></div>
+                      </div>
+                      <p class="facts">
+                        <span class="catalog">{x.kind}</span>
+                        <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{x.place}</span>
+                      </p>
+                      <ReadyLine checks={x.ready} id={`free-ready-${i}`} />
+                      {safe(x.url) ? <p class="approach-src"><a href={x.url} target="_blank" rel="noopener">Its tax filings on ProPublica<span class="sr-only"> for {x.name} (opens in a new tab)</span></a></p> : null}
+                      <CorrectLink name={x.name} ein={x.ein} />
+                    </article>
+                  </li>
+                ))}
+              </ol>
+              <div class="list-end">
+                <p class="count" role="status">{n < rows.length ? `Showing ${n} of ${rows.length.toLocaleString("en-US")}.` : `Showing all ${rows.length.toLocaleString("en-US")}.`}</p>
+                {n < rows.length ? <button type="button" class="btn" onClick={showMore}>Show {more} more</button> : null}
+              </div>
+            </>
+          ) : null}
+        </>
+      )}
     </section>
   );
 }

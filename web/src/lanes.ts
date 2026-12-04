@@ -4,7 +4,7 @@
 import type { Meter } from "./access";
 import type { Entry } from "./entries";
 import { fold } from "./funders";
-import { FREE_LOCK, METER_LOCK, meterLeft, resetDay } from "./plancopy";
+import { FREE_LOCK, FREE_LOCK_CHECKS, METER_LOCK, METER_LOCK_CHECKS, meterLeft, resetDay } from "./plancopy";
 import { splitList } from "./profile";
 import { NO_ROUND } from "./ready";
 
@@ -61,11 +61,12 @@ export const NOTICE_HIDDEN = "meter_notice_hidden";
 
 /** What a preview tab draws of the meter. With no meter in the server's answer (the switch is off) there is no line, and
  *  the lock card and its words are as before. */
-export function meterView(meter: Meter | null | undefined, more: number) {
+export function meterView(meter: Meter | null | undefined, more: number, sample = true) {
   return {
     line: meter ? meterLeft(meter.left, resetDay(meter.resets)) : null,
     after: meter && !meter.left ? ("full" as const) : more > 0 ? ("lock" as const) : null,
-    lockText: meter ? METER_LOCK : FREE_LOCK,
+    // `sample`: the page is showing the free funder-to-approach sample. Without it, only the checks are promised.
+    lockText: meter ? (sample ? METER_LOCK : METER_LOCK_CHECKS) : sample ? FREE_LOCK : FREE_LOCK_CHECKS,
   };
 }
 

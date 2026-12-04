@@ -2,6 +2,7 @@ import { render } from "preact";
 import "./fonts.css";
 import "./styles.css";
 import { App } from "./app";
+import { CorrectPage } from "./correct";
 import { reducedMotion } from "./live";
 import { PlansPage } from "./plansview";
 import { PrivacyPage, TermsPage } from "./policypages";
@@ -16,7 +17,7 @@ function Root() {
   return (
     <>
       <div hidden={Boolean(page)}><App /></div>
-      {page === "post-grant" ? <PostGrantPage /> : page === "posting-rules" ? <RulesPage /> : page === "remove-posting" ? <RemovalPage /> : page === "plans" ? <PlansPage /> : page === "privacy" ? <PrivacyPage /> : page === "terms" ? <TermsPage /> : null}
+      {page === "post-grant" ? <PostGrantPage /> : page === "posting-rules" ? <RulesPage /> : page === "remove-posting" ? <RemovalPage /> : page === "plans" ? <PlansPage /> : page === "privacy" ? <PrivacyPage /> : page === "terms" ? <TermsPage /> : page === "correct" ? <CorrectPage /> : null}
     </>
   );
 }

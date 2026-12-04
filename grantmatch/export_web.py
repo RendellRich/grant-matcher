@@ -465,14 +465,17 @@ def program_vectors(records: list[dict], raw: bytes | None) -> tuple[list[str], 
 
 
 def suppressed(path: Path | None = None) -> tuple[set[str], set[str]]:
-    """data/suppressed.json: EINs whose peer names and how-to-apply text aren't shipped, and record ids not shipped at
-    all. It holds no names."""
+    """data/suppressed.json: EINs whose peer names, proof sentences and how-to-apply text aren't shipped, and records
+    not shipped at all (a program's record id, or a foundation's EIN). It holds no names, and nothing writes it: a
+    person edits it after checking a request (docs/corrections.md)."""
     path = path or LOCAL / "suppressed.json"
     got = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     return {str(e) for e in got.get("eins", [])}, {str(k) for k in got.get("rows", [])}
 
 
 def suppress_funder(rec: dict) -> None:
+    # Taking "o" off every grant is what hides the site's peer names and proof sentences: web/src/prospectproof.ts
+    # builds both only from grants that carry it (web/test/m6.test.ts).
     rec["apply"], rec["_apply"], rec["top_recipients"] = {}, {}, []
     for g in rec.get("sample_grants") or []:
         if isinstance(g, dict):
@@ -480,6 +483,17 @@ def suppress_funder(rec: dict) -> None:
             for k in ("to", "_to"):
                 if k in g:
                     g[k] = ""
+
+
+def apply_suppressed(records: list[dict]) -> list[dict]:
+    """data/suppressed.json on a set of records: listed rows dropped, a listed funder's names and apply text taken off.
+    The export and the Streamlit app (app.py load_foundations) both go through here."""
+    eins, rows = suppressed()
+    kept = [r for r in records if str(r.get("id") or r.get("ein") or "") not in rows]
+    for r in kept:
+        if str(r.get("ein", "")) in eins:
+            suppress_funder(r)
+    return kept
 
 
 # Filled by main() from the IRS master file; empty means no recipient name is shipped.
@@ -490,11 +504,9 @@ FILE_VERSION = 2  # 2: personal data is taken out before the files are written
 def prepare(name: str, payload: dict, ids: list[str], vecs: np.ndarray) -> tuple[dict, list[str], np.ndarray]:
     """One file's records as they may be shipped: personal data taken out, non-commercial listings split off."""
     # Every record file goes through here, so none is shipped without the scrub or the non-commercial split.
-    eins, rows = suppressed()
-    records = [r for r in payload.get("records", []) if str(r.get("id", "")) not in rows]
+    rows = suppressed()[1]
+    records = apply_suppressed(payload.get("records", []))
     for r in records:
-        if str(r.get("ein", "")) in eins:
-            suppress_funder(r)
         scrub(r, BMF_NAMES)
     state = payload.get("state") or ("FL" if name == "florida" else "")
     records, stubs = noncommercial.split(records, state)
