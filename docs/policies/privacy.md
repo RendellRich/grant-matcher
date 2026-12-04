@@ -34,7 +34,7 @@ Exceed the Odds sends us your email address to sign you in. We keep a one-time c
 
 ## If you post a grant or ask for a correction or removal
 
-We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public. For a correction or removal we also keep the organization's name and EIN, what you asked for, anything you typed and a note of how we checked it. None of that is public.
+We keep your contact email, which only our team sees, and a one-way code made from your network address to limit how many requests one place can send. Everything else in an approved posting is public. For a correction or removal asked from a listing's card, we also keep the organization's name and EIN, the kind of change you asked for, anything you typed, and who checked it and how. None of that is public.
 
 ## Counts
 
@@ -65,7 +65,7 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 - The monthly note's saved profile: deleted when you turn the note off, or when you move to a paid plan.
 - Search log: 13 months.
 - Full grants you open on a free account (once the monthly limit is on): this month and the one before.
-- Funder, correction and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request. We keep the rest of a correction or removal we act on, as the record of our check.
+- Funder, correction and removal requests: the network-address code is cleared after 90 days. Your contact email is cleared 90 days after we decide on the posting or answer the request. For a correction or removal asked from a listing's card, what you typed is cleared 90 days after we answer. If we act on it, we keep the organization's name and EIN, the kind of change, and who checked it and how, with no end date, as the record of our check.
 - Billing records: Stripe and our billing log keep what we need for accounts and tax.
 
 ## Download or delete your data

@@ -26,8 +26,23 @@ alter table public.removal_requests
 alter table public.removal_requests enable row level security;
 revoke all on public.removal_requests from public, anon, authenticated;
 
--- Retention needs no change: private.apply_retention() already clears this table's ip_hash 90 days after a request is
--- sent, and its contact_email 90 days after it is answered (20261202120000_funnel_retention.sql).
+-- Retention. The nightly job (20261202120000_funnel_retention.sql) already clears this table's ip_hash 90 days after a
+-- request is sent and its contact_email 90 days after it is answered. It now also clears what a card's requester typed
+-- (reason) 90 days after the answer. A posting's removal request keeps its reason. The rest of the job is unchanged.
+create or replace function private.apply_retention()
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.search_log where ran_at < now() - interval '13 months';
+  delete from public.submissions where status = 'pending' and created_at < now() - interval '60 days';
+  delete from public.submissions where status = 'rejected' and coalesce(reviewer_note, '') not like 'removed:%';
+  update public.submissions set ip_hash = '' where ip_hash <> '' and created_at < now() - interval '90 days';
+  update public.removal_requests set ip_hash = '' where ip_hash <> '' and created_at < now() - interval '90 days';
+  update public.submissions set contact_email = null where contact_email is not null and reviewed_at < now() - interval '90 days';
+  update public.removal_requests set contact_email = null where contact_email is not null and reviewed_at < now() - interval '90 days';
+  update public.removal_requests set reason = '' where request_type <> 'posting' and reason <> '' and reviewed_at < now() - interval '90 days';
+end;
+$$;
+revoke execute on function private.apply_retention() from public, anon, authenticated;
 
 -- The same lock and limits as before, now keeping the request type and the card's fields.
 create or replace function public.insert_removal_request(p jsonb, p_ip_hash text)

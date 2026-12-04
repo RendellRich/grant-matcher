@@ -21,8 +21,20 @@ In `web/`, with the service key in your own environment, never in a file:
    - A grantee asking to be taken off a funder's list: the request names the grantee and "listed under" the funder, with the funder's EIN. Grantee names can only be hidden funder by funder (`eins`). There is no switch that hides one grantee everywhere.
    `data/suppressed.json` is applied by the site export and the Streamlit workspace. It does not take names out of the public `data-latest` release files, the data snapshot in `data/`, or their git history: those still hold the funder's grant list as its IRS return gives it. Say so if the funder asks. Funders already saved to the private workspace keep the copy they were saved with.
 4. Commit and merge the change. It takes effect at the next site build after the merge (`data/suppressed.json` is not one of the paths that starts a build; the Grants.gov refresh starts one twice a day).
-5. Record the check: `npm run review-posted -- removal-done <id> "<who checked>" "<how it was checked>"`. The database refuses to mark a card request done without both. Put no names of other people or email addresses in the note.
-6. `npm run review-posted -- prune` as before. It keeps acted-on card requests as the record of each check; the nightly job still clears their contact email (90 days after the answer) and address hash (90 days after sending).
+5. Record the check: `npm run review-posted -- removal-done <id> "<who checked>" "<how it was checked>"`. The database refuses to mark a card request done without both. The note is kept with no end date: put no names of other people or email addresses in it, and don't copy the sender's text into it.
+6. `npm run review-posted -- prune` as before. It keeps acted-on card requests as the record of each check; the nightly job still clears their contact email and typed reason (90 days after the answer) and address hash (90 days after sending).
+
+## What is kept from a card request, and for how long
+
+| What | Kept |
+| --- | --- |
+| Address hash (`ip_hash`) | Cleared 90 days after the request is sent (nightly job) |
+| `contact_email` | Cleared 90 days after the answer (nightly job) |
+| `reason`, the free text the sender typed | Cleared 90 days after the answer (nightly job) |
+| `org_name`, `ein`, `request_type`, status and dates | Acted on: no end date, as the record of the check |
+| `verified_by` (who checked) and `verified_note` (free text: how it was checked) | Acted on: no end date, with the same record |
+
+A dismissed request is deleted by `prune` 60 days after it is closed, and an unanswered one 60 days after it is sent. `prune` is run by hand, so run it. A posting's removal request is not a card request: its reason goes when `prune` deletes the row.
 
 ## "Funders to approach" for free accounts
 
@@ -36,7 +48,8 @@ In `web/`, with the service key in your own environment, never in a file:
 
 ## Deploy order
 
-1. **Before merging**, apply `supabase/migrations/20261206120000_corrections_and_sample.sql` (Supabase, SQL editor, once, the whole file). It only adds, so the live functions keep working. Check: `select column_name from information_schema.columns where table_name = 'removal_requests' and column_name in ('request_type', 'verified_by');` returns two rows, and `select proname from pg_proc where proname = 'claim_sample_prospect';` returns one.
+0. **Before merging, Ren re-approves the changed `docs/policies/privacy.md`** (gate G5: it covers new request data, and merging publishes it). Its effective date still says December 3, 2026: set it to the merge day, at merge.
+1. **Before merging**, apply `supabase/migrations/20261206120000_corrections_and_sample.sql` (Supabase, SQL editor, once, the whole file). It only adds, so the live functions keep working. Check: `select column_name from information_schema.columns where table_name = 'removal_requests' and column_name in ('request_type', 'verified_by');` returns two rows, `select proname from pg_proc where proname = 'claim_sample_prospect';` returns one, and `select proname from pg_proc where proname = 'apply_retention' and prosrc like '%set reason%';` returns one.
 2. Merge. The push redeploys the functions (Deploy functions) and the site (Deploy site); the site build also re-uploads the foundation files with the slim copy the sample needs.
 3. Check both runs succeeded. Then send nothing to the live form just to test it unless you mean to review it.
 

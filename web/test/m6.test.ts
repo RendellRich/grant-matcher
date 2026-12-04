@@ -603,9 +603,16 @@ describe("the M6 migration", () => {
     expect(sql).toContain("coalesce(sample_prospect, p_pick)");
     expect(sql).not.toMatch(/grant update/);
   });
-  it("relies on the nightly job that already clears this table's address code after 90 days", () => {
-    const old = readFileSync(new URL("../../supabase/migrations/20261202120000_funnel_retention.sql", import.meta.url), "utf8");
-    expect(old).toContain("update public.removal_requests set ip_hash = '' where ip_hash <> '' and created_at < now() - interval '90 days'");
+  it("keeps every step of the nightly job and adds clearing a card request's typed reason 90 days after the answer", () => {
+    const steps = (s: string) => s.replace(/--.*$/gm, "").replace(/\s+/g, " ").toLowerCase()
+      .match(/function private\.apply_retention\(\).*?begin (.*?) end;/)![1].split(";").map((x) => x.trim()).filter(Boolean);
+    const old = steps(readFileSync(new URL("../../supabase/migrations/20261202120000_funnel_retention.sql", import.meta.url), "utf8"));
+    expect(old.length).toBeGreaterThan(0);
+    expect(steps(sql)).toEqual([...old,
+      "update public.removal_requests set reason = '' where request_type <> 'posting' and reason <> '' and reviewed_at < now() - interval '90 days'"]);
+    expect(sql).toContain("revoke execute on function private.apply_retention() from public, anon, authenticated");
+    const privacy = textOf(PRIVACY_BLOCKS);
+    expect(privacy).toContain("what you typed is cleared 90 days after we answer");
   });
 });
 

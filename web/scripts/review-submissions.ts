@@ -11,7 +11,8 @@
 //   npm run review-posted -- removal-done <id> "<who checked>" "<how it was checked>"   (a card's correction or removal)
 //   npm run review-posted -- prune         (deletes rejected rows and pending ones older than 60 days, and closed removal
 //                                           requests, except acted-on card requests, kept as the record of the check;
-//                                           the database clears contact emails and caller hashes nightly after 90 days)
+//                                           the database clears contact emails, caller hashes and a card request's typed
+//                                           reason nightly after 90 days)
 // A card's request (docs/corrections.md) changes nothing here: this script never writes data/suppressed.json.
 //   npm run review-posted -- export        (writes ../data/posted.json: approved rows whose deadline hasn't passed and that
 //                                           still pass the public-field rules)
