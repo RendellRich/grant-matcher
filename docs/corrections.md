@@ -42,6 +42,6 @@ In `web/`, with the service key in your own environment, never in a file:
 
 What happens if the order slips, or one run is late:
 
-- Site published before the functions: no "Funders to approach" section for free accounts (the page draws it only from the function's answer). The correction page says it couldn't take the request and gives the email address. The Plans and lock wording would mention the free sample before it is served.
+- Site published before the functions: no "Funders to approach" section for free accounts (the page draws it only from the function's answer). The correction page says it couldn't take the request and gives the email address. The Plans view would mention the free sample, and the lock card the checks, before either is served.
 - Functions deployed before the migration: card requests fail with the same email fallback, posting removals still work, and free accounts see the checks but "The free sample isn't available right now."
 - Functions deployed before the new foundation files are uploaded: no sample is claimed or shown ("The free sample isn't available right now.") until they are. Nothing is used up.
