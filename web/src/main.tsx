@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { useEffect } from "preact/hooks";
 import "./fonts.css";
 import "./styles.css";
 import { App } from "./app";
@@ -6,7 +7,7 @@ import { CorrectPage } from "./correct";
 import { reducedMotion } from "./live";
 import { PlansPage } from "./plansview";
 import { PrivacyPage, TermsPage } from "./policypages";
-import { PostGrantPage, RemovalPage, RulesPage, usePage } from "./post";
+import { PostGrantPage, RemovalPage, RulesPage, titleFor, usePage } from "./post";
 
 // Motion is opt-in: the page is complete and still without it, and nothing waits on it (live.tsx).
 if (!reducedMotion()) document.documentElement.classList.add("motion");
@@ -14,6 +15,7 @@ if (!reducedMotion()) document.documentElement.classList.add("motion");
 // The matcher stays mounted (hidden) under the funder pages, so a visitor keeps their profile and results.
 function Root() {
   const page = usePage();
+  useEffect(() => { document.title = titleFor(page); }, [page]);
   return (
     <>
       <div hidden={Boolean(page)}><App /></div>

@@ -437,3 +437,14 @@ def test_recurring_local_programs_are_the_cdbg_grantees_and_carry_no_personal_da
     assert "@" not in json.dumps(exported)
     for path in ("grantmatch/match.py", "web/src/score.ts", "web/src/rank.ts", "web/src/seen.ts", "web/scripts/score-eto.ts"):
         assert "localprogram" not in (ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_broken_websites_are_not_in_the_committed_directory(tmp_path):
+    export_web.write_funders(tmp_path, {}, ROOT / "data" / "funders.json.gz")
+    rows = json.loads((tmp_path / "funders-FL.json").read_text(encoding="utf-8"))
+    sites = {r["name"]: r.get("website") for r in rows}
+    for name in ("Pinellas Park", "Pasco County", "Collier County", "Fort Lauderdale", "Clearwater", "Davie", "Port Orange"):
+        assert name in sites and sites[name] is None, name  # still listed, with no link
+    assert any(sites.values())
+    for url in ("http://www.pinellaspark.com/", "http://www.portal.pascocountyfl.net", "http://ci.ftlaud.fl.us/"):
+        assert funders.website(url) == ""  # so a yearly refresh doesn't bring one back

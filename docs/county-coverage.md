@@ -251,7 +251,7 @@ Built November 25, 2026. "Local funders to ask" on the site lists the local gove
 - **One entry per government.** HUD lists two governments twice (Burlington, North Carolina and Davis County, Utah: their own CDBG row and a HOME consortium row); each is one entry.
 - **HOME consortia.** 148 entries carry a consortium code, and their HOME amount is shown as a consortium's, not that government's alone. That reading comes from the file's layout (each code is on one row); HUD's file doesn't say it in words.
 - **From the Census file** only the unit's name, Census id, kind, population, county and website are read. No street address, job title, person's name or email address is read or stored.
-- **Websites** are the ones governments reported to the Census Bureau, which says it does only limited quality control. None is guessed or searched for, and none was opened or checked. A government's listed website may be a department's or a library's site, or another page, as the Census file gives it (Waterloo, Iowa's is under a library domain); it is shown as it stands. Left blank: cells that aren't a web address (including email addresses), directory sites, and eighteen addresses that look misspelled or malformed (`MISTYPED` in `grantmatch/funders.py`), since such a domain can belong to anyone. No other address is put in their place. They belong to Arvada, Pompano Beach, Pembroke Pines, Lower Merion, Eau Claire, Neenah, Mobile County, Roanoke, Bristol (Virginia), Hopewell, Austin, Thousand Oaks, Grants Pass, Harlingen, Killeen, Taylorsville, Meriden and Bridgeton (New Jersey). This was judged by eye from the address beside the government's name; a good address may be among them and a bad one may have been missed.
+- **Websites** are the ones governments reported to the Census Bureau, which says it does only limited quality control. None is guessed or searched for, and none was opened or checked. A government's listed website may be a department's or a library's site, or another page, as the Census file gives it (Waterloo, Iowa's is under a library domain); it is shown as it stands. Left blank: cells that aren't a web address (including email addresses), directory sites, and eighteen addresses that look misspelled or malformed (`MISTYPED` in `grantmatch/funders.py`), since such a domain can belong to anyone. No other address is put in their place. They belong to Arvada, Pompano Beach, Pembroke Pines, Lower Merion, Eau Claire, Neenah, Mobile County, Roanoke, Bristol (Virginia), Hopewell, Austin, Thousand Oaks, Grants Pass, Harlingen, Killeen, Taylorsville, Meriden and Bridgeton (New Jersey). This was judged by eye from the address beside the government's name; a good address may be among them and a bad one may have been missed. Also left blank since December 5, 2026 (`BROKEN`): seven Florida addresses found broken by hand, six that didn't resolve and one, Pinellas Park's, that now leads to an unrelated site. They belong to Pinellas Park, Pasco County, Collier County, Fort Lauderdale, Clearwater, Davie and Port Orange. Only Florida's links have been tried this way.
 - **Names** are HUD's, with "Ft", "Hts" and "Twp" spelled out and county names spelled as `data/counties.json.gz` has them.
 
 ### Recurring local government programs tab
@@ -283,7 +283,7 @@ Added December 1, 2026 from this directory with no new data. It lists the 1,249 
 | CT | 23 | 22 | 1 | 20 |
 | DC | 1 | 1 | 0 | 1 |
 | DE | 3 | 3 | 0 | 3 |
-| FL | 88 | 85 | 3 | 88 |
+| FL | 88 | 78 | 10 | 88 |
 | GA | 28 | 28 | 0 | 28 |
 | HI | 4 | 4 | 0 | 4 |
 | IA | 12 | 12 | 0 | 12 |
@@ -326,11 +326,11 @@ Added December 1, 2026 from this directory with no new data. It lists the 1,249 
 | WI | 22 | 20 | 2 | 22 |
 | WV | 9 | 8 | 1 | 9 |
 | WY | 1 | 1 | 0 | 1 |
-| All | 1,264 | 1,200 | 64 | 1,256 |
+| All | 1,264 | 1,193 | 71 | 1,256 |
 
 ### Upkeep
 
-Once a year, when HUD publishes new allocations: update the addresses and dates at the top of `grantmatch/funders.py`, run `python -m grantmatch.funders --out data/funders.json.gz`, read the new `MISTYPED` and unmatched lists, and update this section. The weekly freshness report flags the file after 400 days and link-checks only the two source pages. The governments' websites are **not link-checked**: opening about 1,200 sites every week would lengthen the paid weekly job. The site rebuilds when `data/funders.json.gz` reaches main only if something else in the deploy's path list changes too; otherwise the next scheduled data refresh picks it up.
+Once a year, when HUD publishes new allocations: update the addresses and dates at the top of `grantmatch/funders.py`, run `python -m grantmatch.funders --out data/funders.json.gz`, read the new `MISTYPED`, `BROKEN` and unmatched lists, and update this section. The weekly freshness report flags the file after 400 days and link-checks only the two source pages. The governments' websites are **not link-checked**: opening about 1,200 sites every week would lengthen the paid weekly job. The site rebuilds when `data/funders.json.gz` reaches main only if something else in the deploy's path list changes too; otherwise the next scheduled data refresh picks it up.
 
 ## Plan
 

@@ -73,11 +73,21 @@ export async function openGrant(form: ProfileForm, vector: number[] | null, open
   } catch { return null; }
 }
 
-/** Asks the gate for this profile. `own`: the profile is the person's, not an example, so a free account may claim its
- *  one funder-to-approach sample on it. */
+/** How long the one retry waits. */
+export const RETRY_MS = 1000;
+
+/** Asks the gate for this profile. A dropped connection or a server error (Supabase answers 546 at its compute limit)
+ *  is asked once more before it counts as a failure. `own`: the profile is the person's,
+ *  not an example, so a free account may claim its one funder-to-approach sample on it. */
 export async function search(form: ProfileForm, vector: number[] | null, signal?: AbortSignal, own = false): Promise<Gate> {
   if (!SUPABASE_KEY) return { state: "error", message: "Search isn't set up on this copy of the site." };
-  const res = await askSearch({ form, vector, ...(own ? { own } : {}) }, signal);
+  const ask = () => askSearch({ form, vector, ...(own ? { own } : {}) }, signal);
+  let res = await ask().catch(() => null);
+  if (!res || res.status >= 500) {
+    await new Promise((r) => setTimeout(r, RETRY_MS));
+    signal?.throwIfAborted(); // a newer search took over while this one waited
+    res = await ask();
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) return { state: "error", message: body.error ?? "Search is unavailable right now. Try again in a minute." };
   return toGate(body);

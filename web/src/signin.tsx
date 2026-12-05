@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { announce } from "./announce";
 import { LegalLinks } from "./legallinks";
 import { cleanCode, googleEnabled, sendCode, signInWithGoogle, verifyCode } from "./access";
-import { CODE_ENTER, CODE_HELP, RESEND, RESEND_AFTER_MS, RESEND_NOW, RESENT, SIGNIN_NOTE } from "./plancopy";
+import { chosenLine, CODE_ENTER, CODE_HELP, type Interval, type PaidPlan, RESEND, RESEND_AFTER_MS, RESEND_NOW, RESENT, SIGNIN_NOTE } from "./plancopy";
 import { onRestoredFromCache } from "./pageshow";
 
 // `embedded` (inside ETO's page) leaves the Google button out: Google refuses to sign in inside a frame.
-export function SignIn({ open, onClose, embedded = false }: { open: boolean; onClose: () => void; embedded?: boolean }) {
+export function SignIn({ open, onClose, embedded = false, picked = null }: { open: boolean; onClose: () => void; embedded?: boolean; picked?: { plan: PaidPlan; interval: Interval } | null }) {
   const ref = useRef<HTMLDialogElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"email" | "code">("email");
@@ -71,11 +71,12 @@ export function SignIn({ open, onClose, embedded = false }: { open: boolean; onC
   }
 
   return (
-    <dialog ref={ref} class="signin" aria-labelledby="signin-title" onClose={onClose} onCancel={onClose}>
+    <dialog ref={ref} class="signin" aria-labelledby="signin-title" aria-describedby={picked ? "signin-picked" : undefined} onClose={onClose} onCancel={onClose}>
       <div class="signin-head">
         <h2 id="signin-title">{step === "email" ? "Sign in or make a free account" : "Check your email"}</h2>
         <button type="button" class="link-btn" onClick={onClose}>Close</button>
       </div>
+      {picked ? <p id="signin-picked"><strong>{chosenLine(picked.plan, picked.interval)}</strong></p> : null}
       {step === "email" ? (
         <form onSubmit={submitEmail} noValidate>
           {google && !embedded ? (

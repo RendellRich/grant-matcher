@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import type { Funder, FundersMeta } from "../src/funders";
 import { LocalProgramCard, LocalProgramsView } from "../src/localprogramlist";
-import { LOCAL_TITLE, RECURRING_LABEL, cdbgGrantees, countTier, localTabGone, missionThemes, publicServicesCeiling, rankLocalPrograms } from "../src/localprograms";
+import { LOCAL_TITLE, RECURRING_LABEL, cdbgGrantees, countTier, localRefocus, localTabGone, localTabHeld, localTakesFocus, missionThemes, publicServicesCeiling, rankLocalPrograms } from "../src/localprograms";
 import { BLANK, type ProfileForm } from "../src/profile";
 
 const counties = { "Sample": ["Rivertown", "Katy"], "Other": ["Elsewhere"] };
@@ -89,6 +89,40 @@ describe("place match and mission fit", () => {
     expect(text).toContain("Elsewhere in your state");
     expect(text.match(/"cdbg":/g)).toHaveLength(list.length); // one card per government
     expect(countTier(list, "Strong") + countTier(list, "Possible")).toBe(1);
+  });
+
+  it("holds the tab only while the list is being read, so a list that fails leaves no dead tab", () => {
+    expect(localTabHeld(true, null, false)).toBe(true);
+    // A failed read is stored as an empty list: no place is held and nothing is ranked into a tab.
+    expect(localTabHeld(true, [], false)).toBe(false);
+    expect(rankLocalPrograms([], BLANK, null)).toHaveLength(0);
+    expect(localTabHeld(false, null, false)).toBe(false);
+    expect(localTabHeld(true, null, true)).toBe(false);
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain(".catch(() => { if (live) setLocalRows([]);");
+    expect(app).toContain("!localHeld && localTabGone("); // picking the held tab doesn't bounce off it
+  });
+
+  it("keeps keyboard focus on the selected tab when the held tab is taken away", () => {
+    expect(localTakesFocus(true, "tab")).toBe(true);
+    expect(localTakesFocus(false, "tab")).toBe(true);
+    expect(localTakesFocus(true, "page")).toBe(true);
+    expect(localTakesFocus(true, "panel")).toBe(true);
+    expect(localTakesFocus(true, "elsewhere")).toBe(false); // moved on: focus is not pulled back
+    expect(localTakesFocus(false, "page")).toBe(false);
+    // After results: the selection moves, then focus goes to it, once.
+    expect(localRefocus("", true, "", "loc", "loc")).toEqual({ focus: null, left: "" });
+    expect(localRefocus("", true, "", "fdn", "fdn")).toEqual({ focus: "fdn", left: null });
+    // Before results: no tab is picked, so the shown one takes focus and the one picked later takes it over.
+    expect(localRefocus("", true, "", "", "fdn")).toEqual({ focus: "fdn", left: "fdn" });
+    expect(localRefocus("fdn", false, "tab-fdn", "fed", "fed")).toEqual({ focus: "fed", left: null });
+    expect(localRefocus("fdn", true, "", "fed", "fed")).toEqual({ focus: "fed", left: null });
+    // The person moved in the meantime.
+    expect(localRefocus("fdn", false, "p-mission", "fed", "fed")).toEqual({ focus: null, left: null });
+    expect(localRefocus("", false, "", "fdn", "fdn")).toEqual({ focus: null, left: null });
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain("localTakesFocus(tab === \"loc\", on)");
+    expect(app).toContain("tabRefs.current[next.focus]?.focus()");
   });
 
   it("leaves the local tab when its list goes away or another state is viewed", () => {
