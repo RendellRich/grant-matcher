@@ -26,7 +26,7 @@ import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
 import { NcStubs } from "./ncstubs";
-import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, rankLocalPrograms } from "./localprograms";
+import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, localTabHeld, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
 import {
@@ -624,7 +624,7 @@ export function App() {
     setLocalRows(null);
     if (!hasLocal) return;
     let live = true;
-    loadFunders(st).then((r) => { if (live) setLocalRows(r); }).catch(() => { /* the tab simply doesn't appear */ });
+    loadFunders(st).then((r) => { if (live) setLocalRows(r); }).catch(() => { if (live) setLocalRows([]); /* the tab simply doesn't appear */ });
     return () => { live = false; };
   }, [st, hasLocal]);
   const localList = useMemo(() => (localRows ? rankLocalPrograms(localRows, applied, counties[st] ?? null) : null),
@@ -989,8 +989,10 @@ export function App() {
   const viewCount = (k: SourceKey, tier: "Strong" | "Possible") => (away && k !== "fed"
     ? (awayList(k) ?? []).filter((e) => e.tier === tier).length : tier === "Strong" ? strong[k] : possible[k]);
   const counted = (k: SourceKey) => (away && k !== "fed" ? Boolean(awayList(k)) : Boolean(pv || lists[k]));
-  // The local tab goes away with its list (a new state, a blank profile, another state's view): leave it then.
-  useEffect(() => { if (order.length && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0]); }, [tab, away, Boolean(localList?.length)]);
+  // The local tab goes away with its list (a new state, a blank profile, another state's view): leave it then. While the
+  // list is still being read its tab is held, and a person who picks it stays on it.
+  const localHeld = localTabHeld(hasLocal, localRows, away);
+  useEffect(() => { if (order.length && !localHeld && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0]); }, [tab, away, localHeld, Boolean(localList?.length)]);
   useEffect(() => { if (order.length && tab === "posted" && (away || !postedList)) setTab(order[0]); }, [tab, away, Boolean(postedList)]);
   useEffect(() => { if (tab && tab !== "shortlist" && tab !== "loc" && tab !== "posted" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
   // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
@@ -1000,7 +1002,7 @@ export function App() {
     // After the open-call tabs, counted on its own: these are recurring programs, not calls.
     ...(localList?.length && !away ? [["loc", LOCAL_TITLE, countTier(localList, "Strong") + countTier(localList, "Possible"), countTier(localList, "Strong")] as [string, string, number | null, number | null]]
       // its place is held while the list is read
-      : hasLocal && !localRows && !away ? [["loc", LOCAL_TITLE, null, null] as [string, string, number | null, number | null]] : []),
+      : localHeld ? [["loc", LOCAL_TITLE, null, null] as [string, string, number | null, number | null]] : []),
     ...(postedList && !away ? [["posted", POSTED_TITLE, postedList.filter((x) => x.scored.tier !== "Long shot").length, postedList.filter((x) => x.scored.tier === "Strong").length] as [string, string, number | null, number | null]] : []),
     ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length, null] as [string, string, number | null, number | null]]),
   ];
@@ -1276,7 +1278,7 @@ export function App() {
   function scoredPanel(k: string) {
     if (k === "shortlist") return <ShortlistPanel list={shortlist} listed={listed} synced={synced} />;
     if (k === "posted") return postedList ? <PostedView list={postedList} /> : null;
-    if (k === "loc") return localList && meta?.funders ? <LocalProgramsView list={localList} info={meta.funders} state={st} stateName={stName} /> : null;
+    if (k === "loc") return localList && meta?.funders ? <LocalProgramsView list={localList} info={meta.funders} state={st} stateName={stName} /> : loading("Opening the local government list.");
     if (pv) return previewPanel(k as SourceKey);
     const unavailable = "This data isn't available right now. Try again in a few minutes.";
     if (k === "fed" && missing(k)) return <p class="note">{unavailable}</p>;

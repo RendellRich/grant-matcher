@@ -53,4 +53,8 @@ export function rankLocalPrograms(rows: Funder[], f: ProfileForm, counties: Reco
 /** The local tab leaves with its list: another state's view, a blank profile or a new state with no list yet. */
 export const localTabGone = (tab: string, away: boolean, hasList: boolean) => tab === "loc" && (away || !hasList);
 
+/** The tab's place is held while the state's list is still being read (rows null). A list that was read, or couldn't be
+ *  (rows empty), holds nothing. */
+export const localTabHeld = (hasLocal: boolean, rows: unknown[] | null, away: boolean) => hasLocal && !rows && !away;
+
 export const countTier = (list: LocalProgram[], tier: LocalTier) => list.filter((p) => p.tier === tier).length;

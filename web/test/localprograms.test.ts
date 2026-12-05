@@ -6,7 +6,7 @@ import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import type { Funder, FundersMeta } from "../src/funders";
 import { LocalProgramCard, LocalProgramsView } from "../src/localprogramlist";
-import { LOCAL_TITLE, RECURRING_LABEL, cdbgGrantees, countTier, localTabGone, missionThemes, publicServicesCeiling, rankLocalPrograms } from "../src/localprograms";
+import { LOCAL_TITLE, RECURRING_LABEL, cdbgGrantees, countTier, localTabGone, localTabHeld, missionThemes, publicServicesCeiling, rankLocalPrograms } from "../src/localprograms";
 import { BLANK, type ProfileForm } from "../src/profile";
 
 const counties = { "Sample": ["Rivertown", "Katy"], "Other": ["Elsewhere"] };
@@ -89,6 +89,18 @@ describe("place match and mission fit", () => {
     expect(text).toContain("Elsewhere in your state");
     expect(text.match(/"cdbg":/g)).toHaveLength(list.length); // one card per government
     expect(countTier(list, "Strong") + countTier(list, "Possible")).toBe(1);
+  });
+
+  it("holds the tab only while the list is being read, so a list that fails leaves no dead tab", () => {
+    expect(localTabHeld(true, null, false)).toBe(true);
+    // A failed read is stored as an empty list: no place is held and nothing is ranked into a tab.
+    expect(localTabHeld(true, [], false)).toBe(false);
+    expect(rankLocalPrograms([], BLANK, null)).toHaveLength(0);
+    expect(localTabHeld(false, null, false)).toBe(false);
+    expect(localTabHeld(true, null, true)).toBe(false);
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain(".catch(() => { if (live) setLocalRows([]);");
+    expect(app).toContain("!localHeld && localTabGone("); // picking the held tab doesn't bounce off it
   });
 
   it("leaves the local tab when its list goes away or another state is viewed", () => {
