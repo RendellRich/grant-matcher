@@ -88,6 +88,11 @@ export const tierLine = (strong: number, more: number) => `${count(strong)} ${ST
 export const lockHeading = (strong: number, more: number, noun: string, shown: number) =>
   `${count(strong)} strong ${noun}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
 
+// ---------- a search that failed ----------
+export const SEARCH_FAILED_NOTE = "Your matches didn't load.";
+export const TRY_AGAIN = "Try again";
+export const TRYING_AGAIN = "Trying again";
+
 // ---------- no matching model ----------
 export const NO_MODEL = "Matched by key words only.";
 export const MODEL_SIZE = "67 MB";

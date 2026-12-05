@@ -119,6 +119,13 @@ p { margin: 0; text-wrap: pretty; }
 .answer-n { font: 600 clamp(2.75rem, 1.9rem + 3.2vw, 4.25rem)/1 var(--serif); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; margin-right: .125em; }
 .answer-word { font-family: var(--serif); font-weight: 500; }
 .answer-wait { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.625rem); color: var(--on-cloth); }
+/* While loading, the answer's own markup is drawn unseen so the band is already its final height. */
+.answer-block.waiting .answer { display: grid; }
+.answer-block.waiting .answer > * { grid-area: 1 / 1; }
+.answer-block.waiting .answer-wait { line-height: 1.1; }
+.answer-hold, .answer-block.waiting .answer-for, .src-chips.hold, .note.hold { visibility: hidden; }
+.profile-panel.starting { visibility: hidden; }
+.search-failed p { margin-bottom: .5rem; }
 .answer-for { color: var(--on-cloth-muted); font-size: 1.0625rem; }
 .src-chips { list-style: none; margin: .25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .src-chip {
@@ -133,7 +140,7 @@ p { margin: 0; text-wrap: pretty; }
 .src-chip .src-n .fig { color: var(--band-accent); font-size: 1.0625rem; }
 .src-chip .src-p { font-weight: 400; color: var(--on-cloth-muted); }
 .src-chip .sep { margin-right: .375rem; }
-.lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; }
+.lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; min-height: 3lh; } /* its length once meta.json is in */
 .notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 33rem; }
 
 /* The model download, the first time: drawn like the score rule. */

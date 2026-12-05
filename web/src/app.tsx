@@ -42,7 +42,7 @@ import { FreeProspectSection, ProspectSection } from "./prospectlist";
 import { FunderPlaces } from "./funderplaceview";
 import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
-import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, TasteNote, type MarkAction, type TasteActions } from "./ui";
+import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, SearchFailed, TasteNote, type MarkAction, type TasteActions } from "./ui";
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
@@ -348,7 +348,8 @@ export function App() {
   const HOME_NOUN = nouns(stName, localOnly && !handState);
   // The state tab follows the profile's state: Florida's catalog and county programs, or another state's open calls.
   const progFile = programsFile(meta, st);
-  const hasProgs = Boolean(progFile);
+  // Until meta.json says, the state tab's place is held, so it doesn't push in among the others later.
+  const hasProgs = !meta || Boolean(progFile);
   // A state with no catalog gets a plain line where its tab would be, not an empty tab. With hand-kept county and city
   // programs it has a tab too, and the line says that is all the tab holds.
   const noCatalog = noCatalogNote(meta, st, stName);
@@ -513,7 +514,8 @@ export function App() {
   // ---------- scoring ----------
   // The same ranking as the background scorer (rank.ts), so ETO's count is the same wherever it is made.
   const profile: Profile = useMemo(() => toProfile(applied), [applied]);
-  const blank = isBlank(applied);
+  // Until the examples load, a first visit is about to show the sample: that is loading, not a blank profile.
+  const blank = isBlank(applied) && examples !== null;
   const sim = (vecs: Source<unknown>["vecs"]) => (vector && !blank ? similarities(vecs, vector) : null);
 
   const fedScored = useMemo(() => fed.state === "ready" && !blank
@@ -681,6 +683,19 @@ export function App() {
   const missing = (k: SourceKey) => Boolean(full && !full.files[k === "acc" ? "fdn" : k]);
   const ready = Boolean(pv) || (Boolean(full) && !checking && keys.every((k) => lists[k] !== null || missing(k) || ((k === "fdn" || k === "acc") && !meta?.states.includes(st))));
 
+  // A search that failed twice (access.ts tries once more): its message is the answer, and the lists offer to try again.
+  const failed = !blank && gate.state === "error";
+  // Still reading: the band holds the answer's space until the counts arrive, so the page doesn't jump (CLS).
+  const waiting = !blank && !ready && (!failed || checking);
+  // Pressing Try again and getting results takes the button away, so focus then goes to the results.
+  const retried = useRef(false);
+  useEffect(() => {
+    if (!retried.current || checking || gate.state === "error") return;
+    retried.current = false;
+    if (document.activeElement === document.body || !document.activeElement?.isConnected) document.getElementById("results")?.focus();
+  }, [gate, checking]);
+  const searchAgain = () => { retried.current = true; setRecheck((x) => x + 1); };
+
   // Most strong matches first; keep the order unless another source pulls ahead, so tabs don't shuffle under a reader.
   useEffect(() => {
     if (!ready) return;
@@ -695,7 +710,10 @@ export function App() {
   const total = keys.reduce((s, k) => s + strong[k], 0);
   // The saved order can still name a source the new state doesn't have (Florida programs after a switch to
   // New York) until the effect above catches up, so keep only today's sources, in that order.
-  const shownOrder = [...order.filter((k) => keys.includes(k)), ...keys.filter((k) => !order.includes(k))];
+  // Before the first counts, the order the sample usually ends in, so its chips and tabs don't swap places on arrival.
+  const usual = ["fdn", "fl", "fed", "acc"];
+  const shownOrder = [...order.filter((k) => keys.includes(k)),
+    ...keys.filter((k) => !order.includes(k)).sort((a, b) => usual.indexOf(a) - usual.indexOf(b))];
   const parts = shownOrder.map((k) => strong[k] || !possible[k]
     ? n(strong[k], HOME_NOUN[k][2], HOME_NOUN[k][1])
     : `no strong ${HOME_NOUN[k][1]} (${possible[k].toLocaleString("en-US")} ${MORE_WORD})`);
@@ -980,7 +998,9 @@ export function App() {
     ...tabKeys.map((k): [string, string, number | null, number | null] => [k, NOUN[k][0],
       counted(k) ? viewCount(k, "Strong") + viewCount(k, "Possible") : null, counted(k) ? viewCount(k, "Strong") : null]),
     // After the open-call tabs, counted on its own: these are recurring programs, not calls.
-    ...(localList?.length && !away ? [["loc", LOCAL_TITLE, countTier(localList, "Strong") + countTier(localList, "Possible"), countTier(localList, "Strong")] as [string, string, number | null, number | null]] : []),
+    ...(localList?.length && !away ? [["loc", LOCAL_TITLE, countTier(localList, "Strong") + countTier(localList, "Possible"), countTier(localList, "Strong")] as [string, string, number | null, number | null]]
+      // its place is held while the list is read
+      : hasLocal && !localRows && !away ? [["loc", LOCAL_TITLE, null, null] as [string, string, number | null, number | null]] : []),
     ...(postedList && !away ? [["posted", POSTED_TITLE, postedList.filter((x) => x.scored.tier !== "Long shot").length, postedList.filter((x) => x.scored.tier === "Strong").length] as [string, string, number | null, number | null]] : []),
     ...(embedded ? [] : [["shortlist", "Shortlist", shortlist.items.length, null] as [string, string, number | null, number | null]]),
   ];
@@ -1077,25 +1097,25 @@ export function App() {
             </form>
           ) : (
             <>
-              <div class="answer-block">
+              <div class={`answer-block${waiting ? " waiting" : ""}`}>
                 <h1 class="answer" aria-live="polite">
                   {blank ? "Describe your work to see which grants fit."
-                    : gate.state === "error" ? gate.message
-                    : !ready ? <span class="answer-wait">{rankingLine}</span>
+                    : gate.state === "error" && !checking ? gate.message
+                    : !ready ? <><span class="answer-hold" aria-hidden="true"><span class="answer-n">00</span> <span class="answer-word">strong matches</span></span><span class="answer-wait">{rankingLine}</span></>
                     : total ? <><AnswerCount n={total} /> <span class="answer-word">{total === 1 ? "strong match" : "strong matches"}</span></>
                     : <span class="answer-word">No strong matches yet</span>}
                 </h1>
-                {!blank && ready && gate.state !== "error" ? <p class="answer-for">{answerFor}</p> : null}
+                {waiting || (!blank && ready && !failed) ? <p class="answer-for">{answerFor}</p> : null}
               </div>
               {dl ? <ModelProgress dl={dl} /> : null}
-              {!blank && ready && gate.state !== "error" && shownOrder.length ? (
-                <ul class="src-chips" aria-label="Matches by source">
+              {(waiting || (!blank && ready && !failed)) && shownOrder.length ? (
+                <ul class={`src-chips${waiting ? " hold" : ""}`} aria-label="Matches by source">
                   {shownOrder.map((k) => (
                     <li key={k}>
                       <button type="button" class="src-chip" aria-controls={`panel-${k}`} onClick={() => openTab(k)}>
                         <span class="src-name"><span class="tab-long">{HOME_NOUN[k][0]}</span><span class="tab-short" aria-hidden="true">{shortName(k, stName)}</span></span>
-                        <span class="src-n"><span class="fig">{strong[k].toLocaleString("en-US")}</span> strong</span>
-                        <span class="src-p"><span class="sep" aria-hidden="true">·</span><span class="sr-only">,</span> <span class="fig">{possible[k].toLocaleString("en-US")}</span> {MORE_WORD}</span>
+                        <span class="src-n"><span class="fig">{waiting ? "00" : strong[k].toLocaleString("en-US")}</span> strong</span>
+                        <span class="src-p"><span class="sep" aria-hidden="true">·</span><span class="sr-only">,</span> <span class="fig">{waiting ? "000" : possible[k].toLocaleString("en-US")}</span> {MORE_WORD}</span>
                         <IconChevron />
                       </button>
                     </li>
@@ -1112,7 +1132,7 @@ export function App() {
       <div class={`layout${firstRun ? " first-run" : ""}`}>
         {firstRun ? null : (
           <aside class="side" aria-label="Your organization">
-            <div id="profile-panel" ref={panelRef} class={`profile-panel${phoneOpen || blank ? " open" : ""}`}>
+            <div id="profile-panel" ref={panelRef} class={`profile-panel${phoneOpen || blank ? " open" : ""}${examples === null ? " starting" : ""}`}>
               {consultant ? (
                 <ClientBar clients={sync.ws!.clients.length ? sync.ws!.clients : [{ id: "", label: "My organization" }]} current={sync.ws!.id}
                            onSwitch={sync.switchTo} onAdd={sync.add} onRename={sync.rename} onDelete={sync.remove} />
@@ -1157,9 +1177,10 @@ export function App() {
               <button type="button" class="link-btn" onClick={() => setTab("shortlist")}>Open your shortlist</button>
             </p>
           ) : null}
-          {isExample ? (
-            <p class="note"><strong>Example results</strong> for a sample organization,{" "}
-              <i>{examples![exampleKey].label}</i>. Describe your own work under Your organization to see yours.</p>
+          {isExample || examples === null ? (
+            // While the examples load, the note's place is held unseen so the tabs don't drop when it arrives.
+            <p class={`note${isExample ? "" : " hold"}`}><strong>Example results</strong> for a sample organization,{" "}
+              <i>{isExample ? examples![exampleKey].label : "Youth reading program"}</i>. Describe your own work under Your organization to see yours.</p>
           ) : null}
           {!blank && ready && !vector ? (
             <section class={`note no-model${modelFailed ? " warn-note" : ""}`} aria-labelledby="no-model-h">
@@ -1187,7 +1208,8 @@ export function App() {
               </div>
               {tabs.map(([k]) => (
                 <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={onTab !== k} key={k} class="panel">
-                  {onTab !== k ? null : tab ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : k === "loc" ? "Opening the local government list." : "Opening your shortlist."} />}
+                  {onTab !== k ? null : failed && k !== "shortlist" && k !== "loc" && k !== "posted" ? <SearchFailed busy={checking} onRetry={searchAgain} />
+                    : tab || failed ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : k === "loc" ? "Opening the local government list." : "Opening your shortlist."} />}
                 </section>
               ))}
             </>
