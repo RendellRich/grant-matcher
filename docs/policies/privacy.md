@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 4, 2026.
+Effective December 5, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
 
@@ -48,11 +48,11 @@ We count how often things happen, such as searches or sign-ups, as one number pe
 - **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
 - **Google:** only if you choose Sign in with Google; Google handles that sign-in.
 
-We do not sell your data, or funders' data. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches, anything you send to its pipeline and a profile you save there go to that site.
+We do not sell your data, or funders' data. We may also share information if the law requires it, to protect our rights or users' safety, or as part of a sale or merger of the business, in which case this page would still apply to it. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches, anything you send to its pipeline and a profile you save there go to that site.
 
 ## What stays on your device
 
-Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, a plan you picked before signing in (this tab only), and the downloaded data and matching model. When printed reports arrive, any "Prepared by" name you type will stay on your device too (not built yet).
+Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, a plan you picked before signing in (this tab only), and the downloaded data and matching model.
 
 To clear it: sign out, then use your browser's "clear site data" (sometimes called "cookies and site data") for this site. This also removes the downloaded model, which downloads again if you need it.
 
@@ -70,7 +70,7 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 
 ## Download or delete your data
 
-Email ren@solutionsbyrich.com from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. If you pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
+Email ren@solutionsbyrich.com from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. You can ask us to correct your account information the same way. If you pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
 
 ## Correct or remove a listing
 
@@ -80,9 +80,17 @@ For a foundation or other funder listing, use the "Is this your organization? As
 
 If you enter a client's details, you are responsible for having that client's permission.
 
+## Security
+
+No system is perfectly secure. If we learn of a breach that affects you, we will tell you.
+
+## Children
+
+Grant Matcher is built for organizations and the adults who run them. It is not directed to children under 13, and we don't knowingly collect information from them.
+
 ## Changes
 
-We will update this page when what we collect or who handles it changes, and change the date above.
+We will update this page when what we collect or who handles it changes, and change the date above. We will email account holders about any material change.
 
 ## Contact
 

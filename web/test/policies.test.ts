@@ -28,7 +28,7 @@ describe("the marked blanks", () => {
   it("keeps drafting notes off the page", () => {
     for (const t of [privacy, terms]) expect(t).not.toMatch(/Ren to |Decision 0|counsel|PR-C|Note for/i);
     expect(terms).not.toContain("REFUND POLICY"); // Ren picked the wording, so no marker is left
-    expect(terms).toContain("We do not refund part of a period unless the law where you live requires it.");
+    expect(terms).toContain("we do not refund part of a month or year, except as set out below or where the law where you live requires it.");
   });
   it("reads only what the files use", () => {
     expect(parsePolicy("# T\n> note\n## H\nOne **bold** [CONTACT EMAIL].\n\n- a\n- b\n")).toEqual([
@@ -88,6 +88,13 @@ describe("the Terms page", () => {
     expect(terms).toMatch(/permission to enter them/);
     expect(terms).toMatch(/information only/);
     expect(terms).toMatch(/legal advice or tax advice/);
+  });
+  it("gives the refund windows and draws the always-refund cases as a list", () => {
+    expect(terms).toContain("within 14 days of your first payment");
+    expect(terms).toContain("within 14 days of the renewal");
+    const at = TERMS_BLOCKS.findIndex((b) => b.t === "p" && b.parts[0].text === "We will always refund:");
+    const list = TERMS_BLOCKS[at + 1];
+    expect(list.t === "ul" && list.items.length).toBe(3);
   });
   it("keeps both policy files free of em dashes", () => {
     expect(doc("policies/privacy.md").includes("\u2014")).toBe(false);
