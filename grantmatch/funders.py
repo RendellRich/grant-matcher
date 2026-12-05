@@ -103,6 +103,10 @@ MISTYPED = ("avvada.org", "bristolya.org", "ci.neewah.wi.us", "city.of.bridgeton
             "ckkillen.tx.us", "educlairewi.gov", "lowermerian.org", "mobilcountyal.gov", "myhairlingen.us",
             "mypopanobeach.org", "passonegon.gov", "ppine.com", "taylorsvillut.gov", "voanokeva.gov", "w.austintexas.gov",
             "w.toaks.org", "w.w.w.hopewellva.gov")
+# Census addresses found broken on December 5, 2026: they don't resolve, or (pinellaspark.com) now lead to an unrelated
+# site. Left unlinked, nothing put in their place. A name covers its subdomains. Check again with each new file.
+BROKEN = ("pinellaspark.com", "portal.pascocountyfl.net", "co.collier.fl.us", "ci.ftlaud.fl.us", "clearwater-fl.com",
+          "daviefl.gov", "portorange.org")
 # HUD's abbreviations, spelled out on the page.
 SHORT = ((r"^Ft\b", "Fort"), (r"\bHts\b", "Heights"), (r"\bTwp\b", "Township"))
 
@@ -260,7 +264,7 @@ def website(raw: str) -> str:
         return ""
     if not re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}", host):
         return ""
-    if any(host == d or host.endswith("." + d) for d in NOT_OFFICIAL + MISTYPED):
+    if any(host == d or host.endswith("." + d) for d in NOT_OFFICIAL + MISTYPED + BROKEN):
         return ""
     return s
 

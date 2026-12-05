@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { MISSION_HINT } from "./plancopy";
 import { busyBtn } from "./ui";
 import type { Example } from "./data";
@@ -86,6 +86,15 @@ export function ProfileFormView(p: FormProps) {
   const [allFocus, setAllFocus] = useState(false);
   const [fileError, setFileError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  // The pinned bar grows with its status line: its height is the scroll padding that keeps focus above it (styles.css).
+  const applyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = applyRef.current;
+    if (!bar || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => { if (bar.offsetHeight) document.documentElement.style.setProperty("--apply-h", `${bar.offsetHeight}px`); });
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, []);
   // Every change builds on the latest form, so quick changes in a row (or a profile filled in by ETO) never undo each other.
   const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => setDraft((d) => ({ ...d, [k]: v }));
   type ListKey = { [K in keyof ProfileForm]: ProfileForm[K] extends string[] ? K : never }[keyof ProfileForm];
@@ -331,7 +340,7 @@ export function ProfileFormView(p: FormProps) {
         </div>
       </details>
 
-      <div class="apply">
+      <div class="apply" ref={applyRef}>
         <button type="submit" class="btn primary" aria-describedby={id("status")}>Update matches</button>
         <p class="form-status" id={id("status")} role="status">
           {p.busy ? p.busy : p.pending ? <span class="quiet">You have changes. Press Update matches to see them.</span> : p.status}

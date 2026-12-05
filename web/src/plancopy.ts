@@ -88,6 +88,11 @@ export const tierLine = (strong: number, more: number) => `${count(strong)} ${ST
 export const lockHeading = (strong: number, more: number, noun: string, shown: number) =>
   `${count(strong)} strong ${noun}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
 
+// ---------- a search that failed ----------
+export const SEARCH_FAILED_NOTE = "Your matches didn't load.";
+export const TRY_AGAIN = "Try again";
+export const TRYING_AGAIN = "Trying again";
+
 // ---------- no matching model ----------
 export const NO_MODEL = "Matched by key words only.";
 export const MODEL_SIZE = "67 MB";
@@ -160,6 +165,12 @@ export const OPENING = "Opening the payment page";
 export function payLines(plan: PaidPlan, interval: Interval): string[] {
   const o = priceOf(plan, interval) ?? priceOf(plan, "month")!;
   return [`${PLAN_NAME[plan]}: ${priceLine(o)}.`, billedLine(o.interval), RENEWAL, CANCEL];
+}
+
+/** In the sign-in dialog when a plan was picked first (a Choose button or a ?upgrade= link). */
+export function chosenLine(plan: PaidPlan, interval: Interval): string {
+  const o = priceOf(plan, sellableInterval(plan, interval))!;
+  return `You picked ${PLAN_NAME[plan]}: ${priceLine(o)}. Sign in first. You pay only on Stripe's page, after you see the plan again.`;
 }
 
 // ---------- status lines: each starts with a word label ----------

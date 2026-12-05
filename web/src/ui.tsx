@@ -2,6 +2,7 @@ import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { seen, SideFigure, Spark, useFlip } from "./live";
 import { track } from "./access";
+import { SEARCH_FAILED_NOTE, TRY_AGAIN, TRYING_AGAIN } from "./plancopy";
 import { CorrectLink, funderOf } from "./correct";
 import { checkedLabel, DEAD_LINK, type Entry } from "./entries";
 import { AlsoListed } from "./listed";
@@ -511,6 +512,15 @@ export function TasteNote(p: {
     </div>
   );
 }
+
+/** In place of the loading rows when a search failed (after its one retry): the answer line above says why, in the
+ *  page's live region, and this offers another go. The button keeps focus while it is busy. */
+export const SearchFailed = ({ busy, onRetry }: { busy: boolean; onRetry: () => void }) => (
+  <div class="note warn-note search-failed">
+    <p>{SEARCH_FAILED_NOTE}</p>
+    <button type="button" class="btn" {...busyBtn(busy, onRetry)}>{busy ? TRYING_AGAIN : TRY_AGAIN}</button>
+  </div>
+);
 
 /** Props for a button that is busy or unavailable. It stays in the tab order and keeps keyboard focus (aria-disabled,
  *  never `disabled`, which drops focus to the page), says it is busy, and ignores presses until it is free. */

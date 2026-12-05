@@ -11,6 +11,13 @@ import type { FloridaRec, Scored } from "./score";
 // Each page is its own hash route (#/plans), so a reload or a shared link lands on it, and the matcher stays mounted underneath.
 const PAGES = ["post-grant", "posting-rules", "remove-posting", "plans", "privacy", "terms", "correct"] as const;
 export type Page = (typeof PAGES)[number] | "";
+/** Each view's own document title (WCAG 2.4.2): the page's heading, then the product's name. */
+const TITLES: Record<(typeof PAGES)[number], string> = {
+  "post-grant": "Post your grant", "posting-rules": "Posting rules", "remove-posting": "Request removal of a posting",
+  plans: "Plans and prices", privacy: "Privacy", terms: "Terms", correct: "Ask for a correction or removal",
+};
+export const HOME_TITLE = "Grant Matcher for small nonprofits"; // as index.html has it
+export const titleFor = (page: Page): string => (page ? `${TITLES[page]} | Grant Matcher` : HOME_TITLE);
 const pageOf = (hash: string): Page => PAGES.find((p) => hash.split("?")[0] === `#/${p}`) ?? ""; // #/correct carries the card's name and EIN
 
 export function usePage(): Page {

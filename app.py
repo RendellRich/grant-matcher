@@ -814,7 +814,7 @@ These registrations take weeks, so start early.
 - Community foundations in your county are often the best first call, and many run small grant cycles for new nonprofits.
 
 ### For Florida state programs
-- The state pays grants and contracts to registered vendors. Register at [MyFloridaMarketPlace](https://www.myfloridamarketplace.com) and keep a Florida Substitute W-9 on file with the Department of Financial Services.
+- The state pays grants and contracts to registered vendors. Register at [MyFloridaMarketPlace](https://vendor.myfloridamarketplace.com/) and keep a Florida Substitute W-9 on file with the Department of Financial Services.
 - Each agency posts its own application windows. Use the agency link on each program to find the next one.
         """
     )
