@@ -57,4 +57,17 @@ export const localTabGone = (tab: string, away: boolean, hasList: boolean) => ta
  *  (rows empty), holds nothing. */
 export const localTabHeld = (hasLocal: boolean, rows: unknown[] | null, away: boolean) => hasLocal && !rows && !away;
 
+/** Whether focus is lost with the Local tab when it is taken away: focus is on the tab, or the tab is the selected one
+ *  and focus is on the page or in its panel. Someone who has moved elsewhere keeps their place. */
+export const localTakesFocus = (selected: boolean, on: "tab" | "panel" | "page" | "elsewhere") => on === "tab" || (selected && on !== "elsewhere");
+
+/** Where that focus goes: to the tab shown selected (`shown`). `left` is the tab it was last put on ("" before any).
+ *  Before results arrive no tab is picked yet (`tab` is ""), so the shown one may change once more, and focus follows
+ *  only while it is still on the page or where it was put. `left` null: nothing more to do. */
+export function localRefocus(left: string, onPage: boolean, focusedId: string, tab: string, shown: string): { focus: string | null; left: string | null } {
+  if (tab === "loc") return { focus: null, left }; // the selection hasn't moved off it yet
+  if (!onPage && focusedId !== `tab-${left}`) return { focus: null, left: null };
+  return { focus: shown, left: tab ? null : shown };
+}
+
 export const countTier = (list: LocalProgram[], tier: LocalTier) => list.filter((p) => p.tier === tier).length;

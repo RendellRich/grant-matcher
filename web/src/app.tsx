@@ -26,7 +26,7 @@ import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
 import { NcStubs } from "./ncstubs";
-import { LOCAL_SHORT, LOCAL_TITLE, countTier, localTabGone, localTabHeld, rankLocalPrograms } from "./localprograms";
+import { LOCAL_SHORT, LOCAL_TITLE, countTier, localRefocus, localTabGone, localTabHeld, localTakesFocus, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
 import {
@@ -1010,6 +1010,24 @@ export function App() {
   // shows loading rows rather than a list that would be swapped out a moment later.
   const onTab = tab || tabs[0]?.[0] || "";
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  // The Local tab can be taken away while a person is on it (its list failed): focus then goes to the selected tab.
+  const locShown = tabs.some(([k]) => k === "loc");
+  const hadLoc = useRef(false);
+  const refocus = useRef<string | null>(null);
+  // Read while rendering: the page still has the tab here, and once it is gone nobody can say where focus was.
+  if (hadLoc.current && !locShown) {
+    const el = document.activeElement;
+    const on = el?.id === "tab-loc" ? "tab" : el?.closest("#panel-loc") ? "panel" : !el || el === document.body ? "page" : "elsewhere";
+    if (localTakesFocus(tab === "loc", on)) refocus.current = "";
+  }
+  hadLoc.current = locShown;
+  useEffect(() => {
+    if (refocus.current === null) return;
+    const el = document.activeElement;
+    const next = localRefocus(refocus.current, !el || el === document.body, el?.id ?? "", tab, onTab);
+    refocus.current = next.left;
+    if (next.focus) tabRefs.current[next.focus]?.focus();
+  }, [tab, onTab, locShown]);
   const tabsRef = useRef<HTMLDivElement>(null);
   // The selected tab's cloth fill slides to the new tab (transform only; at once with reduced motion).
   useLayoutEffect(() => {
