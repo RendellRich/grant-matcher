@@ -116,7 +116,7 @@ approach in full, the filters, downloads, the weekly email and reminders for eve
 | --- | --- | --- |
 | Footer and "See the Privacy Policy" | `/grant-matcher/privacy/` | https://rendellrich.github.io/grant-matcher/#/privacy |
 | Footer, Terms of Service | `/grant-matcher/terms/` | https://rendellrich.github.io/grant-matcher/#/terms |
-| Footer and "See the Refund Policy" | `/grant-matcher/refunds/` | https://rendellrich.github.io/grant-matcher/#/terms (label it "Terms and refunds"). The refund text is there only after the legal draft is approved and deployed |
+| Footer and "See the Refund Policy" | `/grant-matcher/refunds/` | https://rendellrich.github.io/grant-matcher/#/terms (label it "Terms and refunds"). The refund text is there only after the new legal text is approved and deployed |
 
 Keep the three old addresses working: replace each old page's content with one line that links to the matching in-app
 page, so old receipts, bookmarks and outside links don't break.
@@ -143,4 +143,4 @@ solutionsbyrich.com, where the one-line pages above send people on.
   still active.
 - **The weekly sample** is labelled "from the November 19, 2026 data". It was not rechecked.
 - **Privacy of this page.** The old Privacy Policy also covers the waitlist form and this page's fonts, which the app's
-  Privacy page doesn't (question Q21 in the legal draft).
+  Privacy page doesn't (question Q21 about the old Privacy page).
