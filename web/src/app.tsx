@@ -2234,7 +2234,7 @@ function Checklist({ state, local, floridaHeld }: { state: string; local: boolea
       {state === "FL" ? <h3>{floridaHeld ? "For Florida programs" : "For Florida state programs"}</h3> : null}
       {state === "FL" ? <ul>
         {floridaHeld ? <li>The Florida state catalog is off this site until the Department of Financial Services gives written permission. The programs here are entered by hand.</li> : null}
-        <li>The state pays grants and contracts to registered vendors. Register at <a href="https://www.myfloridamarketplace.com" target="_blank" rel="noopener">MyFloridaMarketPlace</a> and keep a Florida Substitute W-9 on file with the Department of Financial Services.</li>
+        <li>The state pays grants and contracts to registered vendors. Register at <a href="https://vendor.myfloridamarketplace.com/" target="_blank" rel="noopener">MyFloridaMarketPlace</a> and keep a Florida Substitute W-9 on file with the Department of Financial Services.</li>
         <li>Each agency posts its own application windows. Use the agency link on each program to find the next one.</li>
         <li>County programs are entered by hand from each county's own page, with the date they were checked. Confirm the dates and rules there before you apply.</li>
       </ul> : null}
