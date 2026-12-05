@@ -992,7 +992,7 @@ export function App() {
   // The local tab goes away with its list (a new state, a blank profile, another state's view): leave it then. While the
   // list is still being read its tab is held, and a person who picks it stays on it.
   const localHeld = localTabHeld(hasLocal, localRows, away);
-  useEffect(() => { if (order.length && !localHeld && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0]); }, [tab, away, localHeld, Boolean(localList?.length)]);
+  useEffect(() => { if (!localHeld && localTabGone(tab, away, Boolean(localList?.length))) setTab(order[0] ?? ""); }, [tab, away, localHeld, Boolean(localList?.length)]);
   useEffect(() => { if (order.length && tab === "posted" && (away || !postedList)) setTab(order[0]); }, [tab, away, Boolean(postedList)]);
   useEffect(() => { if (tab && tab !== "shortlist" && tab !== "loc" && tab !== "posted" && order.length && !tabKeys.includes(tab as SourceKey)) setTab(order[0]); }, [tabKeys.join()]);
   // Each tab: its name, strong and possible together, and strong alone (the main number on the tab).
