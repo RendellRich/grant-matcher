@@ -4,7 +4,7 @@ Corrected text for Ren to apply. The page was read on December 5, 2026 and nothi
 
 ## Order matters
 
-1. Approve [legal-draft-2026-12.md](legal-draft-2026-12.md), put the text in `docs/policies/`, and let the site deploy.
+1. Approve the new legal text, put the text in `docs/policies/`, and let the site deploy.
    Until then the refund promises exist only on the old Refund Policy page: **do not move or remove that page first.**
 2. Then change the pricing page (below) and Stripe's links.
 
