@@ -22,8 +22,9 @@ counts are of foundations listed under their home state, so none is counted twic
   returns.
 - **Not every state:** state grant lists cover 20 states and DC. Several are partial (one to three agencies or a short
   list), and Illinois' and Ohio's reading is paused. Other states have only programs entered by hand, and county and city
-  programs are partial everywhere (Florida's list is the fullest). Today 49 states have at least one state, county or
-  city program open to nonprofits listed; Utah and DC have none open.
+  programs are partial everywhere (Florida's list is the fullest). Today the app counts at least one state, county or
+  city program listed in 49 states (some lists, such as New Jersey's, don't say who may apply); it counts none for Utah
+  or DC.
 
 ## Text changes
 
@@ -87,7 +88,7 @@ Catalog of State Financial Assistance, with money the Legislature set aside for 
 | Federal grants on Grants.gov, open and forecast | 1,284 | Twice a day |
 | Private foundations, every state and DC | 27,227 | Monthly |
 | Community foundations, public foundations and United Ways, every state and DC | 3,844 | Monthly |
-| State, county and city programs open to nonprofits (partial; varies by state) | 743 | Daily to weekly, by source |
+| State, county and city programs listed (partial; some lists don't say who may apply) | 743 | Daily to weekly, by source |
 | of which Florida | 241 | Weekly |
 | Foundation websites, for an open cycle or deadline | Each with a site | Weekly |
 

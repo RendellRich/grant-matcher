@@ -170,7 +170,8 @@ already had.
 >
 > The first version of the new Terms, dated December 3, left out our refund and notice promises. They are back: a full
 > refund within 14 days of your first payment or of a yearly renewal, refunds for charges made in error and in the other
-> cases the Terms list, and 30 days' notice by email before a material change or a price change.
+> cases the Terms list, and, for paid plans, 30 days' notice by email before a material change to the Terms or a price
+> change.
 >
 > Nothing you need to do. Questions: reply to this email.
 >
