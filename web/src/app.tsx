@@ -1139,6 +1139,7 @@ export function App() {
                 <button type="button" class="btn primary" {...busyBtn(billBusy, () => void goToPayment())}>{billBusy ? OPENING : GO_TO_PAYMENT}</button>
                 <button type="button" class="link-btn" {...busyBtn(billBusy, notNow)}>{NOT_NOW}</button>
               </div>
+              <LegalLinks newTab plans={false} />
             </section>
           ) : null}
           {billNote && !(email && !embedded) && (billNote.text !== CANCELLED || sessionKnown) ? <p class={`note${billNote.ok ? "" : " warn-note"}`} tabIndex={-1} ref={loneNote}>{shownNote!.text}</p> : null}
@@ -1216,7 +1217,7 @@ export function App() {
           ) : null}
         </div>
       ) : null}
-      <SignIn open={signInOpen} onClose={() => setSignInOpen(false)} embedded={embedded} />
+      <SignIn open={signInOpen} onClose={() => setSignInOpen(false)} embedded={embedded} picked={pendingUpgrade.current} />
     </>
   );
 

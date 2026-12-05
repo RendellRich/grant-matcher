@@ -162,6 +162,12 @@ export function payLines(plan: PaidPlan, interval: Interval): string[] {
   return [`${PLAN_NAME[plan]}: ${priceLine(o)}.`, billedLine(o.interval), RENEWAL, CANCEL];
 }
 
+/** In the sign-in dialog when a plan was picked first (a Choose button or a ?upgrade= link). */
+export function chosenLine(plan: PaidPlan, interval: Interval): string {
+  const o = priceOf(plan, sellableInterval(plan, interval))!;
+  return `You picked ${PLAN_NAME[plan]}: ${priceLine(o)}. Sign in first. You pay only on Stripe's page, after you see the plan again.`;
+}
+
 // ---------- status lines: each starts with a word label ----------
 export const labelled = (label: string, text: string) => `${label}: ${text}`;
 export const CANCELLED = "Payment cancelled. Nothing was charged. Your free account still works.";

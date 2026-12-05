@@ -11,9 +11,11 @@ const hrefs = (node: unknown): string[] => {
 };
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
 
-describe("the Terms and Privacy links", () => {
+describe("the Plans, Terms and Privacy links", () => {
   it("go to #/terms and #/privacy, which main.tsx draws", () => {
-    expect(hrefs(LegalLinks({ newTab: true }))).toEqual(["#/terms", "#/privacy"]);
+    expect(hrefs(LegalLinks({ newTab: true }))).toEqual(["#/plans", "#/terms", "#/privacy"]);
+    expect(hrefs(LegalLinks({ plans: false }))).toEqual(["#/terms", "#/privacy"]); // the payment step
+    expect(src("main.tsx")).toContain('page === "plans" ? <PlansPage />');
     const main = src("main.tsx");
     expect(main).toContain('page === "privacy" ? <PrivacyPage />');
     expect(main).toContain('page === "terms" ? <TermsPage />');
