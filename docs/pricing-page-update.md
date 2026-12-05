@@ -20,7 +20,7 @@ counts are of foundations listed under their home state, so none is counted twic
 - **Every state and DC:** federal grants; private foundations, community foundations, public foundations and United
   Ways, from their IRS returns (53 states and territories have foundation data); funders to approach, from the same
   returns.
-- **Not every state:** state grant lists cover 20 states and DC. Several are partial (one to three agencies or a short
+- **Not every state:** state grant lists cover 20 states and DC (DC's list is empty right now). Several are partial (one to three agencies or a short
   list), and Illinois' and Ohio's reading is paused. Other states have only programs entered by hand, and county and city
   programs are partial everywhere (Florida's list is the fullest). Today the app counts at least one state, county or
   city program listed in 49 states (some lists, such as New Jersey's, don't say who may apply); it counts none for Utah
@@ -88,12 +88,12 @@ Catalog of State Financial Assistance, with money the Legislature set aside for 
 | Federal grants on Grants.gov, open and forecast | 1,284 | Twice a day |
 | Private foundations, every state and DC | 27,227 | Monthly |
 | Community foundations, public foundations and United Ways, every state and DC | 3,844 | Monthly |
-| State, county and city programs listed (partial; some lists don't say who may apply) | 743 | Daily to weekly, by source |
+| State, county and city programs listed (partial; some lists don't say who may apply) | 743 | Daily to weekly, by source; Illinois and Ohio are paused |
 | of which Florida | 241 | Weekly |
 | Foundation websites, for an open cycle or deadline | Each with a site | Weekly |
 
 Counts as of December 5, 2026. Foundations come from their own IRS tax returns. Federal grants and foundations cover
-every state. State grant lists cover 20 states and the District of Columbia, some of them only in part; other programs
+every state. State grant lists cover 20 states, some of them only in part; other programs
 are entered by hand, and county and city programs are a partial list. Money the Legislature set aside for named groups
 is left out of Florida's catalog.
 
@@ -138,6 +138,9 @@ solutionsbyrich.com, where the one-line pages above send people on.
 - **Founding prices.** The page says they go to the first 50 people from the waitlist. The codes in `docs/billing.md`
   are for first-time customers, 50 uses each, not tied to the waitlist. Keep or reword that line and the founding
   amounts as you decide; the app itself doesn't mention them.
+  Recommended: keep the amounts and say "Founding prices are for first-time customers who enter a founding code at
+  checkout, on monthly billing, while the 50 uses for each plan last", after checking in Stripe that the codes are
+  still active.
 - **The weekly sample** is labelled "from the November 19, 2026 data". It was not rechecked.
 - **Privacy of this page.** The old Privacy Policy also covers the waitlist form and this page's fonts, which the app's
   Privacy page doesn't (question Q21 in the legal draft).
