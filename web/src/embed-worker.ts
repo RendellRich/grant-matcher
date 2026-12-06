@@ -2,14 +2,24 @@
 // Same model as grantmatch/embed.py (BAAI/bge-small-en-v1.5, CLS pooling, unit length); the fp16 ONNX
 // export matches fastembed's vectors to within a tenth of a score point.
 import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
+import { modelSource, moveOrtPaths } from "./modelhost";
 
 const MODEL = "Xenova/bge-small-en-v1.5";
 let extractor: Promise<FeatureExtractionPipeline> | null = null;
 
 function load(base: string) {
   if (!extractor) {
-    // The deploy puts the model beside the site; without it, the Hugging Face hub serves the same files.
-    env.localModelPath = `${base}models/`;
+    // The deploy puts the model beside the site (or on VITE_MODEL_ORIGIN); without it, the Hugging Face hub serves the same files.
+    const src = modelSource(import.meta.env.VITE_MODEL_ORIGIN, base);
+    env.localModelPath = src.modelPath;
+    if (src.remote) {
+      env.remoteHost = src.remote.host;
+      env.remotePathTemplate = src.remote.template;
+    }
+    const wasm = env.backends.onnx.wasm as { wasmPaths?: unknown } | undefined;
+    if (src.ortDir && wasm && typeof wasm.wasmPaths === "object" && wasm.wasmPaths) {
+      wasm.wasmPaths = moveOrtPaths(wasm.wasmPaths as { mjs?: string; wasm?: string }, src.ortDir);
+    }
     env.allowLocalModels = true;
     env.allowRemoteModels = true;
     extractor = pipeline("feature-extraction", MODEL, {
