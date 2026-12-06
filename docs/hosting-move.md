@@ -17,8 +17,9 @@ Chief-of-Staff `review/gm-hosting-move/plan.md`; this page is the short runbook 
 | Canonical tag | Added by `web/vite.config.ts` only in the Cloudflare build (`vite build --mode cf`, from `npm run build:cf`); the GitHub Pages build has none |
 | Deploy | `.github/workflows/deploy-site.yml`: extra steps in the build job, off until the settings below exist |
 
-With `VITE_MODEL_ORIGIN` set, neither jsDelivr nor Hugging Face is contacted, and there is no Hugging Face fallback: if the
-model host is down, the model fails to load. The runtime files in the bucket must match the installed `onnxruntime-web`, so
+The default build (no `VITE_MODEL_ORIGIN`) reads the model from the site as a path and never contacts Hugging Face (#112); only
+the runtime comes from jsDelivr. With `VITE_MODEL_ORIGIN` set, neither jsDelivr nor Hugging Face is contacted, and "remote"
+lookups go to the model host itself, so there is no fallback: if the model host is down, the model fails to load. The runtime files in the bucket must match the installed `onnxruntime-web`, so
 re-stage and re-upload whenever `@huggingface/transformers` is updated (the deploy check fails if they do not match).
 
 ## Settings Ren adds (nothing is created by the repo)

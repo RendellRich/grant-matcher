@@ -3,30 +3,23 @@
 For Ren to approve. Nothing here has been put into `docs/policies/privacy.md` or `docs/data-inventory.md`. Line numbers
 are for origin/main at 9c7c681 (after #110).
 
-## The live site has a privacy disclosure gap today (separate from the move)
+## What changed after this was first written: Hugging Face is no longer contacted (#112)
 
-Today's site sends requests to Hugging Face on a visitor's first search, and the current privacy text does not describe
-them. The text says Hugging Face serves the model "if the copy on our site is missing". That is not what happens.
+Until #112 (merged to main as e0d257a), the site sent one-byte range requests (`Range: bytes=0-0`) to `huggingface.co`
+and the Hugging Face CDN host on a visitor's first search, even though the model came from our site. I reproduced that on
+December 5, 2026 (real Chromium, the built site served from localhost only): requests for `tokenizer_config.json`,
+`tokenizer.json` and `onnx/model_fp16.onnx`, redirected to `huggingface.co/api/resolve-cache/...` and `us.aws.cdn.hf.co`
+(the CDN host comes from Hugging Face's redirect, so it can change). The current privacy text did not describe that.
 
-What I reproduced (December 5, 2026, real Chromium, the built site served from localhost only, the model copy present on
-that server, no network blocking; production runs the same code, but I did not test the live address): on the first search, transformers.js sends three one-byte range requests (`Range:
-bytes=0-0`) to `huggingface.co`, for `tokenizer_config.json`, `tokenizer.json` and `onnx/model_fp16.onnx`, to learn file
-sizes. Hugging Face answers with redirects (to `huggingface.co/api/resolve-cache/...` and, for the model file, to the
-Hugging Face CDN host `us.aws.cdn.hf.co`, path `/xet-bridge-us/...`), and the browser follows them, so both hosts see the
-visitor's network address. The model itself and the tokenizer still come from our site. The cause is in
-transformers.js: when the local model path is an absolute URL it skips its local existence check and asks the "remote
-host". The CDN host name comes from Hugging Face's redirect, not from our code or transformers.js, so it can change.
-The browser also fetches the runtime from `cdn.jsdelivr.net`, which the text already names.
+#112 fixed it at the source: the page now hands the worker a path instead of a full URL, and the default build sets
+`env.allowRemoteModels = false`, so the model is read from the site and a missing models folder fails instead of
+downloading. Only the jsDelivr request for the runtime remains. I did not re-test the live address after #112 shipped; the
+merged branch was re-run locally (see the PR notes).
 
-**Recommended: fix it at its source in its own small PR now, and reword after.** The fix is two lines in
-`web/src/embed-worker.ts`: set `env.remoteHost` and `env.remotePathTemplate` to the site's own address, as the new
-`VITE_MODEL_ORIGIN` path already does (`web/src/modelhost.ts`). It needs only the code, not new legal text, it removes
-the third-party request, and it closes the gap between what the page says and what it does. Once it ships, the current
-sentence about Hugging Face is closer to true, and the wording below for the old address can be simplified. It is not in
-the hosting move PR, which leaves the old behaviour as it was.
-
-Alternative: leave the code and reword only (the "while both addresses serve the app" text below). That is accurate but
-keeps the third-party request.
+So the current privacy sentence ("the model itself from Hugging Face if the copy on our site is missing") is now false in
+the other direction: Hugging Face is not used at all, even as a fallback. **Recommended: remove Hugging Face from the
+privacy text and the data inventory with the wording below**, once #112 is live. Alternative: leave the text as it is, which
+over-discloses but is not harmful; I do not recommend it, because the page should say what it does.
 
 ## `docs/policies/privacy.md` line 48 ("Who handles data for us")
 
@@ -47,9 +40,9 @@ Current (inside the longer paragraph):
 
 > To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address.
 
-Proposed while both addresses serve the app (accurate for the GitHub Pages copy):
+Proposed while both addresses serve the app (accurate for the GitHub Pages copy after #112):
 
-> To run the matching model, your browser downloads supporting code from jsDelivr, and asks Hugging Face for the size of the model's files; the model itself comes from our site unless that copy is missing. Both see your network address.
+> To run the matching model, your browser downloads supporting code from jsDelivr, which sees your network address. The model itself comes from our own site.
 
 Proposed after the old address stops serving the app:
 
@@ -74,7 +67,7 @@ Current:
 
 Proposed while both addresses serve the app:
 
-> Also reached from the browser by the old GitHub Pages copy, without account data, though each sees the visitor's network address: jsDelivr (`cdn.jsdelivr.net`) serves the code that runs the matching model, and Hugging Face is asked for the size of the model's files on the first search (the model itself comes from the site). The new copy reaches neither: it loads the model and that code from models.solutionsbyrich.com. Links to funders, Grants.gov and ProPublica open their own sites.
+> Also reached from the browser by the old GitHub Pages copy, without account data, though it sees the visitor's network address: jsDelivr (`cdn.jsdelivr.net`) serves the code that runs the matching model (the model itself comes from the site, and Hugging Face is not contacted). The new copy reaches neither: it loads the model and that code from models.solutionsbyrich.com. Links to funders, Grants.gov and ProPublica open their own sites.
 
 Proposed after the old copy is gone:
 
@@ -95,5 +88,5 @@ Also line 58 to 64 (browser data table): the cache holds the model and runtime f
 ## Not changed
 
 `docs/policies/terms.md` names only the email address, so no change. The live Privacy page on solutionsbyrich.com already
-names GitHub Pages, Cloudflare, Hugging Face and jsDelivr; once the old copy is gone, Hugging Face and jsDelivr can come
-off it for this app. That page is Ren's and was not edited.
+names GitHub Pages, Cloudflare, Hugging Face and jsDelivr; for this app Hugging Face can come off it once #112 is live, and
+jsDelivr once the old copy is gone. That page is Ren's and was not edited.

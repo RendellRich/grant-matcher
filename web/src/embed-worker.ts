@@ -9,7 +9,9 @@ let extractor: Promise<FeatureExtractionPipeline> | null = null;
 
 function load(base: string) {
   if (!extractor) {
-    // The deploy puts the model beside the site (or on VITE_MODEL_ORIGIN); without it, the Hugging Face hub serves the same files.
+    // The deploy puts the model beside the site, or on VITE_MODEL_ORIGIN. The Hugging Face hub is never used: remote lookups
+    // happen only in origin mode, and then "remote" is that same model host (src/modelhost.ts). In the default build the
+    // model is read from the site as a local path, and a missing models/ folder fails visibly instead of downloading.
     const src = modelSource(import.meta.env.VITE_MODEL_ORIGIN, base);
     env.localModelPath = src.modelPath;
     if (src.remote) {
@@ -21,7 +23,7 @@ function load(base: string) {
       wasm.wasmPaths = moveOrtPaths(wasm.wasmPaths as { mjs?: string; wasm?: string }, src.ortDir);
     }
     env.allowLocalModels = true;
-    env.allowRemoteModels = true;
+    env.allowRemoteModels = !!src.remote; // false by default; true only so the lookup reaches the model host above
     extractor = pipeline("feature-extraction", MODEL, {
       dtype: "fp16",
       device: "wasm",
