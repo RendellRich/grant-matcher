@@ -1,7 +1,7 @@
 // Post your grant, second round: the takedown path, removal requests, the caller key behind the proxy, static checks on the
 // migration's SQL (nothing runs it before it is applied), the export's second gate and the extra scrub rules.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PostedView } from "../src/post";
 import { DECISIONS, exportApproved, ipKey, POSTED_LABEL, RATE, validateRemoval, validateSubmission, type SubmissionRow } from "../src/posting";
 
@@ -110,6 +110,17 @@ describe("the post-grant function behind a proxy", () => {
   it("refuses a localhost origin unless ALLOWED_ORIGINS lists it", async () => {
     const r = await call({ "cf-connecting-ip": "203.0.113.9", origin: "http://localhost:5173" });
     expect(r.res.status).toBe(403);
+  });
+  it("allows the new address by default, next to github.io", async () => {
+    vi.resetModules();
+    (globalThis as { Deno?: unknown }).Deno = { env: { get: (k: string) => ({ SUPABASE_URL: "https://x.example", SUPABASE_SERVICE_ROLE_KEY: "svc", POST_IP_SALT: "salt" } as Record<string, string>)[k] }, serve: () => undefined };
+    const { handle } = await import("../../supabase/functions/post-grant/index");
+    for (const o of ["https://grantmatcher.solutionsbyrich.com", "https://rendellrich.github.io"]) {
+      const pre = await handle(new Request("https://x.example/functions/v1/post-grant", { method: "OPTIONS", headers: { origin: o } }));
+      expect(pre.headers.get("access-control-allow-origin")).toBe(o);
+    }
+    const refused = await handle(new Request("https://x.example/functions/v1/post-grant", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }));
+    expect(refused.status).toBe(403);
   });
   it("stores a removal request through its own locked function and table, with its own site cap", async () => {
     const r = await call({ "cf-connecting-ip": "203.0.113.9" }, { kind: "removal", program_name: "Youth Reading Grants", contact_email: "team@fund.example.org", reason: "Closed", agree: true });

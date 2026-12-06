@@ -16,7 +16,7 @@ declare const Deno: {
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,https://grantmatcher.solutionsbyrich.com,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
 const MAX_BODY = 8_000;
 const ACCESS_MS = 12 * 60 * 60 * 1000;
 const KEEP_JTI_MS = 60 * 60 * 1000;

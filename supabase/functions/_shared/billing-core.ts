@@ -145,6 +145,16 @@ export function checkoutExtras(site: string, from: unknown, termsConsent: boolea
   };
 }
 
+/** Origins that serve the site at their root (Cloudflare Pages, built with BASE=/). Any other allowed origin (GitHub Pages
+ *  during the overlap, a local dev server) serves it under /grant-matcher/. */
+export const ROOT_SITE_ORIGINS = ["https://grantmatcher.solutionsbyrich.com"];
+
+/** Where Stripe sends people back: the page they came from if its origin is allowed, else the first allowed origin. */
+export function siteFor(origin: string | null, allowed: string[]): string {
+  const o = origin && allowed.includes(origin) ? origin : allowed[0];
+  return ROOT_SITE_ORIGINS.includes(o) ? `${o}/` : `${o}/grant-matcher/`;
+}
+
 /** The free trial: 14 days, no card needed up front. Without a card at the end, Stripe cancels the subscription and the
  *  webhook sends the account back to Free (the profile and shortlist stay). */
 export const TRIAL_DAYS = 14;

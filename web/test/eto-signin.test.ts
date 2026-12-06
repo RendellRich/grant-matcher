@@ -189,6 +189,13 @@ describe("the eto-signin function", () => {
     const pre = await handle(new Request(`${BASE}/functions/v1/eto-signin`, { method: "OPTIONS", headers: { Origin: "https://rendellrich.github.io" } }));
     expect(pre.headers.get("access-control-allow-origin")).toBe("https://rendellrich.github.io");
   });
+  it("also answers from the new address", async () => {
+    const r = await post(await fresh(), "https://grantmatcher.solutionsbyrich.com");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("access-control-allow-origin")).toBe("https://grantmatcher.solutionsbyrich.com");
+    const pre = await handle(new Request(`${BASE}/functions/v1/eto-signin`, { method: "OPTIONS", headers: { Origin: "https://grantmatcher.solutionsbyrich.com" } }));
+    expect(pre.headers.get("access-control-allow-origin")).toBe("https://grantmatcher.solutionsbyrich.com");
+  });
   it("fails closed, with a generic message and no assertion, email or token in the log", async () => {
     linkOk = false;
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);

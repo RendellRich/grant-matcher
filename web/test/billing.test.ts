@@ -1,6 +1,6 @@
 // What the Stripe webhook writes to an account (supabase/functions/_shared/billing-core.ts).
 import { describe, expect, it } from "vitest";
-import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, planView, promoCodesAllowed, shouldIgnoreEnded, trialParams, trialSessionExpiry, type PlanSource, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
+import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, planView, promoCodesAllowed, shouldIgnoreEnded, siteFor, trialParams, trialSessionExpiry, type PlanSource, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
 import { parseUpgrade } from "../src/access";
 import { planLines } from "../src/plannote";
 import { trialLine } from "../src/plancopy";
@@ -67,6 +67,18 @@ describe("billing", () => {
     expect(x.success_url).toBe("https://rendellrich.github.io/grant-matcher/?upgraded=1");
     expect(x.metadata).toEqual({ from: "plans" });
     expect(checkoutExtras("https://x.test/", "<script>", false).metadata).toEqual({ from: "other" });
+  });
+  it("sends people back to the page's root on the new address, and under /grant-matcher/ on GitHub Pages and local copies", () => {
+    // The github.io cases go when the old origin leaves the lists (docs/hosting-move.md, end of the overlap).
+    const allowed = ["https://rendellrich.github.io", "https://grantmatcher.solutionsbyrich.com", "http://localhost:5173"];
+    expect(siteFor("https://grantmatcher.solutionsbyrich.com", allowed)).toBe("https://grantmatcher.solutionsbyrich.com/");
+    expect(siteFor("https://rendellrich.github.io", allowed)).toBe("https://rendellrich.github.io/grant-matcher/");
+    expect(siteFor("http://localhost:5173", allowed)).toBe("http://localhost:5173/grant-matcher/");
+    expect(siteFor("https://evil.example", allowed)).toBe("https://rendellrich.github.io/grant-matcher/"); // unknown origin: the first allowed one
+    expect(siteFor(null, ["https://grantmatcher.solutionsbyrich.com", "https://rendellrich.github.io"])).toBe("https://grantmatcher.solutionsbyrich.com/"); // after the switch the new address is first
+    const x = checkoutExtras(siteFor("https://grantmatcher.solutionsbyrich.com", allowed), "plans", false);
+    expect(x.success_url).toBe("https://grantmatcher.solutionsbyrich.com/?upgraded=1");
+    expect(x.cancel_url).toBe("https://grantmatcher.solutionsbyrich.com/?checkout=cancelled");
   });
   it("asks for the Terms checkbox only when its switch is on", () => {
     expect("consent_collection" in checkoutExtras("https://x.test/", "lock", false)).toBe(false);
