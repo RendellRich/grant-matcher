@@ -8,10 +8,10 @@ let extractor: Promise<FeatureExtractionPipeline> | null = null;
 
 function load(base: string) {
   if (!extractor) {
-    // The deploy puts the model beside the site; without it, the Hugging Face hub serves the same files.
+    // The deploy puts the model beside the site. It is never fetched from the Hugging Face hub.
     env.localModelPath = `${base}models/`;
     env.allowLocalModels = true;
-    env.allowRemoteModels = true;
+    env.allowRemoteModels = false; // a missing models/ folder fails visibly instead of downloading from huggingface.co
     extractor = pipeline("feature-extraction", MODEL, {
       dtype: "fp16",
       device: "wasm",
