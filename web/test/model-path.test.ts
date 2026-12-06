@@ -12,7 +12,10 @@ describe("the model path the page hands the worker", () => {
     expect(post).toContain("new URL(import.meta.env.BASE_URL, location.href).pathname");
     expect(post).not.toContain("BASE_URL, location.href).href");
   });
-  it("is still read as a local model in the worker", () => {
-    expect(src("embed-worker.ts")).toContain("env.allowLocalModels = true");
+  it("is read as a local model only: a missing models folder fails instead of downloading from Hugging Face", () => {
+    const w = src("embed-worker.ts");
+    expect(w).toContain("env.allowLocalModels = true");
+    expect(w).toMatch(/env\.allowRemoteModels = false/);
+    expect(w).not.toMatch(/env\.allowRemoteModels = true/);
   });
 });

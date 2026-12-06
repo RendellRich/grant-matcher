@@ -483,7 +483,7 @@ python -m pytest -q
 python -m grantmatch.export_web web/public/data   # add --local to use only the snapshot in data/
 cd web
 npm ci
-npm run model    # puts the matching model beside the site
+npm run model    # puts the matching model beside the site; the page never fetches it from Hugging Face, so skipping this makes search fail
 npm run dev
 
 # the parity test: Python's scores for the examples, then the same profiles in TypeScript
