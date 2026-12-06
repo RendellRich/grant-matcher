@@ -44,7 +44,7 @@ const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("DIGEST_FROM") ?? "Grant Matcher <noreply@solutionsbyrich.com>";
-const SITE = Deno.env.get("SITE_URL") ?? "https://rendellrich.github.io/grant-matcher/";
+const SITE = Deno.env.get("SITE_URL") ?? "https://grantmatcher.solutionsbyrich.com/";
 const BUCKET = "data";
 const DRY = () => Deno.env.get("EMAIL_DRY_RUN") === "1";
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
