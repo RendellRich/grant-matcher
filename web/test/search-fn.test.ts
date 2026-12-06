@@ -62,6 +62,11 @@ describe("the search gate", () => {
   it("refuses what isn't a profile", async () => {
     expect((await call({ form: { nope: 1 } })).status).toBe(400);
   });
+  it("allows the new address as well as github.io", async () => {
+    const r = await call({ form: { nope: 1 } }, "anon", "https://grantmatcher.solutionsbyrich.com");
+    expect(r.status).toBe(400);
+    expect(r.cors).toBe("https://grantmatcher.solutionsbyrich.com");
+  });
 });
 
 describe.skipIf(!have)("with the test data", () => {
