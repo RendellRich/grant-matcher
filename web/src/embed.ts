@@ -28,6 +28,8 @@ export function embedMission(text: string, progress: (p: ModelProgress) => void)
   const id = ++next;
   return new Promise((resolve, reject) => {
     waiting.set(id, { resolve, reject });
-    ensure().postMessage({ id, text, base: new URL(import.meta.env.BASE_URL, location.href).href });
+    // A path, not a full URL: transformers.js only checks a local model file when the path is not a URL, and otherwise
+    // asks huggingface.co for its size. The worker reads the model from this same site either way.
+    ensure().postMessage({ id, text, base: new URL(import.meta.env.BASE_URL, location.href).pathname });
   });
 }
