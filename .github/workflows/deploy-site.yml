@@ -62,12 +62,7 @@ jobs:
         run: python -m grantmatch.export_web export
       - name: Note deadline and status changes since the last build
         # Public data only. ETO's CRM reads data/changes.json to flag grants it is pursuing (Phase 3).
-        # The new address when it answers, else the old one (both serve the same file during the overlap).
-        run: |
-          prev=https://rendellrich.github.io/grant-matcher/data/changes.json
-          new=https://grantmatcher.solutionsbyrich.com/data/changes.json
-          if curl -fsSL --max-time 20 -o /dev/null "$new"; then prev=$new; fi
-          python -m grantmatch.changes export --previous "$prev"
+        run: python -m grantmatch.changes export --previous https://rendellrich.github.io/grant-matcher/data/changes.json
       - name: Upload the data to the private bucket
         # The ingest function (supabase/functions/ingest) hands out one upload link per file. Without the two
         # settings the bucket keeps its last upload and the site still works from it.
@@ -132,7 +127,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
-        run: npx --yes wrangler@4 pages deploy dist-cf --project-name "$CF_PAGES_PROJECT" --branch main --commit-dirty=true
+        run: npx --yes wrangler@4.171.0 pages deploy dist-cf --project-name "$CF_PAGES_PROJECT" --branch main --commit-dirty=true
       - name: Score ETO's saved profile
         # Reads ETO's saved grant profile with the Grant Matcher key, ranks it with the page's own code on the data
         # just exported, and records the strong grants in ETO's CRM. Runs after the site is packaged and writes

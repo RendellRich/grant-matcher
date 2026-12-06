@@ -3,19 +3,30 @@
 For Ren to approve. Nothing here has been put into `docs/policies/privacy.md` or `docs/data-inventory.md`. Line numbers
 are for origin/main at 9c7c681 (after #110).
 
-## A finding to read first
+## The live site has a privacy disclosure gap today (separate from the move)
 
-The current text says Hugging Face serves the model "if the copy on our site is missing". The browser test (December 5,
-2026, real Chromium, built site, copy present on the site) showed otherwise: on the first search, transformers.js sends
-three one-byte range requests to `huggingface.co` (for `tokenizer_config.json`, `tokenizer.json` and `onnx/model_fp16.onnx`,
-to learn file sizes) even though every file is also served from the site, and the browser fetches the runtime
-(`ort-wasm-simd-threaded.asyncify.mjs` and `.wasm`) from `cdn.jsdelivr.net`. So Hugging Face sees the visitor's network
-address on a first search today, and the sentence is not accurate for the GitHub Pages copy. It is accurate for the new
-copy once `VITE_MODEL_ORIGIN` is set: the test showed no request to Hugging Face or jsDelivr, and the model and runtime
-come only from the model address.
+Today's site sends requests to Hugging Face on a visitor's first search, and the current privacy text does not describe
+them. The text says Hugging Face serves the model "if the copy on our site is missing". That is not what happens.
 
-Two ways to fix the old copy (Ren's call, not done): reword it (below, "while both addresses serve the app"), or point
-the hub lookup at the site itself in `web/src/embed-worker.ts` (two lines, the same as the new copy does).
+What I reproduced (December 5, 2026, real Chromium, the built site served from localhost only, the model copy present on
+that server, no network blocking; production runs the same code, but I did not test the live address): on the first search, transformers.js sends three one-byte range requests (`Range:
+bytes=0-0`) to `huggingface.co`, for `tokenizer_config.json`, `tokenizer.json` and `onnx/model_fp16.onnx`, to learn file
+sizes. Hugging Face answers with redirects (to `huggingface.co/api/resolve-cache/...` and, for the model file, to the
+Hugging Face CDN host `us.aws.cdn.hf.co`, path `/xet-bridge-us/...`), and the browser follows them, so both hosts see the
+visitor's network address. The model itself and the tokenizer still come from our site. The cause is in
+transformers.js: when the local model path is an absolute URL it skips its local existence check and asks the "remote
+host". The CDN host name comes from Hugging Face's redirect, not from our code or transformers.js, so it can change.
+The browser also fetches the runtime from `cdn.jsdelivr.net`, which the text already names.
+
+**Recommended: fix it at its source in its own small PR now, and reword after.** The fix is two lines in
+`web/src/embed-worker.ts`: set `env.remoteHost` and `env.remotePathTemplate` to the site's own address, as the new
+`VITE_MODEL_ORIGIN` path already does (`web/src/modelhost.ts`). It needs only the code, not new legal text, it removes
+the third-party request, and it closes the gap between what the page says and what it does. Once it ships, the current
+sentence about Hugging Face is closer to true, and the wording below for the old address can be simplified. It is not in
+the hosting move PR, which leaves the old behaviour as it was.
+
+Alternative: leave the code and reword only (the "while both addresses serve the app" text below). That is accurate but
+keeps the third-party request.
 
 ## `docs/policies/privacy.md` line 48 ("Who handles data for us")
 
