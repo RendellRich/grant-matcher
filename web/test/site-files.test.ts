@@ -6,8 +6,11 @@ const HOST = "https://grantmatcher.solutionsbyrich.com/";
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 describe("the site files for the new address", () => {
-  it("names the new address in the canonical tag", () => {
-    expect(read("index.html")).toContain(`<link rel="canonical" href="${HOST}" />`);
+  it("puts the canonical tag only in the Cloudflare build (--mode cf), not in the page source or the GitHub Pages build", () => {
+    expect(read("index.html")).not.toContain("canonical");
+    expect(read("vite.config.ts")).toContain(`<link rel="canonical" href="${HOST}" />`);
+    expect(read("package.json")).toMatch(/"build:cf": "[^"]*--mode cf /);
+    expect(read("package.json")).toMatch(/"build": "tsc --noEmit && vite build"/);
   });
   it("lets crawlers in and points at the sitemap", () => {
     const r = read("public/robots.txt");

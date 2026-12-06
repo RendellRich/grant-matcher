@@ -7,7 +7,7 @@
     "dev": "vite",
     "model": "node scripts/fetch-model.mjs",
     "build": "tsc --noEmit && vite build",
-    "build:cf": "tsc --noEmit && vite build --outDir dist-cf && node scripts/slim-dist.mjs dist-cf",
+    "build:cf": "tsc --noEmit && vite build --mode cf --outDir dist-cf && node scripts/slim-dist.mjs dist-cf",
     "stage-model-bucket": "node scripts/stage-model-bucket.mjs",
     "preview": "vite preview",
     "test": "vitest run",
