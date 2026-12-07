@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 5, 2026.
+Effective December 7, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
 
@@ -45,10 +45,11 @@ We count how often things happen, such as searches or sign-ups, as one number pe
 - **Supabase:** our database, sign-in and server functions. Its platform logs include network addresses.
 - **Stripe:** payments. Card details are entered on Stripe's pages; we never see your card number.
 - **Resend:** sends the weekly email, the monthly note and deadline reminders, so it receives your email address and the email's content.
+- **Cloudflare:** hosts the website and the matching model files, at grantmatcher.solutionsbyrich.com and models.solutionsbyrich.com. Cloudflare's server logs include your network address and browser details.
 - **GitHub Pages:** hosts the website. GitHub's server logs include your network address and browser details.
 - **Google:** only if you choose Sign in with Google; Google handles that sign-in.
 
-We do not sell your data, or funders' data. We may also share information if the law requires it, to protect our rights or users' safety, or as part of a sale or merger of the business, in which case this page would still apply to it. To run the matching model, your browser downloads supporting code from jsDelivr, and the model itself from Hugging Face if the copy on our site is missing. Both see your network address. If you use Grant Matcher inside Exceed the Odds, your strong matches, anything you send to its pipeline and a profile you save there go to that site.
+We do not sell your data, or funders' data. We may also share information if the law requires it, to protect our rights or users' safety, or as part of a sale or merger of the business, in which case this page would still apply to it. To run the matching model, your browser downloads supporting code from jsDelivr, which sees your network address. The model itself comes from our own site. If you use Grant Matcher inside Exceed the Odds, your strong matches, anything you send to its pipeline and a profile you save there go to that site.
 
 ## What stays on your device
 
