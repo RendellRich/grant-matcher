@@ -327,7 +327,7 @@ describe("weekly-email", () => {
 });
 
 describe("with no SITE_URL secret", () => {
-  it("links to the new address at its root, and the turn-off link keeps the token", async () => {
+  it("links to the new address at its root, and the turn-off links keep the token", async () => {
     const before = (globalThis as Record<string, unknown>).Deno;
     const env: Record<string, string> = { SUPABASE_URL: BASE, SUPABASE_SERVICE_ROLE_KEY: "service", RESEND_API_KEY: "re_fake" };
     (globalThis as Record<string, unknown>).Deno = { env: { get: (k: string) => env[k] } };
@@ -340,6 +340,17 @@ describe("with no SITE_URL secret", () => {
       expect(mail).toHaveLength(1);
       expect(mail[0].text).toContain("Open your shortlist: https://grantmatcher.solutionsbyrich.com/\n");
       expect(mail[0].html).toContain(`href="https://grantmatcher.solutionsbyrich.com/?reminders-off=${TOKEN}"`);
+      expect(mail[0].html + mail[0].text).not.toContain("github.io");
+
+      const weeklyOwn = (await import("../../supabase/functions/weekly-email/index")).handle;
+      mail = [];
+      files = exportFiles({ federal: [fed("1")] });
+      digestAccount = { id: "acct", email: "reader@invalid", profile: { ...BLANK, mission: "Literacy tutoring after school", keywords: "literacy, tutoring", categories: [], funder_types: ["federal"], state: "FL" },
+        vector: null, seen: [], token: TOKEN };
+      expect(await (await call(weeklyOwn, "weekly-email")).text()).toBe("sent 1");
+      expect(mail).toHaveLength(1);
+      expect(mail[0].text).toContain("See every match: https://grantmatcher.solutionsbyrich.com/\n");
+      expect(mail[0].html).toContain(`href="https://grantmatcher.solutionsbyrich.com/?weekly-off=${TOKEN}"`);
       expect(mail[0].html + mail[0].text).not.toContain("github.io");
     } finally {
       (globalThis as Record<string, unknown>).Deno = before;

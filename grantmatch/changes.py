@@ -24,7 +24,7 @@ invitation_only, and what the dedup removed that day), "dedup" (the last export'
 "sources" (the HTTP statuses the refresh jobs already got). Counts, dates and record keys only: no names, no text.
 
 Run after export_web:
-  python -m grantmatch.changes web/public/data --previous https://grantmatcher.solutionsbyrich.com/data/changes.json       --previous https://rendellrich.github.io/grant-matcher/data/changes.json
+  python -m grantmatch.changes web/public/data --previous https://grantmatcher.solutionsbyrich.com/data/changes.json --previous https://rendellrich.github.io/grant-matcher/data/changes.json
 --previous can be given more than once (each address that publishes the site): the freshest copy that reads is used.
 """
 from __future__ import annotations
@@ -259,8 +259,10 @@ def load_freshest(wheres: list[str]) -> dict | None:
     best, best_at = None, ""
     for where in wheres:
         data = load_previous(where)
-        at = str((data or {}).get("updated_at") or "")
-        if data and isinstance(data.get("records"), dict) and (best is None or at > best_at):
+        if not data or not isinstance(data.get("records"), dict):
+            continue
+        at = data.get("updated_at") if isinstance(data.get("updated_at"), str) else ""
+        if best is None or at > best_at:
             best, best_at = data, at
     return best
 

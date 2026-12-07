@@ -114,9 +114,9 @@ approach in full, the filters, downloads, the weekly email and reminders for eve
 
 | Where | Current | Replacement |
 | --- | --- | --- |
-| Footer and "See the Privacy Policy" | `/grant-matcher/privacy/` | https://rendellrich.github.io/grant-matcher/#/privacy |
-| Footer, Terms of Service | `/grant-matcher/terms/` | https://rendellrich.github.io/grant-matcher/#/terms |
-| Footer and "See the Refund Policy" | `/grant-matcher/refunds/` | https://rendellrich.github.io/grant-matcher/#/terms (label it "Terms and refunds"). The refund text is there only after the new legal text is approved and deployed |
+| Footer and "See the Privacy Policy" | `/grant-matcher/privacy/` | https://grantmatcher.solutionsbyrich.com/#/privacy |
+| Footer, Terms of Service | `/grant-matcher/terms/` | https://grantmatcher.solutionsbyrich.com/#/terms |
+| Footer and "See the Refund Policy" | `/grant-matcher/refunds/` | https://grantmatcher.solutionsbyrich.com/#/terms (label it "Terms and refunds"). The refund text is there only after the new legal text is approved and deployed |
 
 Keep the three old addresses working: replace each old page's content with one line that links to the matching in-app
 page, so old receipts, bookmarks and outside links don't break.

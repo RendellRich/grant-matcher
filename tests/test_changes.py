@@ -152,6 +152,14 @@ def test_the_fresher_copy_wins_and_a_tie_goes_to_the_first(monkeypatch):
     assert load_freshest([NEW, OLD]) is tie_new
 
 
+def test_a_missing_or_numeric_updated_at_loses_to_a_dated_copy(monkeypatch):
+    for odd in ({k: v for k, v in copy("x").items() if k != "updated_at"}, {**copy("x"), "updated_at": 20261207}):
+        serve(monkeypatch, {NEW: odd, OLD: copy("2026-12-06")})
+        assert load_freshest([NEW, OLD])["updated_at"] == "2026-12-06"
+        serve(monkeypatch, {NEW: copy("2026-12-06"), OLD: odd})
+        assert load_freshest([NEW, OLD])["updated_at"] == "2026-12-06"
+
+
 def test_no_copy_that_reads_is_none_and_the_run_is_a_baseline(monkeypatch):
     serve(monkeypatch, {NEW: 404, OLD: "down"})
     assert load_freshest([NEW, OLD]) is None
