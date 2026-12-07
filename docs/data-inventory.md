@@ -37,14 +37,15 @@ Client profiles (Consultant) are details about another organization, entered by 
 | Supabase | Database, sign-in, server functions, private file storage | Everything in the tables above; each request's network address in its platform logs; the profile sent with a search (used to rank, not saved there) |
 | Stripe | Payments and billing | Email address, payment and billing details (entered on Stripe's own pages; Grant Matcher never sees card numbers), an account id |
 | Resend | Sends the weekly email, the monthly note and deadline reminders | The account's email address and the email's content (saved-profile summary, grant titles, links, deadlines, client labels; the monthly note holds only a count and a link) |
-| GitHub Pages | Hosts the site and its public files | Each visitor's network address and browser details in GitHub's server logs |
+| Cloudflare (Pages and R2) | Hosts the site and its public files at grantmatcher.solutionsbyrich.com, and the matching model and its runtime at models.solutionsbyrich.com | Each visitor's network address and browser details in Cloudflare's server logs |
+| GitHub Pages | Serves a notice that sends the old address to the new one (until then, also hosts the old copy of the site) | Each visitor's network address and browser details in GitHub's server logs |
 | Google | Handles Sign in with Google, for people who choose it | The sign-in itself, at Google. It sends Supabase the email address (and the name and picture address, if it sends them) |
 
 **Sign in with Google** (`web/src/access.ts`, `signInWithGoogle`): offered beside the email code when the Google provider is on in Supabase; not inside Exceed the Odds.
 
 **Sign-in code email: sender not verified.** Supabase's sign-in service sends it. The repository does not record whether it goes through Resend (a custom mail sender) or Supabase's built-in sender; the Resend key it names is for the weekly email, the monthly note and reminders. Check Authentication, SMTP settings in the Supabase dashboard before the Privacy page ships.
 
-Also reached from the browser, without account data, though each sees the visitor's network address: jsDelivr (`cdn.jsdelivr.net`) serves the code that runs the matching model, and Hugging Face serves the model only if the copy beside the site is missing. Links to funders, Grants.gov and ProPublica open their own sites.
+Also reached from the browser by the old GitHub Pages copy, without account data, though it sees the visitor's network address: jsDelivr (`cdn.jsdelivr.net`) serves the code that runs the matching model (the model itself comes from the site, and Hugging Face is not contacted). The new copy reaches neither: it loads the model and that code from models.solutionsbyrich.com. Links to funders, Grants.gov and ProPublica open their own sites.
 
 When the matcher is open inside Exceed the Odds, it sends the strong matches, anything the person sends to the pipeline and a profile they save to that page.
 
@@ -61,6 +62,6 @@ When the matcher is open inside Exceed the Odds, it sends the strong matches, an
 | Cache Storage | `gm-data` and the model library's cache | Data files and the matching model (about 67 MB) |
 | Not built yet | "Prepared by" on the print view (M7) | Stays on the device and is never shared |
 
-To clear it: sign out, then use the browser's "clear site data" for rendellrich.github.io. That removes all of the above, including the cached model.
+To clear it: sign out, then use the browser's "clear site data" for grantmatcher.solutionsbyrich.com (and for rendellrich.github.io if you used the old address). That removes all of the above, including the cached model.
 
 No third-party analytics, advertising or tracking cookies are used.
