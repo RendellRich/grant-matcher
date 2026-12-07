@@ -1,6 +1,6 @@
 // "Why it fits" and "Check first" (src/fit.ts): every rule for a match, a miss and an unknown, then the entries and the
 // card's lists that carry them.
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { federalEntry, floridaEntry, foundationEntry } from "../src/entries";
 import {
   areaRule, awardRule, callApplicantRule, coveredBy, daysUntil, deadlineRule, federalApplicantRule, federalFit,
@@ -234,6 +234,11 @@ describe("federal fit", () => {
 });
 
 describe("the entry carries it, and the card says each thing once", () => {
+  // floridaEntry reads a call's window against the real clock (localWindow), and the state call closes
+  // 2026-12-10, so pin the clock to the profile's day.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(2026, 10, 30, 12)); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it("a federal entry drops the scorer lines the fit lines replace", () => {
     const r = fed({ applicant_types: ["12"], close_date: "2026-12-05", award_floor: 900_000, award_ceiling: 2_000_000, categories: ["ED"] });
     const p = profile({ categories: ["ED"] });

@@ -1,6 +1,6 @@
 // "Can we apply?" (src/ready.ts): each source's facts against the profile, and the card lines they replace.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { federalEntry, floridaEntry, foundationEntry } from "../src/entries";
 import { federalReadiness, floridaReadiness, foundationReadiness, readySummary, type ReadyCheck } from "../src/ready";
 import { scoreFederal, scoreFlorida, scoreFoundations, type FederalRec, type FloridaRec, type FoundationRec, type Profile } from "../src/score";
@@ -60,6 +60,11 @@ const local = (extra: Partial<FloridaRec> = {}): FloridaRec => ({
 });
 
 describe("county, city and state programs", () => {
+  // The fixture's round closes 2026-12-06, and floridaEntry reads the window against the real clock
+  // (localWindow), so pin the clock to a day the round is open.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(2026, 10, 25, 12)); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it("read the program's own words for a match and reimbursement", () => {
     const c = by(floridaReadiness(local(), profile()).checks);
     expect(c["501c3"]).toMatchObject({ state: "ok", label: "No 501(c)(3) needed" });
