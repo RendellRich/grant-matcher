@@ -136,8 +136,8 @@ The legal links in the table above become `https://grantmatcher.solutionsbyrich.
 
 ### 7. Stripe (dashboard, Public details)
 
-Set Terms of service to https://rendellrich.github.io/grant-matcher/#/terms and Privacy policy to
-https://rendellrich.github.io/grant-matcher/#/privacy. `docs/billing.md` says to check where they point today first.
+Set Terms of service to https://grantmatcher.solutionsbyrich.com/#/terms and Privacy policy to
+https://grantmatcher.solutionsbyrich.com/#/privacy (the main address since step 5; the github.io pages still work). `docs/billing.md` says to check where they point today first.
 Only after that consider `CHECKOUT_TERMS_CONSENT=on`.
 
 **Google sign-in: leave its links alone.** The README says Google's branding page lists only solutionsbyrich.com, and
