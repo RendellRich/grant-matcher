@@ -11,13 +11,16 @@ paragraph, before the first heading ("What Grant Matcher does"). The part that n
 
 > for your use of Grant Matcher, at grantmatcher.solutionsbyrich.com, rendellrich.github.io/grant-matcher and solutionsbyrich.com/grant-matcher.
 
-**When:** at the switch step of `docs/hosting-move.md` (step 4), together with the pricing page link changes, once
-grantmatcher.solutionsbyrich.com serves the site. Not before, so the Terms never name an address that does not work yet.
+**When:** now, at the switch (`docs/hosting-move.md` steps 4 and 5), together with the pricing page link changes.
+grantmatcher.solutionsbyrich.com has served the site since December 7, 2026, so the Terms never name an address that does
+not work.
 
 **Why keep both addresses:** during the overlap both serve the app, and old links and emails still land on github.io.
 
-**Later:** at the overlap-end cleanup (about 30 days after the switch, when github.io only shows the redirect notice),
-change it to "at grantmatcher.solutionsbyrich.com and solutionsbyrich.com/grant-matcher".
+**Later:** once the github.io redirect page is live, change it to "at grantmatcher.solutionsbyrich.com and
+solutionsbyrich.com/grant-matcher". There is no date: the redirect goes up only when all three conditions in
+`docs/hosting-move.md` step 6 hold (ETO frames the new address and eto-signin is deployed with it; Google shows the new
+address indexed as canonical; the redirect keeps the full path and query string, tested first).
 
 Notes:
 
