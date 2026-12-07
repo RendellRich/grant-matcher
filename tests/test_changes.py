@@ -2,7 +2,7 @@ import gzip
 import json
 from datetime import date
 
-from grantmatch.changes import current, load_previous, update
+from grantmatch.changes import current, load_freshest, load_previous, update
 
 D1, D2, D3, D4 = date(2026, 11, 17), date(2026, 11, 18), date(2026, 11, 19), date(2026, 11, 20)
 
@@ -97,6 +97,66 @@ def test_previous_file_that_cannot_be_read_is_none(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text("not json", encoding="utf-8")
     assert load_previous(str(bad)) is None
+
+
+NEW = "https://grantmatcher.solutionsbyrich.com/data/changes.json"
+OLD = "https://rendellrich.github.io/grant-matcher/data/changes.json"
+
+
+def serve(monkeypatch, answers):
+    """Fakes requests.get: each URL answers a dict (as JSON), an HTML page, a status code, or a dropped connection."""
+    import requests
+
+    class Answer:
+        def __init__(self, a):
+            self.a = a
+            self.ok = not isinstance(a, int)
+
+        def json(self):
+            if isinstance(self.a, dict):
+                return self.a
+            raise ValueError("not JSON")
+
+    def get(url, timeout):
+        a = answers[url]
+        if a == "down":
+            raise requests.ConnectionError(url)
+        return Answer(a)
+
+    monkeypatch.setattr("grantmatch.changes.requests.get", get)
+
+
+def copy(at):
+    return {"updated_at": at, "baseline": False, "records": {"fed:1": {"d": "2027-03-01", "s": "posted"}}, "events": []}
+
+
+def test_the_new_address_is_used_when_it_reads(monkeypatch):
+    serve(monkeypatch, {NEW: copy("2026-12-07"), OLD: "down"})
+    assert load_freshest([NEW, OLD])["updated_at"] == "2026-12-07"
+
+
+def test_github_io_is_used_when_the_new_address_fails(monkeypatch):
+    for bad in ("<!DOCTYPE html><html></html>", 404, "down", {"not": "a changes file"}):
+        serve(monkeypatch, {NEW: bad, OLD: copy("2026-12-06")})
+        assert load_freshest([NEW, OLD]) == copy("2026-12-06")
+
+
+def test_the_fresher_copy_wins_and_a_tie_goes_to_the_first(monkeypatch):
+    serve(monkeypatch, {NEW: copy("2026-12-05"), OLD: copy("2026-12-07")})  # a Cloudflare push failed: the new address is behind
+    assert load_freshest([NEW, OLD])["updated_at"] == "2026-12-07"
+    serve(monkeypatch, {NEW: copy("2026-12-07"), OLD: copy("2026-12-05")})
+    assert load_freshest([NEW, OLD])["updated_at"] == "2026-12-07"
+    tie_new, tie_old = copy("2026-12-07"), copy("2026-12-07")
+    tie_old["events"] = [{"k": "fed:1", "kind": "posted", "at": "2026-12-07"}]
+    serve(monkeypatch, {NEW: tie_new, OLD: tie_old})
+    assert load_freshest([NEW, OLD]) is tie_new
+
+
+def test_no_copy_that_reads_is_none_and_the_run_is_a_baseline(monkeypatch):
+    serve(monkeypatch, {NEW: 404, OLD: "down"})
+    assert load_freshest([NEW, OLD]) is None
+    assert load_freshest([]) is None
+    assert update(load_freshest([NEW, OLD]), {"fed": {"fed:1": {"d": None, "s": "posted"}}}, D1)["baseline"] is True
 
 
 # ---------------- the dated diff: added, removed, deadline moved, link failed, now invitation-only, merged ----------------

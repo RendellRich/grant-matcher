@@ -29,7 +29,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const SALT = Deno.env.get("POST_IP_SALT") ?? "";
 if (!SALT) console.warn("post-grant: POST_IP_SALT is not set; falling back to the service key. Set it as a function secret.");
 // Only the live site by default; add localhost origins for local work through the ALLOWED_ORIGINS secret.
-const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,https://grantmatcher.solutionsbyrich.com").split(",").map((s) => s.trim());
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://grantmatcher.solutionsbyrich.com,https://rendellrich.github.io").split(",").map((s) => s.trim());
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
 
 function cors(origin: string | null): Record<string, string> {

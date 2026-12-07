@@ -188,6 +188,8 @@ describe("the eto-signin function", () => {
     expect(get.status).toBe(405);
     const pre = await handle(new Request(`${BASE}/functions/v1/eto-signin`, { method: "OPTIONS", headers: { Origin: "https://rendellrich.github.io" } }));
     expect(pre.headers.get("access-control-allow-origin")).toBe("https://rendellrich.github.io");
+    const unknown = await handle(new Request(`${BASE}/functions/v1/eto-signin`, { method: "OPTIONS", headers: { Origin: "https://evil.example" } }));
+    expect(unknown.headers.get("access-control-allow-origin")).toBe("https://grantmatcher.solutionsbyrich.com"); // the first allowed one
   });
   it("also answers from the new address", async () => {
     const r = await post(await fresh(), "https://grantmatcher.solutionsbyrich.com");

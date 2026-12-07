@@ -325,3 +325,24 @@ describe("weekly-email", () => {
     expect(rpcs.map((r) => r.name)).not.toContain("take_digest");
   });
 });
+
+describe("with no SITE_URL secret", () => {
+  it("links to the new address at its root, and the turn-off link keeps the token", async () => {
+    const before = (globalThis as Record<string, unknown>).Deno;
+    const env: Record<string, string> = { SUPABASE_URL: BASE, SUPABASE_SERVICE_ROLE_KEY: "service", RESEND_API_KEY: "re_fake" };
+    (globalThis as Record<string, unknown>).Deno = { env: { get: (k: string) => env[k] } };
+    vi.resetModules();
+    try {
+      const own = (await import("../../supabase/functions/deadline-reminders/index")).handle;
+      files = exportFiles({ federal: [fed("1", { close_date: soon(10) })] });
+      due = [{ account_id: "a1", email: "reader@invalid", token: TOKEN, items: [{ key: "fed:1", title: "Synthetic still open", url: "", source: "fed", stage: "saved", due: soon(10), days: 10 }] }];
+      expect((await call(own, "deadline-reminders")).status).toBe(200);
+      expect(mail).toHaveLength(1);
+      expect(mail[0].text).toContain("Open your shortlist: https://grantmatcher.solutionsbyrich.com/\n");
+      expect(mail[0].html).toContain(`href="https://grantmatcher.solutionsbyrich.com/?reminders-off=${TOKEN}"`);
+      expect(mail[0].html + mail[0].text).not.toContain("github.io");
+    } finally {
+      (globalThis as Record<string, unknown>).Deno = before;
+    }
+  });
+});

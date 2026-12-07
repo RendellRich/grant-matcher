@@ -119,6 +119,8 @@ describe("the post-grant function behind a proxy", () => {
       const pre = await handle(new Request("https://x.example/functions/v1/post-grant", { method: "OPTIONS", headers: { origin: o } }));
       expect(pre.headers.get("access-control-allow-origin")).toBe(o);
     }
+    const unknown = await handle(new Request("https://x.example/functions/v1/post-grant", { method: "OPTIONS", headers: { origin: "https://evil.example" } }));
+    expect(unknown.headers.get("access-control-allow-origin")).toBe("https://grantmatcher.solutionsbyrich.com"); // the first allowed one
     const refused = await handle(new Request("https://x.example/functions/v1/post-grant", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }));
     expect(refused.status).toBe(403);
   });
