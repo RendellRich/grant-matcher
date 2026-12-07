@@ -3,6 +3,7 @@
 // Hugging Face redirects to). A browser run confirmed it; these read the sources, since the tests have no browser.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { modelSource } from "../src/modelhost";
 
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
@@ -15,7 +16,10 @@ describe("the model path the page hands the worker", () => {
   it("is read as a local model only: a missing models folder fails instead of downloading from Hugging Face", () => {
     const w = src("embed-worker.ts");
     expect(w).toContain("env.allowLocalModels = true");
-    expect(w).toMatch(/env\.allowRemoteModels = false/);
+    // Remote lookups only in origin mode (VITE_MODEL_ORIGIN), where "remote" is the model host itself (src/modelhost.ts).
+    expect(w).toContain("env.allowRemoteModels = !!src.remote");
     expect(w).not.toMatch(/env\.allowRemoteModels = true/);
+    expect(w).not.toMatch(/huggingface\.co\//);
+    expect(modelSource(undefined, "/grant-matcher/").remote).toBeNull(); // the default build is not remote
   });
 });

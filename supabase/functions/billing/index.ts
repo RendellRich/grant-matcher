@@ -8,7 +8,7 @@
 // The plan itself only changes when Stripe tells stripe-webhook that a subscription started or changed.
 // Secrets: STRIPE_SECRET_KEY (a restricted key). Prices are found by lookup key (_shared/billing-core.ts).
 import Stripe from "npm:stripe@23";
-import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed, trialParams, trialSessionExpiry } from "../_shared/billing-core.ts";
+import { CHECKOUT_LABEL, checkoutExtras, intervalOf, isPaidPlan, lookupKeyFor, planView, promoCodesAllowed, siteFor, trialParams, trialSessionExpiry } from "../_shared/billing-core.ts";
 import { bump, checkoutEvent } from "../_shared/funnel.ts";
 
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
@@ -16,7 +16,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const PUBLIC_KEY = (() => {
   try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}").default ?? Deno.env.get("SUPABASE_ANON_KEY") ?? ""; } catch { return Deno.env.get("SUPABASE_ANON_KEY") ?? ""; }
 })();
-const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,https://grantmatcher.solutionsbyrich.com,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
 const KEY = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
 // Stripe's library won't start without a key, so the function still answers before the key is set.
 const stripe = KEY ? new Stripe(KEY, { apiVersion: "2026-10-28.endive" as Stripe.LatestApiVersion, httpClient: Stripe.createFetchHttpClient() }) : (null as unknown as Stripe);
@@ -34,8 +34,6 @@ function cors(origin: string | null): Record<string, string> {
 const reply = (origin: string | null, status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 
-/** Where Stripe sends people back: the page they came from (the live site, or a local copy while testing). */
-const siteFor = (origin: string | null) => `${origin && ORIGINS.includes(origin) ? origin : ORIGINS[0]}/grant-matcher/`;
 
 interface Account { id: string; plan: string; status: string; stripe_customer_id: string | null; stripe_subscription_id: string | null; billing_tester: boolean; trial_used?: boolean }
 
@@ -93,7 +91,7 @@ Deno.serve(async (req) => {
     const acct = await accountOf(user.id);
     if (!acct) return reply(origin, 404, { error: "Your account isn't set up yet. Sign out and back in, then try again." });
     if (TEST_MODE && !acct.billing_tester) return reply(origin, 503, { error: "Paid plans aren't open yet." });
-    const site = siteFor(origin);
+    const site = siteFor(origin, ORIGINS);
 
     // The plan line on the page: how it's billed, what it costs and when it renews or ends. A plan given by hand
     // (no Stripe subscription) has no billing to show.

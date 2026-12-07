@@ -2,7 +2,7 @@
 // one token is a signed-in account, and record_search() answers as the test says.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { BLANK } from "../src/profile";
 
 const DIR = new URL("../test-data/", import.meta.url);
@@ -62,9 +62,23 @@ describe("the search gate", () => {
   it("refuses what isn't a profile", async () => {
     expect((await call({ form: { nope: 1 } })).status).toBe(400);
   });
+  it("allows the new address as well as github.io", async () => {
+    const r = await call({ form: { nope: 1 } }, "anon", "https://grantmatcher.solutionsbyrich.com");
+    expect(r.status).toBe(400);
+    expect(r.cors).toBe("https://grantmatcher.solutionsbyrich.com");
+  });
 });
 
 describe.skipIf(!have)("with the test data", () => {
+  // The gate ranks against the real clock, and the test data is a fixed snapshot whose deadlines pass in time,
+  // so pin the clock to the day the snapshot's federal list was read.
+  beforeAll(() => {
+    const read = JSON.parse(readFileSync(new URL("meta.json", DIR), "utf8")).federal as string;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(read));
+  });
+  afterAll(() => { vi.useRealTimers(); });
+
   it("shows a visitor three results and the counts, and no links", async () => {
     const r = await call({ form, vector: ex!.vector });
     expect(r.status).toBe(200);

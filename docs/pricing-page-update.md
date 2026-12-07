@@ -121,6 +121,19 @@ approach in full, the filters, downloads, the weekly email and reminders for eve
 Keep the three old addresses working: replace each old page's content with one line that links to the matching in-app
 page, so old receipts, bookmarks and outside links don't break.
 
+### 6a. After the hosting move (docs/hosting-move.md)
+
+Ren's pricing page links to the app in 8 places. At the switch, change each from `https://rendellrich.github.io/grant-matcher/...` to `https://grantmatcher.solutionsbyrich.com/...`, keeping the endings. Read from the live page on December 5, 2026:
+
+| Link | Count | New address |
+| --- | --- | --- |
+| Get Pro (monthly) | 3 | https://grantmatcher.solutionsbyrich.com/?upgrade=pro |
+| Get Pro (yearly) | 2 | https://grantmatcher.solutionsbyrich.com/?upgrade=pro&interval=year |
+| Consultant | 1 | https://grantmatcher.solutionsbyrich.com/?upgrade=consultant |
+| "Try it free" and "Start free" | 2 | https://grantmatcher.solutionsbyrich.com/ |
+
+The legal links in the table above become `https://grantmatcher.solutionsbyrich.com/#/privacy` and `/#/terms`. The live pages are at `/grant-matcher/privacy/`, `/terms/` and `/refunds/` (the root paths `/privacy/`, `/terms/`, `/refunds/` return 404, so the "one line redirect" note above is out of date). The Terms address line needs new wording: `docs/drafts/solutionsbyrich-terms-address-draft.md`.
+
 ### 7. Stripe (dashboard, Public details)
 
 Set Terms of service to https://rendellrich.github.io/grant-matcher/#/terms and Privacy policy to

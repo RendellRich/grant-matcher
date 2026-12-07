@@ -1,6 +1,6 @@
 // Another state's open calls (grantmatch/california.py) on the state tab: the scorer's cautions in Python's
 // words, the card's dates, and which programs file a profile's state reads.
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { programsFile } from "../src/data";
 import { floridaEntry } from "../src/entries";
 import { rankAll } from "../src/rank";
@@ -24,6 +24,11 @@ const profile = (extra: Partial<Profile> = {}): Profile => ({
 });
 
 describe("open calls", () => {
+  // The card's due date and status read the window against the real clock (floridaEntry's localWindow), so pin
+  // the clock to the profile's day: after the call opens (Oct 1, 2026) and before it closes (Jan 15, 2027).
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(2026, 10, 19, 12)); });
+  afterEach(() => { vi.useRealTimers(); });
+
   const one = (r: FloridaRec, p = profile()) => scoreFlorida([r], p, null)[0];
 
   it("lose points for a match you can't provide and for loans, and flag reimbursement", () => {

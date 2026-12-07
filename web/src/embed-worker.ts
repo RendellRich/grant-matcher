@@ -2,16 +2,28 @@
 // Same model as grantmatch/embed.py (BAAI/bge-small-en-v1.5, CLS pooling, unit length); the fp16 ONNX
 // export matches fastembed's vectors to within a tenth of a score point.
 import { env, pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
+import { modelSource, moveOrtPaths } from "./modelhost";
 
 const MODEL = "Xenova/bge-small-en-v1.5";
 let extractor: Promise<FeatureExtractionPipeline> | null = null;
 
 function load(base: string) {
   if (!extractor) {
-    // The deploy puts the model beside the site. It is never fetched from the Hugging Face hub.
-    env.localModelPath = `${base}models/`;
+    // The deploy puts the model beside the site, or on VITE_MODEL_ORIGIN. The Hugging Face hub is never used: remote lookups
+    // happen only in origin mode, and then "remote" is that same model host (src/modelhost.ts). In the default build the
+    // model is read from the site as a local path, and a missing models/ folder fails visibly instead of downloading.
+    const src = modelSource(import.meta.env.VITE_MODEL_ORIGIN, base);
+    env.localModelPath = src.modelPath;
+    if (src.remote) {
+      env.remoteHost = src.remote.host;
+      env.remotePathTemplate = src.remote.template;
+    }
+    const wasm = env.backends.onnx.wasm as { wasmPaths?: unknown } | undefined;
+    if (src.ortDir && wasm && typeof wasm.wasmPaths === "object" && wasm.wasmPaths) {
+      wasm.wasmPaths = moveOrtPaths(wasm.wasmPaths as { mjs?: string; wasm?: string }, src.ortDir);
+    }
     env.allowLocalModels = true;
-    env.allowRemoteModels = false; // a missing models/ folder fails visibly instead of downloading from huggingface.co
+    env.allowRemoteModels = !!src.remote; // false by default; true only so the lookup reaches the model host above
     extractor = pipeline("feature-extraction", MODEL, {
       dtype: "fp16",
       device: "wasm",

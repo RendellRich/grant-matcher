@@ -73,7 +73,9 @@ Real payments are on. Stripe account: Solutions by Rich LLC (live, activated wit
 - Radar Lite (free). Stripe Tax off.
 - Webhook destination `grant-matcher-supabase` (`we_1UdfHCIQhluXffqOVMC9TsGh`), same URL and the same 9 events.
 - Restricted key `grant-matcher-live` (`rk_live_`), same permissions as above. Both live values are in the Supabase secrets.
-- The pricing page at solutionsbyrich.com/grant-matcher sends Get Pro to `https://rendellrich.github.io/grant-matcher/?upgrade=pro`.
+- The pricing page at solutionsbyrich.com/grant-matcher sends Get Pro to `https://rendellrich.github.io/grant-matcher/?upgrade=pro` (to become `https://grantmatcher.solutionsbyrich.com/?upgrade=pro` at the hosting move).
+
+**Hosting move.** The billing function now allows `https://grantmatcher.solutionsbyrich.com` and sends Stripe's success, cancel and portal return links to its root (`siteFor` in `supabase/functions/_shared/billing-core.ts`): `https://grantmatcher.solutionsbyrich.com/?upgraded=1`, not `/grant-matcher/...`. GitHub Pages and local copies keep `/grant-matcher/`. If the `ALLOWED_ORIGINS` secret is set in Supabase, add the new address to it too. After the switch, check Public details in the Stripe dashboard points at `https://grantmatcher.solutionsbyrich.com/#/terms` and `/#/privacy`.
 
 Checked: the live key creates live customers and checkout sessions. Not yet checked: the webhook signing secret. The first real sale proves it. If an event fails, Stripe retries for up to 3 days, so fix the secret and the account catches up on the next retry.
 
