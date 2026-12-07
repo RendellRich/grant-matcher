@@ -62,7 +62,12 @@ jobs:
         run: python -m grantmatch.export_web export
       - name: Note deadline and status changes since the last build
         # Public data only. ETO's CRM reads data/changes.json to flag grants it is pursuing (Phase 3).
-        run: python -m grantmatch.changes export --previous https://rendellrich.github.io/grant-matcher/data/changes.json
+        # Both addresses: the freshest copy that reads is used, so a failed Cloudflare push or a page instead of the file
+        # at one address can't reset the history (grantmatch/changes.py, load_freshest).
+        run: >-
+          python -m grantmatch.changes export
+          --previous https://grantmatcher.solutionsbyrich.com/data/changes.json
+          --previous https://rendellrich.github.io/grant-matcher/data/changes.json
       - name: Upload the data to the private bucket
         # The ingest function (supabase/functions/ingest) hands out one upload link per file. Without the two
         # settings the bucket keeps its last upload and the site still works from it.

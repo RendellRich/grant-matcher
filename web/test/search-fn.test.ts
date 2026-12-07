@@ -66,6 +66,10 @@ describe("the search gate", () => {
     const r = await call({ form: { nope: 1 } }, "anon", "https://grantmatcher.solutionsbyrich.com");
     expect(r.status).toBe(400);
     expect(r.cors).toBe("https://grantmatcher.solutionsbyrich.com");
+    expect((await call({ form: { nope: 1 } })).cors).toBe("https://rendellrich.github.io");
+  });
+  it("answers an unknown origin with the new address, the first allowed one", async () => {
+    expect((await call({ form: { nope: 1 } }, "anon", "https://evil.test")).cors).toBe("https://grantmatcher.solutionsbyrich.com");
   });
 });
 
@@ -126,6 +130,6 @@ describe.skipIf(!have)("with the test data", () => {
   it("treats a forged token as a visitor", async () => {
     const r = await call({ form, vector: ex!.vector }, "xxx.yyy.zzz", "https://evil.test");
     expect(r.body.access).toBe("preview");
-    expect(r.cors).toBe("https://rendellrich.github.io");
+    expect(r.cors).toBe("https://grantmatcher.solutionsbyrich.com"); // an unknown origin gets the first allowed one
   });
 });

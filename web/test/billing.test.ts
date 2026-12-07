@@ -1,9 +1,14 @@
 // What the Stripe webhook writes to an account (supabase/functions/_shared/billing-core.ts).
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { accountPatch, checkoutExtras, HANDLED_EVENTS, intervalOf, isPaidPlan, lookupKeyFor, planForLookupKey, planView, promoCodesAllowed, shouldIgnoreEnded, siteFor, trialParams, trialSessionExpiry, type PlanSource, type SubscriptionView } from "../../supabase/functions/_shared/billing-core";
 import { parseUpgrade } from "../src/access";
 import { planLines } from "../src/plannote";
 import { trialLine } from "../src/plancopy";
+
+/** A function's ORIGINS default, read from its source (billing imports npm:stripe, which the tests can't load). */
+const defaultOrigins = (fn: string): string[] =>
+  /ALLOWED_ORIGINS"\) \?\? "([^"]+)"/.exec(readFileSync(new URL(`../../supabase/functions/${fn}/index.ts`, import.meta.url), "utf8"))![1].split(",");
 
 const sub = (over: Partial<SubscriptionView> = {}): SubscriptionView => ({
   id: "sub_synthetic1", customer: "cus_synthetic1", status: "active",
@@ -70,15 +75,22 @@ describe("billing", () => {
   });
   it("sends people back to the page's root on the new address, and under /grant-matcher/ on GitHub Pages and local copies", () => {
     // The github.io cases go when the old origin leaves the lists (docs/hosting-move.md, end of the overlap).
-    const allowed = ["https://rendellrich.github.io", "https://grantmatcher.solutionsbyrich.com", "http://localhost:5173"];
+    const allowed = defaultOrigins("billing"); // the list the billing function uses with no ALLOWED_ORIGINS secret
     expect(siteFor("https://grantmatcher.solutionsbyrich.com", allowed)).toBe("https://grantmatcher.solutionsbyrich.com/");
     expect(siteFor("https://rendellrich.github.io", allowed)).toBe("https://rendellrich.github.io/grant-matcher/");
     expect(siteFor("http://localhost:5173", allowed)).toBe("http://localhost:5173/grant-matcher/");
-    expect(siteFor("https://evil.example", allowed)).toBe("https://rendellrich.github.io/grant-matcher/"); // unknown origin: the first allowed one
-    expect(siteFor(null, ["https://grantmatcher.solutionsbyrich.com", "https://rendellrich.github.io"])).toBe("https://grantmatcher.solutionsbyrich.com/"); // after the switch the new address is first
+    expect(siteFor("https://evil.example", allowed)).toBe("https://grantmatcher.solutionsbyrich.com/"); // unknown origin: the first allowed one
+    expect(siteFor(null, allowed)).toBe("https://grantmatcher.solutionsbyrich.com/");
     const x = checkoutExtras(siteFor("https://grantmatcher.solutionsbyrich.com", allowed), "plans", false);
     expect(x.success_url).toBe("https://grantmatcher.solutionsbyrich.com/?upgraded=1");
     expect(x.cancel_url).toBe("https://grantmatcher.solutionsbyrich.com/?checkout=cancelled");
+  });
+  it("puts the new address first in every function's default origins, and still allows github.io", () => {
+    for (const fn of ["billing", "eto-signin", "post-grant", "search"]) {
+      const o = defaultOrigins(fn);
+      expect(o[0], fn).toBe("https://grantmatcher.solutionsbyrich.com");
+      expect(o, fn).toContain("https://rendellrich.github.io");
+    }
   });
   it("asks for the Terms checkbox only when its switch is on", () => {
     expect("consent_collection" in checkoutExtras("https://x.test/", "lock", false)).toBe(false);

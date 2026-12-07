@@ -114,9 +114,9 @@ approach in full, the filters, downloads, the weekly email and reminders for eve
 
 | Where | Current | Replacement |
 | --- | --- | --- |
-| Footer and "See the Privacy Policy" | `/grant-matcher/privacy/` | https://rendellrich.github.io/grant-matcher/#/privacy |
-| Footer, Terms of Service | `/grant-matcher/terms/` | https://rendellrich.github.io/grant-matcher/#/terms |
-| Footer and "See the Refund Policy" | `/grant-matcher/refunds/` | https://rendellrich.github.io/grant-matcher/#/terms (label it "Terms and refunds"). The refund text is there only after the new legal text is approved and deployed |
+| Footer and "See the Privacy Policy" | `/grant-matcher/privacy/` | https://grantmatcher.solutionsbyrich.com/#/privacy |
+| Footer, Terms of Service | `/grant-matcher/terms/` | https://grantmatcher.solutionsbyrich.com/#/terms |
+| Footer and "See the Refund Policy" | `/grant-matcher/refunds/` | https://grantmatcher.solutionsbyrich.com/#/terms (label it "Terms and refunds"). The refund text is there only after the new legal text is approved and deployed |
 
 Keep the three old addresses working: replace each old page's content with one line that links to the matching in-app
 page, so old receipts, bookmarks and outside links don't break.
@@ -136,8 +136,8 @@ The legal links in the table above become `https://grantmatcher.solutionsbyrich.
 
 ### 7. Stripe (dashboard, Public details)
 
-Set Terms of service to https://rendellrich.github.io/grant-matcher/#/terms and Privacy policy to
-https://rendellrich.github.io/grant-matcher/#/privacy. `docs/billing.md` says to check where they point today first.
+Set Terms of service to https://grantmatcher.solutionsbyrich.com/#/terms and Privacy policy to
+https://grantmatcher.solutionsbyrich.com/#/privacy (the main address since step 5; the github.io pages still work). `docs/billing.md` says to check where they point today first.
 Only after that consider `CHECKOUT_TERMS_CONSENT=on`.
 
 **Google sign-in: leave its links alone.** The README says Google's branding page lists only solutionsbyrich.com, and

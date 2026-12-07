@@ -52,7 +52,7 @@ const LINK_SECONDS = 15 * 60;
 const LIST_SECONDS = 5 * 60;
 const DIM = 384;
 const MAX_BODY = 64_000;
-const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://rendellrich.github.io,https://grantmatcher.solutionsbyrich.com,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://grantmatcher.solutionsbyrich.com,https://rendellrich.github.io,http://localhost:5173,http://localhost:4173").split(",").map((s) => s.trim());
 
 // ---------- storage ----------
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
