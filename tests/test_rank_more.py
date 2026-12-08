@@ -268,3 +268,18 @@ def test_a_funder_whose_website_says_closed_loses_30_and_stays_listed():
     for s in ("open", "deadline", "apply"):
         assert score_foundations([fdn(_cycle={"s": s, "at": "2026-12-03"}), fdn(ein="2")], PROFILE, "FL", [], sims) \
             .set_index("ein").loc["1", "score"] == plain["score"]
+
+
+def test_closed_funders_fixture_matches_the_python_scorer():
+    # web/test/caps.test.ts checks the TypeScript scorer against the same rows, so both give these exact scores.
+    import json
+    from datetime import date
+    from pathlib import Path
+    fx = json.loads((Path(__file__).parent / "fixtures" / "closed-funders.json").read_text(encoding="utf-8"))
+    p = Profile(mission=fx["profile"]["mission"], keywords=fx["profile"]["keywords"],
+                today=date.fromisoformat(fx["profile"]["today"]))
+    out = score_foundations(fx["records"], p, fx["state"], fx["cities"], fx["semantic"])
+    got = [{"id": r["ein"], "score": int(r["score"]), "tier": r["tier"], "reasons": list(r["reasons"]),
+            "cautions": list(r["cautions"])} for _, r in out.iterrows()]
+    assert got == fx["expected"]
+    assert {e["id"]: e["tier"] for e in got}["2"] == "Possible"  # the closed twin of the Strong "1"

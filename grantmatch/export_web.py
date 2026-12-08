@@ -284,8 +284,8 @@ SITES: list[dict] = []  # one read of the file for the whole run, set by main()
 
 def website_cycles() -> dict[str, dict]:
     """What each foundation's website said at the last weekly check (grantmatch.cycles), by EIN, with the
-    check's date as "at". Display only: scores never read it. Sites that said nothing or couldn't be
-    reached are left out."""
+    check's date as "at". The card shows it; only "closed" is scored (minus 30, held at Possible). Sites that said
+    nothing or couldn't be reached are left out."""
     payload = website_sites()
     at = str(payload.get("checked_at", ""))[:10]
     return {ein: {**{k: v for k, v in r.items() if k != "h"}, "at": at} for ein, r in (payload.get("sites") or {}).items()

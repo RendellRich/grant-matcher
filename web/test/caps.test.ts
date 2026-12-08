@@ -1,6 +1,7 @@
 // The Possible cap (accuracy gate M8): an item that is not for this person, or whose source has gone unread too
 // long, never shows as Strong. Same rules and words as match.py and rank_more.py; tests/test_accuracy_gate.py holds
 // the hand-labelled cases for the Python scorer.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { notUpdated, POSSIBLE_TOP, scoreFederal, scoreFlorida, scoreFoundations, type FederalRec, type FloridaRec, type FoundationRec, type Profile } from "../src/score";
 
@@ -103,5 +104,17 @@ describe("not updated since", () => {
     expect(state({ state: "FL" }).cautions).toContain("Not updated since Nov 20, 2026"); // weekly: 10 days
     expect(state({ state: "CA" }).cautions).toContain("Not updated since Nov 20, 2026"); // daily: 3 days
     expect(state({ state: "NY" }).cautions).toEqual([]); // no refresh job: 14 days
+  });
+});
+
+describe("a funder whose website says it isn't taking requests (N13)", () => {
+  // The same records and expected rows tests/test_rank_more.py checks the Python scorer against.
+  const fx = JSON.parse(readFileSync(new URL("../../tests/fixtures/closed-funders.json", import.meta.url), "utf8"));
+  it("loses 30 and is held at Possible, never hidden, exactly as Python scores it", () => {
+    const [y, m, d] = fx.profile.today.split("-").map(Number);
+    const p: Profile = { ...profile, mission: fx.profile.mission, keywords: fx.profile.keywords, today: new Date(y, m - 1, d), state: undefined };
+    const got = scoreFoundations(fx.records, p, fx.state, fx.cities, new Map(Object.entries(fx.semantic)))
+      .map((s) => ({ id: s.rec.ein, score: s.score, tier: s.tier, reasons: s.reasons, cautions: s.cautions }));
+    expect(got).toEqual(fx.expected);
   });
 });
