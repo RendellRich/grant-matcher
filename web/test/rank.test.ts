@@ -4,12 +4,28 @@ import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { federalEntry, floridaEntry, foundationEntry, type Entry } from "../src/entries";
 import { BLANK, expandCities, type ProfileForm } from "../src/profile";
-import { isBlank, KINDS, queryText, rankAll, strongItems, toProfile } from "../src/rank";
+import { isBlank, KINDS, queryText, rankAll, resultTab, strongItems, toProfile } from "../src/rank";
 import { scoreFederal, scoreFlorida, scoreFoundations } from "../src/score";
 import { decodeF16, similarities } from "../src/vectors";
 
 const entry = (key: string, tier: string, extra: Partial<Entry> = {}) =>
   ({ key, source: key.split(":")[0], title: `Title ${key}`, tier, ...extra }) as Entry;
+
+describe("the tab a new result opens on", () => {
+  it("is the one with cards: a visitor's preview fills only its leading source", () => {
+    // order ranks by strong count with the accepting tab last, so it can lead with a tab the preview left empty
+    expect(resultTab(["fl", "fdn", "acc"], ["fdn"], "", false)).toBe("fdn");
+    expect(resultTab(["fl", "fdn", "acc"], ["fdn"], "fl", false)).toBe("fdn"); // the sample's tab, empty now
+    expect(resultTab(["fl", "fdn", "acc"], [], "", false)).toBe("fl"); // nothing matched anywhere
+  });
+  it("keeps a tab the person picked after results arrived, or one that still has cards", () => {
+    expect(resultTab(["fl", "fdn", "acc"], ["fdn"], "fl", true)).toBe("fl");
+    expect(resultTab(["fed", "fdn", "acc"], ["fed", "fdn"], "fdn", false)).toBe("fdn");
+  });
+  it("leaves the person on Shortlist, Local or Posted", () => {
+    for (const t of ["shortlist", "loc", "posted"]) expect(resultTab(["fl", "fdn"], ["fdn"], t, false)).toBe(t);
+  });
+});
 
 describe("strong items", () => {
   it("keeps each strong grant once, in key order, with a funder and a deadline date", () => {

@@ -84,12 +84,20 @@ export async function search(form: ProfileForm, vector: number[] | null, signal?
   const ask = () => askSearch({ form, vector, ...(own ? { own } : {}) }, signal);
   let res = await ask().catch(() => null);
   if (!res || res.status >= 500) {
+    console.log(`Search ${res ? `answered ${res.status}` : "didn't connect"}; asking once more.`);
     await new Promise((r) => setTimeout(r, RETRY_MS));
     signal?.throwIfAborted(); // a newer search took over while this one waited
-    res = await ask();
+    res = await ask().catch((e) => { if (signal?.aborted) throw e; return null; });
+    if (!res) {
+      console.log("Search didn't connect again.");
+      return { state: "error", message: "Search is unavailable right now. Check your connection and try again." };
+    }
   }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) return { state: "error", message: body.error ?? "Search is unavailable right now. Try again in a minute." };
+  if (!res.ok) {
+    console.log(`Search answered ${res.status}.`);
+    return { state: "error", message: body.error ?? "Search is unavailable right now. Try again in a minute." };
+  }
   return toGate(body);
 }
 

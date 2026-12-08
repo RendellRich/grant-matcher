@@ -328,7 +328,7 @@ Plain and firm.
 - **Confirm guard:** a 1px caution outline box with two buttons, used before replacing typed text.
 
 ### Navigation
-- **Index tabs:** paper tabs with 6px top corners sitting on a 2px cloth rule; hover takes the strong tint; selected fills cloth with on-cloth text, and the cloth fill slides to a newly selected tab. Arrow keys, Home and End move between them.
+- **Index tabs:** paper tabs with 6px top corners sitting on a 2px cloth rule; hover takes the strong tint; selected fills cloth with on-cloth text at once, and a 3px band-accent underline slides to it (the fill no longer slides, so the white label never sits on paper mid-move). Arrow keys, Home and End move between them.
 - **Band:** cloth fill, wordmark left, shortlist count right, focus ring switches to on-cloth inside the band.
 
 ### Answer band
@@ -416,7 +416,7 @@ Motion is optional and quiet: one family of short ease-out moves (cubic-bezier(.
 - **Ledger fill:** an entry's rule fills from 0 to its score in 320ms the first time the entry scrolls into view.
 - **Counts:** the answer's count (320ms) and "Showing N of M" (200ms) count to their new value.
 - **List moves:** when a sort or filter changes the list, entries slide to their new places in 180ms (FLIP, transform only) and new ones fade in.
-- **Tabs:** the selected tab's cloth fill slides to the new tab in 240ms.
+- **Tabs:** the underline slides to the new tab in 240ms; the cloth fill changes at once.
 - **Details:** disclosures open with a height transition (220ms) where the browser can size to auto, and at once elsewhere.
 - **Loading rows:** a 1.6s opacity pulse.
 - **Buttons and chips:** a 150ms colour change on hover and a 1px press.

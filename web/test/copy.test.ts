@@ -92,11 +92,22 @@ describe("the copy source", () => {
     const rows = copy.planRows();
     expect(rows.find((r) => r.id === "pro-year")!.price).toBe("$390 a year in total");
     expect(rows.findIndex((r) => r.id === "pro-year")).toBeLessThan(rows.findIndex((r) => r.id === "pro-month"));
-    for (const r of rows) for (const v of [r.tools, r.saved, r.clients, ...(r.id === "free" ? [] : [r.email])]) expect([copy.YES, copy.NO]).toContain(v);
+    for (const r of rows) for (const v of [r.saved, r.clients, ...(r.id === "free" ? [] : [r.email])]) expect([copy.YES, copy.NO]).toContain(v);
+    for (const r of rows) expect(r.tools).toBe(r.plan ? copy.YES : copy.FREE_TOOLS);
     expect(rows.find((r) => r.id === "free")!.email).toBe(copy.FREE_EMAIL); // reminders and the monthly note are free, opt-in
     expect(rows.find((r) => r.id === "consultant-month")!.clients).toBe("Yes");
     expect(rows.find((r) => r.id === "pro-month")!.clients).toBe("Not included");
     expect(copy.END_OF_PLAN).toContain("stay for one year");
+  });
+
+  it("says the shortlist downloads are free without an account, as the Shortlist tab offers them", () => {
+    expect(copy.FREE_TOOLS).toMatch(/CSV/);
+    expect(copy.FREE_TOOLS).toMatch(/\.txt/);
+    expect(copy.FREE_TOOLS).toMatch(/no account/i);
+    const app = read(join(WEB, "src", "app.tsx"));
+    for (const offered of ['download("shortlist.csv"', 'download("shortlist-summaries.txt"', 'download("shortlist-deadlines.ics"']) expect(app).toContain(offered);
+    expect(copy.planRows().find((r) => r.id === "none")!.tools).toBe(copy.FREE_TOOLS);
+    expect(copy.SHOW_FOUNDING).toBe(false); // the founding line stays off until Ren decides it
   });
 
   it("shows the founding codes only while Ren's flag is on", () => {
@@ -110,9 +121,11 @@ describe("the copy source", () => {
 
   it("leads with the Strong count and says more worth a look for the rest", () => {
     expect(copy.tierLine(12, 31)).toBe("12 strong, 31 more worth a look");
-    expect(copy.lockHeading(3, 184, "foundations", 10)).toBe("3 strong foundations, 184 more worth a look. This list shows 10.");
-    expect(copy.lockHeading(0, 4, "federal grants", 0)).toBe("0 strong federal grants, 4 more worth a look.");
-    expect(copy.lockHeading(3, 184, "foundations", 10)).not.toMatch(/\bfit/);
+    expect(copy.lockHeading(3, 184, ["foundation", "foundations"], 10)).toBe("3 strong foundations, 184 more worth a look. This list shows 10.");
+    expect(copy.lockHeading(0, 4, ["federal grant", "federal grants"], 0)).toBe("0 strong federal grants, 4 more worth a look.");
+    expect(copy.lockHeading(3, 184, ["foundation", "foundations"], 10)).not.toMatch(/\bfit/);
+    // one strong match takes the singular noun
+    expect(copy.lockHeading(1, 16, ["Florida program", "Florida programs"], 3)).toBe("1 strong Florida program, 16 more worth a look. This list shows 3.");
   });
 
   it("never calls the second tier a total of possible matches", () => {

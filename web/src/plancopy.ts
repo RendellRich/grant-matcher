@@ -84,9 +84,16 @@ export const MORE_WORD = "more worth a look";
 export const count = (n: number) => n.toLocaleString("en-US");
 /** "12 strong, 31 more worth a look" for one list. */
 export const tierLine = (strong: number, more: number) => `${count(strong)} ${STRONG_WORD}, ${count(more)} ${MORE_WORD}`;
-/** The lock card's heading: the strong count first, then the rest, then how many this list shows. */
-export const lockHeading = (strong: number, more: number, noun: string, shown: number) =>
-  `${count(strong)} strong ${noun}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
+/** The lock card's heading: the strong count first, then the rest, then how many this list shows. `noun`: [one, many]. */
+export const lockHeading = (strong: number, more: number, [one, many]: readonly [string, string], shown: number) =>
+  `${count(strong)} strong ${strong === 1 ? one : many}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
+
+/** What Update matches says once its results are in, and only then: `resultsFor` is the profile the results on screen
+ *  were found for, `current` the profile on screen and `pressed` the one Update matches was pressed for. So a count left
+ *  from the last results is never said, nor one for a later filter change. null: nothing to say. */
+export const updatedLine = (status: string, ready: boolean, resultsFor: unknown, current: unknown, pressed: unknown, strong: number) =>
+  status === "updated" && ready && resultsFor === current && current === pressed
+    ? `Updated: ${count(strong)} strong ${strong === 1 ? "match" : "matches"}.` : null;
 
 // ---------- a search that failed ----------
 export const SEARCH_FAILED_NOTE = "Your matches didn't load.";
@@ -235,11 +242,13 @@ export interface PlanRow {
   renewal: string;
   founding: string | null;
 }
+/** The tools column for the free rows: the shortlist's own downloads (app.tsx, the Shortlist tab) need no account. */
+export const FREE_TOOLS = "Shortlist downloads only: CSV, one-page summaries (.txt) and a deadline calendar. Free, with no account.";
 const yn = (b: boolean) => (b ? YES : NO);
 /** The rows of the Plans table, yearly before monthly. `showFounding` is Ren's flag for the founding codes. */
 export function planRows(showFounding: boolean = SHOW_FOUNDING): PlanRow[] {
   const free = (id: string, name: string, shows: string): PlanRow => ({
-    id, name, plan: null, interval: null, price: "$0", billed: "No payment.", shows, tools: NO, email: NO, saved: NO, clients: NO,
+    id, name, plan: null, interval: null, price: "$0", billed: "No payment.", shows, tools: FREE_TOOLS, email: NO, saved: NO, clients: NO,
     renewal: "No payment, so nothing renews.", founding: null,
   });
   return [

@@ -29,3 +29,19 @@ describe("skip links", () => {
     expect(css).toMatch(/\n\.skip-link, \.skip \{[^}]*min-height: 44px/);
   });
 });
+
+describe("the selected tab while the underline moves", () => {
+  it("keeps its cloth fill, so its white label never sits on paper (about 1.1:1)", () => {
+    expect(css).toMatch(/\n\.tabs \[role="tab"\]\[aria-selected="true"\] \{ background: var\(--cloth\); color: var\(--on-cloth\); \}/);
+    // no later rule (the old .tabs.inked one) swaps the fill for paper once script runs
+    expect(css).not.toMatch(/aria-selected="true"\][^{]*\{[^}]*background: var\(--paper\)/);
+    expect(css).not.toContain(".inked");
+  });
+  it("slides only a thin underline, by transform and width, and marks the tab in forced colors", () => {
+    const ink = css.match(/\n\.tab-ink \{[^}]*\}/)![0];
+    expect(ink).toContain("height: 3px");
+    expect(css).toMatch(/\.motion \.tab-ink \{ transition: transform [^;]*, width [^;]*; \}/);
+    expect(css).toMatch(/@media \(forced-colors: active\) \{[^@]*\.tab-ink \{ forced-color-adjust: none; background: Highlight; \}/);
+    expect(src("app.tsx")).not.toContain("ink.style.height");
+  });
+});

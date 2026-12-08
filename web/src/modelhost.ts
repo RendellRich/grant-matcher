@@ -17,3 +17,12 @@ export function moveOrtPaths(paths: { mjs?: string; wasm?: string }, ortDir: str
   const swap = (u?: string) => (u ? ortDir + u.slice(u.lastIndexOf("/") + 1) : u);
   return { mjs: swap(paths.mjs), wasm: swap(paths.wasm) };
 }
+
+/** Whether the model file is downloading, after one transformers.js progress event. The worker's "alive" beat stops
+ *  while it is (embed-worker.ts), so a download whose bytes stop goes silent and embed.ts's timer fails it; the
+ *  runtime wasm and its compile, which report nothing, still beat. Other files' events leave it as it was. */
+export function modelDownloading(was: boolean, p: { status: string; file?: string }): boolean {
+  if (!p.file?.endsWith(".onnx")) return was;
+  if (p.status === "done") return false;
+  return ["initiate", "download", "progress"].includes(p.status) || was;
+}
