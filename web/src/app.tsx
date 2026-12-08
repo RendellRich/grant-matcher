@@ -1044,19 +1044,18 @@ export function App() {
     if (next.focus) tabRefs.current[next.focus]?.focus();
   }, [tab, onTab, locShown]);
   const tabsRef = useRef<HTMLDivElement>(null);
-  // The selected tab's cloth fill slides to the new tab (transform only; at once with reduced motion).
+  // An underline slides to the newly selected tab (transform only; at once with reduced motion). The tab's own cloth
+  // fill changes at once, so its label is never white on paper mid-slide.
   useLayoutEffect(() => {
     const box = tabsRef.current, el = tabRefs.current[onTab];
     const ink = box?.querySelector(".tab-ink") as HTMLElement | null;
     if (!box || !ink) return;
-    box.classList.add("inked"); // the ink now draws the selected tab, so it can slide
     const place = () => {
       const t = tabRefs.current[onTab];
       if (!t) { ink.style.opacity = "0"; return; }
       ink.style.opacity = "1";
       ink.style.width = `${t.offsetWidth}px`;
-      ink.style.height = `${t.offsetHeight}px`;
-      ink.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop}px)`;
+      ink.style.transform = `translate(${t.offsetLeft}px, ${t.offsetTop + t.offsetHeight - ink.offsetHeight}px)`;
     };
     place();
     if (!el) return;

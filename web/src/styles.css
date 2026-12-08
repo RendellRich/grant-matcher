@@ -299,11 +299,12 @@ details[open] > summary::before { transform: rotate(45deg); }
 .how-it-works li::before { content: counter(how); font: 500 1.5rem/1.1 var(--mono); color: var(--accent); }
 
 .tabs { position: relative; display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--cloth); margin-bottom: 1.5rem; }
+/* The selected tab keeps its cloth fill; only this underline slides to it. */
 .tab-ink {
-  position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; pointer-events: none;
-  background: var(--cloth); border-radius: var(--r) var(--r) 0 0;
+  position: absolute; left: 0; top: 0; width: 0; height: 3px; z-index: 1; pointer-events: none;
+  background: var(--band-accent);
 }
-.motion .tab-ink { transition: transform .24s var(--ease), width .24s var(--ease), height .24s var(--ease); }
+.motion .tab-ink { transition: transform .24s var(--ease), width .24s var(--ease); }
 .tabs [role="tab"] {
   position: relative; display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; padding: 0 .875rem; margin-bottom: -2px;
   font: 600 .9375rem/1.2 var(--sans); color: var(--ink); background: var(--paper);
@@ -313,7 +314,6 @@ details[open] > summary::before { transform: rotate(45deg); }
 .tabs [role="tab"] > span { position: relative; z-index: 2; }
 .tabs [role="tab"]:hover { background: var(--strong-bg); }
 .tabs [role="tab"][aria-selected="true"] { background: var(--cloth); color: var(--on-cloth); }
-.tabs.inked [role="tab"][aria-selected="true"] { background: var(--paper); }
 .tab-count { display: inline-flex; align-items: baseline; gap: .25rem; font-size: .9375rem; }
 .tab-strong { color: inherit; }
 .tab-poss { font-size: .8125rem; color: var(--muted); }
@@ -883,6 +883,8 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   .btn, .link-btn, .band-btn.sign-in, .pay-step, .no-model, .plans-table th, .plans-table td, .plans-table tbody tr { border: 1px solid CanvasText; }
   .btn[aria-disabled="true"], .link-btn[aria-disabled="true"] { opacity: 1; color: GrayText; border-color: GrayText; }
   :focus-visible { outline: 2px solid Highlight; }
+  /* Fills are dropped here, so the underline marks the selected tab. */
+  .tab-ink { forced-color-adjust: none; background: Highlight; }
 }
 
 /* ---------- Privacy and Terms ---------- */
