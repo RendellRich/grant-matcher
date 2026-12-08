@@ -35,18 +35,30 @@ describe("county programs", () => {
       .toEqual(["Requires 501(c)(3) status; ask whether you can apply through your fiscal sponsor"]);
   });
 
-  it("reach Possible for the profile's own county, matched by county, not a town name two counties share", () => {
-    // Below the state programs' median meaning and none of the key words: 0 points before the county rule.
-    const county = rec({ id: "local-sample-parks", title: "Sample County Parks Fund", objectives: "Grants for parks.", subjects: "",
-      places: ["manatee", "manatee county", "bradenton", "university"], counties: ["Manatee"], rolling: true, requires_501c3: false });
+  it("gain 25 for the profile's own county only when on topic, matched by county, not a town name two counties share", () => {
+    // The state programs' median meaning is 0.9 (the yardstick is "fl-1" alone).
     const state = rec({ id: "fl-1", places: undefined, level: undefined });
-    const sims = new Map([["fl-1", 0.9], ["local-sample-parks", 0.1]]);
-    const one = (cities: string[], counties: string[]) =>
-      scoreFlorida([state, county], profile({ counties }), sims, false, cities).find((s) => s.rec.id === "local-sample-parks")!;
-    expect([one(["Bradenton"], ["Manatee"]).score, one(["Bradenton"], ["Manatee"]).tier]).toEqual([35, "Possible"]);
-    expect(one(["Bradenton"], []).score).toBe(0);
-    const shared = one(["University"], ["Orange"]);
-    expect(shared.score).toBe(0);
+    const one = (cities: string[], counties: string[], objectives = "Grants for parks.", sim = 0.1, more: Partial<FloridaRec> = {}, p: Partial<Profile> = {}) => {
+      const county = rec({ id: "local-sample", title: "Sample County Fund", objectives, subjects: "",
+        places: ["manatee", "manatee county", "bradenton", "university"], counties: ["Manatee"], rolling: true, requires_501c3: false, ...more });
+      return scoreFlorida([state, county], profile({ counties, ...p }), new Map([["fl-1", 0.9], ["local-sample", sim]]), false, cities)
+        .find((s) => s.rec.id === "local-sample")!;
+    };
+    // Off topic: no key word, no related word, meaning below the median. No points and no floor: an honest long shot.
+    const off = one(["Bradenton"], ["Manatee"]);
+    expect([off.score, off.tier]).toEqual([0, "Long shot"]);
+    expect(off.reasons).toContain("Funds work in Manatee County, where you work");
+    // A key word, or a meaning fit above the median, earns the 25.
+    const words = "Grants for literacy tutoring.";
+    expect(one(["Bradenton"], ["Manatee"], words).score).toBe(one(["Bradenton"], [], words).score + 25);
+    expect(one(["Bradenton"], ["Manatee"], undefined, 0.95).score).toBe(one(["Bradenton"], [], undefined, 0.95).score + 25);
+    // Eligibility penalties still count: nothing lifts an off-topic program that needs status the group lacks.
+    const needs = one(["Bradenton"], ["Manatee"], undefined, 0.1, { requires_501c3: true }, { has501c3: "No" });
+    expect(needs.score).toBe(0);
+    expect(needs.cautions).toContain("Requires 501(c)(3) status");
+    // "University" is a place in two counties; an Orange County profile gets the old reason but no points.
+    const shared = one(["University"], ["Orange"], words);
+    expect(shared.score).toBe(one(["University"], [], words).score);
     expect(shared.reasons).toContain("Funds work in Manatee County, where you work");
   });
 

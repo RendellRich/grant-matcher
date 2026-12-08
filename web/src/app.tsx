@@ -1550,7 +1550,8 @@ export function App() {
   function previewPanel(k: SourceKey) {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     const shown = pv!.lists[k] ?? [];
-    const more = c.strong + c.possible - shown.length;
+    // A free account's own-county long shots are shown but not counted as matches (preview.ts).
+    const more = c.strong + c.possible - shown.filter((e) => e.tier !== "Long shot").length;
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
       : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
       : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.`
@@ -1880,7 +1881,7 @@ export function App() {
               <li>Up to 25 points for your key words in its title and objectives, with rare words worth more</li>
               <li>Points off for student aid paid to individuals or schools, and for programs the Legislature set aside for a named organization</li>
               <li>County programs lose points when your cities are outside the county they serve, or when they require 501(c)(3) status you don't have yet</li>
-              <li>A county program for your own county gains points and is at least possible</li>
+              <li>A county program for your own county gains points when it fits your key words or mission; a free account sees it even when it is a long shot</li>
               <li>Strong is 60 and up, possible is 35 to 59</li>
             </ul>
           </div>

@@ -220,24 +220,34 @@ def test_company_foundation_limited_to_named_counties_ranks_like_a_county_progra
     assert "Only for work in the 1 counties Sample Power serves in Florida" in outside["cautions"]
 
 
-def test_a_program_for_your_county_reaches_possible_and_a_shared_town_name_lifts_nothing():
-    # Below the state programs' median meaning and none of the key words, so it starts at 0 points.
-    county = prog(id="local-sample-parks", title="Sample County Parks Fund", objectives="Grants for parks.", subjects="",
-                  places=["manatee", "manatee county", "bradenton", "university"], counties=["Manatee"],
-                  area="Manatee County", rolling=True, requires_501c3=False)
-    sims = {"fl-1": 0.9, "local-sample-parks": 0.1}
-
-    def one(cities, counties):
+def test_a_program_for_your_county_gains_points_only_when_it_is_on_topic():
+    # The state programs' median meaning is 0.9 (the yardstick is "fl-1" alone).
+    def one(cities, counties, objectives="Grants for parks.", sim=0.1, **kw):
+        county = prog(id="local-sample", title="Sample County Fund", objectives=objectives, subjects="",
+                      places=["manatee", "manatee county", "bradenton", "university"], counties=["Manatee"],
+                      area="Manatee County", rolling=True, requires_501c3=False, **kw)
         p = Profile(**{**PROFILE.__dict__, "counties": counties})
-        return score_florida([prog(), county], p, sims, cities=cities).set_index("id").loc["local-sample-parks"]
+        return score_florida([prog(), county], p, {"fl-1": 0.9, "local-sample": sim}, cities=cities).set_index("id").loc["local-sample"]
 
-    mine = one(["Bradenton"], ["Manatee"])
-    assert (mine["score"], mine["tier"]) == (35, "Possible")
-    assert "Funds work in Manatee County, where you work" in mine["reasons"]
-    assert one(["Bradenton"], [])["score"] == 0  # no county known: as before
+    # Off topic: no key word, no related word, meaning below the median. No points and no floor: an honest long shot.
+    off = one(["Bradenton"], ["Manatee"])
+    assert (off["score"], off["tier"]) == (0, "Long shot")
+    assert "Funds work in Manatee County, where you work" in off["reasons"]
+    # A key word, or a meaning fit above the median, earns the 25.
+    words = "Grants for literacy tutoring."
+    assert one(["Bradenton"], ["Manatee"], words)["score"] == one(["Bradenton"], [], words)["score"] + 25
+    assert one(["Bradenton"], ["Manatee"], sim=0.95)["score"] == one(["Bradenton"], [], sim=0.95)["score"] + 25
+    # Eligibility penalties still count: nothing lifts an off-topic program that needs status the group lacks.
+    p_no = {"has_501c3": "No"}
+    county = prog(id="local-sample", title="Sample County Fund", objectives="Grants for parks.", subjects="",
+                  places=["bradenton"], counties=["Manatee"], area="Manatee County", rolling=True, requires_501c3=True)
+    got = score_florida([prog(), county], Profile(**{**PROFILE.__dict__, **p_no, "counties": ["Manatee"]}),
+                        {"fl-1": 0.9, "local-sample": 0.1}, cities=["Bradenton"]).set_index("id").loc["local-sample"]
+    assert got["score"] == 0 and "Requires 501(c)(3) status" in got["cautions"]
     # "University" is a place in two counties; an Orange County profile gets the old reason but no points.
-    shared = one(["University"], ["Orange"])
-    assert shared["score"] == 0 and "Funds work in Manatee County, where you work" in shared["reasons"]
+    shared = one(["University"], ["Orange"], words)
+    assert shared["score"] == one(["University"], [], words)["score"]
+    assert "Funds work in Manatee County, where you work" in shared["reasons"]
 
 
 def test_a_regional_united_way_in_your_state_is_capped_when_it_gives_elsewhere():

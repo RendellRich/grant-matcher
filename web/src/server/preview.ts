@@ -47,9 +47,11 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
   const cities = expandCities(f.cities, src.counties);
   const hasPrograms = Boolean(src.fl) && f.state === (src.flState ?? "FL");
   const lists: Partial<Record<SourceKey, Entry[]>> = {};
+  const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
   let split: ReturnType<typeof rankFoundationLists> | undefined;
   for (const k of shownSources(f, hasPrograms)) {
-    // Entries are built for strong and possible matches only: long shots are never part of a preview.
+    // Entries are built for strong and possible matches only, with one exception: a free account's own-county programs
+    // stay in its list as long shots (the "account" lane, lanes.ts). Long shots are never counted as matches.
     if (k === "fed" && src.fed) {
       lists.fed = good(scoreFederal(src.fed.records, p, simFor(src.fed.vecs, vector))).map((s) => federalEntry(s, hasKw, p));
     } else if ((k === "fdn" || k === "acc") && src.fdn) {
@@ -57,7 +59,9 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
       split ??= rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector), KINDS, false, true);
       lists[k] = split[k];
     } else if (k === "fl" && src.fl) {
-      lists.fl = good(scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)).map((s) => floridaEntry(s, hasKw, p, cities));
+      lists.fl = scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)
+        .filter((s) => s.tier !== "Long shot" || (s.rec.entry_kind === "local" && (s.rec.counties ?? []).some((c) => mine.has(c))))
+        .map((s) => floridaEntry(s, hasKw, p, cities));
     }
   }
   const counts: Partial<Record<SourceKey, Counts>> = {};
@@ -71,7 +75,6 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
     .sort((a, b) => counts[b]!.strong - counts[a]!.strong || counts[b]!.possible - counts[a]!.possible);
   const source = ranked[0] ?? null;
   const shown: Partial<Record<SourceKey, Entry[]>> = {};
-  const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
   const withheld = new Map<string, Entry>();
   for (const k of every ? ranked : source ? [source] : []) {
     shown[k] = !every ? lists[k]!.slice(0, take) : lists[k]!.flatMap((e, i) => {

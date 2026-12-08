@@ -261,10 +261,11 @@ def place_checks(places: list[str], area: str, city_set: set[str]) -> tuple[int,
     return -10, [], [f"Only for work in {area}; add your cities to check"]
 
 
-# A county or city program for the profile's own county earns points and is at least Possible, so a free account
-# sees it. Matched on the county as well as the places, so a town name two counties share lifts neither. Same as score.ts.
+# A county or city program for the profile's own county earns points when it is on topic: one of the key words or a
+# related word, or a meaning fit above the state programs' median. Matched on the county as well as the places, so a
+# town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
+# shots. Same as score.ts.
 MY_COUNTY_POINTS = 25
-POSSIBLE_FLOOR = 35
 
 
 def for_my_county(r: dict, p: Profile, city_set: set[str]) -> bool:
@@ -275,7 +276,7 @@ def for_my_county(r: dict, p: Profile, city_set: set[str]) -> bool:
             and isinstance(counties, list) and any(c.lower() in mine for c in counties))
 
 
-def local_checks(r: dict, p: Profile, city_set: set[str]) -> tuple[int, list[str], list[str]]:
+def local_checks(r: dict, p: Profile, city_set: set[str], on_topic: bool = False) -> tuple[int, list[str], list[str]]:
     """Points, reasons and cautions for a county or city program; nothing for a state program."""
     places = r.get("places")
     if not isinstance(places, list) or not places:
@@ -284,7 +285,7 @@ def local_checks(r: dict, p: Profile, city_set: set[str]) -> tuple[int, list[str
     area = r.get("area") or "its county"
     if city_set & set(places):
         reasons.append(f"Funds work in {area}, where you work")
-        if for_my_county(r, p, city_set):
+        if on_topic and for_my_county(r, p, city_set):
             points += MY_COUNTY_POINTS
     elif city_set:
         points -= 40
@@ -382,7 +383,8 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         if r["earmark"]:
             points -= 40
             cautions.append("Set aside by the Legislature for a named organization")
-        extra, more_reasons, more_cautions = local_checks(r.to_dict(), p, city_set)
+        on_topic = bool(matched or related) or (bool(semantic) and fit.loc[i] > 0)  # without the model every fit is 0.5, which says nothing
+        extra, more_reasons, more_cautions = local_checks(r.to_dict(), p, city_set, on_topic)
         points += extra
         reasons += more_reasons
         cautions += more_cautions
@@ -398,7 +400,7 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         if old:
             capped = True
             cautions.append(old)
-        final = max(POSSIBLE_FLOOR if for_my_county(r.to_dict(), p, city_set) else 0.0, min(100.0, points))
+        final = max(0.0, min(100.0, points))
         if capped:
             final = min(final, POSSIBLE_TOP)
         rows.append({**r.to_dict(), "score": round(final), "tier": _tier(round(final)),

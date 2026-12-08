@@ -76,15 +76,20 @@ describe.skipIf(!have)("on the test data", () => {
       }
     }
   }, 20_000);
-  it("shows a free account every program for its own county", () => {
+  it("shows a free account every program for its own county, long shots too, without counting them", () => {
     const ex = examples.food as { mission: string; keywords: string; categories: string[]; vector: number[] };
     const f: ProfileForm = { ...BLANK, mission: ex.mission, keywords: ex.keywords, categories: ex.categories, state: "FL", cities: "Clearwater" };
     const page = profileNarrow(rankAll(f, src!, ex.vector, now).fl, f, now).entries ?? [];
     const mine = page.filter((e) => e.counties?.includes("Pinellas"));
-    expect(mine.length).toBeGreaterThan(0);
-    expect(mine.filter((e) => e.tier === "Long shot")).toEqual([]);
+    expect(mine.some((e) => e.tier === "Long shot"), "an off-topic Pinellas program keeps its honest score").toBe(true);
     const free = preview(f, src!, ex.vector, now, FREE_SIZE, true);
     expect(free.lists.fl!.map((e) => e.key)).toEqual(expect.arrayContaining(mine.map((e) => e.key)));
+    // The only long shots shown are the account's own-county programs, and the counts are strong and possible matches only.
+    expect(free.lists.fl!.filter((e) => e.tier === "Long shot").every((e) => e.counties?.includes("Pinellas"))).toBe(true);
+    expect(free.counts.fl!.strong + free.counts.fl!.possible).toBe(page.filter((e) => e.tier !== "Long shot").length);
+    // A visitor never sees a long shot.
+    const visitor = preview(f, src!, ex.vector, now);
+    expect(Object.values(visitor.lists).flat().some((e) => e!.tier === "Long shot")).toBe(false);
   });
   it("ranks the same from the slim copy the search function reads", () => {
     if (!existsSync(new URL("foundations-FL.slim.json.gz", DIR))) return;

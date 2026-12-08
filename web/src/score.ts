@@ -801,10 +801,11 @@ export function placeChecks(places: string[], area: string, citySet: Set<string>
   return [-10, [], [`Only for work in ${area}; add your cities to check`]];
 }
 
-// A county or city program for the profile's own county earns points and is at least Possible, so a free account
-// sees it. Matched on the county as well as the places, so a town name two counties share lifts neither. Same as rank_more.py.
+// A county or city program for the profile's own county earns points when it is on topic: one of the key words or a
+// related word, or a meaning fit above the state programs' median. Matched on the county as well as the places, so a
+// town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
+// shots. Same as rank_more.py.
 const MY_COUNTY_POINTS = 25;
-const POSSIBLE_FLOOR = 35;
 
 /** True when the program's places take in the profile's cities and one of its counties is the profile's. */
 export function forMyCounty(r: FloridaRec, p: Profile, citySet: Set<string>): boolean {
@@ -813,7 +814,7 @@ export function forMyCounty(r: FloridaRec, p: Profile, citySet: Set<string>): bo
     && Array.isArray(r.counties) && r.counties.some((c) => mine.has(c.toLowerCase()));
 }
 
-export function localChecks(r: FloridaRec, p: Profile, citySet: Set<string>): [number, string[], string[]] {
+export function localChecks(r: FloridaRec, p: Profile, citySet: Set<string>, onTopic = false): [number, string[], string[]] {
   if (!Array.isArray(r.places) || !r.places.length) return [0, [], []];
   let points = 0;
   const reasons: string[] = [];
@@ -821,7 +822,7 @@ export function localChecks(r: FloridaRec, p: Profile, citySet: Set<string>): [n
   const area = r.area || "its county";
   if (r.places.some((x) => citySet.has(x))) {
     reasons.push(`Funds work in ${area}, where you work`);
-    if (forMyCounty(r, p, citySet)) points += MY_COUNTY_POINTS;
+    if (onTopic && forMyCounty(r, p, citySet)) points += MY_COUNTY_POINTS;
   } else if (citySet.size) { points -= 40; cautions.push(`Only for work in ${area}`); }
   else { points -= 10; cautions.push(`Only for work in ${area}; add your cities to check`); }
   if (r.requires_501c3 === true && (p.has501c3 === "Pending" || p.has501c3 === "No")) {
@@ -878,6 +879,7 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
   const [weights, best3] = keywordWeights(p.keywords, stateHits.length ? stateHits : hits, p.minorKeywords);
   const fit = scaler(semantic, semantic ? new Map([...semantic].filter(([k]) => !isLocal(k))) : null);
   const citySet = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
+  const hasMeaning = Boolean(semantic && semantic.size); // without the model every fit is 0.5, which says nothing
   const out = recs.map((r, i): Scored<FloridaRec> => {
     const { exact: matched, related } = matchesFrom(p.keywords, hitWords(p.keywords, hits[i]), text[i]);
     let points = 75 * fit(r.id) + 25 * coverageOf(matched, related, weights, best3);
@@ -890,7 +892,8 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
       points -= 25; cautions.push("Student aid paid to individuals or schools, not to nonprofits");
     }
     if (r.earmark) { points -= 40; cautions.push("Set aside by the Legislature for a named organization"); }
-    const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet);
+    const onTopic = matched.length > 0 || related.length > 0 || (hasMeaning && fit(r.id) > 0);
+    const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet, onTopic);
     points += extra; reasons.push(...moreReasons); cautions.push(...moreCautions);
     let capped = r.by_invitation === true || (Array.isArray(r.places) && r.places.length > 0 && outside(r.places, citySet));
     const [callPoints, callCautions] = callChecks(r, p);
@@ -898,8 +901,7 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
     if (betweenRounds(r, p.today)) { points -= BETWEEN_ROUNDS_PENALTY; cautions.push(BETWEEN_ROUNDS); }
     const old = notUpdated(r._checked, p.today, r.id.startsWith("local-") ? STALE_HAND_KEPT : programStaleDays(p.state));
     if (old) { capped = true; cautions.push(old); }
-    const floor = forMyCounty(r, p, citySet) ? POSSIBLE_FLOOR : 0;
-    const shown = pyRound(Math.min(Math.max(floor, Math.min(100, points)), capped ? POSSIBLE_TOP : 100));
+    const shown = pyRound(Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100));
     return { rec: r, score: shown, tier: tierOf(shown), reasons, cautions, matched };
   });
   const sim = (id: string) => semantic?.get(id) ?? 0;
