@@ -66,7 +66,9 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
   }
   const counts: Partial<Record<SourceKey, Counts>> = {};
   for (const [k, list] of Object.entries(lists) as [SourceKey, Entry[]][]) {
-    const kept = profileNarrow(list, f, now).entries ?? [];
+    const narrowed = profileNarrow(list, f, now).entries ?? [];
+    // Matches first, whatever order the narrowing left, so an own-county long shot never takes a match's slot.
+    const kept = [...narrowed.filter((e) => e.tier !== "Long shot"), ...narrowed.filter((e) => e.tier === "Long shot")];
     lists[k] = kept;
     counts[k] = { strong: kept.filter((e) => e.tier === "Strong").length, possible: kept.filter((e) => e.tier === "Possible").length };
   }
@@ -84,7 +86,8 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
       const lane = laneOf(e, mine);
       // An opened grant stays open, wherever it ranks now.
       if (e.cluster && opened?.has(e.cluster)) return [e];
-      if (i < take) {
+      // An own-county long shot (kept above) is a plain free listing: never a closed card, so it never costs an open.
+      if (i < take && e.tier !== "Long shot") {
         // The cluster key is the only key (docs/freshness.md); an entry from a file without one is not metered.
         if (!opened || !e.cluster || lane === "everyone" || lane === "account") return [e];
         withheld.set(e.cluster, e);

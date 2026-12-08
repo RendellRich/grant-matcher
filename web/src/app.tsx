@@ -10,7 +10,7 @@ import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
 import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
-import { canOpen, meterView } from "./lanes";
+import { canOpen, matchesShown, meterView } from "./lanes";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
@@ -1553,8 +1553,7 @@ export function App() {
   function previewPanel(k: SourceKey) {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     const shown = pv!.lists[k] ?? [];
-    // A free account's own-county long shots are shown but not counted as matches (preview.ts).
-    const matches = shown.filter((e) => e.tier !== "Long shot").length;
+    const matches = matchesShown(shown);
     const more = c.strong + c.possible - matches;
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
       : matches ? `The top ${matches === 1 ? "match" : `${matches} matches`} for this profile.${matches < shown.length ? ` ${OWN_COUNTY_TOO}` : ""}`
@@ -1567,7 +1566,7 @@ export function App() {
         {tally(k, caption)}
         {view.line ? <p class="meter-line">{view.line}</p> : null}
         {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} unlock={meter ? unlock : undefined} /> : null}
-        {view.after === "full" ? meterFullCard(k, meter!.resets) : view.after === "lock" ? lockCard(k, more) : null}
+        {view.after === "full" ? meterFullCard(k, meter!.resets) : view.after === "lock" ? lockCard(k, more, matches) : null}
         {k === "fdn" && pv!.prospects ? <FreeProspectSection data={pv!.prospects} stateName={stName} state={st} cities={cityList}
           kit={placeKit} busy={billBusy} onUpgrade={() => upgrade("pro")} /> : null}
       </>
@@ -1587,10 +1586,10 @@ export function App() {
     );
   }
 
-  function lockCard(k: SourceKey, more: number) {
+  function lockCard(k: SourceKey, more: number, matches: number) {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     if (pv!.reason === "free") track("upgrade_shown:lock");
-    const heading = lockHeading(c.strong, c.possible, NOUN[k][1], pv!.lists[k]?.length ?? 0);
+    const heading = lockHeading(c.strong, c.possible, NOUN[k][1], matches); // own-county long shots aren't counted
     return (
       <section class="lock" aria-labelledby={`lock-${k}`}>
         <div class="lock-body">

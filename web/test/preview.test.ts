@@ -7,6 +7,8 @@ import { rankAll } from "../src/rank";
 import { profileNarrow } from "../src/entries";
 import { FREE_SIZE, preview, PREVIEW_SIZE, searchSignature, shownSources } from "../src/server/preview";
 import { decodeF16 } from "../src/vectors";
+import { matchesShown } from "../src/lanes";
+import { lockHeading } from "../src/plancopy";
 
 describe("the search signature", () => {
   const form: ProfileForm = { ...BLANK, mission: "Synthetic literacy", keywords: "reading", categories: ["ED", "HU"] };
@@ -102,6 +104,31 @@ describe.skipIf(!have)("on the test data", () => {
     expect(mine.length, "an Owsley County program is listed").toBeGreaterThan(0);
     expect(free.counts.fl!.strong + free.counts.fl!.possible).toBe((free.lists.fl ?? []).filter((e) => e.tier !== "Long shot").length);
     expect(preview(f, ky, ex.vector, now).lists.fl ?? []).toEqual([]);
+  });
+  it("never meters an own-county long shot, lists it after the matches and leaves it out of the lock heading", () => {
+    const ex = examples.food as { mission: string; keywords: string; categories: string[]; vector: number[] };
+    // A profile almost nothing fits (no key word hits, the food meaning turned around): 9 matches, then the own-county long
+    // shots. A take of 20 puts every one of them, the city CDBG calls too, inside the metered slots.
+    const f: ProfileForm = { ...BLANK, mission: "Synthetic beekeeping club", keywords: "beekeeping", categories: ex.categories, state: "FL", cities: "Clearwater" };
+    const take = 20;
+    const free = preview(f, src!, ex.vector.map((x) => -x), now, take, true, new Set()); // the meter on, nothing opened yet
+    const fl = free.lists.fl!;
+    const matches = matchesShown(fl);
+    const first = fl.findIndex((e) => e.tier === "Long shot");
+    expect(free.counts.fl!.strong + free.counts.fl!.possible).toBeLessThan(FREE_SIZE);
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(fl.length).toBeLessThanOrEqual(take);
+    expect(fl.slice(first).every((e) => e.tier === "Long shot"), "matches come first").toBe(true);
+    const shots = fl.slice(first);
+    expect(shots.some((e) => e.entryKind === "cdbg"), "a city CDBG call, whose lane is facts").toBe(true);
+    expect(shots.filter((e) => e.closed)).toEqual([]);
+    expect([...free.withheld!.values()].filter((e) => e.tier === "Long shot")).toEqual([]);
+    // The lock card says how many matches the list shows, not how many entries.
+    const c = free.counts.fl!;
+    expect(lockHeading(c.strong, c.possible, "programs", matches)).toMatch(new RegExp(`This list shows ${matches}\.$|more worth a look\.$`));
+    const app = readFileSync(new URL("../src/app.tsx", import.meta.url), "utf8");
+    expect(app).toContain("lockHeading(c.strong, c.possible, NOUN[k][1], matches)");
+    expect(app).toContain("lockCard(k, more, matches)");
   });
   it("ranks the same from the slim copy the search function reads", () => {
     if (!existsSync(new URL("foundations-FL.slim.json.gz", DIR))) return;

@@ -36,6 +36,9 @@ export function laneOf(e: Pick<Entry, "entryKind" | "counties" | "nc" | "barType
   return e.counties.some((c) => mine.has(c)) ? "account" : "";
 }
 
+/** The matches a preview list shows: a free account's own-county long shots are listed but never counted (server/preview.ts). */
+export const matchesShown = (shown: Pick<Entry, "tier">[]) => shown.filter((e) => e.tier !== "Long shot").length;
+
 /** Why opening a grant doesn't use one of the month's full grants (the meter). plancopy.ts has the words. */
 export type NoCharge = "link" | "passed" | "invite" | "closed" | "round" | "undated" | "noapply";
 
