@@ -2,6 +2,7 @@
 // page, and the next call starts a new one. A stub Worker stands in for the real one.
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { modelDownloading } from "../src/modelhost";
 
 class StubWorker {
   static made: StubWorker[] = [];
@@ -102,8 +103,23 @@ describe("the model worker", () => {
     const worker = readFileSync(new URL("../src/embed-worker.ts", import.meta.url), "utf8");
     const beat = Number(worker.match(/const ALIVE_MS = ([\d_]+);/)![1].replace(/_/g, ""));
     expect(beat * 3).toBeLessThanOrEqual(SILENCE_MS); // a lost beat or two still never trips it
-    expect(worker).toMatch(/setInterval\(\(\) => postMessage\(\{ type: "alive" \}\), ALIVE_MS\)/);
-    expect(worker).toMatch(/finally \{\s*clearInterval\(alive\);/);
+    expect(worker).toContain('setInterval(() => { if (!downloading) postMessage({ type: "alive" }); }, ALIVE_MS)');
+    expect(worker).toContain("downloading = modelDownloading(downloading, p);");
+    // cleared however the request ends, so a retry after a failed load starts clean
+    expect(worker).toMatch(/finally \{\s*clearInterval\(alive\);\s*downloading = false;/);
+  });
+
+  it("stops beating while the model file downloads, so a stalled download still goes silent", () => {
+    const onnx = "onnx/model_fp16.onnx";
+    let d = false;
+    for (const status of ["initiate", "download", "progress"]) {
+      d = modelDownloading(false, { status, file: onnx });
+      expect(d, status).toBe(true);
+    }
+    expect(modelDownloading(true, { status: "progress", file: "tokenizer.json" })).toBe(true); // other files change nothing
+    expect(modelDownloading(false, { status: "progress", file: "tokenizer.json" })).toBe(false);
+    expect(modelDownloading(true, { status: "ready" })).toBe(true);
+    expect(modelDownloading(d, { status: "done", file: onnx })).toBe(false); // then the silent wasm phase beats again
   });
 
   it("waits that long for a slow 73 MB download, and starts no timer with nothing waiting", async () => {
