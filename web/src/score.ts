@@ -591,7 +591,7 @@ export interface FoundationRec extends Stamps {
   sample_grants: SampleGrant[]; url: string;
   _name?: string; _city?: string; _city_title?: string; _mission?: string; _site?: string;
   _apply?: Record<string, string>;
-  /** What its website said at the last weekly check (grantmatch.cycles); display only, never scored. */
+  /** What its website said at the last weekly check (grantmatch.cycles). Shown on the card; "closed" also costs points. */
   _cycle?: WebsiteCycle;
   /** A company foundation and its local program (grantmatch/corporate.py); scored only through its places. */
   _corp?: CompanyGiving;
@@ -728,6 +728,9 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     if (NO_UNSOLICITED.test(restrictions)) {
       points -= 30; capped = true; cautions.push("Says it does not accept unsolicited requests");
     }
+    // Its website said it isn't taking new requests. The weekly check can be out of date, so the funder is held at
+    // Possible, never hidden; the card already quotes the website, so no caution is added. Same as rank_more.py.
+    if (r._cycle?.s === "closed") { points -= 30; capped = true; }
     if (Object.keys(apply).length && (apply.materials || apply.contact || apply.listed)) reasons.push("Publishes how to apply");
     if (p.has501c3 !== "Yes" && asks501c3(r)) {
       if (p.fiscalSponsor) cautions.push(ASKS_501C3_SPONSOR);

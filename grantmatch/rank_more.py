@@ -174,6 +174,12 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
             points -= 30
             capped = True
             cautions.append("Says it does not accept unsolicited requests")
+        # Its website said it isn't taking new requests. The weekly check can be out of date, so the funder is held at
+        # Possible, never hidden; the card already quotes the website, so no caution is added. Same as score.ts.
+        cycle = r.get("_cycle")
+        if isinstance(cycle, dict) and cycle.get("s") == "closed":
+            points -= 30
+            capped = True
         if apply and (apply.get("materials") or apply.get("contact") or apply.get("listed")):
             reasons.append("Publishes how to apply")
         apply_text = " ".join(v for v in (apply or {}).values() if isinstance(v, str))

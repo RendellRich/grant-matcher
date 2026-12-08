@@ -183,6 +183,7 @@ Scores of 60 and up are labeled Strong, 35 to 59 Possible, and below 35 Long sho
 | Fewer than three grants last year | minus 20, and never rated Strong |
 | Typical grant larger than your annual budget | minus 10 |
 | Says it does not accept unsolicited requests | minus 30 |
+| Its website said it isn't taking new requests at the last weekly check | minus 30, never above Possible |
 | Mostly scholarships for individuals | minus 15 |
 
 Foundations that check the box saying they only fund preselected organizations are hidden unless you ask to see them.
@@ -464,7 +465,7 @@ A GitHub Action runs twice a day and pulls every posted and forecasted opportuni
 | Florida [Catalog of State Financial Assistance](https://apps.fldfs.com/fsaa/catalog.aspx), current fiscal year | weekly again from 2026-12-01 (paused 2026-11-29, held 2026-11-30) | `refresh-florida.yml` |
 | Each foundation's own website (the home page and the grants or apply page it links to), for an open cycle, a deadline ahead, an application link, or a note that it isn't taking requests | weekly | `refresh-websites.yml` |
 
-The website check (`grantmatch/cycles.py`) honors robots.txt, identifies itself, reads at most two pages per site, leaves at least 3 seconds between requests to one host (redirects included), treats a site that keeps out ClaudeBot or another Anthropic agent as off limits, reads nothing from a site whose robots.txt it can't read (anything but 404, 410, or a 200 that isn't a web page), never requests a host whose terms forbid automation or reuse (a hand-kept blocklist; for the sources whose only bar is on commercial use, see the register: [data/noncommercial-hosts.json](data/noncommercial-hosts.json), [docs/policy-scan.md](docs/policy-scan.md)), and visits a site shared by several funders once. The site quotes the sentence it found, with the page and the date checked, since a page can change after it was read. It never changes a score.
+The website check (`grantmatch/cycles.py`) honors robots.txt, identifies itself, reads at most two pages per site, leaves at least 3 seconds between requests to one host (redirects included), treats a site that keeps out ClaudeBot or another Anthropic agent as off limits, reads nothing from a site whose robots.txt it can't read (anything but 404, 410, or a 200 that isn't a web page), never requests a host whose terms forbid automation or reuse (a hand-kept blocklist; for the sources whose only bar is on commercial use, see the register: [data/noncommercial-hosts.json](data/noncommercial-hosts.json), [docs/policy-scan.md](docs/policy-scan.md)), and visits a site shared by several funders once. The site quotes the sentence it found, with the page and the date checked, since a page can change after it was read. Only "not taking new requests" changes a score: the foundation loses 30 points and is held at Possible, never hidden, since the check can be out of date.
 
 ## Run it yourself
 

@@ -255,3 +255,16 @@ def test_a_regional_united_way_in_your_state_is_capped_when_it_gives_elsewhere()
     assert one(uw, ["Jacksonville"])["tier"] == "Strong"  # gave there
     assert one({**uw, "hist": {"y": [2023, 2024], "n": [5, 6], "pl": {"tampa": 2023}}}, ["Tampa"])["tier"] == "Strong"
     assert one({**uw, "kind": "Private foundation"}, ["Tampa"])["tier"] == "Strong"  # only regional funders
+
+
+def test_a_funder_whose_website_says_closed_loses_30_and_stays_listed():
+    sims = {"1": 0.9, "2": 0.0}
+    closed = fdn(_cycle={"s": "closed", "at": "2026-12-03"})
+    plain = score_foundations([fdn(), fdn(ein="2")], PROFILE, "FL", [], sims).set_index("ein").loc["1"]
+    got = score_foundations([closed, fdn(ein="2")], PROFILE, "FL", [], sims).set_index("ein").loc["1"]
+    assert plain["tier"] == "Strong"
+    assert got["score"] == min(59, plain["score"] - 30) and got["tier"] == "Possible"
+    assert got["cautions"] == plain["cautions"]  # the card quotes the website; the scorer adds no line
+    for s in ("open", "deadline", "apply"):
+        assert score_foundations([fdn(_cycle={"s": s, "at": "2026-12-03"}), fdn(ein="2")], PROFILE, "FL", [], sims) \
+            .set_index("ein").loc["1", "score"] == plain["score"]

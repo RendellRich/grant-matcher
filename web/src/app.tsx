@@ -1753,7 +1753,8 @@ export function App() {
             <ul class="how">
               <li>Up to 75 points for fit: 60 for how closely its past grant purposes match your mission, 15 for your key words</li>
               <li>Up to 20 points for how much it gives in {st}, and more if it funds groups in your cities or is a community foundation serving your area</li>
-              <li>Points off when its typical grant is large for your budget, when it says it doesn't take unsolicited requests, or when it mostly gives scholarships</li>
+              <li>Points off when its typical grant is large for your budget, when it says it doesn't take unsolicited requests or its website says it isn't taking new requests, or when it mostly gives scholarships</li>
+              <li>A community foundation or United Way that gives in another part of {stName} than your cities loses points and is at most possible</li>
               <li>Scores stop at 100. Strong is 60 and up, possible is 35 to 59</li>
               <li>Data comes from the foundation's own tax return, usually one to two years old</li>
             </ul>
@@ -1879,6 +1880,7 @@ export function App() {
               <li>Up to 25 points for your key words in its title and objectives, with rare words worth more</li>
               <li>Points off for student aid paid to individuals or schools, and for programs the Legislature set aside for a named organization</li>
               <li>County programs lose points when your cities are outside the county they serve, or when they require 501(c)(3) status you don't have yet</li>
+              <li>A county program for your own county gains points and is at least possible</li>
               <li>Strong is 60 and up, possible is 35 to 59</li>
             </ul>
           </div>
