@@ -240,11 +240,13 @@ export interface PlanRow {
   renewal: string;
   founding: string | null;
 }
+/** The tools column for the free rows: the shortlist's own downloads (app.tsx, the Shortlist tab) need no account. */
+export const FREE_TOOLS = "Shortlist downloads only: CSV, one-page summaries (.txt) and a deadline calendar. Free, with no account.";
 const yn = (b: boolean) => (b ? YES : NO);
 /** The rows of the Plans table, yearly before monthly. `showFounding` is Ren's flag for the founding codes. */
 export function planRows(showFounding: boolean = SHOW_FOUNDING): PlanRow[] {
   const free = (id: string, name: string, shows: string): PlanRow => ({
-    id, name, plan: null, interval: null, price: "$0", billed: "No payment.", shows, tools: NO, email: NO, saved: NO, clients: NO,
+    id, name, plan: null, interval: null, price: "$0", billed: "No payment.", shows, tools: FREE_TOOLS, email: NO, saved: NO, clients: NO,
     renewal: "No payment, so nothing renews.", founding: null,
   });
   return [
