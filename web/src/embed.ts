@@ -1,10 +1,30 @@
 // Main-thread side of the embedding worker. One request at a time; the newest wins.
 export type ModelProgress = { loaded: number; total: number };
 
+/** How long the worker may say nothing before every waiting call fails. Each progress message starts it again, so a
+ *  slow phone on the 73 MB download keeps going as long as bytes arrive. */
+export const SILENCE_MS = 90_000;
+
 let worker: Worker | null = null;
 let next = 0;
 const waiting = new Map<number, { resolve: (v: number[]) => void; reject: (e: Error) => void }>();
 let onProgress: ((p: ModelProgress) => void) | null = null;
+let silence: ReturnType<typeof setTimeout> | undefined;
+
+/** The worker died or went quiet: every waiting call fails, and the next call starts a new worker. */
+function fail(message: string) {
+  clearTimeout(silence);
+  worker?.terminate();
+  worker = null;
+  const calls = [...waiting.values()];
+  waiting.clear();
+  for (const w of calls) w.reject(new Error(message));
+}
+
+function listen() {
+  clearTimeout(silence);
+  if (waiting.size) silence = setTimeout(() => fail("The matching model stopped answering."), SILENCE_MS);
+}
 
 function ensure(): Worker {
   if (!worker) {
@@ -18,7 +38,10 @@ function ensure(): Worker {
         if (m.type === "vector") w?.resolve(m.vector);
         else w?.reject(new Error(m.message));
       }
+      listen();
     };
+    worker.onerror = () => fail("The matching model could not start.");
+    worker.onmessageerror = () => fail("The matching model sent something unreadable.");
   }
   return worker;
 }
@@ -31,5 +54,6 @@ export function embedMission(text: string, progress: (p: ModelProgress) => void)
     // A path, not a full URL: transformers.js only checks a local model file when the path is not a URL, and otherwise
     // asks huggingface.co for its size. The worker reads the model from this same site either way.
     ensure().postMessage({ id, text, base: new URL(import.meta.env.BASE_URL, location.href).pathname });
+    listen();
   });
 }
