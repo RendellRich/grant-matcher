@@ -13,7 +13,8 @@ foundation has funded, with the first year it did.
                                           (null without NEW_MIN_EARLIER earlier years or NEW_MIN_GRANTEES grantees)
           "pl": {"bradenton": 2022}}      places in this file's state, with the first year funded there
 
-Display only: scores never read it.
+Shown on the card. Only `pl` is scored: a community foundation or United Way that has funded one of the profile's
+places is not treated as giving in another part of the state (rank_more.score_foundations, score.ts).
 """
 from __future__ import annotations
 

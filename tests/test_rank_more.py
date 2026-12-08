@@ -218,3 +218,105 @@ def test_company_foundation_limited_to_named_counties_ranks_like_a_county_progra
     plain_there = score_foundations([fdn()], PROFILE, "FL", ["bradenton"]).iloc[0]["score"]
     assert outside["score"] == max(0, plain_there - 40)
     assert "Only for work in the 1 counties Sample Power serves in Florida" in outside["cautions"]
+
+
+def test_a_program_for_your_county_gains_points_only_for_a_key_word_or_related_word():
+    # The state programs' median meaning is 0.9 (the yardstick is "fl-1" alone).
+    def one(cities, counties, objectives="Grants for parks.", sim=0.1, **kw):
+        county = prog(id="local-sample", title="Sample County Fund", objectives=objectives, subjects="",
+                      places=["manatee", "manatee county", "bradenton", "university"], counties=["Manatee"],
+                      area="Manatee County", rolling=True, requires_501c3=False, **kw)
+        p = Profile(**{**PROFILE.__dict__, "counties": counties})
+        return score_florida([prog(), county], p, {"fl-1": 0.9, "local-sample": sim}, cities=cities).set_index("id").loc["local-sample"]
+
+    # Off topic: no key word, no related word, meaning below the median. No points and no floor: an honest long shot.
+    off = one(["Bradenton"], ["Manatee"])
+    assert (off["score"], off["tier"]) == (0, "Long shot")
+    assert "Funds work in Manatee County, where you work" in off["reasons"]
+    # A key word earns the 25; meaning above the median alone does not.
+    words = "Grants for literacy tutoring."
+    assert one(["Bradenton"], ["Manatee"], words)["score"] == one(["Bradenton"], [], words)["score"] + 25
+    assert one(["Bradenton"], ["Manatee"], sim=0.95)["score"] == one(["Bradenton"], [], sim=0.95)["score"]
+    # Eligibility penalties still count: nothing lifts an off-topic program that needs status the group lacks.
+    p_no = {"has_501c3": "No"}
+    county = prog(id="local-sample", title="Sample County Fund", objectives="Grants for parks.", subjects="",
+                  places=["bradenton"], counties=["Manatee"], area="Manatee County", rolling=True, requires_501c3=True)
+    got = score_florida([prog(), county], Profile(**{**PROFILE.__dict__, **p_no, "counties": ["Manatee"]}),
+                        {"fl-1": 0.9, "local-sample": 0.1}, cities=["Bradenton"]).set_index("id").loc["local-sample"]
+    assert got["score"] == 0 and "Requires 501(c)(3) status" in got["cautions"]
+    # "University" is a place in two counties; an Orange County profile gets the old reason but no points.
+    shared = one(["University"], ["Orange"], words)
+    assert shared["score"] == one(["University"], [], words)["score"]
+    assert "Funds work in Manatee County, where you work" in shared["reasons"]
+
+
+def test_a_regional_united_way_in_your_state_is_capped_when_it_gives_elsewhere():
+    uw = fdn(ein="20", name="United Way of Sample Bay", city="JACKSONVILLE", kind="United Way or federated fund",
+             sample_grants=[{"to": "Food Hub", "city": "JACKSONVILLE", "state": "FL", "purpose": "literacy", "amount": 5000.0}])
+    sims = {"20": 0.9, "21": 0.0}  # the best meaning match, so it would be Strong without the rule
+
+    placed = Profile(**{**PROFILE.__dict__, "counties": ["Hillsborough"]})  # the page found Tampa's county
+
+    def one(rec, cities):
+        return score_foundations([rec, fdn(ein="21")], placed, "FL", cities, sims).set_index("ein").loc[rec["ein"]]
+
+    far = one(uw, ["Tampa"])
+    assert far["score"] <= 59 and far["tier"] == "Possible"
+    assert "Gives in another part of Florida" in far["cautions"]
+    assert one(uw, [])["tier"] == "Strong"  # no cities: untouched
+    assert one(uw, ["Jacksonville"])["tier"] == "Strong"  # gave there
+    assert one({**uw, "hist": {"y": [2023, 2024], "n": [5, 6], "pl": {"tampa": 2023}}}, ["Tampa"])["tier"] == "Strong"
+    assert one({**uw, "kind": "Private foundation"}, ["Tampa"])["tier"] == "Strong"  # only regional funders
+    # Cities the page didn't place in a county (no Profile.counties, as in the Streamlit app): untouched.
+    plain = score_foundations([uw, fdn(ein="21")], PROFILE, "FL", ["Tampa"], sims).set_index("ein").loc["20"]
+    assert plain["tier"] == "Strong" and "Gives in another part of Florida" not in plain["cautions"]
+
+
+def test_a_funder_whose_website_says_closed_loses_30_and_stays_listed():
+    sims = {"1": 0.9, "2": 0.0}
+    closed = fdn(_cycle={"s": "closed", "at": "2026-12-03"})
+    plain = score_foundations([fdn(), fdn(ein="2")], PROFILE, "FL", [], sims).set_index("ein").loc["1"]
+    got = score_foundations([closed, fdn(ein="2")], PROFILE, "FL", [], sims).set_index("ein").loc["1"]
+    assert plain["tier"] == "Strong"
+    assert got["score"] == min(59, plain["score"] - 30) and got["tier"] == "Possible"
+    assert got["cautions"] == plain["cautions"]  # the card quotes the website; the scorer adds no line
+    for s in ("open", "deadline", "apply"):
+        assert score_foundations([fdn(_cycle={"s": s, "at": "2026-12-03"}), fdn(ein="2")], PROFILE, "FL", [], sims) \
+            .set_index("ein").loc["1", "score"] == plain["score"]
+
+
+def test_closed_funders_fixture_matches_the_python_scorer():
+    # web/test/caps.test.ts checks the TypeScript scorer against the same rows, so both give these exact scores.
+    import json
+    from datetime import date
+    from pathlib import Path
+    fx = json.loads((Path(__file__).parent / "fixtures" / "closed-funders.json").read_text(encoding="utf-8"))
+    p = Profile(mission=fx["profile"]["mission"], keywords=fx["profile"]["keywords"],
+                today=date.fromisoformat(fx["profile"]["today"]))
+    out = score_foundations(fx["records"], p, fx["state"], fx["cities"], fx["semantic"])
+    got = [{"id": r["ein"], "score": int(r["score"]), "tier": r["tier"], "reasons": list(r["reasons"]),
+            "cautions": list(r["cautions"])} for _, r in out.iterrows()]
+    assert got == fx["expected"]
+    assert {e["id"]: e["tier"] for e in got}["2"] == "Possible"  # the closed twin of the Strong "1"
+
+
+def test_regional_funders_fixture_matches_the_python_scorer():
+    # web/test/caps.test.ts checks the TypeScript scorer against the same rows (plan item N11).
+    import json
+    from datetime import date
+    from pathlib import Path
+    fx = json.loads((Path(__file__).parent / "fixtures" / "scoring-rules.json").read_text(encoding="utf-8"))
+    rg = fx["regional"]
+    for run in rg["runs"]:
+        p = Profile(mission=fx["mission"], keywords=rg["keywords"], today=date.fromisoformat(fx["today"]),
+                    state=rg["state"], counties=run["counties"])
+        out = score_foundations(rg["records"], p, rg["state"], rg["cities"], rg["semantic"])
+        got = sorted(({"id": r["ein"], "score": int(r["score"]), "tier": r["tier"], "reasons": list(r["reasons"]),
+                       "cautions": list(r["cautions"])} for _, r in out.iterrows()), key=lambda x: x["id"])
+        assert got == run["expected"]
+    placed = {e["id"]: e for e in rg["runs"][0]["expected"]}
+    # Far away: capped with the caution. Exempt: funded Tampa (hist.pl or a sample grant), based there, or not regional.
+    assert [placed[i]["tier"] for i in ("20", "23")] == ["Possible", "Possible"]
+    assert all("Gives in another part of Florida" in placed[i]["cautions"] for i in ("20", "23"))
+    assert all(placed[i]["tier"] == "Strong" for i in ("21", "22", "24", "25"))
+    assert all(e["tier"] == "Strong" for e in rg["runs"][1]["expected"])  # no counties known: untouched

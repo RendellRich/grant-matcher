@@ -2,6 +2,7 @@
 // background scorer (scripts/score-eto.ts) both use it, so ETO's strong-match count is the same wherever it is made.
 import { acceptingEntry, acceptingFor, type Accepting } from "./accepting";
 import { federalEntry, floridaEntry, foundationEntry, type Entry, type SourceKey } from "./entries";
+import { myCounties } from "./lanes";
 import { expandCities, profileKeywords, profileMinorKeywords, type ProfileForm } from "./profile";
 import { queryText as cleanQuery, scoreFederal, scoreFlorida, scoreFoundations, type FederalRec, type FloridaRec, type FoundationRec, type Profile } from "./score";
 import { strongKeys } from "./seen";
@@ -26,9 +27,11 @@ export function resultTab(order: readonly SourceKey[], withCards: readonly Sourc
 /** True when there's nothing to match on. */
 export const isBlank = (f: ProfileForm) => !f.mission.trim() && !f.keywords.trim() && !f.focus_areas.length;
 
-/** The scorer's view of a saved profile, as of today. */
-export function toProfile(f: ProfileForm, now: Date = new Date()): Profile {
+/** The scorer's view of a saved profile, as of today. `counties`: the state's counties and their places, so the
+ *  profile's own county programs earn their points. */
+export function toProfile(f: ProfileForm, now: Date = new Date(), counties: Record<string, string[]> | null = null): Profile {
   return {
+    counties: [...myCounties(f.cities, counties)],
     mission: f.mission, keywords: profileKeywords(f), has501c3: f.has_501c3,
     budgetBand: f.budget_band, canCostShare: f.can_cost_share, categories: f.categories,
     includeForecasted: f.include_forecasted, minDaysLeft: f.min_days_left,
@@ -93,7 +96,7 @@ export interface RankSources {
 /** Every source's entries for a saved profile, with the page's starting settings. */
 export function rankAll(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date()) {
   if (isBlank(f)) return { fed: null, fdn: null, fl: null, acc: null };
-  const p = toProfile(f, now);
+  const p = toProfile(f, now, src.counties);
   const cities = expandCities(f.cities, src.counties);
   const lists = src.fdn ? rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector)) : null;
   return {

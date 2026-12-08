@@ -10,7 +10,7 @@ import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
 import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
-import { canOpen, meterView } from "./lanes";
+import { canOpen, matchesShown, meterView } from "./lanes";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
@@ -77,6 +77,12 @@ const n = (count: number, one: string, many: string) => `${count.toLocaleString(
 
 const NO_KEYS = new Set<string>();
 const NO_PLACE = { state: "", county: "" }; // "": the profile's state, any county
+// The federal tab's words when it has few or no matches. A federal grant needs a key word to be listed (score.ts LONG_SHOT_TOP).
+const FED_FEW = "Small direct-service groups often have no strong federal matches: much federal money for local programs passes through state agencies first.";
+const FED_NONE = "No federal grant matches this profile. A grant is listed only when it uses at least one of your key words or a related word.";
+// A free account's list keeps its own-county programs even as long shots (server/preview.ts).
+const OWN_COUNTY_TOO = "Programs for your own county follow, even long shots.";
+const OWN_COUNTY_ONLY = "No strong or possible matches. Programs for your own county are listed anyway, with their scores.";
 const AWAY = ["(another state)"]; // stands in for the profile's cities when ranking another state's lists
 // A closed select changes on every arrow key (Windows), so a picked state is asked for once the choice rests.
 const PICK_WAIT = 500;
@@ -521,7 +527,7 @@ export function App() {
 
   // ---------- scoring ----------
   // The same ranking as the background scorer (rank.ts), so ETO's count is the same wherever it is made.
-  const profile: Profile = useMemo(() => toProfile(applied), [applied]);
+  const profile: Profile = useMemo(() => toProfile(applied, undefined, counties[st] ?? null), [applied, counties, st]);
   // Until the examples load, a first visit is about to show the sample: that is loading, not a blank profile.
   const blank = isBlank(applied) && examples !== null;
   const sim = (vecs: Source<unknown>["vecs"]) => (vector && !blank ? similarities(vecs, vector) : null);
@@ -1563,19 +1569,22 @@ export function App() {
   function previewPanel(k: SourceKey) {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     const shown = pv!.lists[k] ?? [];
-    const more = c.strong + c.possible - shown.length;
+    const matches = matchesShown(shown);
+    const more = c.strong + c.possible - matches;
     const to = pv!.source;
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
-      : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
+      : matches ? `The top ${matches === 1 ? "match" : `${matches} matches`} for this profile.${matches < shown.length ? ` ${OWN_COUNTY_TOO}` : ""}`
+      : shown.length ? OWN_COUNTY_ONLY
       : c.strong + c.possible && to ? <>The top matches for this profile are on the{" "}
-        <button type="button" class="link-btn" onClick={() => openTab(to)}>{NOUN[to][0]}</button> tab.</> : "";
+        <button type="button" class="link-btn" onClick={() => openTab(to)}>{NOUN[to][0]}</button> tab.</>
+      : k === "fed" ? (profile.keywords.length ? `${FED_NONE} ${FED_FEW}` : FED_FEW) : "";
     const view = meterView(meter, more);
     return (
       <>
         {tally(k, caption)}
         {view.line ? <p class="meter-line">{view.line}</p> : null}
         {shown.length ? <ResultList name={k} noun={NOUN[k][1]} entries={shown} preview {...markProps} taste={undefined} orderNote={undefined} unlock={meter ? unlock : undefined} /> : null}
-        {view.after === "full" ? meterFullCard(k, meter!.resets) : view.after === "lock" ? lockCard(k, more) : null}
+        {view.after === "full" ? meterFullCard(k, meter!.resets) : view.after === "lock" ? lockCard(k, more, matches) : null}
         {k === "fdn" && pv!.prospects ? <FreeProspectSection data={pv!.prospects} stateName={stName} state={st} cities={cityList}
           kit={placeKit} busy={billBusy} onUpgrade={() => upgrade("pro")} /> : null}
       </>
@@ -1595,10 +1604,10 @@ export function App() {
     );
   }
 
-  function lockCard(k: SourceKey, more: number) {
+  function lockCard(k: SourceKey, more: number, matches: number) {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     if (pv!.reason === "free") track("upgrade_shown:lock");
-    const heading = lockHeading(c.strong, c.possible, [NOUN[k][2], NOUN[k][1]], pv!.lists[k]?.length ?? 0);
+    const heading = lockHeading(c.strong, c.possible, [NOUN[k][2], NOUN[k][1]], matches); // own-county long shots aren't counted
     return (
       <section class="lock" aria-labelledby={`lock-${k}`}>
         <div class="lock-body">
@@ -1641,7 +1650,7 @@ export function App() {
     return (
       <>
         {tally("fed", `${fed.data.records.length.toLocaleString("en-US")} open and forecasted federal opportunities that list nonprofits as eligible${updated ? `, updated ${updated}` : ""}.`
-          + (strong.fed ? "" : " No strong federal matches is common for small direct-service groups: much federal money for local programs passes through state agencies first."), shown)}
+          + (strong.fed ? "" : ` ${FED_FEW}`), shown)}
         {!applied.registrations.includes("sam") ? (
           <p class="note">Federal applications need a free SAM.gov registration and a Unique Entity ID first, and approval can take several weeks. Start at <a href="https://sam.gov" target="_blank" rel="noopener">sam.gov<span class="sr-only"> (opens in a new tab)</span></a>.</p>
         ) : null}
@@ -1663,6 +1672,7 @@ export function App() {
               <li>Up to 70 points for how closely the grant's description matches your mission, compared with how your mission matches grants in general</li>
               <li>Up to 30 points for your key words, with rare words like <i>dyslexia</i> worth more than common ones like <i>children</i></li>
               <li>Points off for research grants, cost sharing you can't provide, award sizes far above your budget, a 501(c)(3) requirement you don't meet, and programs aimed at tribes, states, or embassies abroad</li>
+              <li>A grant that uses none of your key words or related words is a long shot, however close its description is</li>
               <li>Strong is 60 and up, possible is 35 to 59</li>
             </ul>
           </div>
@@ -1766,7 +1776,8 @@ export function App() {
             <ul class="how">
               <li>Up to 75 points for fit: 60 for how closely its past grant purposes match your mission, 15 for your key words</li>
               <li>Up to 20 points for how much it gives in {st}, and more if it funds groups in your cities or is a community foundation serving your area</li>
-              <li>Points off when its typical grant is large for your budget, when it says it doesn't take unsolicited requests, or when it mostly gives scholarships</li>
+              <li>Points off when its typical grant is large for your budget, when it says it doesn't take unsolicited requests or its website says it isn't taking new requests, or when it mostly gives scholarships</li>
+              <li>A community foundation or United Way that gives in another part of {stName} than your cities loses points and is at most possible (when the page recognizes your cities)</li>
               <li>Scores stop at 100. Strong is 60 and up, possible is 35 to 59</li>
               <li>Data comes from the foundation's own tax return, usually one to two years old</li>
             </ul>
@@ -1892,6 +1903,7 @@ export function App() {
               <li>Up to 25 points for your key words in its title and objectives, with rare words worth more</li>
               <li>Points off for student aid paid to individuals or schools, and for programs the Legislature set aside for a named organization</li>
               <li>County programs lose points when your cities are outside the county they serve, or when they require 501(c)(3) status you don't have yet</li>
+              <li>A county program for your own county gains points when it uses one of your key words or a related word; a free account sees it even when it is a long shot</li>
               <li>Strong is 60 and up, possible is 35 to 59</li>
             </ul>
           </div>

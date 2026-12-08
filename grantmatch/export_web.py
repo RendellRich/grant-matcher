@@ -284,8 +284,8 @@ SITES: list[dict] = []  # one read of the file for the whole run, set by main()
 
 def website_cycles() -> dict[str, dict]:
     """What each foundation's website said at the last weekly check (grantmatch.cycles), by EIN, with the
-    check's date as "at". Display only: scores never read it. Sites that said nothing or couldn't be
-    reached are left out."""
+    check's date as "at". The card shows it; only "closed" is scored (minus 30, held at Possible). Sites that said
+    nothing or couldn't be reached are left out."""
     payload = website_sites()
     at = str(payload.get("checked_at", ""))[:10]
     return {ein: {**{k: v for k, v in r.items() if k != "h"}, "at": at} for ein, r in (payload.get("sites") or {}).items()
@@ -385,7 +385,8 @@ def vectors(raw: bytes | None) -> tuple[list[str], np.ndarray]:
 
 def tidy_foundation(rec: dict) -> dict:
     """Display copies of the raw IRS text, made by grantmatch.display so the site and the app agree.
-    Fields starting with _ are for display only; scoring reads the raw fields."""
+    Fields starting with _ are for display; scoring reads the raw fields, except `_cycle` (a website saying
+    "not taking new requests" costs points) and `_checked` (a stale record is held at Possible)."""
     apply = rec.get("apply") if isinstance(rec.get("apply"), dict) else {}
     rec["_name"] = tidy_name(rec.get("name"))
     rec["_city"] = tidy_name(rec.get("city"), "city")
@@ -966,6 +967,8 @@ VARIANTS = [
      "budget_band": "Under $10k", "focus_areas": ["literacy", "dyslexia", "speech", "tutoring", "adhd_autism", "social_emotional", "special_ed"],
      "ages": ["k5", "g6_8", "g9_12", "families"], "populations": ["low_income", "disabilities"]},
     {"has_501c3": "No", "fiscal_sponsor": True, "delivery": "online_state", "year_founded": 2024, "categories": []},
+    # Cities and the counties they fall in (web/src/lanes.ts myCounties): county programs for them, and regional funders.
+    {"cities": "Clearwater, Pinellas County, Tampa", "counties": ["Pinellas", "Hillsborough"]},
 ]
 VARIANT_EXAMPLES = ("literacy", "food", "arts")
 GOLDEN_DAY = date(2026, 11, 14)
@@ -1021,7 +1024,7 @@ def golden(out: Path, examples: dict, path: Path) -> None:
                         categories=spec["categories"], include_forecasted=spec["include_forecasted"],
                         min_days_left=spec["min_days_left"], today=GOLDEN_DAY, fiscal_sponsor=spec["fiscal_sponsor"],
                         delivery=spec["delivery"], year_founded=spec["year_founded"], minor_keywords=spec["minor_keywords"],
-                        state=spec["state"])
+                        state=spec["state"], counties=spec.get("counties", []))
             cities = [c for c in spec["cities"].split(",") if c.strip()]
             cases.append({
                 "name": f"{key}-{n}", "example": key, "spec": spec,

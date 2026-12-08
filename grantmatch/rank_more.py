@@ -7,7 +7,7 @@ from statistics import median
 
 import pandas as pd
 
-from .match import (BUDGET_BANDS, MINOR_WEIGHT, POSSIBLE_TOP, SEMANTIC_SPREAD, STALE_FOUNDATIONS, STALE_HAND_KEPT, current_band,
+from .match import (BUDGET_BANDS, MINOR_WEIGHT, POSSIBLE_TOP, SEMANTIC_SPREAD, STALE_FOUNDATIONS, STALE_HAND_KEPT, STATE_NAMES, current_band,
                     not_updated, program_stale_days, Profile, _coverage, _keyword_hits, _keyword_matches, _money, _related_names)
 
 NO_UNSOLICITED = re.compile(
@@ -25,6 +25,7 @@ ASKS_501C3_CAUTION = {
 }
 ASKS_501C3_SPONSOR = "Asks for proof of 501(c)(3) status; apply through your fiscal sponsor"
 NATIONAL_STATES = 5  # a funder whose latest grants reached this many states gives nationally
+REGIONAL_PENALTY = 25  # a community foundation or United Way that gives in another part of the state
 COMPETITIVE = re.compile(r"\b(competitive|request for (applications|proposals)|rfa|rfp|solicitation|notice of funding|scored|review panel)\b", re.I)
 
 
@@ -141,6 +142,18 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
         if r["kind"] == "Community foundation" and serves_you:
             points += 15
             reasons.insert(0, "A community foundation serving your area; these often run grant cycles for local nonprofits")
+        # A community foundation or United Way in your state that, by its base, its past grants and the places it has
+        # funded (hist.pl), gives in another part of it. Only when the page recognized the profile's places (its
+        # counties are known), so a misspelled or unknown town name never triggers it. Same as score.ts.
+        hist = r.get("hist")
+        funded = hist.get("pl") if isinstance(hist, dict) else None
+        if (r["kind"] in ("Community foundation", "United Way or federated fund") and r["state"] == state and city_set
+                and p.counties
+                and str(r["city"]).lower() not in city_set and not local
+                and not (isinstance(funded, dict) and city_set & set(funded))):
+            points -= REGIONAL_PENALTY
+            capped = True
+            cautions.append(f"Gives in another part of {STATE_NAMES.get(state, state)}")
 
         med = r["grant_median"]
         if med and med > budget:
@@ -163,6 +176,12 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
             points -= 30
             capped = True
             cautions.append("Says it does not accept unsolicited requests")
+        # Its website said it isn't taking new requests. The weekly check can be out of date, so the funder is held at
+        # Possible, never hidden; the card already quotes the website, so no caution is added. Same as score.ts.
+        cycle = r.get("_cycle")
+        if isinstance(cycle, dict) and cycle.get("s") == "closed":
+            points -= 30
+            capped = True
         if apply and (apply.get("materials") or apply.get("contact") or apply.get("listed")):
             reasons.append("Publishes how to apply")
         apply_text = " ".join(v for v in (apply or {}).values() if isinstance(v, str))
@@ -244,7 +263,22 @@ def place_checks(places: list[str], area: str, city_set: set[str]) -> tuple[int,
     return -10, [], [f"Only for work in {area}; add your cities to check"]
 
 
-def local_checks(r: dict, p: Profile, city_set: set[str]) -> tuple[int, list[str], list[str]]:
+# A county or city program for the profile's own county earns points when it uses one of the key words or a related
+# word. Meaning alone doesn't count: county programs' short texts sit above the state programs' median meaning for
+# almost any mission. Matched on the county as well as the places, so a town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
+# shots. Same as score.ts.
+MY_COUNTY_POINTS = 25
+
+
+def for_my_county(r: dict, p: Profile, city_set: set[str]) -> bool:
+    """True when the program's places take in the profile's cities and one of its counties is the profile's."""
+    places, counties = r.get("places"), r.get("counties")
+    mine = {c.lower() for c in p.counties}
+    return (isinstance(places, list) and bool(city_set & set(places))
+            and isinstance(counties, list) and any(c.lower() in mine for c in counties))
+
+
+def local_checks(r: dict, p: Profile, city_set: set[str], on_topic: bool = False) -> tuple[int, list[str], list[str]]:
     """Points, reasons and cautions for a county or city program; nothing for a state program."""
     places = r.get("places")
     if not isinstance(places, list) or not places:
@@ -253,6 +287,8 @@ def local_checks(r: dict, p: Profile, city_set: set[str]) -> tuple[int, list[str
     area = r.get("area") or "its county"
     if city_set & set(places):
         reasons.append(f"Funds work in {area}, where you work")
+        if on_topic and for_my_county(r, p, city_set):
+            points += MY_COUNTY_POINTS
     elif city_set:
         points -= 40
         cautions.append(f"Only for work in {area}")
@@ -349,7 +385,7 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         if r["earmark"]:
             points -= 40
             cautions.append("Set aside by the Legislature for a named organization")
-        extra, more_reasons, more_cautions = local_checks(r.to_dict(), p, city_set)
+        extra, more_reasons, more_cautions = local_checks(r.to_dict(), p, city_set, bool(matched or related))
         points += extra
         reasons += more_reasons
         cautions += more_cautions
