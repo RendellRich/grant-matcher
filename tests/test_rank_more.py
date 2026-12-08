@@ -298,3 +298,25 @@ def test_closed_funders_fixture_matches_the_python_scorer():
             "cautions": list(r["cautions"])} for _, r in out.iterrows()]
     assert got == fx["expected"]
     assert {e["id"]: e["tier"] for e in got}["2"] == "Possible"  # the closed twin of the Strong "1"
+
+
+def test_regional_funders_fixture_matches_the_python_scorer():
+    # web/test/caps.test.ts checks the TypeScript scorer against the same rows (plan item N11).
+    import json
+    from datetime import date
+    from pathlib import Path
+    fx = json.loads((Path(__file__).parent / "fixtures" / "scoring-rules.json").read_text(encoding="utf-8"))
+    rg = fx["regional"]
+    for run in rg["runs"]:
+        p = Profile(mission=fx["mission"], keywords=rg["keywords"], today=date.fromisoformat(fx["today"]),
+                    state=rg["state"], counties=run["counties"])
+        out = score_foundations(rg["records"], p, rg["state"], rg["cities"], rg["semantic"])
+        got = sorted(({"id": r["ein"], "score": int(r["score"]), "tier": r["tier"], "reasons": list(r["reasons"]),
+                       "cautions": list(r["cautions"])} for _, r in out.iterrows()), key=lambda x: x["id"])
+        assert got == run["expected"]
+    placed = {e["id"]: e for e in rg["runs"][0]["expected"]}
+    # Far away: capped with the caution. Exempt: funded Tampa (hist.pl or a sample grant), based there, or not regional.
+    assert [placed[i]["tier"] for i in ("20", "23")] == ["Possible", "Possible"]
+    assert all("Gives in another part of Florida" in placed[i]["cautions"] for i in ("20", "23"))
+    assert all(placed[i]["tier"] == "Strong" for i in ("21", "22", "24", "25"))
+    assert all(e["tier"] == "Strong" for e in rg["runs"][1]["expected"])  # no counties known: untouched

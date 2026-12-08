@@ -118,3 +118,36 @@ describe("a funder whose website says it isn't taking requests (N13)", () => {
     expect(got).toEqual(fx.expected);
   });
 });
+
+describe("rules checked against Python's rows (tests/fixtures/scoring-rules.json)", () => {
+  const fx = JSON.parse(readFileSync(new URL("../../tests/fixtures/scoring-rules.json", import.meta.url), "utf8"));
+  const [y, m, d] = fx.today.split("-").map(Number);
+  const base: Profile = { ...profile, mission: fx.mission, today: new Date(y, m - 1, d) };
+  type Row = { id: string; score: number; tier: string; reasons: string[]; cautions: string[] };
+  const byId = (rows: Row[]) => [...rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+  it("caps a regional funder that gives in another part of the state, unless it funded your places (N11)", () => {
+    const rg = fx.regional;
+    for (const run of rg.runs) {
+      const p: Profile = { ...base, keywords: rg.keywords, state: rg.state, counties: run.counties };
+      const got = scoreFoundations(rg.records, p, rg.state, rg.cities, new Map(Object.entries(rg.semantic)))
+        .map((s) => ({ id: s.rec.ein, score: s.score, tier: s.tier, reasons: s.reasons, cautions: s.cautions }));
+      expect(byId(got), `counties ${JSON.stringify(run.counties)}`).toEqual(run.expected);
+    }
+    const placed = Object.fromEntries(rg.runs[0].expected.map((e: Row) => [e.id, e]));
+    expect(placed["20"].cautions).toContain("Gives in another part of Florida");
+    expect(placed["21"].tier).toBe("Strong"); // hist.pl names Tampa
+    expect(placed["22"].tier).toBe("Strong"); // a sample grant went to Tampa
+  });
+
+  it("holds a federal grant with no key word or related word at 34 (N12)", () => {
+    const fed = fx.federal;
+    for (const run of fed.runs) {
+      const p: Profile = { ...base, keywords: run.keywords, state: fed.state };
+      const got = scoreFederal(fed.records, p, new Map(Object.entries(fed.semantic)), base.today)
+        .map((s) => ({ id: s.rec.id, score: s.score, tier: s.tier, reasons: s.reasons, cautions: s.cautions }));
+      expect(byId(got), `key words ${JSON.stringify(run.keywords)}`).toEqual(run.expected);
+    }
+    expect(fx.federal.runs[0].expected.find((e: Row) => e.id === "2")).toMatchObject({ score: 34, tier: "Long shot" });
+  });
+});

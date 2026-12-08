@@ -138,3 +138,20 @@ def test_a_federal_grant_with_none_of_the_key_words_is_a_long_shot():
     # A profile with no key words at all ranks on meaning, as before.
     plain = Profile(mission=PROFILE.mission, keywords=[], today=TODAY)
     assert score(load_frame([opp(id="1"), off]), plain, semantic=sims).set_index("id").loc["2", "tier"] != "Long shot"
+
+
+def test_federal_key_word_fixture_matches_the_python_scorer():
+    # web/test/caps.test.ts checks the TypeScript scorer against the same rows (plan item N12).
+    import json
+    from pathlib import Path
+    fx = json.loads((Path(__file__).parent / "fixtures" / "scoring-rules.json").read_text(encoding="utf-8"))
+    fed = fx["federal"]
+    for run in fed["runs"]:
+        p = Profile(mission=fx["mission"], keywords=run["keywords"], today=date.fromisoformat(fx["today"]), state=fed["state"])
+        out = score(load_frame(fed["records"]), p, semantic=fed["semantic"])
+        got = sorted(({"id": r["id"], "score": int(r["score"]), "tier": r["tier"], "reasons": list(r["reasons"]),
+                       "cautions": list(r["cautions"])} for _, r in out.iterrows()), key=lambda x: x["id"])
+        assert got == run["expected"]
+    held = {e["id"]: e for e in fed["runs"][0]["expected"]}["2"]
+    assert (held["score"], held["tier"]) == (34, "Long shot")  # 70 without the rule, as the no-key-word run shows
+    assert {e["id"]: e for e in fed["runs"][1]["expected"]}["2"]["score"] == 70
