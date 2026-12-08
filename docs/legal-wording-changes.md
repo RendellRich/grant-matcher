@@ -4,10 +4,10 @@ For Ren, December 8, 2026. Branch `feature/account-page`: free accounts can save
 
 The pages were read once on December 8, 2026, read-only, after checking robots.txt (it allows all crawlers). Email addresses on those pages are hidden by Cloudflare's email protection, so they are written here as [email].
 
-Two decisions sit under the wording, and the drafts assume the answers in brackets:
+Two decisions sit under the wording. The drafts use the recommended answer for each; tell me if you want the other one and I'll redo those drafts:
 
-1. **Refunds on self-deletion.** Deleting an account cancels the Stripe subscription at once, with no refund made by the function. The Refund Policy promises a refund of the unused part only when *we* end a plan or close an account. [Assumed: no automatic refund; a person who wants one emails, under the existing first-payment and yearly-renewal rules.]
-2. **Email deletion requests.** Deleting by email can stay as a second route. [Assumed: it stays.]
+1. **Refunds on self-deletion.** Deleting an account cancels the Stripe subscription at once, with no refund made by the function. The Refund Policy promises a refund of the unused part only when *we* end a plan or close an account. **Recommended: no automatic refund; a person who wants one emails, under the existing first-payment and yearly-renewal rules.** Why: the person chose to delete, which is the same as cancelling, and the Terms and Refund Policy already say how cancelling and refunds work; an automatic refund would make deleting a way around those rules, and the function would need Stripe refund permissions it doesn't have.
+2. **Email deletion requests.** Deleting by email can stay as a second route. **Recommended: it stays.** Why: someone who can't sign in any more (lost access to the email, or never finished signing in) still needs a way to ask, and the email route also covers requests the button doesn't, such as asking for a copy of what we hold first.
 
 ## solutionsbyrich.com/grant-matcher/privacy/ (Privacy Policy, effective November 20, 2026)
 
