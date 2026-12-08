@@ -1,7 +1,7 @@
 // The ranking that turns a saved profile and the data into each source's list of entries. The page and the
 // background scorer (scripts/score-eto.ts) both use it, so ETO's strong-match count is the same wherever it is made.
 import { acceptingEntry, acceptingFor, type Accepting } from "./accepting";
-import { federalEntry, floridaEntry, foundationEntry, type Entry } from "./entries";
+import { federalEntry, floridaEntry, foundationEntry, type Entry, type SourceKey } from "./entries";
 import { expandCities, profileKeywords, profileMinorKeywords, type ProfileForm } from "./profile";
 import { queryText as cleanQuery, scoreFederal, scoreFlorida, scoreFoundations, type FederalRec, type FloridaRec, type FoundationRec, type Profile } from "./score";
 import { strongKeys } from "./seen";
@@ -12,6 +12,16 @@ export const KINDS = ["Private foundation", "Community foundation", "Public foun
 
 /** The text the meaning model reads for a profile. */
 export const queryText = (f: ProfileForm) => cleanQuery(f.mission, f.keywords, f.cities);
+
+/** The results tab to show when a new result arrives. The tab on screen stays when the person picked it since the
+ *  search began, when it has cards in this result, or when it isn't a source tab (Shortlist, Local and Posted are only
+ *  opened by the person). Otherwise the first tab in order that has cards: a visitor's preview fills only its leading
+ *  source, so a first visit doesn't land on an empty tab. */
+export function resultTab(order: readonly SourceKey[], withCards: readonly SourceKey[], current: string, picked: boolean): string {
+  const source = ["fed", "fdn", "acc", "fl"].includes(current);
+  if (current && (picked || !source || (withCards as readonly string[]).includes(current))) return current;
+  return order.find((k) => withCards.includes(k)) ?? order[0] ?? current;
+}
 
 /** True when there's nothing to match on. */
 export const isBlank = (f: ProfileForm) => !f.mission.trim() && !f.keywords.trim() && !f.focus_areas.length;

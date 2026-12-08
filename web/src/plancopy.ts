@@ -84,9 +84,9 @@ export const MORE_WORD = "more worth a look";
 export const count = (n: number) => n.toLocaleString("en-US");
 /** "12 strong, 31 more worth a look" for one list. */
 export const tierLine = (strong: number, more: number) => `${count(strong)} ${STRONG_WORD}, ${count(more)} ${MORE_WORD}`;
-/** The lock card's heading: the strong count first, then the rest, then how many this list shows. */
-export const lockHeading = (strong: number, more: number, noun: string, shown: number) =>
-  `${count(strong)} strong ${noun}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
+/** The lock card's heading: the strong count first, then the rest, then how many this list shows. `noun`: [one, many]. */
+export const lockHeading = (strong: number, more: number, [one, many]: readonly [string, string], shown: number) =>
+  `${count(strong)} strong ${strong === 1 ? one : many}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
 
 // ---------- a search that failed ----------
 export const SEARCH_FAILED_NOTE = "Your matches didn't load.";

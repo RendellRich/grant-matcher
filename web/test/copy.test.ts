@@ -110,9 +110,11 @@ describe("the copy source", () => {
 
   it("leads with the Strong count and says more worth a look for the rest", () => {
     expect(copy.tierLine(12, 31)).toBe("12 strong, 31 more worth a look");
-    expect(copy.lockHeading(3, 184, "foundations", 10)).toBe("3 strong foundations, 184 more worth a look. This list shows 10.");
-    expect(copy.lockHeading(0, 4, "federal grants", 0)).toBe("0 strong federal grants, 4 more worth a look.");
-    expect(copy.lockHeading(3, 184, "foundations", 10)).not.toMatch(/\bfit/);
+    expect(copy.lockHeading(3, 184, ["foundation", "foundations"], 10)).toBe("3 strong foundations, 184 more worth a look. This list shows 10.");
+    expect(copy.lockHeading(0, 4, ["federal grant", "federal grants"], 0)).toBe("0 strong federal grants, 4 more worth a look.");
+    expect(copy.lockHeading(3, 184, ["foundation", "foundations"], 10)).not.toMatch(/\bfit/);
+    // one strong match takes the singular noun
+    expect(copy.lockHeading(1, 16, ["Florida program", "Florida programs"], 3)).toBe("1 strong Florida program, 16 more worth a look. This list shows 3.");
   });
 
   it("never calls the second tier a total of possible matches", () => {

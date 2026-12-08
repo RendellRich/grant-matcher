@@ -28,7 +28,7 @@ import { LocalProgramsView } from "./localprogramlist";
 import { NcStubs } from "./ncstubs";
 import { LOCAL_SHORT, LOCAL_TITLE, countTier, localRefocus, localTabGone, localTabHeld, localTakesFocus, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
-import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, toProfile } from "./rank";
+import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, resultTab, toProfile } from "./rank";
 import {
   closeDate, fmtDate, scoreFederal, scoreFlorida,
   type FederalRec, type FloridaRec, type FoundationRec, type Profile,
@@ -294,6 +294,10 @@ export function App() {
   const [nar, setNar] = useState<Record<SourceKey, Narrow>>({ fed: NO_NARROW, fdn: NO_NARROW, acc: NO_NARROW, fl: NO_NARROW });
   const [filtersOpen, setFiltersOpen] = useState(false); // phones fold the filters under one button
   const [tab, setTab] = useState<string>("");
+  // A tab the person picked since the search began stays when its result arrives (resultTab).
+  const pickedTab = useRef(false);
+  const pickTab = (k: string) => { pickedTab.current = true; setTab(k); };
+  const tabFor = useRef<unknown>(null); // the result the tab was last chosen for
   const [order, setOrder] = useState<SourceKey[]>([]);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const shortlist = useShortlist();
@@ -361,6 +365,7 @@ export function App() {
     if (blankNow) { setGate({ state: "idle" }); setChecking(false); return; }
     const ctl = new AbortController();
     setChecking(true);
+    pickedTab.current = false;
     const timer = window.setTimeout(() => {
       search(applied, vector, ctl.signal, ownProfile)
         .then((g) => { if (!ctl.signal.aborted) { setGate(g); setChecking(false); } })
@@ -703,8 +708,14 @@ export function App() {
     const last = (k: SourceKey) => (k === "acc" ? 1 : 0);
     const ranked = [...keys].sort((a, b) => last(a) - last(b) || strong[b] - strong[a] || possible[b] - possible[a]);
     const same = order.length === keys.length && order.every((k) => keys.includes(k));
-    if (!same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (k === "acc" || order[i] === "acc"))) setOrder(ranked);
-  }, [ready, JSON.stringify(strong), JSON.stringify(possible), keys.join()]);
+    const next = !same || strong[ranked[0]] > strong[order[0]] || ranked.some((k, i) => order[i] !== k && (k === "acc" || order[i] === "acc")) ? ranked : order;
+    if (next !== order) setOrder(next);
+    // The tab moves only when a new result arrives, never while someone reads this one: to a tab with cards in it.
+    if (tabFor.current !== gate) {
+      tabFor.current = gate;
+      setTab(resultTab(next, keys.filter((k) => (pv ? pv.lists[k]?.length : strong[k] + possible[k])), tab, pickedTab.current));
+    }
+  }, [ready, gate, JSON.stringify(strong), JSON.stringify(possible), keys.join()]);
   useEffect(() => { if (order.length && (!tab || (!order.includes(tab as SourceKey) && tab !== "shortlist" && tab !== "loc" && tab !== "posted"))) setTab(order[0]); }, [order]);
 
   const total = keys.reduce((s, k) => s + strong[k], 0);
@@ -971,7 +982,7 @@ export function App() {
   const rankingLine = `Reading ${fdnRecs ? `${fdnRecs.toLocaleString("en-US")} ` : ""}${stName} foundations' tax returns against your mission.`;
   const answerFor = isExample ? `for the ${examples![exampleKey].label.toLowerCase()} sample in ${stName}` : `for your profile in ${stName}`;
   function openTab(k: string) {
-    setTab(k);
+    pickTab(k);
     window.requestAnimationFrame(() => {
       const el = tabRefs.current[k];
       el?.focus({ preventScroll: true });
@@ -1054,7 +1065,7 @@ export function App() {
     const to = ev.key === "Home" ? 0 : ev.key === "End" ? tabs.length - 1 : dir ? (i + dir + tabs.length) % tabs.length : -1;
     if (to < 0) return;
     ev.preventDefault();
-    setTab(tabs[to][0]);
+    pickTab(tabs[to][0]);
     tabRefs.current[tabs[to][0]]?.focus();
   }
 
@@ -1067,7 +1078,7 @@ export function App() {
             <p class="name">Grant Matcher</p>
             <div class="mast-links">
               {embedded ? null : (
-                <a class="short-count" href="#results" onClick={() => setTab("shortlist")}>
+                <a class="short-count" href="#results" onClick={() => pickTab("shortlist")}>
                   <IconMark on={shortlist.items.length > 0} /><span class="short-word">Shortlist</span> <span class="num">{shortlist.items.length}</span>
                 </a>
               )}
@@ -1194,7 +1205,7 @@ export function App() {
             <p class="note due-soon">
               <strong>{dueSoon.length === 1 ? "1 grant on your shortlist is" : `${dueSoon.length} grants on your shortlist are`} due within a week</strong>
               {dueSoon[0].days < 0 ? ", and one is past due" : ""}.{" "}
-              <button type="button" class="link-btn" onClick={() => setTab("shortlist")}>Open your shortlist</button>
+              <button type="button" class="link-btn" onClick={() => pickTab("shortlist")}>Open your shortlist</button>
             </p>
           ) : null}
           {isExample || examples === null ? (
@@ -1219,7 +1230,7 @@ export function App() {
                           aria-label={c === null ? label : k === "shortlist" ? `${label}, ${c}` : `${label}, ${tierLine(sc ?? 0, c - (sc ?? 0))}`}
                           aria-selected={onTab === k} aria-controls={`panel-${k}`}
                           tabIndex={onTab === k ? 0 : -1} ref={(el) => { tabRefs.current[k] = el; }}
-                          onClick={() => setTab(k)} onKeyDown={(ev) => onTabKey(ev as KeyboardEvent, i)}>
+                          onClick={() => pickTab(k)} onKeyDown={(ev) => onTabKey(ev as KeyboardEvent, i)}>
                     <span class="tab-label"><span class="tab-long">{label}</span><span class="tab-short" aria-hidden="true">{shortName(k, vName)}</span></span>
                     {c === null ? null : k === "shortlist" ? <span class="tab-count">{c.toLocaleString("en-US")}</span>
                       : <span class="tab-count"><span class="tab-strong">{(sc ?? 0).toLocaleString("en-US")}</span><span class="tab-poss">+{(c - (sc ?? 0)).toLocaleString("en-US")}</span></span>}
@@ -1316,7 +1327,7 @@ export function App() {
   }
 
   /** The count line for one source. With filters on it counts what they leave, so it agrees with the list below. */
-  function tally(k: SourceKey, caption: string, shown?: Entry[]) {
+  function tally(k: SourceKey, caption: preact.ComponentChildren, shown?: Entry[]) {
     const on = Boolean(shown) && isNarrowed(cur(k));
     const s = on ? shown!.filter((e) => e.tier === "Strong").length : viewCount(k, "Strong");
     const p = on ? shown!.filter((e) => e.tier === "Possible").length : viewCount(k, "Possible");
@@ -1528,7 +1539,7 @@ export function App() {
         ) : null}
         {hiddenDone[k] ? (
           <p class="quiet">{hiddenDone[k] === 1 ? `1 ${NOUN[k][2]} you submitted is` : `${hiddenDone[k].toLocaleString("en-US")} ${NOUN[k][1]} you submitted are`} hidden here.{" "}
-            <button type="button" class="link-btn" onClick={() => setTab("shortlist")}>Open your shortlist</button></p>
+            <button type="button" class="link-btn" onClick={() => pickTab("shortlist")}>Open your shortlist</button></p>
         ) : null}
         {waiting ? null : (
           <Showing shown={shown.filter((e) => e.tier !== "Long shot").length} of={pool.length} noun={noun} narrowed={on}
@@ -1548,9 +1559,11 @@ export function App() {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     const shown = pv!.lists[k] ?? [];
     const more = c.strong + c.possible - shown.length;
+    const to = pv!.source;
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
       : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
-      : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.` : "";
+      : c.strong + c.possible && to ? <>The top matches for this profile are on the{" "}
+        <button type="button" class="link-btn" onClick={() => openTab(to)}>{NOUN[to][0]}</button> tab.</> : "";
     const view = meterView(meter, more);
     return (
       <>
@@ -1580,7 +1593,7 @@ export function App() {
   function lockCard(k: SourceKey, more: number) {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     if (pv!.reason === "free") track("upgrade_shown:lock");
-    const heading = lockHeading(c.strong, c.possible, NOUN[k][1], pv!.lists[k]?.length ?? 0);
+    const heading = lockHeading(c.strong, c.possible, [NOUN[k][2], NOUN[k][1]], pv!.lists[k]?.length ?? 0);
     return (
       <section class="lock" aria-labelledby={`lock-${k}`}>
         <div class="lock-body">
@@ -1725,7 +1738,7 @@ export function App() {
         {countyMap()}
         {(shownAcc?.length ?? 0) ? (
           <p class="quiet">{(shownAcc ?? []).filter((e) => e.tier !== "Long shot").length.toLocaleString("en-US")} more foundations say in their filings how to apply. They are in their own group, {" "}
-            <button type="button" class="link-btn" onClick={() => setTab("acc")}>Foundations accepting applications</button>, so each foundation is listed once.</p>
+            <button type="button" class="link-btn" onClick={() => pickTab("acc")}>Foundations accepting applications</button>, so each foundation is listed once.</p>
         ) : null}
         {narrowBar("fdn", shownFdn, shown, "foundations")}
         <details class="filters">
