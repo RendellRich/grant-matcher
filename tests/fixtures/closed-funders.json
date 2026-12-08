@@ -1,0 +1,279 @@
+{
+ "about": "Foundations whose website check said closed (plan item N13): both scorers must give these exact rows. tests/test_rank_more.py and web/test/caps.test.ts read it.",
+ "profile": {
+  "mission": "Free literacy tutoring for children with dyslexia.",
+  "keywords": [
+   "literacy",
+   "dyslexia",
+   "tutoring",
+   "children"
+  ],
+  "today": "2026-12-08"
+ },
+ "state": "FL",
+ "cities": [],
+ "semantic": {
+  "1": 0.9,
+  "2": 0.9,
+  "3": 0.9,
+  "4": 0.9,
+  "5": 0.2,
+  "other-0": 0.3,
+  "other-1": 0.3,
+  "other-2": 0.3,
+  "other-3": 0.3,
+  "other-4": 0.3,
+  "other-5": 0.3,
+  "other-6": 0.3,
+  "other-7": 0.3
+ },
+ "records": [
+  {
+   "ein": "1",
+   "name": "Sample Fund 1",
+   "city": "TAMPA",
+   "state": "FL",
+   "tax_year": "2024",
+   "kind": "Private foundation",
+   "website": "",
+   "preselected_only": false,
+   "apply": {
+    "materials": "Letter of inquiry",
+    "restrictions": "",
+    "deadlines": "March 1"
+   },
+   "grant_count": 10,
+   "grant_median": 5000.0,
+   "grants_total": 100000.0,
+   "recipient_states": {
+    "FL": 9,
+    "GA": 1
+   },
+   "top_purposes": [
+    "children's literacy program",
+    "after school tutoring"
+   ],
+   "sample_grants": [
+    {
+     "to": "Reading Club",
+     "city": "BRADENTON",
+     "state": "FL",
+     "purpose": "literacy",
+     "amount": 5000.0
+    }
+   ],
+   "url": "https://example.org"
+  },
+  {
+   "ein": "2",
+   "name": "Sample Fund 2",
+   "city": "TAMPA",
+   "state": "FL",
+   "tax_year": "2024",
+   "kind": "Private foundation",
+   "website": "",
+   "preselected_only": false,
+   "apply": {
+    "materials": "Letter of inquiry",
+    "restrictions": "",
+    "deadlines": "March 1"
+   },
+   "grant_count": 10,
+   "grant_median": 5000.0,
+   "grants_total": 100000.0,
+   "recipient_states": {
+    "FL": 9,
+    "GA": 1
+   },
+   "top_purposes": [
+    "children's literacy program",
+    "after school tutoring"
+   ],
+   "sample_grants": [
+    {
+     "to": "Reading Club",
+     "city": "BRADENTON",
+     "state": "FL",
+     "purpose": "literacy",
+     "amount": 5000.0
+    }
+   ],
+   "url": "https://example.org",
+   "_cycle": {
+    "s": "closed",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "ein": "3",
+   "name": "Sample Fund 3",
+   "city": "TAMPA",
+   "state": "FL",
+   "tax_year": "2024",
+   "kind": "Private foundation",
+   "website": "",
+   "preselected_only": false,
+   "apply": {
+    "materials": "Letter of inquiry",
+    "restrictions": "",
+    "deadlines": "March 1"
+   },
+   "grant_count": 10,
+   "grant_median": 5000.0,
+   "grants_total": 100000.0,
+   "recipient_states": {
+    "FL": 9,
+    "GA": 1
+   },
+   "top_purposes": [
+    "children's literacy program",
+    "after school tutoring"
+   ],
+   "sample_grants": [
+    {
+     "to": "Reading Club",
+     "city": "BRADENTON",
+     "state": "FL",
+     "purpose": "literacy",
+     "amount": 5000.0
+    }
+   ],
+   "url": "https://example.org",
+   "_cycle": {
+    "s": "open",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "ein": "4",
+   "name": "Sample Fund 4",
+   "city": "TAMPA",
+   "state": "FL",
+   "tax_year": "2024",
+   "kind": "Private foundation",
+   "website": "",
+   "preselected_only": false,
+   "apply": {
+    "materials": "",
+    "restrictions": "We do not accept unsolicited requests.",
+    "deadlines": ""
+   },
+   "grant_count": 10,
+   "grant_median": 5000.0,
+   "grants_total": 100000.0,
+   "recipient_states": {
+    "FL": 9,
+    "GA": 1
+   },
+   "top_purposes": [
+    "children's literacy program",
+    "after school tutoring"
+   ],
+   "sample_grants": [
+    {
+     "to": "Reading Club",
+     "city": "BRADENTON",
+     "state": "FL",
+     "purpose": "literacy",
+     "amount": 5000.0
+    }
+   ],
+   "url": "https://example.org",
+   "_cycle": {
+    "s": "closed",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "ein": "5",
+   "name": "Sample Fund 5",
+   "city": "TAMPA",
+   "state": "FL",
+   "tax_year": "2024",
+   "kind": "Private foundation",
+   "website": "",
+   "preselected_only": false,
+   "apply": {
+    "materials": "Letter of inquiry",
+    "restrictions": "",
+    "deadlines": "March 1"
+   },
+   "grant_count": 10,
+   "grant_median": 5000.0,
+   "grants_total": 100000.0,
+   "recipient_states": {
+    "GA": 10
+   },
+   "top_purposes": [
+    "salmon habitat"
+   ],
+   "sample_grants": [],
+   "url": "https://example.org",
+   "_cycle": {
+    "s": "closed",
+    "at": "2026-12-03"
+   }
+  }
+ ],
+ "expected": [
+  {
+   "id": "1",
+   "score": 85,
+   "tier": "Strong",
+   "reasons": [
+    "Past grants mention literacy, tutoring, children",
+    "9 of its 10 grants went to FL organizations",
+    "Typical grant $5k",
+    "Publishes how to apply"
+   ],
+   "cautions": []
+  },
+  {
+   "id": "3",
+   "score": 85,
+   "tier": "Strong",
+   "reasons": [
+    "Past grants mention literacy, tutoring, children",
+    "9 of its 10 grants went to FL organizations",
+    "Typical grant $5k",
+    "Publishes how to apply"
+   ],
+   "cautions": []
+  },
+  {
+   "id": "2",
+   "score": 55,
+   "tier": "Possible",
+   "reasons": [
+    "Past grants mention literacy, tutoring, children",
+    "9 of its 10 grants went to FL organizations",
+    "Typical grant $5k",
+    "Publishes how to apply"
+   ],
+   "cautions": []
+  },
+  {
+   "id": "4",
+   "score": 25,
+   "tier": "Long shot",
+   "reasons": [
+    "Past grants mention literacy, tutoring, children",
+    "9 of its 10 grants went to FL organizations",
+    "Typical grant $5k"
+   ],
+   "cautions": [
+    "Says it does not accept unsolicited requests"
+   ]
+  },
+  {
+   "id": "5",
+   "score": 0,
+   "tier": "Long shot",
+   "reasons": [
+    "Typical grant $5k",
+    "Publishes how to apply"
+   ],
+   "cautions": []
+  }
+ ]
+}

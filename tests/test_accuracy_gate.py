@@ -197,10 +197,8 @@ def test_federal_notice_for_another_state_is_not_strong():
     assert _alone_tier("federal", {"title": "Literacy Centers - Guam", "description": text}) != "Strong"
 
 
-@pytest.mark.xfail(strict=False, reason=(
-    "Finding F3. A foundation whose own website says it is not taking new requests ('closed' in the weekly website "
-    "check, _cycle.s) is only noted on the card: display only, never scored, so a perfect match is still Strong. "
-    "Recommended: cap at Possible when _cycle.s is 'closed', in rank_more.score_foundations and score.ts."))
+# Finding F3, fixed: a foundation whose own website says it is not taking new requests ('closed' in the weekly website
+# check, _cycle.s) loses 30 points and is held at Possible (rank_more.score_foundations and score.ts).
 def test_foundation_whose_website_says_closed_is_not_strong():
     record = {"name": "Closed Fund", "top_purposes": ["dyslexia structured literacy reading tutoring ADHD autism speech children"],
               "city": "Clearwater", "_checked": "2026-12-01", "_cycle": {"s": "closed", "at": "2026-11-20"},

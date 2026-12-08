@@ -42,14 +42,16 @@ export function shownSources(f: ProfileForm, hasPrograms: boolean): SourceKey[] 
 export function preview(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date(), take = PREVIEW_SIZE,
   every = false, opened?: ReadonlySet<string>): Preview {
   if (isBlank(f)) return { counts: {}, source: null, lists: {} };
-  const p = toProfile(f, now);
+  const p = toProfile(f, now, src.counties);
   const hasKw = p.keywords.length > 0;
   const cities = expandCities(f.cities, src.counties);
   const hasPrograms = Boolean(src.fl) && f.state === (src.flState ?? "FL");
   const lists: Partial<Record<SourceKey, Entry[]>> = {};
+  const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
   let split: ReturnType<typeof rankFoundationLists> | undefined;
   for (const k of shownSources(f, hasPrograms)) {
-    // Entries are built for strong and possible matches only: long shots are never part of a preview.
+    // Entries are built for strong and possible matches only, with one exception: a free account's programs for its own
+    // county stay in its list as long shots, shown as their lane says (lanes.ts). Long shots are never counted as matches.
     if (k === "fed" && src.fed) {
       lists.fed = good(scoreFederal(src.fed.records, p, simFor(src.fed.vecs, vector))).map((s) => federalEntry(s, hasKw, p));
     } else if ((k === "fdn" || k === "acc") && src.fdn) {
@@ -57,12 +59,16 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
       split ??= rankFoundationLists(src.fdn.records, p, f.state, cities, simFor(src.fdn.vecs, vector), KINDS, false, true);
       lists[k] = split[k];
     } else if (k === "fl" && src.fl) {
-      lists.fl = good(scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)).map((s) => floridaEntry(s, hasKw, p, cities));
+      lists.fl = scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)
+        .filter((s) => s.tier !== "Long shot" || (s.rec.counties ?? []).some((c) => mine.has(c)))
+        .map((s) => floridaEntry(s, hasKw, p, cities));
     }
   }
   const counts: Partial<Record<SourceKey, Counts>> = {};
   for (const [k, list] of Object.entries(lists) as [SourceKey, Entry[]][]) {
-    const kept = profileNarrow(list, f, now).entries ?? [];
+    const narrowed = profileNarrow(list, f, now).entries ?? [];
+    // Matches first, whatever order the narrowing left, so an own-county long shot never takes a match's slot.
+    const kept = [...narrowed.filter((e) => e.tier !== "Long shot"), ...narrowed.filter((e) => e.tier === "Long shot")];
     lists[k] = kept;
     counts[k] = { strong: kept.filter((e) => e.tier === "Strong").length, possible: kept.filter((e) => e.tier === "Possible").length };
   }
@@ -71,14 +77,17 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
     .sort((a, b) => counts[b]!.strong - counts[a]!.strong || counts[b]!.possible - counts[a]!.possible);
   const source = ranked[0] ?? null;
   const shown: Partial<Record<SourceKey, Entry[]>> = {};
-  const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
   const withheld = new Map<string, Entry>();
-  for (const k of every ? ranked : source ? [source] : []) {
+  // A free account also gets a source whose only listings are its own-county long shots.
+  const order = every ? [...ranked, ...(Object.keys(lists) as SourceKey[]).filter((k) => !ranked.includes(k) && lists[k]!.length)]
+    : source ? [source] : [];
+  for (const k of order) {
     shown[k] = !every ? lists[k]!.slice(0, take) : lists[k]!.flatMap((e, i) => {
       const lane = laneOf(e, mine);
       // An opened grant stays open, wherever it ranks now.
       if (e.cluster && opened?.has(e.cluster)) return [e];
-      if (i < take) {
+      // An own-county long shot (kept above) is a plain free listing: never a closed card, so it never costs an open.
+      if (i < take && e.tier !== "Long shot") {
         // The cluster key is the only key (docs/freshness.md); an entry from a file without one is not metered.
         if (!opened || !e.cluster || lane === "everyone" || lane === "account") return [e];
         withheld.set(e.cluster, e);

@@ -18,6 +18,9 @@ const OLD_BUDGET_BANDS: Record<string, string> = { "Under $50k": "$10k to $50k" 
 // a research program, one aimed at governments or tribes, an invitation-only program, one for other
 // counties, or one whose source has gone unread too long. Same as match.py.
 export const POSSIBLE_TOP = 59;
+// A federal grant that has none of the profile's key words, or their related words, is a Long shot whatever its
+// meaning points: meaning alone filled the lists with unrelated notices. Same as match.py.
+export const LONG_SHOT_TOP = 34;
 // Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at.
 const STALE_FEDERAL = 3;
 const STALE_FOUNDATIONS = 45;
@@ -150,6 +153,7 @@ export interface Profile {
   yearFounded?: number | null;
   minorKeywords?: string[]; // words from the ages and populations choices, counted at half weight
   state?: string; // two-letter code; a grant whose title names only other states or territories loses points
+  counties?: string[]; // the counties the profile works in (lanes.ts myCounties); a program for one of them earns points
   registrations?: string[]; // "sam", "grantsgov", "audit": what the "Can we apply?" checks read, never scored
 }
 
@@ -162,6 +166,7 @@ const YOUNG_AWARD = 100_000;
 const YOUNG_CAUTION = "A large federal award for a new organization; most go to groups with a few years of results";
 const ASKS_501C3_SPONSOR = "Asks for proof of 501(c)(3) status; apply through your fiscal sponsor";
 const NATIONAL_STATES = 5;
+const REGIONAL_PENALTY = 25;
 
 export interface Scored<T> {
   rec: T;
@@ -553,7 +558,8 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
     const old = notUpdated(r._checked, p.today, STALE_FEDERAL);
     if (old) { capped = true; cautions.push(old); }
 
-    const final = Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100);
+    const noWords = p.keywords.length > 0 && !matched.length && !related.length;
+    const final = Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100, noWords ? LONG_SHOT_TOP : 100);
     const shown = pyRound(final);
     out.push({
       rec: { ...r, award_range: awardRange(floor, ceiling), size_ref: sizeRef ?? null },
@@ -585,11 +591,11 @@ export interface FoundationRec extends Stamps {
   sample_grants: SampleGrant[]; url: string;
   _name?: string; _city?: string; _city_title?: string; _mission?: string; _site?: string;
   _apply?: Record<string, string>;
-  /** What its website said at the last weekly check (grantmatch.cycles); display only, never scored. */
+  /** What its website said at the last weekly check (grantmatch.cycles). Shown on the card; "closed" also costs points. */
   _cycle?: WebsiteCycle;
   /** A company foundation and its local program (grantmatch/corporate.py); scored only through its places. */
   _corp?: CompanyGiving;
-  /** Its giving over several years (grantmatch/history.py); display only, never scored. */
+  /** Its giving over several years (grantmatch/history.py). Shown on the card; only `pl` is scored (the regional rule). */
   hist?: GivingHistory;
 }
 
@@ -698,6 +704,15 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
       points += 15;
       reasons.unshift("A community foundation serving your area; these often run grant cycles for local nonprofits");
     }
+    // A community foundation or United Way in your state that, by its base, its past grants and the places it has
+    // funded (hist.pl), gives in another part of it. Only when the page recognized the profile's places (its counties
+    // are known), so a misspelled or unknown town name never triggers it. Same as rank_more.py.
+    const regional = r.kind === "Community foundation" || r.kind === "United Way or federated fund";
+    if (regional && r.state === state && citySet.size && p.counties?.length && !citySet.has(cityLower) && !local.length
+        && !Object.keys(r.hist?.pl ?? {}).some((x) => citySet.has(x))) {
+      points -= REGIONAL_PENALTY; capped = true;
+      cautions.push(`Gives in another part of ${STATE_NAMES[state] ?? state}`);
+    }
 
     const med = r.grant_median;
     if (missing(med)) reasons.push(`Typical grant ${money(null)}`); // pandas reads a missing median as NaN, which is truthy
@@ -714,6 +729,9 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     if (NO_UNSOLICITED.test(restrictions)) {
       points -= 30; capped = true; cautions.push("Says it does not accept unsolicited requests");
     }
+    // Its website said it isn't taking new requests. The weekly check can be out of date, so the funder is held at
+    // Possible, never hidden; the card already quotes the website, so no caution is added. Same as rank_more.py.
+    if (r._cycle?.s === "closed") { points -= 30; capped = true; }
     if (Object.keys(apply).length && (apply.materials || apply.contact || apply.listed)) reasons.push("Publishes how to apply");
     if (p.has501c3 !== "Yes" && asks501c3(r)) {
       if (p.fiscalSponsor) cautions.push(ASKS_501C3_SPONSOR);
@@ -761,7 +779,7 @@ export interface FloridaRec extends Stamps {
   state?: string; number?: string; status?: string; match?: string; loan?: boolean; funding_method?: string;
   match_none?: boolean; // the list's own match field says none is needed; display only (ready.ts)
   by_invitation?: boolean; // a hand-kept program open only by invitation or prior award; display only (ready.ts)
-  // The free lane (lanes.ts), set at export; no score reads these.
+  // The free lane (lanes.ts), set at export. Only `counties` is scored (forMyCounty).
   entry_kind?: import("./lanes").EntryKind; counties?: string[]; nc?: boolean; noncommercial_only?: boolean; bar_type?: string;
   loi?: boolean; updated?: string | null; _catalog?: string;
 }
@@ -784,14 +802,29 @@ export function placeChecks(places: string[], area: string, citySet: Set<string>
   return [-10, [], [`Only for work in ${area}; add your cities to check`]];
 }
 
-export function localChecks(r: FloridaRec, p: Profile, citySet: Set<string>): [number, string[], string[]] {
+// A county or city program for the profile's own county earns points when it uses one of the key words or a related
+// word. Meaning alone doesn't count: county programs' short texts sit above the state programs' median meaning for
+// almost any mission. Matched on the county as well as the places, so a town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
+// shots. Same as rank_more.py.
+const MY_COUNTY_POINTS = 25;
+
+/** True when the program's places take in the profile's cities and one of its counties is the profile's. */
+export function forMyCounty(r: FloridaRec, p: Profile, citySet: Set<string>): boolean {
+  const mine = new Set((p.counties ?? []).map((c) => c.toLowerCase()));
+  return Array.isArray(r.places) && r.places.some((x) => citySet.has(x))
+    && Array.isArray(r.counties) && r.counties.some((c) => mine.has(c.toLowerCase()));
+}
+
+export function localChecks(r: FloridaRec, p: Profile, citySet: Set<string>, onTopic = false): [number, string[], string[]] {
   if (!Array.isArray(r.places) || !r.places.length) return [0, [], []];
   let points = 0;
   const reasons: string[] = [];
   const cautions: string[] = [];
   const area = r.area || "its county";
-  if (r.places.some((x) => citySet.has(x))) reasons.push(`Funds work in ${area}, where you work`);
-  else if (citySet.size) { points -= 40; cautions.push(`Only for work in ${area}`); }
+  if (r.places.some((x) => citySet.has(x))) {
+    reasons.push(`Funds work in ${area}, where you work`);
+    if (onTopic && forMyCounty(r, p, citySet)) points += MY_COUNTY_POINTS;
+  } else if (citySet.size) { points -= 40; cautions.push(`Only for work in ${area}`); }
   else { points -= 10; cautions.push(`Only for work in ${area}; add your cities to check`); }
   if (r.requires_501c3 === true && (p.has501c3 === "Pending" || p.has501c3 === "No")) {
     if (p.fiscalSponsor) cautions.push(REQUIRES_501C3_SPONSOR);
@@ -859,7 +892,7 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
       points -= 25; cautions.push("Student aid paid to individuals or schools, not to nonprofits");
     }
     if (r.earmark) { points -= 40; cautions.push("Set aside by the Legislature for a named organization"); }
-    const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet);
+    const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet, matched.length > 0 || related.length > 0);
     points += extra; reasons.push(...moreReasons); cautions.push(...moreCautions);
     let capped = r.by_invitation === true || (Array.isArray(r.places) && r.places.length > 0 && outside(r.places, citySet));
     const [callPoints, callCautions] = callChecks(r, p);
