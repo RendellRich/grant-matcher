@@ -91,6 +91,18 @@ describe.skipIf(!have)("on the test data", () => {
     const visitor = preview(f, src!, ex.vector, now);
     expect(Object.values(visitor.lists).flat().some((e) => e!.tier === "Long shot")).toBe(false);
   });
+  it("gives a free account its own-county programs even when the state has no strong or possible match", () => {
+    if (!existsSync(new URL("programs-KY.json.gz", DIR))) return;
+    const ky = { ...src!, fl: load("programs-KY"), flState: "KY", fdn: null,
+      counties: JSON.parse(readFileSync(new URL("counties-KY.json", DIR), "utf8")) };
+    const ex = examples.food as { mission: string; keywords: string; categories: string[]; vector: number[] };
+    const f: ProfileForm = { ...BLANK, mission: ex.mission, keywords: ex.keywords, categories: ex.categories, state: "KY", cities: "Owsley County" };
+    const free = preview(f, ky, ex.vector, now, FREE_SIZE, true);
+    const mine = (free.lists.fl ?? []).filter((e) => e.counties?.includes("Owsley"));
+    expect(mine.length, "an Owsley County program is listed").toBeGreaterThan(0);
+    expect(free.counts.fl!.strong + free.counts.fl!.possible).toBe((free.lists.fl ?? []).filter((e) => e.tier !== "Long shot").length);
+    expect(preview(f, ky, ex.vector, now).lists.fl ?? []).toEqual([]);
+  });
   it("ranks the same from the slim copy the search function reads", () => {
     if (!existsSync(new URL("foundations-FL.slim.json.gz", DIR))) return;
     const slimPayload = JSON.parse(gunzipSync(readFileSync(new URL("foundations-FL.slim.json.gz", DIR))).toString("utf8"));

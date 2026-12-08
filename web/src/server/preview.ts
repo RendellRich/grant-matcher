@@ -50,8 +50,8 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
   const mine = every ? myCounties(f.cities, src.counties) : new Set<string>();
   let split: ReturnType<typeof rankFoundationLists> | undefined;
   for (const k of shownSources(f, hasPrograms)) {
-    // Entries are built for strong and possible matches only, with one exception: a free account's own-county programs
-    // stay in its list as long shots (the "account" lane, lanes.ts). Long shots are never counted as matches.
+    // Entries are built for strong and possible matches only, with one exception: a free account's programs for its own
+    // county stay in its list as long shots, shown as their lane says (lanes.ts). Long shots are never counted as matches.
     if (k === "fed" && src.fed) {
       lists.fed = good(scoreFederal(src.fed.records, p, simFor(src.fed.vecs, vector))).map((s) => federalEntry(s, hasKw, p));
     } else if ((k === "fdn" || k === "acc") && src.fdn) {
@@ -60,7 +60,7 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
       lists[k] = split[k];
     } else if (k === "fl" && src.fl) {
       lists.fl = scoreFlorida(src.fl.records, p, simFor(src.fl.vecs, vector), false, cities)
-        .filter((s) => s.tier !== "Long shot" || (s.rec.entry_kind === "local" && (s.rec.counties ?? []).some((c) => mine.has(c))))
+        .filter((s) => s.tier !== "Long shot" || (s.rec.counties ?? []).some((c) => mine.has(c)))
         .map((s) => floridaEntry(s, hasKw, p, cities));
     }
   }
@@ -76,7 +76,10 @@ export function preview(f: ProfileForm, src: RankSources, vector: number[] | nul
   const source = ranked[0] ?? null;
   const shown: Partial<Record<SourceKey, Entry[]>> = {};
   const withheld = new Map<string, Entry>();
-  for (const k of every ? ranked : source ? [source] : []) {
+  // A free account also gets a source whose only listings are its own-county long shots.
+  const order = every ? [...ranked, ...(Object.keys(lists) as SourceKey[]).filter((k) => !ranked.includes(k) && lists[k]!.length)]
+    : source ? [source] : [];
+  for (const k of order) {
     shown[k] = !every ? lists[k]!.slice(0, take) : lists[k]!.flatMap((e, i) => {
       const lane = laneOf(e, mine);
       // An opened grant stays open, wherever it ranks now.

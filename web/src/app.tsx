@@ -80,6 +80,9 @@ const NO_PLACE = { state: "", county: "" }; // "": the profile's state, any coun
 // The federal tab's words when it has few or no matches. A federal grant needs a key word to be listed (score.ts LONG_SHOT_TOP).
 const FED_FEW = "Small direct-service groups often have no strong federal matches: much federal money for local programs passes through state agencies first.";
 const FED_NONE = "No federal grant matches this profile. A grant is listed only when it uses at least one of your key words or a related word.";
+// A free account's list keeps its own-county programs even as long shots (server/preview.ts).
+const OWN_COUNTY_TOO = "Programs for your own county follow, even long shots.";
+const OWN_COUNTY_ONLY = "No strong or possible matches. Programs for your own county are listed anyway, with their scores.";
 const AWAY = ["(another state)"]; // stands in for the profile's cities when ranking another state's lists
 // A closed select changes on every arrow key (Windows), so a picked state is asked for once the choice rests.
 const PICK_WAIT = 500;
@@ -1551,9 +1554,11 @@ export function App() {
     const c = pv!.counts[k] ?? { strong: 0, possible: 0 };
     const shown = pv!.lists[k] ?? [];
     // A free account's own-county long shots are shown but not counted as matches (preview.ts).
-    const more = c.strong + c.possible - shown.filter((e) => e.tier !== "Long shot").length;
+    const matches = shown.filter((e) => e.tier !== "Long shot").length;
+    const more = c.strong + c.possible - matches;
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
-      : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
+      : matches ? `The top ${matches === 1 ? "match" : `${matches} matches`} for this profile.${matches < shown.length ? ` ${OWN_COUNTY_TOO}` : ""}`
+      : shown.length ? OWN_COUNTY_ONLY
       : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.`
       : k === "fed" ? (profile.keywords.length ? `${FED_NONE} ${FED_FEW}` : FED_FEW) : "";
     const view = meterView(meter, more);
