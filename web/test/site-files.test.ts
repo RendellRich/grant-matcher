@@ -35,3 +35,22 @@ describe("the site files for the new address", () => {
     expect(csp.slice(1).sort()).toEqual([...ALLOWED_PARENTS].sort()); // every ETO origin, and nothing more
   });
 });
+
+describe("a failed Cloudflare deploy", () => {
+  const flow = read("../.github/workflows/deploy-site.yml");
+  const step = (name: string) => flow.slice(flow.indexOf(`- name: ${name}`)).split(/\n      - name: /)[0];
+  it("still never fails the run, while GitHub Pages is the copy ETO frames", () => {
+    for (const s of ["Build the Cloudflare Pages copy", "Push the Cloudflare Pages copy", "Say that the Cloudflare deploy failed"]) {
+      expect(step(s)).toContain("continue-on-error: true");
+    }
+  });
+  it("is said in the run, naming the step", () => {
+    expect(step("Build the Cloudflare Pages copy")).toContain("id: cfbuild");
+    expect(step("Push the Cloudflare Pages copy")).toContain("id: cfpush");
+    const say = step("Say that the Cloudflare deploy failed");
+    expect(say).toContain("if: always() && (steps.cfbuild.outcome == 'failure' || steps.cfpush.outcome == 'failure')");
+    expect(say).toContain('echo "::error::');
+    expect(say).toContain('>> "$GITHUB_STEP_SUMMARY"');
+    expect(say).not.toMatch(/exit [1-9]/);
+  });
+});

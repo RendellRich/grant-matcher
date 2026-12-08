@@ -124,6 +124,7 @@ jobs:
           node scripts/check-model-origin.mjs "$VITE_MODEL_ORIGIN" https://grantmatcher.solutionsbyrich.com
       - name: Push the Cloudflare Pages copy
         # The only step that sees the Cloudflare token. Direct upload of web/dist-cf with wrangler.
+        id: cfpush
         if: steps.cfbuild.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 10
@@ -133,6 +134,17 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
         run: npx --yes wrangler@4.171.0 pages deploy dist-cf --project-name "$CF_PAGES_PROJECT" --branch main --commit-dirty=true
+      - name: Say that the Cloudflare deploy failed
+        # Both Cloudflare steps may fail without failing the run, so the run would show green. This says which one
+        # failed, as an error notice and a line in the run summary. It never fails the run itself.
+        if: always() && (steps.cfbuild.outcome == 'failure' || steps.cfpush.outcome == 'failure')
+        continue-on-error: true
+        env:
+          BUILD: ${{ steps.cfbuild.outcome }}
+        run: |
+          if [ "$BUILD" = failure ]; then step="Build the Cloudflare Pages copy"; else step="Push the Cloudflare Pages copy"; fi
+          echo "::error::The Cloudflare deploy failed at \"$step\". grantmatcher.solutionsbyrich.com still serves the last copy."
+          echo "- The Cloudflare deploy failed at **$step**. grantmatcher.solutionsbyrich.com still serves the last copy." >> "$GITHUB_STEP_SUMMARY"
       - name: Score ETO's saved profile
         # Reads ETO's saved grant profile with the Grant Matcher key, ranks it with the page's own code on the data
         # just exported, and records the strong grants in ETO's CRM. Runs after the site is packaged and writes
