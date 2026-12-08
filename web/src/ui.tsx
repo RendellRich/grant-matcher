@@ -513,11 +513,12 @@ export function TasteNote(p: {
   );
 }
 
-/** In place of the loading rows when a search failed (after its one retry): the answer line above says why, in the
- *  page's live region, and this offers another go. The button keeps focus while it is busy. */
-export const SearchFailed = ({ busy, onRetry }: { busy: boolean; onRetry: () => void }) => (
+/** In place of the loading rows when a search failed (after its one retry): the reason again, where people look, and
+ *  another go. Not a live region: the answer line above already says the reason once. The button keeps focus while
+ *  it is busy. */
+export const SearchFailed = ({ message, busy, onRetry }: { message: string; busy: boolean; onRetry: () => void }) => (
   <div class="note warn-note search-failed">
-    <p>{SEARCH_FAILED_NOTE}</p>
+    <p>{`${SEARCH_FAILED_NOTE} ${message}`}</p>
     <button type="button" class="btn" {...busyBtn(busy, onRetry)}>{busy ? TRYING_AGAIN : TRY_AGAIN}</button>
   </div>
 );

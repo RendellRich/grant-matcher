@@ -10,6 +10,7 @@
   --on-cloth: #ffffff;
   --on-cloth-muted: #c5cfdf;
   --band-accent: #6fd3c8; /* the accent's light tone, only on the cloth band */
+  --band-caution: #e3b65c; /* the caution's light tone, only on the cloth band (both modes) */
   --ink: #0f1b2d;
   --muted: #4a5568;
   --rule: #dbe2ea;
@@ -126,6 +127,8 @@ p { margin: 0; text-wrap: pretty; }
 .answer-hold, .answer-block.waiting .answer-for, .src-chips.hold, .note.hold { visibility: hidden; }
 .profile-panel.starting { visibility: hidden; }
 .search-failed p { margin-bottom: .5rem; }
+/* A failed search: its reason in the answer line, marked as a warning with a caution rule. */
+.answer-block.failed { border-left: 4px solid var(--band-caution); padding-left: .875rem; }
 .answer-for { color: var(--on-cloth-muted); font-size: 1.0625rem; }
 .src-chips { list-style: none; margin: .25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .src-chip {

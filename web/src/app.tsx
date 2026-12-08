@@ -1132,7 +1132,7 @@ export function App() {
             </form>
           ) : (
             <>
-              <div class={`answer-block${waiting ? " waiting" : ""}`}>
+              <div class={`answer-block${waiting ? " waiting" : failed && !checking ? " failed" : ""}`}>
                 <h1 class="answer" aria-live="polite">
                   {blank ? "Describe your work to see which grants fit."
                     : gate.state === "error" && !checking ? gate.message
@@ -1212,7 +1212,7 @@ export function App() {
               <button type="button" class="link-btn" onClick={() => pickTab("shortlist")}>Open your shortlist</button>
             </p>
           ) : null}
-          {isExample || examples === null ? (
+          {(isExample || examples === null) && !failed ? (
             // While the examples load, the note's place is held unseen so the tabs don't drop when it arrives.
             <p class={`note${isExample ? "" : " hold"}`}><strong>Example results</strong> for a sample organization,{" "}
               <i>{isExample ? examples![exampleKey].label : "Youth reading program"}</i>. Describe your own work under Your organization to see yours.</p>
@@ -1243,7 +1243,7 @@ export function App() {
               </div>
               {tabs.map(([k]) => (
                 <section role="tabpanel" id={`panel-${k}`} aria-labelledby={`tab-${k}`} hidden={onTab !== k} key={k} class="panel">
-                  {onTab !== k ? null : failed && k !== "shortlist" && k !== "loc" && k !== "posted" ? <SearchFailed busy={checking} onRetry={searchAgain} />
+                  {onTab !== k ? null : failed && k !== "shortlist" && k !== "loc" && k !== "posted" ? <SearchFailed message={gate.state === "error" ? gate.message : ""} busy={checking} onRetry={searchAgain} />
                     : tab || failed ? panel(k) : <Skeleton label={k === "fed" ? "Opening the federal grant list." : k === "fdn" || k === "acc" ? `Opening the ${vName} foundation file.` : k === "fl" ? `Opening the ${vName} program list.` : k === "loc" ? "Opening the local government list." : "Opening your shortlist."} />}
                 </section>
               ))}
@@ -1267,7 +1267,7 @@ export function App() {
           <button type="button" class="btn" aria-expanded={phoneOpen} aria-controls="profile-panel" onClick={editProfile}>
             {phoneOpen ? "Close profile" : "Edit profile"}
           </button>
-          {!blank && !pv && tab && tab !== "shortlist" && tab !== "loc" && tab !== "posted" ? (
+          {!blank && !pv && !failed && tab && tab !== "shortlist" && tab !== "loc" && tab !== "posted" ? (
             <button type="button" class="btn" onClick={openFilters}>
               Filters{filtersOn(tab as SourceKey) ? ` (${filtersOn(tab as SourceKey)} on)` : ""}
             </button>

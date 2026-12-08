@@ -13,10 +13,11 @@ const reply = (status: number, body: unknown = {}) => new Response(JSON.stringif
 const ok = () => reply(200, { access: "preview", reason: "visitor" });
 
 describe("a search that fails", () => {
-  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   async function run(answers: (() => Response | Promise<Response>)[], signal?: AbortSignal) {
     vi.useFakeTimers();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
     const fetch = vi.fn(() => Promise.resolve().then(answers.shift()!));
     vi.stubGlobal("fetch", fetch);
     const done = search(BLANK, null, signal).then((gate) => ({ gate }), (error) => ({ error }));
@@ -31,9 +32,14 @@ describe("a search that fails", () => {
   });
   it("gives up after the second failure", async () => {
     expect(await run([() => reply(546), () => reply(546)])).toMatchObject({ gate: { state: "error" }, calls: 2 });
+    // a retry that doesn't connect is a failed search too, with its reason, not a thrown error
     const dropped = await run([drop, drop]);
-    expect(dropped.error).toBeInstanceOf(TypeError); // app.tsx turns it into the "check your connection" line
-    expect(dropped.calls).toBe(2);
+    expect(dropped).toMatchObject({ gate: { state: "error", message: expect.stringContaining("Check your connection") }, calls: 2 });
+    expect(await run([() => reply(500), drop])).toMatchObject({ gate: { state: "error" }, calls: 2 });
+  });
+  it("logs the server's answer to the console", async () => {
+    await run([() => reply(500), () => reply(546)]);
+    expect(vi.mocked(console.log).mock.calls.flat().join(" ")).toMatch(/500[\s\S]*546/);
   });
   it("is not repeated for an answer that isn't a server error", async () => {
     expect(await run([() => reply(429, { error: "Slow down." })])).toMatchObject({ gate: { state: "error" }, calls: 1 });
@@ -47,18 +53,28 @@ describe("a search that fails", () => {
 
   it("offers a Try again button that stays focusable while busy", () => {
     const parts = (busy: boolean) => {
-      const box = SearchFailed({ busy, onRetry: () => undefined }) as unknown as { props: { children: { props: Record<string, unknown> }[] } };
+      const box = SearchFailed({ message: "Search is unavailable right now.", busy, onRetry: () => undefined }) as unknown as
+        { props: Record<string, unknown> & { children: { props: Record<string, unknown> }[] } };
+      expect(box.props).not.toHaveProperty("role"); // the h1 says it once; the list doesn't say it again
+      expect(box.props).not.toHaveProperty("aria-live");
       return box.props.children.map((c) => c.props);
     };
-    expect(parts(false)[0].children).toBe(SEARCH_FAILED_NOTE);
+    expect(parts(false)[0].children).toBe(`${SEARCH_FAILED_NOTE} Search is unavailable right now.`);
     expect(parts(false)[1].children).toBe(TRY_AGAIN);
     expect(parts(true)[1]).toMatchObject({ children: TRYING_AGAIN, "aria-busy": "true", "aria-disabled": "true" });
     expect(parts(true)[1]).not.toHaveProperty("disabled");
   });
   it("takes the place of the loading rows, with the message in the page's live heading", () => {
     const app = src("src/app.tsx");
-    expect(app).toContain("<SearchFailed busy={checking} onRetry={searchAgain} />");
+    expect(app).toContain('<SearchFailed message={gate.state === "error" ? gate.message : ""} busy={checking} onRetry={searchAgain} />');
     expect(app).toMatch(/<h1 class="answer" aria-live="polite">[\s\S]{0,300}gate\.message/);
+  });
+  it("marks the band as a warning and drops the example note and Filters while it stands", () => {
+    const app = src("src/app.tsx");
+    expect(app).toContain('failed && !checking ? " failed" : ""');
+    expect(src("src/styles.css")).toMatch(/\.answer-block\.failed \{[^}]*border-left: 4px solid var\(--band-caution\)/);
+    expect(app).toContain("{(isExample || examples === null) && !failed ? (");
+    expect(app).toContain("{!blank && !pv && !failed && tab && ");
   });
 });
 
