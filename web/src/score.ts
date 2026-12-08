@@ -802,9 +802,9 @@ export function placeChecks(places: string[], area: string, citySet: Set<string>
   return [-10, [], [`Only for work in ${area}; add your cities to check`]];
 }
 
-// A county or city program for the profile's own county earns points when it is on topic: one of the key words or a
-// related word, or a meaning fit above the state programs' median. Matched on the county as well as the places, so a
-// town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
+// A county or city program for the profile's own county earns points when it uses one of the key words or a related
+// word. Meaning alone doesn't count: county programs' short texts sit above the state programs' median meaning for
+// almost any mission. Matched on the county as well as the places, so a town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
 // shots. Same as rank_more.py.
 const MY_COUNTY_POINTS = 25;
 
@@ -880,7 +880,6 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
   const [weights, best3] = keywordWeights(p.keywords, stateHits.length ? stateHits : hits, p.minorKeywords);
   const fit = scaler(semantic, semantic ? new Map([...semantic].filter(([k]) => !isLocal(k))) : null);
   const citySet = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
-  const hasMeaning = Boolean(semantic && semantic.size); // without the model every fit is 0.5, which says nothing
   const out = recs.map((r, i): Scored<FloridaRec> => {
     const { exact: matched, related } = matchesFrom(p.keywords, hitWords(p.keywords, hits[i]), text[i]);
     let points = 75 * fit(r.id) + 25 * coverageOf(matched, related, weights, best3);
@@ -893,8 +892,7 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
       points -= 25; cautions.push("Student aid paid to individuals or schools, not to nonprofits");
     }
     if (r.earmark) { points -= 40; cautions.push("Set aside by the Legislature for a named organization"); }
-    const onTopic = matched.length > 0 || related.length > 0 || (hasMeaning && fit(r.id) > 0);
-    const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet, onTopic);
+    const [extra, moreReasons, moreCautions] = localChecks(r, p, citySet, matched.length > 0 || related.length > 0);
     points += extra; reasons.push(...moreReasons); cautions.push(...moreCautions);
     let capped = r.by_invitation === true || (Array.isArray(r.places) && r.places.length > 0 && outside(r.places, citySet));
     const [callPoints, callCautions] = callChecks(r, p);

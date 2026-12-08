@@ -1886,7 +1886,7 @@ export function App() {
               <li>Up to 25 points for your key words in its title and objectives, with rare words worth more</li>
               <li>Points off for student aid paid to individuals or schools, and for programs the Legislature set aside for a named organization</li>
               <li>County programs lose points when your cities are outside the county they serve, or when they require 501(c)(3) status you don't have yet</li>
-              <li>A county program for your own county gains points when it fits your key words or mission; a free account sees it even when it is a long shot</li>
+              <li>A county program for your own county gains points when it uses one of your key words or a related word; a free account sees it even when it is a long shot</li>
               <li>Strong is 60 and up, possible is 35 to 59</li>
             </ul>
           </div>

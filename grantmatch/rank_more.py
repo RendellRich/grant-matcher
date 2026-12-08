@@ -263,9 +263,9 @@ def place_checks(places: list[str], area: str, city_set: set[str]) -> tuple[int,
     return -10, [], [f"Only for work in {area}; add your cities to check"]
 
 
-# A county or city program for the profile's own county earns points when it is on topic: one of the key words or a
-# related word, or a meaning fit above the state programs' median. Matched on the county as well as the places, so a
-# town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
+# A county or city program for the profile's own county earns points when it uses one of the key words or a related
+# word. Meaning alone doesn't count: county programs' short texts sit above the state programs' median meaning for
+# almost any mission. Matched on the county as well as the places, so a town name two counties share lifts neither. Off-topic ones still show in a free account's list (preview.ts), as long
 # shots. Same as score.ts.
 MY_COUNTY_POINTS = 25
 
@@ -385,8 +385,7 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         if r["earmark"]:
             points -= 40
             cautions.append("Set aside by the Legislature for a named organization")
-        on_topic = bool(matched or related) or (bool(semantic) and fit.loc[i] > 0)  # without the model every fit is 0.5, which says nothing
-        extra, more_reasons, more_cautions = local_checks(r.to_dict(), p, city_set, on_topic)
+        extra, more_reasons, more_cautions = local_checks(r.to_dict(), p, city_set, bool(matched or related))
         points += extra
         reasons += more_reasons
         cautions += more_cautions

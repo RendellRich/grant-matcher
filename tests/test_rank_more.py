@@ -220,7 +220,7 @@ def test_company_foundation_limited_to_named_counties_ranks_like_a_county_progra
     assert "Only for work in the 1 counties Sample Power serves in Florida" in outside["cautions"]
 
 
-def test_a_program_for_your_county_gains_points_only_when_it_is_on_topic():
+def test_a_program_for_your_county_gains_points_only_for_a_key_word_or_related_word():
     # The state programs' median meaning is 0.9 (the yardstick is "fl-1" alone).
     def one(cities, counties, objectives="Grants for parks.", sim=0.1, **kw):
         county = prog(id="local-sample", title="Sample County Fund", objectives=objectives, subjects="",
@@ -233,10 +233,10 @@ def test_a_program_for_your_county_gains_points_only_when_it_is_on_topic():
     off = one(["Bradenton"], ["Manatee"])
     assert (off["score"], off["tier"]) == (0, "Long shot")
     assert "Funds work in Manatee County, where you work" in off["reasons"]
-    # A key word, or a meaning fit above the median, earns the 25.
+    # A key word earns the 25; meaning above the median alone does not.
     words = "Grants for literacy tutoring."
     assert one(["Bradenton"], ["Manatee"], words)["score"] == one(["Bradenton"], [], words)["score"] + 25
-    assert one(["Bradenton"], ["Manatee"], sim=0.95)["score"] == one(["Bradenton"], [], sim=0.95)["score"] + 25
+    assert one(["Bradenton"], ["Manatee"], sim=0.95)["score"] == one(["Bradenton"], [], sim=0.95)["score"]
     # Eligibility penalties still count: nothing lifts an off-topic program that needs status the group lacks.
     p_no = {"has_501c3": "No"}
     county = prog(id="local-sample", title="Sample County Fund", objectives="Grants for parks.", subjects="",

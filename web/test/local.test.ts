@@ -35,7 +35,7 @@ describe("county programs", () => {
       .toEqual(["Requires 501(c)(3) status; ask whether you can apply through your fiscal sponsor"]);
   });
 
-  it("gain 25 for the profile's own county only when on topic, matched by county, not a town name two counties share", () => {
+  it("gain 25 for the profile's own county only for a key word or related word, matched by county, not a town name two counties share", () => {
     // The state programs' median meaning is 0.9 (the yardstick is "fl-1" alone).
     const state = rec({ id: "fl-1", places: undefined, level: undefined });
     const one = (cities: string[], counties: string[], objectives = "Grants for parks.", sim = 0.1, more: Partial<FloridaRec> = {}, p: Partial<Profile> = {}) => {
@@ -48,10 +48,10 @@ describe("county programs", () => {
     const off = one(["Bradenton"], ["Manatee"]);
     expect([off.score, off.tier]).toEqual([0, "Long shot"]);
     expect(off.reasons).toContain("Funds work in Manatee County, where you work");
-    // A key word, or a meaning fit above the median, earns the 25.
+    // A key word earns the 25; meaning above the median alone does not.
     const words = "Grants for literacy tutoring.";
     expect(one(["Bradenton"], ["Manatee"], words).score).toBe(one(["Bradenton"], [], words).score + 25);
-    expect(one(["Bradenton"], ["Manatee"], undefined, 0.95).score).toBe(one(["Bradenton"], [], undefined, 0.95).score + 25);
+    expect(one(["Bradenton"], ["Manatee"], undefined, 0.95).score).toBe(one(["Bradenton"], [], undefined, 0.95).score);
     // Eligibility penalties still count: nothing lifts an off-topic program that needs status the group lacks.
     const needs = one(["Bradenton"], ["Manatee"], undefined, 0.1, { requires_501c3: true }, { has501c3: "No" });
     expect(needs.score).toBe(0);
