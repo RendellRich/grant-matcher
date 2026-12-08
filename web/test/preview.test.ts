@@ -45,26 +45,28 @@ describe.skipIf(!have)("on the test data", () => {
   } : null;
   const examples = have ? JSON.parse(readFileSync(new URL("examples.json", DIR), "utf8")) : {};
   const now = new Date(2026, 10, 19);
-  // Runs the first three examples (examples.test.ts runs them all once). Ranks every source on the full test data several times; about 2 s locally, near 6 s on the CI runner. A correctness check, not a speed budget.
+  // Runs the first three examples (examples.test.ts runs them all once). Ranks the full page once per example, filters each
+  // list once, and checks both previews against that. A correctness check, not a speed budget.
   it("counts and shows the same matches the full page ranks first", () => {
     for (const ex of ["literacy", "food", "arts"].map((k) => examples[k]) as { mission: string; keywords: string; categories: string[]; state: string; cities: string; vector: number[] }[]) {
       const f: ProfileForm = { ...BLANK, mission: ex.mission, keywords: ex.keywords, categories: ex.categories, state: ex.state, cities: ex.cities };
       const full = rankAll(f, src!, ex.vector, now);
+      const page = Object.fromEntries((["fed", "fdn", "acc", "fl"] as const).map((k) => [k, profileNarrow(full[k], f, now).entries ?? []]));
       const pv = preview(f, src!, ex.vector, now);
       for (const k of ["fed", "fdn", "fl"] as const) {
-        const kept = profileNarrow(full[k], f, now).entries ?? [];
+        const kept = page[k];
         expect(pv.counts[k]).toEqual({ strong: kept.filter((e) => e.tier === "Strong").length, possible: kept.filter((e) => e.tier === "Possible").length });
       }
       expect(pv.source).not.toBeNull();
       expect(Object.keys(pv.lists)).toEqual([pv.source]);
-      const top = (profileNarrow(full[pv.source!], f, now).entries ?? []).slice(0, PREVIEW_SIZE);
+      const top = page[pv.source!].slice(0, PREVIEW_SIZE);
       expect(pv.lists[pv.source!]!.map((e) => e.key)).toEqual(top.map((e) => e.key));
       expect(pv.lists[pv.source!]).toEqual(top);
       // a free account: the top ten in every source that has a match
       const free = preview(f, src!, ex.vector, now, FREE_SIZE, true);
       expect(free.counts).toEqual(pv.counts);
       for (const k of ["fed", "fdn", "fl"] as const) {
-        const kept = (profileNarrow(full[k], f, now).entries ?? []).filter((e) => e.tier !== "Long shot");
+        const kept = page[k].filter((e) => e.tier !== "Long shot");
         // Past the top ten, only free-lane listings follow (lanes.test.ts): hand-kept ones, in full or as facts.
         if (kept.length) {
           expect(free.lists[k]!.slice(0, FREE_SIZE)).toEqual(kept.slice(0, FREE_SIZE));
