@@ -42,7 +42,8 @@ export interface SubscriptionView {
 /** Coupons whose ids start with this are founding prices (FOUNDING_PRO, FOUNDING_CONSULTANT). */
 export const FOUNDING_PREFIX = "FOUNDING";
 
-const ENDED = ["canceled", "incomplete_expired"];
+/** Subscription statuses that have ended in Stripe. */
+export const ENDED = ["canceled", "incomplete_expired"];
 
 /** What the account row should say for this subscription. A plan that has ended goes back to free. */
 export function accountPatch(sub: SubscriptionView): { plan: string; status: string; stripe_subscription_id: string | null; founding: boolean; trial_used?: true } {
