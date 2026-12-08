@@ -8,7 +8,7 @@ import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, 
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted } from "./plancopy";
+import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import { canOpen, meterView } from "./lanes";
 import {
@@ -157,6 +157,7 @@ export function App() {
   // The search gate (access.ts): a preview for visitors and accounts past their free searches, links to the
   // data for everyone else. The data files load only from those links.
   const [gate, setGate] = useState<Gate>({ state: "idle" });
+  const [gateFor, setGateFor] = useState<ProfileForm | null>(null); // the profile the gate answered
   const [checking, setChecking] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -363,13 +364,14 @@ export function App() {
   const blankNow = isBlank(applied);
   useEffect(() => {
     if (blankNow) { setGate({ state: "idle" }); setChecking(false); return; }
+    const asked = applied;
     const ctl = new AbortController();
     setChecking(true);
     pickedTab.current = false;
     const timer = window.setTimeout(() => {
       search(applied, vector, ctl.signal, ownProfile)
-        .then((g) => { if (!ctl.signal.aborted) { setGate(g); setChecking(false); } })
-        .catch(() => { if (!ctl.signal.aborted) { setGate({ state: "error", message: "Search is unavailable right now. Check your connection and try again." }); setChecking(false); } });
+        .then((g) => { if (!ctl.signal.aborted) { setGate(g); setGateFor(asked); setChecking(false); } })
+        .catch(() => { if (!ctl.signal.aborted) { setGate({ state: "error", message: "Search is unavailable right now. Check your connection and try again." }); setGateFor(asked); setChecking(false); } });
     }, 250);
     return () => { ctl.abort(); window.clearTimeout(timer); };
   }, [applied, vector, email, blankNow, recheck]);
@@ -865,8 +867,10 @@ export function App() {
   };
 
   // The answer to pressing the button, said where it was pressed, once the new scores exist.
-  const statusText = status === "updated" ? `Updated: ${n(total, "strong match", "strong matches")}.` : status;
-  useEffect(() => { if (status === "updated" && ready) setStatus(statusText); }, [ready, status]);
+  // Said once the results for the profile just searched are in (on every path: preview, full and ETO's), then kept.
+  const updated = updatedLine(status, ready, gateFor, applied, total);
+  const statusText = status === "updated" ? updated ?? "" : status;
+  useEffect(() => { if (updated) setStatus(updated); }, [updated]);
   // Inside ETO: once the matches for ETO's own saved profile are ready, tell ETO which are strong. ETO counts the
   // new ones for its sidebar and remembers them as seen. Matches for an unsaved edit are never sent.
   useEffect(() => {

@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RETRY_MS, search } from "../src/access";
-import { chosenLine, priceLine, priceOf, SEARCH_FAILED_NOTE, TRY_AGAIN, TRYING_AGAIN } from "../src/plancopy";
+import { chosenLine, priceLine, priceOf, SEARCH_FAILED_NOTE, TRY_AGAIN, TRYING_AGAIN, updatedLine } from "../src/plancopy";
 import { HOME_TITLE, titleFor } from "../src/post";
 import { BLANK } from "../src/profile";
 import { SearchFailed } from "../src/ui";
@@ -59,6 +59,28 @@ describe("a search that fails", () => {
     const app = src("src/app.tsx");
     expect(app).toContain("<SearchFailed busy={checking} onRetry={searchAgain} />");
     expect(app).toMatch(/<h1 class="answer" aria-live="polite">[\s\S]{0,300}gate\.message/);
+  });
+});
+
+describe("the Updated line", () => {
+  const old = { ...BLANK, mission: "Old profile" }, next = { ...BLANK, mission: "New profile" };
+  it("is never said for results found for the last profile", () => {
+    expect(updatedLine("updated", true, old, next, 41)).toBeNull();
+    expect(updatedLine("updated", true, null, next, 41)).toBeNull(); // no results yet
+  });
+  it("says the count once the new profile's results are in", () => {
+    expect(updatedLine("updated", false, next, next, 33)).toBeNull(); // the full lists are still loading
+    expect(updatedLine("updated", true, next, next, 33)).toBe("Updated: 33 strong matches.");
+    expect(updatedLine("updated", true, next, next, 1)).toBe("Updated: 1 strong match.");
+    expect(updatedLine("Loaded your profile.", true, next, next, 33)).toBeNull();
+  });
+  it("knows which profile the results are for on every search path", () => {
+    const app = src("src/app.tsx");
+    // preview, full and ETO's results all come through the one gate search, which records the profile it asked for
+    expect(app.match(/setGate\(g\); setGateFor\(asked\);/g)).toHaveLength(1);
+    expect(app).toContain('setGateFor(asked); setChecking(false); } });'); // a failed search too
+    expect(app).toContain("updatedLine(status, ready, gateFor, applied, total)");
+    expect(app).toMatch(/eto:profile[\s\S]{0,200}void update\(m\.profile, true\)/);
   });
 });
 
