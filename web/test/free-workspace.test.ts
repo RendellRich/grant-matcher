@@ -61,10 +61,31 @@ describe("the free workspace migration", () => {
   it("turns saving off without deleting clients an account without clients can't see", () => {
     const off = fn(text, "public.set_sync");
     expect(off).toContain("acct := private.my_account();");
-    expect(off).toMatch(/delete from public\.profiles where account_id = acct\.id\s+and \(private\.has_clients\(acct\) or id = \(select f\.id from public\.profiles f where f\.account_id = acct\.id order by f\.created_at, f\.id limit 1\)\);/);
-    // No other delete in it: the only one is limited to the first profile unless the plan has clients.
+    // Every profile goes only with clients, or when there is just one.
+    expect(off).toMatch(/if private\.has_clients\(acct\) or \(select count\(\*\) from public\.profiles where account_id = acct\.id\) <= 1 then\s+delete from public\.profiles where account_id = acct\.id;\s+else/);
     expect(off.match(/delete from public\.profiles/g)).toHaveLength(1);
-    expect(off).not.toMatch(/delete from public\.profiles where account_id = acct(?:\.id)?;/);
+    // Otherwise the first profile (by created_at, id, as everywhere) is emptied in place, so it stays first and no unseen
+    // client becomes the one a re-enabled save opens.
+    const rest = off.slice(off.indexOf("else"));
+    expect(rest).toContain("select id into first_pid from public.profiles where account_id = acct.id order by created_at, id limit 1;");
+    expect(rest).toContain("delete from public.shortlist_items where profile_id = first_pid;");
+    expect(rest).toContain("delete from public.match_runs where profile_id = first_pid;");
+    expect(rest).toMatch(/update public\.profiles set profile = '\{\}'::jsonb, vector = null, updated_at = now\(\),\s+shortlist_version = shortlist_version \+ 1, digest_on = false, digest_seen = null where id = first_pid;/);
+    expect(rest).not.toMatch(/delete from public\.profiles/);
+  });
+
+  it("picks the first profile the same way everywhere, and empties only columns the earlier migrations made", () => {
+    // Every live definition that picks "the first profile" orders by created_at, id (never updated_at, which emptying bumps).
+    for (const name of ["private.workspace_profile", "public.my_workspace", "public.set_sync", "private.clean_lapsed"]) {
+      const def = fn(text, name);
+      expect(def, name).not.toMatch(/order by [\w.]*updated_at/);
+      expect(def, name).toMatch(/order by (?:\(private\.has_clients\(a\) and x\.id = p_id\) desc, )?\w?\.?created_at, \w?\.?id/);
+    }
+    const all = ALL.map(sql).join("\n");
+    for (const col of ["digest_on boolean", "digest_seen text[]", "shortlist_version bigint", "vector real[]", "created_at timestamptz"]) {
+      expect(all, col).toMatch(new RegExp(`alter table public\\.profiles[^;]*add column ${col.replace(/[[\]]/g, "\\$&")}`));
+    }
+    expect(all).toMatch(/create table public\.match_runs \(\s*profile_id uuid/);
   });
 
   it("keeps more than one profile Consultant-only", () => {

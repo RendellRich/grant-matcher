@@ -84,18 +84,28 @@ returns jsonb language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Turns saving on, or off (deleting the saved profiles and their shortlists), for any account. Both flags follow the choice.
--- Turning it off deletes only what the account can see: every profile with clients, else only the first one. A former
--- Consultant's other clients stay, unseen, for clean_lapsed or a new paid plan.
+-- Turning it off deletes only what the account can see. With clients (or with one profile) that is every profile. Without
+-- clients but with more than one (a former Consultant on Free or Pro), the first profile is emptied, not deleted: it stays
+-- first, so turning saving on again never opens another client's profile and shortlist, and the unseen clients stay as they
+-- were for clean_lapsed or a new paid plan. "First" is by created_at, id here and everywhere else.
 create or replace function public.set_sync(p_on boolean)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
   acct public.accounts%rowtype;
+  first_pid uuid;
 begin
   acct := private.my_account();
   update public.accounts set sync_on = p_on, free_sync_on = p_on where id = acct.id;
   if not p_on then
-    delete from public.profiles where account_id = acct.id
-      and (private.has_clients(acct) or id = (select f.id from public.profiles f where f.account_id = acct.id order by f.created_at, f.id limit 1));
+    if private.has_clients(acct) or (select count(*) from public.profiles where account_id = acct.id) <= 1 then
+      delete from public.profiles where account_id = acct.id;
+    else
+      select id into first_pid from public.profiles where account_id = acct.id order by created_at, id limit 1;
+      delete from public.shortlist_items where profile_id = first_pid;
+      delete from public.match_runs where profile_id = first_pid;
+      update public.profiles set profile = '{}'::jsonb, vector = null, updated_at = now(),
+        shortlist_version = shortlist_version + 1, digest_on = false, digest_seen = null where id = first_pid;
+    end if;
   end if;
   return public.my_workspace();
 end;

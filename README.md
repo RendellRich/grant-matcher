@@ -350,7 +350,7 @@ Any signed-in account can save to the account: a paid plan from the start, a fre
 - A save names the version it started from. If another device saved in between, the server returns its copy, the page merges the two (every item on either list, the newer copy of each) and saves again. A grant removed on one device while another changed the list can come back; removing it again sticks.
 - The "On any device" box shows the last save time, or says when a save or load failed. A failed save stays marked as changed in the browser and is tried again after 30 seconds, when the connection comes back, or on the next visit.
 - "Stop saving and delete the account copy" turns it off and deletes the saved profile and shortlist. An account that never turns saving on keeps everything in the browser only.
-- A paid account that ends on Free stops saving unless it turned saving on itself; nothing is deleted then. It sees and saves only its first profile; a Consultant's other clients stay on the account, unseen, until the one-year clean-up below or a new paid plan. Turning saving off there deletes only that first profile, not the unseen clients.
+- A paid account that ends on Free stops saving unless it turned saving on itself; nothing is deleted then. It sees and saves only its first profile; a Consultant's other clients stay on the account, unseen, until the one-year clean-up below or a new paid plan. Turning saving off there empties that first profile (its saved profile, shortlist and weekly email) instead of deleting it, so it stays first and turning saving on again never opens an unseen client; the unseen clients are not touched.
 
 ## The Account panel
 

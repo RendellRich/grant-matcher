@@ -63,6 +63,14 @@ describe("account sync", () => {
     expect(c.clients).toEqual([{ id: "p1", label: "Tampa Literacy" }, { id: "p2", label: "My organization" }]);
     expect(c).toMatchObject({ plan: "consultant", id: "p2" });
   });
+  it("turning saving back on over an emptied first profile keeps this browser's shortlist and loads no profile", () => {
+    // set_sync(false) empties a former Consultant's first profile; my_workspace then sends no profile and an empty list, and
+    // turning it off cleared this browser's link (writeSync(null)), so the browser's list is merged in and saved.
+    const w = parseWorkspace({ paid: false, plan: "free", on: true, free_saving: true, id: "p1", profiles: [{ id: "p1", label: "Tampa Literacy" }], profile: null, shortlist: [], version: 5 });
+    expect(w).toMatchObject({ on: true, profile: null, shortlist: [], clients: [{ id: "p1", label: "Tampa Literacy" }] });
+    const mine = toggle([], entry("fed:9"), t(1));
+    expect(onLoad(mine, null, "a@b.org", w)).toEqual({ items: mine, push: true });
+  });
   it("treats a free account as not saving until the database says free saving is applied", () => {
     // The older my_workspace says 'on' for every free account (sync_on defaults to true) and refuses its saves.
     expect(parseWorkspace({ paid: false, plan: "free", on: true })).toMatchObject({ on: false, freeSaving: false });
