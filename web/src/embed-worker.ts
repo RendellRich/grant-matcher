@@ -38,13 +38,21 @@ function load(base: string) {
   return extractor;
 }
 
+/** How often the worker says it is still working. Only the model file reports progress; the 27 MB ONNX runtime wasm
+ *  that loads after it, and its compile, report nothing, so this keeps embed.ts's silence timer (SILENCE_MS) from
+ *  failing a slow phone there. */
+const ALIVE_MS = 15_000;
+
 onmessage = async (e: MessageEvent<{ id: number; text: string; base: string }>) => {
   const { id, text, base } = e.data;
+  const alive = setInterval(() => postMessage({ type: "alive" }), ALIVE_MS);
   try {
     const ext = await load(base);
     const out = await ext(text, { pooling: "cls", normalize: true });
     postMessage({ type: "vector", id, vector: Array.from(out.data as Float32Array) });
   } catch (err) {
     postMessage({ type: "error", id, message: err instanceof Error ? err.message : String(err) });
+  } finally {
+    clearInterval(alive);
   }
 };

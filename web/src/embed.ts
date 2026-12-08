@@ -1,8 +1,9 @@
 // Main-thread side of the embedding worker. One request at a time; the newest wins.
 export type ModelProgress = { loaded: number; total: number };
 
-/** How long the worker may say nothing before every waiting call fails. Each progress message starts it again, so a
- *  slow phone on the 73 MB download keeps going as long as bytes arrive. */
+/** How long the worker may say nothing before every waiting call fails. Every message starts it again: progress while
+ *  the model file downloads, and the worker's "alive" beat (embed-worker.ts) through the silent runtime download and
+ *  compile, so a slow phone keeps going as long as the worker is working. */
 export const SILENCE_MS = 90_000;
 
 let worker: Worker | null = null;
@@ -32,7 +33,7 @@ function ensure(): Worker {
     worker.onmessage = (e) => {
       const m = e.data;
       if (m.type === "progress") onProgress?.({ loaded: m.loaded, total: m.total });
-      else {
+      else if (m.type !== "alive") {
         const w = waiting.get(m.id);
         waiting.delete(m.id);
         if (m.type === "vector") w?.resolve(m.vector);

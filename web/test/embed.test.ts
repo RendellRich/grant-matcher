@@ -1,5 +1,6 @@
 // The model worker (src/embed.ts): a worker that dies or goes quiet fails the waiting calls instead of hanging the
 // page, and the next call starts a new one. A stub Worker stands in for the real one.
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 class StubWorker {
@@ -75,6 +76,34 @@ describe("the model worker", () => {
     await vi.advanceTimersByTimeAsync(SILENCE_MS);
     expect(failed).toHaveBeenCalledOnce();
     expect(w.terminated).toBe(true);
+  });
+
+  it("stays alive through the silent runtime download and compile while the worker beats", async () => {
+    vi.useFakeTimers();
+    const { embedMission, SILENCE_MS } = await load();
+    const progress = vi.fn();
+    const a = embedMission("one", progress);
+    const failed = vi.fn();
+    a.catch(failed);
+    const w = StubWorker.made[0];
+    // no progress at all, only the worker's beat, for three times the silence allowed
+    for (let t = 0; t < 3 * SILENCE_MS; t += 15_000) {
+      await vi.advanceTimersByTimeAsync(15_000);
+      w.say({ type: "alive" });
+    }
+    expect(failed).not.toHaveBeenCalled();
+    expect(progress).not.toHaveBeenCalled(); // a beat is not progress
+    w.say({ type: "vector", id: w.posted[0].id, vector: [1] });
+    await expect(a).resolves.toEqual([1]);
+  });
+
+  it("is told the worker is alive more often than the silence allows", async () => {
+    const { SILENCE_MS } = await load();
+    const worker = readFileSync(new URL("../src/embed-worker.ts", import.meta.url), "utf8");
+    const beat = Number(worker.match(/const ALIVE_MS = ([\d_]+);/)![1].replace(/_/g, ""));
+    expect(beat * 3).toBeLessThanOrEqual(SILENCE_MS); // a lost beat or two still never trips it
+    expect(worker).toMatch(/setInterval\(\(\) => postMessage\(\{ type: "alive" \}\), ALIVE_MS\)/);
+    expect(worker).toMatch(/finally \{\s*clearInterval\(alive\);/);
   });
 
   it("waits that long for a slow 73 MB download, and starts no timer with nothing waiting", async () => {
