@@ -1,6 +1,6 @@
 # Privacy
 
-Effective December 7, 2026.
+Effective December 8, 2026.
 
 Grant Matcher is run by Solutions by Rich LLC. This page says what we hold about you, who handles it for us, how long it is kept and how to remove it.
 
@@ -18,7 +18,7 @@ You sign in with a code we email you, or with Google. If you choose Google, Goog
 
 We hold your email address and, if you use them, what you save: your profile, your shortlist, reminder dates (with which required step each date is, such as a letter of intent), the profile saved for the weekly email or the monthly note, the grant keys those emails have already told you about, when the last one was sent, and on Consultant your clients' profiles under the names you give them, and, if you hide the notice about the monthly limit, that limit's start date, and on a free account which funder to approach is your one full sample. We keep a log of when you searched, with a one-way code for each search instead of its words.
 
-On a paid plan your profile and shortlist are saved to your account so they follow you between devices. You can turn that off, and turning it off deletes the saved copy.
+Your profile and shortlist are saved to your account, so they follow you between devices, while saving is on: from the start on a paid plan, and on a free account only after you press "Save to my account". A free or Pro account keeps one profile. You can turn saving off, and turning it off deletes the saved copy.
 
 A monthly limit on full grants for free accounts is built but not switched on. When it is on, we record which full grants count toward your limit: your account, the month and the grant's key, and nothing else. Paid and trial accounts are not counted.
 
@@ -61,8 +61,8 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 
 - Postings we reject are deleted, and so are ones nobody reviewed within 60 days.
 
-- Your account and what you save: until you ask us to delete it.
-- Saved profiles, shortlists, weekly email settings and reminders: deleted one year after a paid plan ends. Your account stays, on the Free plan.
+- Your account and what you save: until you delete your account in the Account panel, or ask us to.
+- Saved profiles, shortlists, weekly email settings and reminders: deleted one year after a paid plan ends, except the one profile and shortlist the Free plan saves if you turned saving on. Your account stays, on the Free plan.
 - The monthly note's saved profile: deleted when you turn the note off, or when you move to a paid plan.
 - Search log: 13 months.
 - Full grants you open on a free account (once the monthly limit is on): this month and the one before.
@@ -71,7 +71,7 @@ To clear it: sign out, then use your browser's "clear site data" (sometimes call
 
 ## Download or delete your data
 
-Email ren@solutionsbyrich.com from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. You can ask us to correct your account information the same way. If you pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
+To delete your account, use "Delete my account" in the Account panel. It cancels any paid plan at once and deletes your account, saved profiles, shortlists and email settings; payment records stay with Stripe, as the law requires. To download your data, or if you can't sign in, email ren@solutionsbyrich.com from the address on your account with the subject "Download or delete my data". We handle it within 10 business days. You can ask us to correct your account information the same way. If you ask by email and pay for a plan, cancel it in Manage plan first, or say in the email that you want it cancelled.
 
 ## Correct or remove a listing
 

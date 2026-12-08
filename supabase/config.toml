@@ -32,6 +32,11 @@ verify_jwt = false
 entrypoint = "./functions/eto-signin/index.ts"
 verify_jwt = false
 
+# delete-account reads the caller's own session (as billing does), then cancels Stripe and deletes the account. Deployed by hand.
+[functions.delete-account]
+entrypoint = "./functions/delete-account/index.ts"
+verify_jwt = false
+
 # post-grant takes a funder's submission from the public form. It has no login to check and limits callers itself
 # (2 an hour and 5 a day per keyed IP, 300 a day for the site). Runs from one bundled file, `npm run build:post`.
 [functions.post-grant]

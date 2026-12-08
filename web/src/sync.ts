@@ -45,7 +45,10 @@ export interface Client { id: string; label: string }
 export interface Workspace {
   paid: boolean;
   plan: string;
+  /** Saving is on. Off for a free account until the database has 20261208120000_free_workspace.sql (freeSaving). */
   on: boolean;
+  /** The database lets free accounts save. The older my_workspace says 'on' for every free account and refuses their saves. */
+  freeSaving: boolean;
   /** The account's profiles: one on Pro, up to 10 clients on Consultant. */
   clients: Client[];
   /** Which of them the rest of this is for. */
@@ -61,7 +64,8 @@ export function parseWorkspace(v: unknown): Workspace {
   return {
     paid: o.paid === true,
     plan: typeof o.plan === "string" ? o.plan : "",
-    on: o.on === true,
+    on: o.on === true && (o.paid === true || o.free_saving === true),
+    freeSaving: o.free_saving === true,
     clients: Array.isArray(o.profiles)
       ? (o.profiles as unknown[]).flatMap((c) => {
         const x = c as { id?: unknown; label?: unknown };

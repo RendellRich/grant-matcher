@@ -110,9 +110,6 @@ p { margin: 0; text-wrap: pretty; }
 .band-btn.sign-in { text-decoration: none; padding: 0 .75rem; border: 1px solid rgb(255 255 255 / .4); border-radius: var(--r); }
 .band-btn.sign-in:hover { background: rgb(255 255 255 / .08); border-color: var(--band-accent); }
 .band-btn:focus-visible { outline-color: var(--on-cloth); }
-.account { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; }
-.account-email { color: var(--on-cloth-muted); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16rem; }
-@media (max-width: 40rem) { .account-email { display: none; } }
 
 /* The answer: the count in the serif, large, then where the matches are as chips that open each tab. */
 .answer-block { display: grid; gap: .25rem; margin-top: .5rem; }
@@ -761,6 +758,11 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .signin-head h2 { font: 650 1.25rem/1.3 var(--sans); margin: 0; }
 .signin .error { margin: 0; }
 .signin-alt { text-align: center; }
+/* the Account panel (accountpanel.tsx): the sign-in dialog's frame, a little wider, its parts in one column */
+.account-panel { width: min(32rem, calc(100vw - 2rem)); }
+.account-panel[open] { display: grid; gap: .75rem; }
+.account-panel .note { margin: 0; }
+.account-who { overflow-wrap: anywhere; }
 
 /* Weekly email switch (weekly.tsx) */
 .weekly { display: grid; gap: .5rem; }

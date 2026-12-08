@@ -292,7 +292,7 @@ Spacing runs on a quarter-rem rhythm (4, 6, 8, 12, 16, 20, 24, 32, 48px). Entrie
 **Responsive behavior.**
 - At 860px and below the layout becomes one column with 1rem padding, the band lede hides, and the profile folds away. One sticky bar at the foot of the screen (safe-area aware) holds two 44px buttons, "Edit profile" and "Filters (N on)"; it is the only sticky layer.
 - At 560px and below the tabs become a 2x2 grid with short labels (Florida, Foundations, Federal, Shortlist; DC for the District of Columbia), whose two columns shrink together and put a count under its label when both don't fit, the answer chips show the strong count only (the possible count stays for screen readers), the ledger margin narrows to 3rem with the figure above a short level rule, the filter chips fold behind the Filters button except the ones that are on, details rows stack, and the shortlist mark moves below the details.
-- At 400px and below the masthead keeps the wordmark, the shortlist mark and count, and Sign in on one row; the word "Shortlist" is for screen readers only.
+- At 400px and below the masthead keeps the wordmark, the shortlist mark and count, and Sign in (or Account) on one row; the word "Shortlist" is for screen readers only.
 - A blank profile (no mission, key words or focus areas) turns the band into the first-run prompt and the page into one column until the first search or "Use the full profile form".
 - Every layout works at 320px wide with no horizontal scroll.
 
@@ -402,6 +402,9 @@ Before the meter starts, a signed-in free account sees an ordinary note above th
 
 ### Payment step
 Pressing Upgrade, a plan on the Plans view or a `?upgrade=` link opens a note at the top of the results, never a redirect: "Next: pay on Stripe's secure page." (an h2 that takes focus), "You'll come back here after.", then the plan, price, billing period, "Renews automatically until you cancel." and "Cancel any time in Manage plan." as a short list, a 44px "Go to payment" button and a "Not now" text button that returns focus to what opened the step. A busy button uses `aria-disabled` and `aria-busy`, never `disabled`, so focus never falls to the page. After a payment, a cancel or a late plan, focus goes to the "Your plan" heading and the message sits under it ("Payment cancelled. Nothing was charged. Your free account still works.").
+
+### Account panel
+Signed in, the band's one Account button (the Sign in button's bordered style, with the person icon) opens a modal dialog in the Sign in dialog's frame, 32rem wide: an h2 "Account" with a Close text button, "Signed in as" and the email, then "Your plan", a 44px Manage plan or Upgrade button, "On any device", the Email box, "Delete my account" and Sign out, each part an ordinary note in one column. Focus moves in on open; Escape or Close shuts it and returns focus to the button. Delete opens a confirm guard (caution outline) with the question, what is deleted and "This can't be undone"; focus goes to "Keep my account", and only "Delete my account for good" deletes. Inside ETO's page the panel holds only the email and Sign out.
 
 ### Plans view
 `#/plans` is a page like the posting rules. A real table with a caption, column headers and a row header for each plan, "Yes" or "Not included" in words, yearly rows before monthly ones, and the renewal and cancel sentences on every paid row. Below 48rem each plan stacks into its own block with each cell labelled; the headers stay in the accessibility tree. Founding codes show only while the flag in `plancopy.ts` is on.

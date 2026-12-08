@@ -24,7 +24,7 @@ export function planLines(s: PlanStatus): { text: string; warn?: boolean }[] {
 
 export interface Note { ok: boolean; text: string }
 
-export function PlanNote({ email, paid, note, headingRef }: { email: string; paid: boolean; note: Note | null; headingRef: Ref<HTMLHeadingElement> }) {
+export function PlanNote({ email, paid, note, headingRef, headingId = "your-plan-h" }: { email: string; paid: boolean; note: Note | null; headingRef?: Ref<HTMLHeadingElement>; headingId?: string }) {
   const [s, setS] = useState<PlanStatus | null>(null);
   useEffect(() => {
     if (!paid) { setS(null); return; }
@@ -35,8 +35,8 @@ export function PlanNote({ email, paid, note, headingRef }: { email: string; pai
   const lines = paid && s && s.plan in PLAN_NAME ? planLines(s) : paid ? [] : [{ text: FREE_PLAN_LINE }];
   if (paid && !lines.length && !note) return null;
   return (
-    <section class="note weekly" aria-labelledby="your-plan-h">
-      <h2 class="weekly-h" id="your-plan-h" tabIndex={-1} ref={headingRef}>Your plan</h2>
+    <section class="note weekly" aria-labelledby={headingId}>
+      <h2 class="weekly-h" id={headingId} tabIndex={-1} ref={headingRef}>Your plan</h2>
       {note ? <p class={note.ok ? undefined : "warn-text"}>{note.text}</p> : null}
       {lines.map((l) => <p class={l.warn ? "warn-text" : undefined}>{l.text}</p>)}
       {paid ? null : <p><a class="link-btn" href="#/plans">Compare plans</a></p>}

@@ -73,6 +73,8 @@ async function sync(subscriptionId: string): Promise<string> {
     if (!res.ok) throw new Error(`update account by id ${res.status}`);
     rows = (await res.json()) as unknown[];
   }
+  // A subscription that ended with no account left is one delete-account cancelled: nothing to update, and no retry.
+  if (!rows.length && patch.stripe_subscription_id === null) return "ended, account deleted";
   if (!rows.length) throw new Error(`no account for customer ${v.customer}`);
   return `${patch.plan} ${patch.status}${patch.founding ? " founding" : ""}`;
 }
