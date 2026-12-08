@@ -2,7 +2,7 @@
 import { applyContacts } from "./contact";
 import { searchWords } from "./search";
 import {
-  asks501c3, fmtDate, money, type CompanyGiving, type FederalExtra, type GivingHistory, type FederalRec, type FloridaRec, type FoundationOut, type Scored, type Stamps, type Tier, type WebsiteCycle,
+  asks501c3, fmtDate, grouped, money, MONTHS, type CompanyGiving, type FederalExtra, type GivingHistory, type FederalRec, type FloridaRec, type FoundationOut, type Scored, type Stamps, type Tier, type WebsiteCycle,
 } from "./score";
 import { STATE_NAMES, SUPPORT_TYPES, splitList, type ProfileForm } from "./profile";
 import { coveredBy, federalFit, callFit, foundationFit, type Fit } from "./fit";
@@ -183,7 +183,7 @@ function judged(x: { checks: ReadyCheck[]; covered: string[] }, fit: Fit, lines:
 }
 
 const ymdDate = (d: string) => new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
-const shortDay = (d: string) => ymdDate(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const shortDay = (d: string) => { const x = ymdDate(d); return `${MONTHS[x.getMonth()]} ${x.getDate()}`; }; // "Mar 4", without Intl's cost per card
 
 /** What a foundation's website said at the last weekly check, as a line for the card and rows for its details.
  *  Its words are quoted with the date, since a page can change after it was read. */
@@ -230,7 +230,7 @@ export function historyFacts(h: GivingHistory | undefined, cities: string[] = []
     }
   }
   const row = h.y.length > 1
-    ? { label: "Grants by year", text: h.y.map((y, i) => `${y}: ${(h.n[i] ?? 0).toLocaleString("en-US")}`).join(" · ") } // a year never parts from its count
+    ? { label: "Grants by year", text: h.y.map((y, i) => `${y}: ${grouped(h.n[i] ?? 0)}`).join(" · ") } // a year never parts from its count
     : undefined;
   const joined = parts.join("; ");
   const lines = joined ? [joined[0].toUpperCase() + joined.slice(1)] : [];
@@ -298,6 +298,7 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
     return rows;
   };
   let built: DetailRow[] | undefined;
+  let support: string[] | undefined;
   const grants = (r.sample_grants || []).filter((g) => g && typeof g === "object").slice(0, 8);
   const local = grants.filter((g) => g.state === state).length;
   return {
@@ -311,14 +312,15 @@ export function foundationEntry(s: Scored<FoundationOut>, state: string, hasKw: 
     noApplyInfo: !(a.listed || a.contact || a.materials || a.deadlines),
     grants: grants.map((g) => ({
       to: g._to || g.to || "Name not shown", place: `${g._city || g.city}, ${g.state}`,
-      amount: `$${Math.round(Number(g.amount) || 0).toLocaleString("en-US")}`, purpose: g._purpose || "",
+      amount: `$${grouped(Math.round(Number(g.amount) || 0))}`, purpose: g._purpose || "",
     })),
     grantsWhere: grants.length ? (local === grants.length ? `all in ${state}` : `${local} of ${grants.length} in ${state}`) : "",
     sortInState: r.in_state, sortMedian: r.grant_median ?? null,
     ...(r.hist && Array.isArray(r.hist.y) && r.hist.y.length > 1 && Array.isArray(r.hist.n) ? { spark: { y: r.hist.y, n: r.hist.n } } : {}),
     sortClose: web.due, // a deadline from its website, which the shortlist counts down to
     cycle: web.line || web.caution ? r._cycle!.s : undefined,
-    support: supportIn([...r.top_purposes, ...(r.sample_grants || []).map((g) => g?.purpose ?? ""), r._mission ?? ""].join(" ")),
+    // Read only by the support filter and a card's details, so worked out when first read, like the rows.
+    get support() { return (support ??= supportIn([...r.top_purposes, ...(r.sample_grants || []).map((g) => g?.purpose ?? ""), r._mission ?? ""].join(" "))); },
     kind: r.kind ?? "Private foundation",
     corp: r._corp?.company,
     ...lastChecked(r),
