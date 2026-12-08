@@ -63,7 +63,7 @@ describe.skipIf(!have)("on the test data", () => {
 
   it("gives the same lists as scoring each source by hand, the way the page did before", () => {
     const got = rankAll(form, { fed, fdn, fl, counties }, ex!.vector, now);
-    const p = toProfile(form, now), hasKw = p.keywords.length > 0;
+    const p = toProfile(form, now, counties), hasKw = p.keywords.length > 0; // the county map: Tampa's county programs earn their points
     expect(got.fed).toEqual(scoreFederal(fed!.records, p, similarities(fed!.vecs, ex!.vector)).map((s) => federalEntry(s, hasKw, p)));
     // The foundations are scored once and split into the ones accepting applications and the rest (src/accepting.ts), so each one is
     // on one list, with the score it had when they were a single list.
