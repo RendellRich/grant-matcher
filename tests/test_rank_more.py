@@ -218,3 +218,23 @@ def test_company_foundation_limited_to_named_counties_ranks_like_a_county_progra
     plain_there = score_foundations([fdn()], PROFILE, "FL", ["bradenton"]).iloc[0]["score"]
     assert outside["score"] == max(0, plain_there - 40)
     assert "Only for work in the 1 counties Sample Power serves in Florida" in outside["cautions"]
+
+
+def test_a_program_for_your_county_reaches_possible_and_a_shared_town_name_lifts_nothing():
+    # Below the state programs' median meaning and none of the key words, so it starts at 0 points.
+    county = prog(id="local-sample-parks", title="Sample County Parks Fund", objectives="Grants for parks.", subjects="",
+                  places=["manatee", "manatee county", "bradenton", "university"], counties=["Manatee"],
+                  area="Manatee County", rolling=True, requires_501c3=False)
+    sims = {"fl-1": 0.9, "local-sample-parks": 0.1}
+
+    def one(cities, counties):
+        p = Profile(**{**PROFILE.__dict__, "counties": counties})
+        return score_florida([prog(), county], p, sims, cities=cities).set_index("id").loc["local-sample-parks"]
+
+    mine = one(["Bradenton"], ["Manatee"])
+    assert (mine["score"], mine["tier"]) == (35, "Possible")
+    assert "Funds work in Manatee County, where you work" in mine["reasons"]
+    assert one(["Bradenton"], [])["score"] == 0  # no county known: as before
+    # "University" is a place in two counties; an Orange County profile gets the old reason but no points.
+    shared = one(["University"], ["Orange"])
+    assert shared["score"] == 0 and "Funds work in Manatee County, where you work" in shared["reasons"]

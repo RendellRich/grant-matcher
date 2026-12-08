@@ -76,6 +76,16 @@ describe.skipIf(!have)("on the test data", () => {
       }
     }
   }, 20_000);
+  it("shows a free account every program for its own county", () => {
+    const ex = examples.food as { mission: string; keywords: string; categories: string[]; vector: number[] };
+    const f: ProfileForm = { ...BLANK, mission: ex.mission, keywords: ex.keywords, categories: ex.categories, state: "FL", cities: "Clearwater" };
+    const page = profileNarrow(rankAll(f, src!, ex.vector, now).fl, f, now).entries ?? [];
+    const mine = page.filter((e) => e.counties?.includes("Pinellas"));
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.filter((e) => e.tier === "Long shot")).toEqual([]);
+    const free = preview(f, src!, ex.vector, now, FREE_SIZE, true);
+    expect(free.lists.fl!.map((e) => e.key)).toEqual(expect.arrayContaining(mine.map((e) => e.key)));
+  });
   it("ranks the same from the slim copy the search function reads", () => {
     if (!existsSync(new URL("foundations-FL.slim.json.gz", DIR))) return;
     const slimPayload = JSON.parse(gunzipSync(readFileSync(new URL("foundations-FL.slim.json.gz", DIR))).toString("utf8"));

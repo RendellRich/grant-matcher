@@ -244,6 +244,20 @@ def place_checks(places: list[str], area: str, city_set: set[str]) -> tuple[int,
     return -10, [], [f"Only for work in {area}; add your cities to check"]
 
 
+# A county or city program for the profile's own county earns points and is at least Possible, so a free account
+# sees it. Matched on the county as well as the places, so a town name two counties share lifts neither. Same as score.ts.
+MY_COUNTY_POINTS = 25
+POSSIBLE_FLOOR = 35
+
+
+def for_my_county(r: dict, p: Profile, city_set: set[str]) -> bool:
+    """True when the program's places take in the profile's cities and one of its counties is the profile's."""
+    places, counties = r.get("places"), r.get("counties")
+    mine = {c.lower() for c in p.counties}
+    return (isinstance(places, list) and bool(city_set & set(places))
+            and isinstance(counties, list) and any(c.lower() in mine for c in counties))
+
+
 def local_checks(r: dict, p: Profile, city_set: set[str]) -> tuple[int, list[str], list[str]]:
     """Points, reasons and cautions for a county or city program; nothing for a state program."""
     places = r.get("places")
@@ -253,6 +267,8 @@ def local_checks(r: dict, p: Profile, city_set: set[str]) -> tuple[int, list[str
     area = r.get("area") or "its county"
     if city_set & set(places):
         reasons.append(f"Funds work in {area}, where you work")
+        if for_my_county(r, p, city_set):
+            points += MY_COUNTY_POINTS
     elif city_set:
         points -= 40
         cautions.append(f"Only for work in {area}")
@@ -365,7 +381,7 @@ def score_florida(records: list[dict], p: Profile, semantic: dict[str, float] | 
         if old:
             capped = True
             cautions.append(old)
-        final = max(0.0, min(100.0, points))
+        final = max(POSSIBLE_FLOOR if for_my_county(r.to_dict(), p, city_set) else 0.0, min(100.0, points))
         if capped:
             final = min(final, POSSIBLE_TOP)
         rows.append({**r.to_dict(), "score": round(final), "tier": _tier(round(final)),

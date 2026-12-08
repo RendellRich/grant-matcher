@@ -150,6 +150,7 @@ export interface Profile {
   yearFounded?: number | null;
   minorKeywords?: string[]; // words from the ages and populations choices, counted at half weight
   state?: string; // two-letter code; a grant whose title names only other states or territories loses points
+  counties?: string[]; // the counties the profile works in (lanes.ts myCounties); a program for one of them earns points
   registrations?: string[]; // "sam", "grantsgov", "audit": what the "Can we apply?" checks read, never scored
 }
 
@@ -761,7 +762,7 @@ export interface FloridaRec extends Stamps {
   state?: string; number?: string; status?: string; match?: string; loan?: boolean; funding_method?: string;
   match_none?: boolean; // the list's own match field says none is needed; display only (ready.ts)
   by_invitation?: boolean; // a hand-kept program open only by invitation or prior award; display only (ready.ts)
-  // The free lane (lanes.ts), set at export; no score reads these.
+  // The free lane (lanes.ts), set at export. Only `counties` is scored (forMyCounty).
   entry_kind?: import("./lanes").EntryKind; counties?: string[]; nc?: boolean; noncommercial_only?: boolean; bar_type?: string;
   loi?: boolean; updated?: string | null; _catalog?: string;
 }
@@ -784,14 +785,28 @@ export function placeChecks(places: string[], area: string, citySet: Set<string>
   return [-10, [], [`Only for work in ${area}; add your cities to check`]];
 }
 
+// A county or city program for the profile's own county earns points and is at least Possible, so a free account
+// sees it. Matched on the county as well as the places, so a town name two counties share lifts neither. Same as rank_more.py.
+const MY_COUNTY_POINTS = 25;
+const POSSIBLE_FLOOR = 35;
+
+/** True when the program's places take in the profile's cities and one of its counties is the profile's. */
+export function forMyCounty(r: FloridaRec, p: Profile, citySet: Set<string>): boolean {
+  const mine = new Set((p.counties ?? []).map((c) => c.toLowerCase()));
+  return Array.isArray(r.places) && r.places.some((x) => citySet.has(x))
+    && Array.isArray(r.counties) && r.counties.some((c) => mine.has(c.toLowerCase()));
+}
+
 export function localChecks(r: FloridaRec, p: Profile, citySet: Set<string>): [number, string[], string[]] {
   if (!Array.isArray(r.places) || !r.places.length) return [0, [], []];
   let points = 0;
   const reasons: string[] = [];
   const cautions: string[] = [];
   const area = r.area || "its county";
-  if (r.places.some((x) => citySet.has(x))) reasons.push(`Funds work in ${area}, where you work`);
-  else if (citySet.size) { points -= 40; cautions.push(`Only for work in ${area}`); }
+  if (r.places.some((x) => citySet.has(x))) {
+    reasons.push(`Funds work in ${area}, where you work`);
+    if (forMyCounty(r, p, citySet)) points += MY_COUNTY_POINTS;
+  } else if (citySet.size) { points -= 40; cautions.push(`Only for work in ${area}`); }
   else { points -= 10; cautions.push(`Only for work in ${area}; add your cities to check`); }
   if (r.requires_501c3 === true && (p.has501c3 === "Pending" || p.has501c3 === "No")) {
     if (p.fiscalSponsor) cautions.push(REQUIRES_501C3_SPONSOR);
@@ -867,7 +882,8 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
     if (betweenRounds(r, p.today)) { points -= BETWEEN_ROUNDS_PENALTY; cautions.push(BETWEEN_ROUNDS); }
     const old = notUpdated(r._checked, p.today, r.id.startsWith("local-") ? STALE_HAND_KEPT : programStaleDays(p.state));
     if (old) { capped = true; cautions.push(old); }
-    const shown = pyRound(Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100));
+    const floor = forMyCounty(r, p, citySet) ? POSSIBLE_FLOOR : 0;
+    const shown = pyRound(Math.min(Math.max(floor, Math.min(100, points)), capped ? POSSIBLE_TOP : 100));
     return { rec: r, score: shown, tier: tierOf(shown), reasons, cautions, matched };
   });
   const sim = (id: string) => semantic?.get(id) ?? 0;

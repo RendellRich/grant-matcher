@@ -154,6 +154,7 @@ class Profile:
     # Words from the ages and populations choices: they describe who is served, not the work, so they count half.
     minor_keywords: list[str] = field(default_factory=list)
     state: str = ""  # two-letter code; a grant whose title names only other states or territories loses points
+    counties: list[str] = field(default_factory=list)  # the counties it works in (web/src/lanes.ts myCounties); their programs earn points
 
 
 def load_frame(records: list[dict]) -> pd.DataFrame:

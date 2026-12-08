@@ -42,7 +42,7 @@ export function shownSources(f: ProfileForm, hasPrograms: boolean): SourceKey[] 
 export function preview(f: ProfileForm, src: RankSources, vector: number[] | null, now: Date = new Date(), take = PREVIEW_SIZE,
   every = false, opened?: ReadonlySet<string>): Preview {
   if (isBlank(f)) return { counts: {}, source: null, lists: {} };
-  const p = toProfile(f, now);
+  const p = toProfile(f, now, src.counties);
   const hasKw = p.keywords.length > 0;
   const cities = expandCities(f.cities, src.counties);
   const hasPrograms = Boolean(src.fl) && f.state === (src.flState ?? "FL");

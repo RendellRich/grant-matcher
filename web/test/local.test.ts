@@ -35,6 +35,21 @@ describe("county programs", () => {
       .toEqual(["Requires 501(c)(3) status; ask whether you can apply through your fiscal sponsor"]);
   });
 
+  it("reach Possible for the profile's own county, matched by county, not a town name two counties share", () => {
+    // Below the state programs' median meaning and none of the key words: 0 points before the county rule.
+    const county = rec({ id: "local-sample-parks", title: "Sample County Parks Fund", objectives: "Grants for parks.", subjects: "",
+      places: ["manatee", "manatee county", "bradenton", "university"], counties: ["Manatee"], rolling: true, requires_501c3: false });
+    const state = rec({ id: "fl-1", places: undefined, level: undefined });
+    const sims = new Map([["fl-1", 0.9], ["local-sample-parks", 0.1]]);
+    const one = (cities: string[], counties: string[]) =>
+      scoreFlorida([state, county], profile({ counties }), sims, false, cities).find((s) => s.rec.id === "local-sample-parks")!;
+    expect([one(["Bradenton"], ["Manatee"]).score, one(["Bradenton"], ["Manatee"]).tier]).toEqual([35, "Possible"]);
+    expect(one(["Bradenton"], []).score).toBe(0);
+    const shared = one(["University"], ["Orange"]);
+    expect(shared.score).toBe(0);
+    expect(shared.reasons).toContain("Funds work in Manatee County, where you work");
+  });
+
   it("show the window before it opens, while it is open, and nothing after it closes", () => {
     expect(localWindow(rec(), new Date(2026, 10, 18))).toEqual({ due: new Date(2027, 0, 29).getTime(), line: "Applications open Dec 07, 2026" });
     expect(localWindow(rec(), new Date(2026, 11, 10)).line).toBe("Taking applications now");

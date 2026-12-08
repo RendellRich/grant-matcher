@@ -513,7 +513,7 @@ export function App() {
 
   // ---------- scoring ----------
   // The same ranking as the background scorer (rank.ts), so ETO's count is the same wherever it is made.
-  const profile: Profile = useMemo(() => toProfile(applied), [applied]);
+  const profile: Profile = useMemo(() => toProfile(applied, undefined, counties[st] ?? null), [applied, counties, st]);
   // Until the examples load, a first visit is about to show the sample: that is loading, not a blank profile.
   const blank = isBlank(applied) && examples !== null;
   const sim = (vecs: Source<unknown>["vecs"]) => (vector && !blank ? similarities(vecs, vector) : null);
