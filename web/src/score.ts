@@ -705,9 +705,10 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
       reasons.unshift("A community foundation serving your area; these often run grant cycles for local nonprofits");
     }
     // A community foundation or United Way in your state that, by its base, its past grants and the places it has
-    // funded (hist.pl), gives in another part of it. Same as rank_more.py.
+    // funded (hist.pl), gives in another part of it. Only when the page recognized the profile's places (its counties
+    // are known), so a misspelled or unknown town name never triggers it. Same as rank_more.py.
     const regional = r.kind === "Community foundation" || r.kind === "United Way or federated fund";
-    if (regional && r.state === state && citySet.size && !citySet.has(cityLower) && !local.length
+    if (regional && r.state === state && citySet.size && p.counties?.length && !citySet.has(cityLower) && !local.length
         && !Object.keys(r.hist?.pl ?? {}).some((x) => citySet.has(x))) {
       points -= REGIONAL_PENALTY; capped = true;
       cautions.push(`Gives in another part of ${STATE_NAMES[state] ?? state}`);

@@ -143,10 +143,12 @@ def score_foundations(records: list[dict], p: Profile, state: str, cities: list[
             points += 15
             reasons.insert(0, "A community foundation serving your area; these often run grant cycles for local nonprofits")
         # A community foundation or United Way in your state that, by its base, its past grants and the places it has
-        # funded (hist.pl), gives in another part of it. Same as score.ts.
+        # funded (hist.pl), gives in another part of it. Only when the page recognized the profile's places (its
+        # counties are known), so a misspelled or unknown town name never triggers it. Same as score.ts.
         hist = r.get("hist")
         funded = hist.get("pl") if isinstance(hist, dict) else None
         if (r["kind"] in ("Community foundation", "United Way or federated fund") and r["state"] == state and city_set
+                and p.counties
                 and str(r["city"]).lower() not in city_set and not local
                 and not (isinstance(funded, dict) and city_set & set(funded))):
             points -= REGIONAL_PENALTY

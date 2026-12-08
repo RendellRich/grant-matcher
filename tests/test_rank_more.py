@@ -255,8 +255,10 @@ def test_a_regional_united_way_in_your_state_is_capped_when_it_gives_elsewhere()
              sample_grants=[{"to": "Food Hub", "city": "JACKSONVILLE", "state": "FL", "purpose": "literacy", "amount": 5000.0}])
     sims = {"20": 0.9, "21": 0.0}  # the best meaning match, so it would be Strong without the rule
 
+    placed = Profile(**{**PROFILE.__dict__, "counties": ["Hillsborough"]})  # the page found Tampa's county
+
     def one(rec, cities):
-        return score_foundations([rec, fdn(ein="21")], PROFILE, "FL", cities, sims).set_index("ein").loc[rec["ein"]]
+        return score_foundations([rec, fdn(ein="21")], placed, "FL", cities, sims).set_index("ein").loc[rec["ein"]]
 
     far = one(uw, ["Tampa"])
     assert far["score"] <= 59 and far["tier"] == "Possible"
@@ -265,6 +267,9 @@ def test_a_regional_united_way_in_your_state_is_capped_when_it_gives_elsewhere()
     assert one(uw, ["Jacksonville"])["tier"] == "Strong"  # gave there
     assert one({**uw, "hist": {"y": [2023, 2024], "n": [5, 6], "pl": {"tampa": 2023}}}, ["Tampa"])["tier"] == "Strong"
     assert one({**uw, "kind": "Private foundation"}, ["Tampa"])["tier"] == "Strong"  # only regional funders
+    # Cities the page didn't place in a county (no Profile.counties, as in the Streamlit app): untouched.
+    plain = score_foundations([uw, fdn(ein="21")], PROFILE, "FL", ["Tampa"], sims).set_index("ein").loc["20"]
+    assert plain["tier"] == "Strong" and "Gives in another part of Florida" not in plain["cautions"]
 
 
 def test_a_funder_whose_website_says_closed_loses_30_and_stays_listed():
