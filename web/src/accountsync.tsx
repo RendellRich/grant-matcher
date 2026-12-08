@@ -1,6 +1,8 @@
-// Keeps the profile and shortlist the same on every device a paid account signs in on (sync.ts has the rules),
-// and on Consultant switches between client profiles, each with its own shortlist.
+// Keeps the profile and shortlist the same on every device an account signs in on (sync.ts has the rules), once saving is
+// on: paid plans save by default, a free account only after it turns saving on. On Consultant it also switches between
+// client profiles, each with its own shortlist.
 import { busyBtn } from "./ui";
+import { SAVE_LINE } from "./plancopy";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { addClient, deleteClient, myWorkspace, renameClient, saveProfileRemote, saveShortlistRemote, setSync } from "./access";
 import { parseProfile, type ProfileForm } from "./profile";
@@ -9,7 +11,7 @@ import { mergeShortlists, onLoad, parseWorkspace, readClient, readSync, writeCli
 
 export interface SyncProps {
   email: string | null;
-  enabled: boolean; // a paid plan, outside ETO
+  enabled: boolean; // signed in, outside ETO
   items: Item[];
   replace: (items: Item[]) => void;
   applied: ProfileForm;
@@ -70,7 +72,7 @@ export function useAccountSync(p: SyncProps) {
     return push(merged, r.version, tries + 1);
   }
 
-  // Read the account's copy when a paid account signs in (and when saving is turned back on).
+  // Read the account's copy when an account signs in (and when saving is turned back on).
   useEffect(() => {
     ready.current = false;
     if (!p.enabled || !p.email) { setWs(null); return; }
@@ -81,7 +83,7 @@ export function useAccountSync(p: SyncProps) {
       setState({ kind: "idle" });
       const w = parseWorkspace(raw);
       setWs(w);
-      if (!w.paid || !w.on) return;
+      if (!w.on) return;
       client.current = w.id;
       if (w.clients.length > 1) writeClient(account, w.id);
       const plan = onLoad(items.current, readSync(), account, w);
@@ -246,7 +248,7 @@ export function SyncNote(p: { ws: Workspace | null; turn: (on: boolean) => Promi
       </section>
     );
   }
-  if (!p.ws?.paid) return null;
+  if (!p.ws) return null;
   const run = async (on: boolean) => {
     setBusy(true); setError(false); setConfirm(false);
     const ok = await p.turn(on);
@@ -259,7 +261,7 @@ export function SyncNote(p: { ws: Workspace | null; turn: (on: boolean) => Promi
       {p.ws.on ? (
         <p>{many ? "Each client's profile and shortlist are" : "Your profile and shortlist are"} saved to your account, so they're the same wherever you sign in.</p>
       ) : (
-        <p>Your profile and shortlist stay in this browser only. Save them to your account to have them wherever you sign in.</p>
+        <p>{SAVE_LINE}</p>
       )}
       {p.ws.on && line ? <p class={line.warn ? "warn-text" : "quiet"} role="status">{line.text}</p> : null}
       <div class="weekly-actions">

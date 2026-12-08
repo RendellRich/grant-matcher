@@ -203,6 +203,28 @@ export async function signOut(): Promise<void> {
   await supabase?.auth.signOut();
 }
 
+export const DELETE_FAILED = "Couldn't delete your account right now. Try again in a minute.";
+
+/** Deletes the signed-in account (supabase/functions/delete-account), then forgets the sign-in in this browser.
+ *  Returns an error to show, or null once the account is gone. */
+export async function deleteAccount(): Promise<string | null> {
+  const session = await currentSession();
+  if (!session) return "Sign in first.";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/delete-account`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.access_token}`, apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: true }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.deleted !== true) return DELETE_FAILED;
+  } catch {
+    return DELETE_FAILED;
+  }
+  await supabase?.auth.signOut({ scope: "local" }); // the sign-in no longer exists on the server
+  return null;
+}
+
 /** Fires with the signed-in email (or null) now and whenever it changes. */
 export function watchSession(on: (email: string | null) => void): () => void {
   if (!supabase) { on(null); return () => undefined; }

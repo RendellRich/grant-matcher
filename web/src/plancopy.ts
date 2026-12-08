@@ -156,6 +156,16 @@ export const REMIND_CAPPED = `Reminders cover ${FREE_REMINDER_CAP} grants at a t
 export const MONTHLY_HEADING = "Monthly note";
 export const MONTHLY_OFF = "Get one email a month that counts your new Strong matches, with a link to see them. It never lists the grants.";
 export const monthlyOn = (email: string) => `On. Once a month we email ${email} how many new Strong matches your saved profile has. The first note comes ${MONTHLY_FIRST_WORDS} or later.`;
+/** Under a free account's email box in the Account panel: what stays with the paid plans. */
+export const PRO_EMAIL_LINE = "The weekly email of new matches, and reminders for every deadline on your shortlist, come with Pro.";
+
+// ---------- the Account panel (accountpanel.tsx, accountsync.tsx) ----------
+/** What "Save to my account" does, in one line. */
+export const SAVE_LINE = "Keeps your profile and shortlist on any device you sign in on.";
+export const ACCOUNT_DELETE_ASK = "Delete your account for good?";
+export const accountDeleteWhat = (paid: boolean) =>
+  `This deletes your account and sign-in, your saved ${paid ? "profiles and shortlists" : "profile and shortlist"}, and your email and reminder settings.${paid ? " Your paid plan is cancelled now and won't renew." : ""} Payment records stay with Stripe, as the law requires. This can't be undone.`;
+export const ACCOUNT_DELETED = "Your account is deleted. This browser still keeps its own shortlist until you clear it.";
 
 // ---------- buttons that start a plan ----------
 export const GET_PRO_MONTH = `Get Pro, ${priceLine(priceOf("pro", "month")!)}`;
@@ -253,7 +263,7 @@ export function planRows(showFounding: boolean = SHOW_FOUNDING): PlanRow[] {
   });
   return [
     free("none", "No account", `The ${VISITOR_SHOWN} best matches`),
-    { ...free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs. Also ${FREE_PROSPECTS}`), email: FREE_EMAIL },
+    { ...free("free", "Free account", `The ${FREE_SHOWN} best matches in each list, plus community foundation cycles and your county's programs. Also ${FREE_PROSPECTS}`), email: FREE_EMAIL, saved: YES },
     ...PRICES.map((o): PlanRow => ({
       id: `${o.plan}-${o.interval}`, name: `${PLAN_NAME[o.plan]}, ${o.interval === "year" ? "yearly" : "monthly"}`, plan: o.plan, interval: o.interval,
       price: o.interval === "year" ? `${money(o.cents)} a year in total` : priceLine(o), billed: billedLine(o.interval),

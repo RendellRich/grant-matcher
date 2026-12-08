@@ -1,14 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { SyncNote, useAccountSync } from "./accountsync";
+import { AccountPanel } from "./accountpanel";
 import { PlanNote } from "./plannote";
 import { MeterNotice } from "./meternotice";
 import { ClientBar } from "./clients";
 import { parseWorkspace, readOwnProfile, writeOwnProfile } from "./sync";
-import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, openGrant, takeCancelledParam, takeSignInReturn, saveUpgrade, search, signOut, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
+import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, openGrant, takeCancelledParam, takeSignInReturn, saveUpgrade, search, takeUpgradedParam, takeUpgradeParam, takeEmailOffParam, track, watchSession, type FileLink, type Gate, type Interval } from "./access";
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine } from "./plancopy";
+import { ACCOUNT_DELETED, CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine, PRO_EMAIL_LINE } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import { canOpen, matchesShown, meterView } from "./lanes";
 import {
@@ -200,6 +201,9 @@ export function App() {
   const payHeading = useRef<HTMLHeadingElement>(null);
   const focusPlan = useRef(false); // move focus to "Your plan" once it is on screen
   const [emailOffLink] = useState(takeEmailOffParam);
+  const [goneNote, setGoneNote] = useState(false); // the account was just deleted from the Account panel
+  const goneRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (goneNote && !email) goneRef.current?.focus(); }, [goneNote, email]);
   const [signInProblem] = useState(takeSignInReturn);
   /** Opens the payment step. Nothing leaves the page until the person presses Go to payment. */
   function upgrade(plan: PaidPlan = "pro", asked: Interval = "month", from = "lock") {
@@ -944,7 +948,7 @@ export function App() {
     else void update(f, true);
   }
   const sync = useAccountSync({
-    email, enabled: !embedded && !!email && paidFor === email, items: shortlist.items, replace: shortlist.replace,
+    email, enabled: !embedded && !!email, items: shortlist.items, replace: shortlist.replace,
     applied, vector, ownProfile, loadProfile: loadFromAccount, showProfile: showClientProfile,
   });
   const consultant = Boolean(sync.ws?.paid && sync.ws.on && sync.ws.plan === "consultant");
@@ -958,7 +962,7 @@ export function App() {
     }
     return out;
   }
-  const synced = Boolean(sync.ws?.paid && sync.ws.on);
+  const synced = Boolean(sync.ws?.on);
   appliedRef.current = applied;
   vectorRef.current = vector;
   // Keep the account's own profile in this browser while saving is on; forget it when saving stops or on sign-out.
@@ -1094,13 +1098,19 @@ export function App() {
                 </a>
               )}
               {email ? (
-                <span class="account">
-                  <span class="account-email">{email}</span>
-                  {embedded ? null : isPaid(plan) || paidFor === email
-                    ? <button type="button" class="band-btn" {...busyBtn(billBusy, () => void managePlan())}>Manage plan</button>
-                    : <button type="button" class="band-btn" {...busyBtn(billBusy, () => upgrade("pro", "month", "header"))}>Upgrade</button>}
-                  <button type="button" class="band-btn" onClick={() => void signOut()}>Sign out</button>
-                </span>
+                <AccountPanel email={email} embedded={embedded} paid={isPaid(plan) || paidFor === email} billBusy={billBusy}
+                  onManage={() => void managePlan()} onUpgrade={() => upgrade("pro", "month", "header")}
+                  onDeleted={() => setGoneNote(true)}
+                  plan={<PlanNote email={email} paid={paidFor === email} note={null} headingId="account-plan-h" />}>
+                  {embedded ? null : (
+                    <>
+                      <SyncNote ws={sync.ws} turn={sync.turn} state={sync.state} />
+                      <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders} paid={paidFor === email}
+                        clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} />
+                      {paidFor === email ? null : <p class="note">{PRO_EMAIL_LINE}</p>}
+                    </>
+                  )}
+                </AccountPanel>
               ) : (
                 <button type="button" class="band-btn sign-in" onClick={() => setSignInOpen(true)}><IconUser />Sign in</button>
               )}
@@ -1208,10 +1218,9 @@ export function App() {
           {signInProblem ? <p class="note warn-note" role="alert">{signInProblem}</p> : null}
           {emailOffLink ? <EmailOff kind={emailOffLink.kind} token={emailOffLink.token} /> : null}
           {!embedded && email ? <MeterNotice email={email} start={pv?.reason === "free" ? pv.notice : undefined} saved={pv?.noticeHidden} /> : null}
-          {!embedded && email && (paidFor === email || billNote) ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}
-          {!embedded && email ? <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders} paid={paidFor === email}
-            clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} /> : null}
-          {!embedded && email && paidFor === email ? <SyncNote ws={sync.ws} turn={sync.turn} state={sync.state} /> : null}
+          {goneNote && !email ? <p class="note" tabIndex={-1} ref={goneRef}>{ACCOUNT_DELETED}</p> : null}
+          {/* The plan, saving and email live in the Account panel; "Your plan" also shows here with a billing message. */}
+          {!embedded && email && billNote ? <PlanNote email={email} paid={paidFor === email} note={billNote} headingRef={planHeading} /> : null}
           {!embedded && dueSoon.length && tab !== "shortlist" ? (
             <p class="note due-soon">
               <strong>{dueSoon.length === 1 ? "1 grant on your shortlist is" : `${dueSoon.length} grants on your shortlist are`} due within a week</strong>
@@ -2320,7 +2329,7 @@ function Footer({ meta, state }: { meta: Meta | null; state: string }) {
     <footer class="footer">
       <CoverageNote meta={meta} state={state} />
       <p>{NOTICE}</p>
-      <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you have Pro and save your profile and shortlist to your account.</p>
+      <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you save your profile and shortlist to your account.</p>
       <PostLinks />
       <LegalLinks />
       <p>Source code: <a href="https://github.com/RendellRich/grant-matcher">github.com/RendellRich/grant-matcher</a></p>
