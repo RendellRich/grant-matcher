@@ -1,0 +1,102 @@
+// Free accounts save one profile and shortlist (supabase/migrations/20261208120000_free_workspace.sql). The migration is read
+// as text, never run, like the other migration tests here: what each function says, and that it replaces the latest definition.
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const DIR = new URL("../../supabase/migrations/", import.meta.url);
+const ALL = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
+const NEW = "20261208120000_free_workspace.sql";
+const sql = (f: string) => readFileSync(new URL(f, DIR), "utf8");
+const text = sql(NEW);
+
+/** A function's definition in one file, from its signature to the end of its body. */
+function fn(src: string, name: string): string {
+  const at = src.search(new RegExp(`create (?:or replace )?function ${name.replace(".", "\\.")}\\(`));
+  if (at < 0) return "";
+  return src.slice(at, src.indexOf("\n$$;", at) + 4);
+}
+/** The files that define a function, in the order they run. */
+const definers = (name: string) => ALL.filter((f) => fn(sql(f), name));
+/** The signature line: the name and its arguments. */
+const signature = (def: string) => /function [\w.]+\([^)]*\)/.exec(def)?.[0];
+
+describe("the free workspace migration", () => {
+  it("is a new file, after every migration it changes, and leaves the applied ones alone", () => {
+    expect(ALL[ALL.length - 1]).toBe(NEW);
+    expect(sql("20261120140000_saved_workspace.sql")).toContain("Saving to your account comes with Pro."); // the original, untouched
+    expect(sql("20261120180000_client_profiles.sql")).toContain("Saving to your account comes with Pro.");
+  });
+
+  it("replaces the latest definition of each function it changes, with the same arguments", () => {
+    for (const name of ["private.workspace_profile", "public.my_workspace", "public.set_sync", "public.rename_client", "public.delete_client", "private.clean_lapsed"]) {
+      const files = definers(name);
+      expect(files[files.length - 1], name).toBe(NEW);
+      const before = files[files.length - 2];
+      expect(signature(fn(text, name)), name).toBe(signature(fn(sql(before), name)));
+      expect(fn(text, name), name).toMatch(/^create or replace function/);
+    }
+  });
+
+  it("lets any account save, with no Pro check left in the path a save takes", () => {
+    const wp = fn(text, "private.workspace_profile");
+    expect(wp).not.toMatch(/comes with Pro/);
+    expect(wp).toContain("if not private.saving_on(acct) then return null; end if;");
+    for (const name of ["public.save_profile", "public.save_shortlist"]) {
+      const files = definers(name);
+      const latest = fn(sql(files[files.length - 1]), name);
+      expect(latest, name).toContain("private.workspace_profile((select auth.uid()), p_id)");
+      expect(latest, name).not.toMatch(/private\.paid|comes with Pro/);
+    }
+  });
+
+  it("keeps saving off for free accounts until they turn it on, and paid accounts as they were", () => {
+    expect(text).toContain("add column if not exists free_sync_on boolean not null default false;");
+    expect(text).not.toMatch(/alter column sync_on|\bsync_on boolean/); // the paid default (true) is untouched
+    expect(fn(text, "private.saving_on")).toContain("case when private.paid(a.plan, a.status) then a.sync_on else a.free_sync_on end");
+    expect(fn(text, "public.my_workspace")).toContain("'on', private.saving_on(a)");
+    expect(fn(text, "public.set_sync")).toContain("set sync_on = p_on, free_sync_on = p_on");
+    expect(fn(text, "public.set_sync")).toContain("if not p_on then delete from public.profiles where account_id = acct; end if;");
+  });
+
+  it("keeps more than one profile Consultant-only", () => {
+    expect(fn(text, "private.has_clients")).toContain("private.paid(a.plan, a.status) and a.plan = 'consultant'");
+    const wp = fn(text, "private.workspace_profile");
+    expect(wp).toContain("if pid <> first_pid and not private.has_clients(acct) then raise exception 'Client profiles come with Consultant.'");
+    const ws = fn(text, "public.my_workspace");
+    expect(ws).toContain("limit case when private.has_clients(a) then null else 1 end"); // free and Pro list only the first
+    expect(ws).toContain("order by (private.has_clients(a) and x.id = p_id) desc"); // and p_id opens another only with clients
+    for (const name of ["public.rename_client", "public.delete_client"]) {
+      expect(fn(text, name), name).toContain("if not private.has_clients(acct) then raise exception 'Client profiles come with Consultant.'");
+    }
+    // add_client is not redefined, so its latest definition still asks for a paid Consultant plan.
+    const add = definers("public.add_client");
+    expect(add).toEqual(["20261120180000_client_profiles.sql"]);
+    expect(fn(sql(add[0]), "public.add_client")).toContain("if acct.plan <> 'consultant' then raise exception 'Client profiles come with Consultant.'");
+    // The per-plan profile limit (one for free and Pro) stays as the accounts migration made it.
+    expect(definers("private.profile_limit")).toEqual(["20261119120000_accounts.sql"]);
+  });
+
+  it("widens no email: the weekly email, reminders and the monthly note are not touched", () => {
+    for (const name of ["public.set_reminders", "public.due_reminders", "public.take_digest", "public.save_digest", "public.my_digest",
+      "public.set_monthly", "public.take_monthly", "public.save_client_digest", "private.free_reminder_cap"]) {
+      expect(fn(text, name), name).toBe("");
+    }
+    expect(text).not.toMatch(/digest_on\s*=\s*true|remind_on\s*=\s*true|monthly_on\s*=\s*true/);
+  });
+
+  it("still clears what a lapsed account saved after a year, but keeps the one profile a free account chose to save", () => {
+    const clean = fn(text, "private.clean_lapsed");
+    expect(clean).toContain("a.plan = 'free' and a.plan_ended_at < now() - interval '1 year'");
+    expect(clean).toContain("not (a.free_sync_on and p.id = (select f.id from public.profiles f where f.account_id = a.id order by f.created_at, f.id limit 1))");
+    expect(clean).toContain("delete from public.reminders where account_id = any (ids);");
+    expect(clean).toContain("digest_changed = null, remind_on = false");
+    expect(text).toContain("revoke execute on function private.clean_lapsed() from public, anon, authenticated;");
+  });
+
+  it("keeps the helpers private and schedules nothing", () => {
+    expect(text).toContain("revoke execute on function private.saving_on(public.accounts) from public, anon, authenticated;");
+    expect(text).toContain("revoke execute on function private.has_clients(public.accounts) from public, anon, authenticated;");
+    expect(text).toContain("revoke execute on function private.workspace_profile(uuid, uuid) from public, anon, authenticated;");
+    expect(text).not.toMatch(/cron\.schedule|net\.http_post|create extension/i);
+  });
+});
