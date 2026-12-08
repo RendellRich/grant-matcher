@@ -42,6 +42,15 @@ declare const Deno: {
   serve(handler: (req: Request) => Response | Promise<Response>): void;
 };
 
+/** Lets funnel counts finish after the reply is sent, so a search never waits on them. On Supabase, EdgeRuntime.waitUntil
+ *  keeps the worker alive until they do; elsewhere (tests, local runs) they simply run. A count lost to a worker that
+ *  stops early is acceptable. */
+function afterReply(work: Promise<unknown>): void {
+  const quiet = work.catch(() => undefined); // counting is never worth an error
+  const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  if (typeof runtime?.waitUntil === "function") runtime.waitUntil(quiet);
+}
+
 const BASE = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const PUBLIC_KEY = (() => {
@@ -293,7 +302,7 @@ export async function handle(req: Request): Promise<Response> {
           const j = n && links.get(`${n}.json.gz`), v = n && links.get(`${n}.f16`);
           out[k] = n && j && v ? { name: n, json: j, f16: v, version: `${have.get(`${n}.json.gz`)}|${have.get(`${n}.f16`)}` } : null;
         }
-        await counted(ran);
+        afterReply(Promise.resolve(counted(ran)));
         return reply(origin, 200, { access: "full", files: out, plan: count.plan ?? null });
       }
     }
@@ -339,7 +348,7 @@ export async function handle(req: Request): Promise<Response> {
       meter = null; // it failed at the open: answer this search as with the meter off
       pv = view();
     }
-    await Promise.all([counted(ran), counted("preview_shown")]);
+    afterReply(Promise.all([counted(ran), counted("preview_shown")]));
     const notice = who ? noticeStart() : null; // as above, a signed-in account here is a free one
     const prospects = uid !== null ? await prospectsFor(uid, form, src, own) : undefined; // free accounts only
     const lists = Object.fromEntries(Object.entries(pv.lists).map(([k, list]) => [k, hide(list, prospects?.sample?.rec.ein)]));

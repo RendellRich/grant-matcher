@@ -11,6 +11,8 @@ const BASE = "https://gm.test";
 const USER = "aaa.bbb.ccc";
 let searches: { sig: string }[] = [];
 let answer: (sig: string) => Record<string, unknown> = () => ({ full: false, plan: "free" });
+let bumps: string[] = [];
+let hangCounts = false; // bump_funnel never answers, as a stuck connection would
 
 function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
   const url = String(input instanceof Request ? input.url : input);
@@ -35,6 +37,10 @@ function fakeFetch(input: string | URL | Request, init?: RequestInit): Promise<R
     const { p_sig } = JSON.parse(String(init?.body));
     searches.push({ sig: p_sig });
     return ok(answer(p_sig));
+  }
+  if (path === "/rest/v1/rpc/bump_funnel") {
+    bumps.push(JSON.parse(String(init?.body)).p_event);
+    return hangCounts ? new Promise<Response>(() => undefined) : ok("");
   }
   return Promise.resolve(new Response("not faked", { status: 500 }));
 }
@@ -127,6 +133,29 @@ describe.skipIf(!have)("with the test data", () => {
     expect(searches[0].sig).toMatch(/^[0-9a-f]{64}$/);
     expect(searches[0].sig).not.toBe(createHash("sha256").update(JSON.stringify(form)).digest("hex"));
   });
+  it("answers without waiting for the funnel counts, and still sends them", async () => {
+    hangCounts = true;
+    bumps = [];
+    const waitUntil = vi.fn();
+    (globalThis as Record<string, unknown>).EdgeRuntime = { waitUntil };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const late = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error("the reply waited on the funnel counts")), 10_000); });
+      const r = await Promise.race([call({ form, vector: ex!.vector }), late]);
+      expect(r.status).toBe(200);
+      expect(r.body.access).toBe("preview");
+      expect(bumps).toEqual(["search_run:model", "preview_shown"]);
+      expect(waitUntil).toHaveBeenCalledTimes(1); // Supabase keeps the worker alive for them
+      delete (globalThis as Record<string, unknown>).EdgeRuntime;
+      const plain = await Promise.race([call({ form, vector: ex!.vector }), late]); // no EdgeRuntime: they just run
+      expect(plain.status).toBe(200);
+      expect(bumps).toHaveLength(4);
+    } finally {
+      clearTimeout(timer);
+      hangCounts = false;
+      delete (globalThis as Record<string, unknown>).EdgeRuntime;
+    }
+  }, 30_000);
   it("treats a forged token as a visitor", async () => {
     const r = await call({ form, vector: ex!.vector }, "xxx.yyy.zzz", "https://evil.test");
     expect(r.body.access).toBe("preview");
