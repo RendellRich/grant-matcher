@@ -55,7 +55,16 @@ describe("the free workspace migration", () => {
     expect(fn(text, "private.saving_on")).toContain("case when private.paid(a.plan, a.status) then a.sync_on else a.free_sync_on end");
     expect(fn(text, "public.my_workspace")).toContain("'on', private.saving_on(a)");
     expect(fn(text, "public.set_sync")).toContain("set sync_on = p_on, free_sync_on = p_on");
-    expect(fn(text, "public.set_sync")).toContain("if not p_on then delete from public.profiles where account_id = acct; end if;");
+    expect(fn(text, "public.my_workspace")).toContain("'free_saving', true"); // the page's sign that this is applied
+  });
+
+  it("turns saving off without deleting clients an account without clients can't see", () => {
+    const off = fn(text, "public.set_sync");
+    expect(off).toContain("acct := private.my_account();");
+    expect(off).toMatch(/delete from public\.profiles where account_id = acct\.id\s+and \(private\.has_clients\(acct\) or id = \(select f\.id from public\.profiles f where f\.account_id = acct\.id order by f\.created_at, f\.id limit 1\)\);/);
+    // No other delete in it: the only one is limited to the first profile unless the plan has clients.
+    expect(off.match(/delete from public\.profiles/g)).toHaveLength(1);
+    expect(off).not.toMatch(/delete from public\.profiles where account_id = acct(?:\.id)?;/);
   });
 
   it("keeps more than one profile Consultant-only", () => {

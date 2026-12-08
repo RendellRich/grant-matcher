@@ -248,7 +248,7 @@ export function SyncNote(p: { ws: Workspace | null; turn: (on: boolean) => Promi
       </section>
     );
   }
-  if (!p.ws) return null;
+  if (!p.ws || !(p.ws.paid || p.ws.freeSaving)) return null; // free saving needs the 20261208120000 migration applied
   const run = async (on: boolean) => {
     setBusy(true); setError(false); setConfirm(false);
     const ok = await p.turn(on);

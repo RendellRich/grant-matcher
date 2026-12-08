@@ -63,11 +63,13 @@ $$;
 revoke execute on function private.workspace_profile(uuid, uuid) from public, anon, authenticated;
 
 -- What the page loads. 'on' is whether this account saves now (see saving_on). Without clients the profile list is only the
--- first profile and p_id is ignored, so a free or Pro account never sees a Consultant's other clients.
+-- first profile and p_id is ignored, so a free or Pro account doesn't load or save a former Consultant's other clients here
+-- (my_digest still lists their ids and names for the email box). 'free_saving' tells the page this version is applied: a page
+-- that finds it missing treats a free account as not saving, since the older function says 'on' for every free account.
 create or replace function public.my_workspace(p_id uuid default null)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce((
-    select jsonb_build_object('paid', private.paid(a.plan, a.status), 'plan', a.plan, 'on', private.saving_on(a),
+    select jsonb_build_object('paid', private.paid(a.plan, a.status), 'plan', a.plan, 'on', private.saving_on(a), 'free_saving', true,
       'profiles', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'label', x.label) order by x.created_at, x.id)
         from (select * from public.profiles y where y.account_id = a.id order by y.created_at, y.id
               limit case when private.has_clients(a) then null else 1 end) x), '[]'::jsonb),
@@ -82,15 +84,19 @@ returns jsonb language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Turns saving on, or off (deleting the saved profiles and their shortlists), for any account. Both flags follow the choice.
+-- Turning it off deletes only what the account can see: every profile with clients, else only the first one. A former
+-- Consultant's other clients stay, unseen, for clean_lapsed or a new paid plan.
 create or replace function public.set_sync(p_on boolean)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
-  acct uuid;
+  acct public.accounts%rowtype;
 begin
-  select id into acct from public.accounts where owner = (select auth.uid());
-  if acct is null then raise exception 'no account'; end if;
-  update public.accounts set sync_on = p_on, free_sync_on = p_on where id = acct;
-  if not p_on then delete from public.profiles where account_id = acct; end if;
+  acct := private.my_account();
+  update public.accounts set sync_on = p_on, free_sync_on = p_on where id = acct.id;
+  if not p_on then
+    delete from public.profiles where account_id = acct.id
+      and (private.has_clients(acct) or id = (select f.id from public.profiles f where f.account_id = acct.id order by f.created_at, f.id limit 1));
+  end if;
   return public.my_workspace();
 end;
 $$;
