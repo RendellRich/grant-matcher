@@ -17,6 +17,7 @@
 --
 -- What it changes:
 --   accounts   free_sync_on
+--   grants     select, insert, update and delete on profiles and shortlist_items revoked from anon and authenticated
 --   functions  new private.saving_on; private.workspace_profile, public.my_workspace, public.set_sync, public.rename_client,
 --              public.delete_client, private.clean_lapsed (latest definitions: 20261120180000_client_profiles.sql and
 --              20261204120000_opt_in_email.sql). save_profile and save_shortlist are unchanged: they call workspace_profile.
@@ -111,7 +112,8 @@ begin
 end;
 $$;
 
--- Renaming and deleting clients are Consultant's too, so a free or Pro account never changes profiles it can't see.
+-- Renaming and deleting clients are Consultant's too. With the table grants revoked at the end of this file, these functions
+-- are the only way a signed-in person reaches a profile, so a free or Pro account can't read or change clients it can't see.
 create or replace function public.rename_client(p_id uuid, p_label text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -167,3 +169,11 @@ begin
 end;
 $$;
 revoke execute on function private.clean_lapsed() from public, anon, authenticated;
+
+-- ---------- profiles and shortlists only through the functions ----------
+-- The accounts migration granted signed-in people select, insert, update and delete on these tables, checked only by owner,
+-- so the REST API could write a profile with saving off, or read, rename or delete a former Consultant's unseen clients.
+-- Nothing in the site or the functions uses the tables directly: every read and write goes through the security definer
+-- functions above (my_workspace, save_profile, save_shortlist, set_sync, add_client, rename_client, delete_client, my_digest,
+-- save_client_digest, set_reminders), which run as their owner and are not affected. The service role is not affected.
+revoke select, insert, update, delete on public.profiles, public.shortlist_items from anon, authenticated;

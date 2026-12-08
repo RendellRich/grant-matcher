@@ -129,4 +129,16 @@ describe("the free workspace migration", () => {
     expect(text).toContain("revoke execute on function private.workspace_profile(uuid, uuid) from public, anon, authenticated;");
     expect(text).not.toMatch(/cron\.schedule|net\.http_post|create extension/i);
   });
+
+  it("leaves the functions as the only way in: direct table grants on profiles and shortlists are revoked", () => {
+    expect(text).toContain("revoke select, insert, update, delete on public.profiles, public.shortlist_items from anon, authenticated;");
+    // The revoke comes after every function in the file, and no later migration grants the tables back (the accounts migration
+    // granted them; this one takes them away).
+    expect(text.lastIndexOf("revoke select, insert, update, delete")).toBeGreaterThan(text.lastIndexOf("$$;"));
+    for (const name of ALL.filter((f) => f > NEW)) {
+      expect(sql(name), name).not.toMatch(/grant[^;]*\bon\s+(table\s+)?public\.(profiles|shortlist_items)\b[^;]*\bto\b[^;]*\b(anon|authenticated)\b/i);
+    }
+    // The comment above the client functions says why, instead of the old claim that RLS alone kept clients out.
+    expect(text).toContain("these functions\n-- are the only way a signed-in person reaches a profile");
+  });
 });
