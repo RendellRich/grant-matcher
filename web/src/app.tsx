@@ -158,6 +158,7 @@ export function App() {
   // data for everyone else. The data files load only from those links.
   const [gate, setGate] = useState<Gate>({ state: "idle" });
   const [gateFor, setGateFor] = useState<ProfileForm | null>(null); // the profile the gate answered
+  const pressedFor = useRef<ProfileForm | null>(null); // the profile Update matches was last pressed for
   const [checking, setChecking] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
@@ -774,6 +775,7 @@ export function App() {
     setBusy("");
     setDl(null);
     setVector(v);
+    pressedFor.current = f;
     setApplied(f);
     searched.current = true;
     setOwnProfile(true);
@@ -868,7 +870,7 @@ export function App() {
 
   // The answer to pressing the button, said where it was pressed, once the new scores exist.
   // Said once the results for the profile just searched are in (on every path: preview, full and ETO's), then kept.
-  const updated = updatedLine(status, ready, gateFor, applied, total);
+  const updated = updatedLine(status, ready, gateFor, applied, pressedFor.current, total);
   const statusText = status === "updated" ? updated ?? "" : status;
   useEffect(() => { if (updated) setStatus(updated); }, [updated]);
   // Inside ETO: once the matches for ETO's own saved profile are ready, tell ETO which are strong. ETO counts the

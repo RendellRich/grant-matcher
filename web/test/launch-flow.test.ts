@@ -81,21 +81,27 @@ describe("a search that fails", () => {
 describe("the Updated line", () => {
   const old = { ...BLANK, mission: "Old profile" }, next = { ...BLANK, mission: "New profile" };
   it("is never said for results found for the last profile", () => {
-    expect(updatedLine("updated", true, old, next, 41)).toBeNull();
-    expect(updatedLine("updated", true, null, next, 41)).toBeNull(); // no results yet
+    expect(updatedLine("updated", true, old, next, next, 41)).toBeNull();
+    expect(updatedLine("updated", true, null, next, next, 41)).toBeNull(); // no results yet
   });
   it("says the count once the new profile's results are in", () => {
-    expect(updatedLine("updated", false, next, next, 33)).toBeNull(); // the full lists are still loading
-    expect(updatedLine("updated", true, next, next, 33)).toBe("Updated: 33 strong matches.");
-    expect(updatedLine("updated", true, next, next, 1)).toBe("Updated: 1 strong match.");
-    expect(updatedLine("Loaded your profile.", true, next, next, 33)).toBeNull();
+    expect(updatedLine("updated", false, next, next, next, 33)).toBeNull(); // the full lists are still loading
+    expect(updatedLine("updated", true, next, next, next, 33)).toBe("Updated: 33 strong matches.");
+    expect(updatedLine("updated", true, next, next, next, 1)).toBe("Updated: 1 strong match.");
+    expect(updatedLine("Loaded your profile.", true, next, next, next, 33)).toBeNull();
+  });
+  it("is never said for a filter change after an Update that failed", () => {
+    // Update was pressed for `next` and failed, so the status stayed "updated"; a filter checkbox then searched again
+    const filtered = { ...next, include_forecasted: !next.include_forecasted };
+    expect(updatedLine("updated", true, filtered, filtered, next, 12)).toBeNull();
+    expect(src("src/app.tsx")).toMatch(/pressedFor\.current = f;\n\s*setApplied\(f\);/);
   });
   it("knows which profile the results are for on every search path", () => {
     const app = src("src/app.tsx");
     // preview, full and ETO's results all come through the one gate search, which records the profile it asked for
     expect(app.match(/setGate\(g\); setGateFor\(asked\);/g)).toHaveLength(1);
     expect(app).toContain('setGateFor(asked); setChecking(false); } });'); // a failed search too
-    expect(app).toContain("updatedLine(status, ready, gateFor, applied, total)");
+    expect(app).toContain("updatedLine(status, ready, gateFor, applied, pressedFor.current, total)");
     expect(app).toMatch(/eto:profile[\s\S]{0,200}void update\(m\.profile, true\)/);
   });
 });

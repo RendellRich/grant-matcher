@@ -89,9 +89,11 @@ export const lockHeading = (strong: number, more: number, [one, many]: readonly 
   `${count(strong)} strong ${strong === 1 ? one : many}, ${count(more)} ${MORE_WORD}.${shown ? ` This list shows ${count(shown)}.` : ""}`;
 
 /** What Update matches says once its results are in, and only then: `resultsFor` is the profile the results on screen
- *  were found for, so a count left from the last results is never said. null: nothing to say yet. */
-export const updatedLine = (status: string, ready: boolean, resultsFor: unknown, searched: unknown, strong: number) =>
-  status === "updated" && ready && resultsFor === searched ? `Updated: ${count(strong)} strong ${strong === 1 ? "match" : "matches"}.` : null;
+ *  were found for, `current` the profile on screen and `pressed` the one Update matches was pressed for. So a count left
+ *  from the last results is never said, nor one for a later filter change. null: nothing to say. */
+export const updatedLine = (status: string, ready: boolean, resultsFor: unknown, current: unknown, pressed: unknown, strong: number) =>
+  status === "updated" && ready && resultsFor === current && current === pressed
+    ? `Updated: ${count(strong)} strong ${strong === 1 ? "match" : "matches"}.` : null;
 
 // ---------- a search that failed ----------
 export const SEARCH_FAILED_NOTE = "Your matches didn't load.";
