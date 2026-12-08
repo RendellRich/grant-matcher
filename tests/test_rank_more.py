@@ -238,3 +238,20 @@ def test_a_program_for_your_county_reaches_possible_and_a_shared_town_name_lifts
     # "University" is a place in two counties; an Orange County profile gets the old reason but no points.
     shared = one(["University"], ["Orange"])
     assert shared["score"] == 0 and "Funds work in Manatee County, where you work" in shared["reasons"]
+
+
+def test_a_regional_united_way_in_your_state_is_capped_when_it_gives_elsewhere():
+    uw = fdn(ein="20", name="United Way of Sample Bay", city="JACKSONVILLE", kind="United Way or federated fund",
+             sample_grants=[{"to": "Food Hub", "city": "JACKSONVILLE", "state": "FL", "purpose": "literacy", "amount": 5000.0}])
+    sims = {"20": 0.9, "21": 0.0}  # the best meaning match, so it would be Strong without the rule
+
+    def one(rec, cities):
+        return score_foundations([rec, fdn(ein="21")], PROFILE, "FL", cities, sims).set_index("ein").loc[rec["ein"]]
+
+    far = one(uw, ["Tampa"])
+    assert far["score"] <= 59 and far["tier"] == "Possible"
+    assert "Gives in another part of Florida" in far["cautions"]
+    assert one(uw, [])["tier"] == "Strong"  # no cities: untouched
+    assert one(uw, ["Jacksonville"])["tier"] == "Strong"  # gave there
+    assert one({**uw, "hist": {"y": [2023, 2024], "n": [5, 6], "pl": {"tampa": 2023}}}, ["Tampa"])["tier"] == "Strong"
+    assert one({**uw, "kind": "Private foundation"}, ["Tampa"])["tier"] == "Strong"  # only regional funders

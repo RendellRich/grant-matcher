@@ -163,6 +163,7 @@ const YOUNG_AWARD = 100_000;
 const YOUNG_CAUTION = "A large federal award for a new organization; most go to groups with a few years of results";
 const ASKS_501C3_SPONSOR = "Asks for proof of 501(c)(3) status; apply through your fiscal sponsor";
 const NATIONAL_STATES = 5;
+const REGIONAL_PENALTY = 25;
 
 export interface Scored<T> {
   rec: T;
@@ -590,7 +591,7 @@ export interface FoundationRec extends Stamps {
   _cycle?: WebsiteCycle;
   /** A company foundation and its local program (grantmatch/corporate.py); scored only through its places. */
   _corp?: CompanyGiving;
-  /** Its giving over several years (grantmatch/history.py); display only, never scored. */
+  /** Its giving over several years (grantmatch/history.py). Shown on the card; only `pl` is scored (the regional rule). */
   hist?: GivingHistory;
 }
 
@@ -698,6 +699,14 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     if (r.kind === "Community foundation" && servesYou) {
       points += 15;
       reasons.unshift("A community foundation serving your area; these often run grant cycles for local nonprofits");
+    }
+    // A community foundation or United Way in your state that, by its base, its past grants and the places it has
+    // funded (hist.pl), gives in another part of it. Same as rank_more.py.
+    const regional = r.kind === "Community foundation" || r.kind === "United Way or federated fund";
+    if (regional && r.state === state && citySet.size && !citySet.has(cityLower) && !local.length
+        && !Object.keys(r.hist?.pl ?? {}).some((x) => citySet.has(x))) {
+      points -= REGIONAL_PENALTY; capped = true;
+      cautions.push(`Gives in another part of ${STATE_NAMES[state] ?? state}`);
     }
 
     const med = r.grant_median;

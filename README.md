@@ -177,6 +177,7 @@ Scores of 60 and up are labeled Strong, 35 to 59 Possible, and below 35 Long sho
 | Based in one of your cities | plus 5 |
 | Community foundation serving your area | plus 15 |
 | Community foundation in another state | minus 25 |
+| Community foundation or United Way in your state whose base, past grants and places funded miss the cities you list | minus 25, never above Possible, "Gives in another part of" your state |
 | Gives mostly outside your state (under 10% of grants) or not at all | minus 15 to 20 |
 | Fewer than three grants last year | minus 20, and never rated Strong |
 | Typical grant larger than your annual budget | minus 10 |
