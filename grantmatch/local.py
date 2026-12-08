@@ -188,7 +188,7 @@ def to_record(entry: dict, counties: dict[str, list[str]], fiscal_year: str = ""
         "area": area,
         "places": sorted(places),
         # The free lane the page reads (web/src/lanes.ts): what kind of listing this is, and the counties it is for
-        # (empty when it is open statewide). No score reads either.
+        # (empty when it is open statewide). The scorers read `counties` for the own-county points (rank_more.for_my_county).
         "entry_kind": entry_kind(entry),
         "counties": names,
         "requires_501c3": entry["requires_501c3"],

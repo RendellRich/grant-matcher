@@ -385,7 +385,8 @@ def vectors(raw: bytes | None) -> tuple[list[str], np.ndarray]:
 
 def tidy_foundation(rec: dict) -> dict:
     """Display copies of the raw IRS text, made by grantmatch.display so the site and the app agree.
-    Fields starting with _ are for display only; scoring reads the raw fields."""
+    Fields starting with _ are for display; scoring reads the raw fields, except `_cycle` (a website saying
+    "not taking new requests" costs points) and `_checked` (a stale record is held at Possible)."""
     apply = rec.get("apply") if isinstance(rec.get("apply"), dict) else {}
     rec["_name"] = tidy_name(rec.get("name"))
     rec["_city"] = tidy_name(rec.get("city"), "city")
