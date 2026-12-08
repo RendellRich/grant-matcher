@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import SYNONYMS from "../src/synonyms.json";
-import { keywordHits, keywordMatches, scoreFederal, scoreFlorida, stemOf, synonymsOf, type FederalRec, type FloridaRec, type Profile } from "../src/score";
+import { keywordHits, keywordMatches, keywordScan, scoreFederal, scoreFlorida, stemOf, synonymsOf, type FederalRec, type FloridaRec, type Profile } from "../src/score";
 
 interface MatchCase { name: string; keywords: string[]; text: string; exact: string[]; related: string[][] }
 interface Scenario { keywords: string[]; sim: number; records: { id: string; title: string; description: string }[];
@@ -93,6 +93,15 @@ describe("scoring", () => {
 
   it("leaves exact matching alone", () => {
     expect(keywordHits(["tutors", "ADHD", "art"], "Tutoring for adhd; partners")).toEqual(["tutors", "ADHD"]);
+  });
+
+  it("finds in one scan what keywordHits finds, short stems inside longer ones included", () => {
+    const kws = ["math", "mathematics", "after-school", "school", "Arts", "art", "c++", "#metoo", "-led", " ", "tutors", "ADHD", "children's", "math"];
+    const scan = keywordScan(kws);
+    const texts = ["Mathematics and after-school arts", "c++ club, #MeToo; peer-led", "math", "aftermath of the storm",
+      "schoolhouse tutoring for adhd", "children's museum", "a#metoo", ""];
+    for (const t of texts) expect(kws.filter((_, j) => scan(t.toLowerCase())[j]).map((k) => k.trim()), t).toEqual(keywordHits(kws, t));
+    expect(scan("mathematics after-school")).toEqual([true, true, true, true, false, false, false, false, false, false, false, false, false, true]);
   });
 });
 

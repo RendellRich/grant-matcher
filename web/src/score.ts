@@ -188,6 +188,7 @@ function pyFixed(x: number, d: number): string {
   // toFixed already rounds the exact binary value; it differs from Python only on an exact tie, where
   // it rounds up and Python rounds to even. Test for a tie exactly: x = m * 2^e, so x * 10^d is a tie
   // when m * 10^d leaves exactly half of 2^-e as remainder.
+  if (Number.isInteger(x)) return x.toFixed(d); // a whole number is never a tie
   const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, Math.abs(x));
   const bits = view.getBigUint64(0);
@@ -209,7 +210,7 @@ function pyFixed(x: number, d: number): string {
   return x.toFixed(d);
 }
 
-function grouped(n: number): string {
+export function grouped(n: number): string {
   // f"{n:,.0f}"
   const [i] = pyFixed(n, 0).split(".");
   const neg = i.startsWith("-");
@@ -263,6 +264,31 @@ export function keywordHits(keywords: string[], text: string): string[] {
   return hits;
 }
 
+/** keywordHits for many lower-case texts, one key word list: for each key word, whether the text has it. One scan of
+ *  the text finds every place a stem starts (with the same \b guard), and each stem is then checked there, so a short
+ *  stem inside a longer one ("math" in "mathematics", "school" in "after-school") still counts. */
+export function keywordScan(keywords: string[]): (lower: string) => boolean[] {
+  const stems = keywords.map((kw) => (kw.trim() ? stemOf(kw) : ""));
+  const unique = [...new Set(stems.filter(Boolean))];
+  const scans = [true, false].flatMap((wordStart) => {
+    const group = unique.filter((s) => WORD.test(s[0]) === wordStart);
+    const guard = wordStart ? "(?<![\\p{L}\\p{N}\\p{M}_])" : "(?<=[\\p{L}\\p{N}\\p{M}_])";
+    const byFirst = new Map<string, string[]>(); // the stems to check where the scan stops, by the letter it stopped on
+    for (const s of group) byFirst.set(s[0], [...(byFirst.get(s[0]) ?? []), s]);
+    return group.length ? [{ byFirst, re: new RegExp(`(?=${group.map(escapeRe).join("|")})${guard}`, "gu") }] : [];
+  });
+  return (lower) => {
+    const found = new Set<string>();
+    for (const { byFirst, re } of scans) {
+      for (const m of lower.matchAll(re)) for (const s of byFirst.get(lower[m.index])!) if (lower.startsWith(s, m.index)) found.add(s);
+    }
+    return stems.map((s) => found.has(s));
+  };
+}
+
+/** The exact hits as keywordHits gives them, from keywordScan's flags. */
+const hitWords = (keywords: string[], flags: boolean[]) => keywords.filter((_, j) => flags[j]).map((kw) => kw.trim());
+
 // ---------- synonyms (grantmatch/synonyms.py) ----------
 
 /** A related group counts this much of an exact hit on its best key word, so synonyms help but never swamp a match. */
@@ -290,13 +316,14 @@ export function synonymsOf(keyword: string): string[] {
   return n === undefined ? [] : table().groups[n].filter((t) => stemOf(t) !== stemOf(keyword));
 }
 
-const wholeCache = new Map<string, RegExp>();
-/** A group word as a whole word with an optional plural s, so a short term never matches inside a longer word. */
-function wholePattern(term: string): RegExp {
-  let re = wholeCache.get(term);
+const groupCache = new Map<number, RegExp>();
+/** Any word of a group as a whole word with an optional plural s, so a short term never matches inside a longer word. */
+function groupPattern(g: number): RegExp {
+  let re = groupCache.get(g);
   if (!re) {
-    re = new RegExp("(?<![\\p{L}\\p{N}\\p{M}_])" + escapeRe(stemOf(term)) + "s?(?![\\p{L}\\p{N}\\p{M}_])", "u");
-    wholeCache.set(term, re);
+    const terms = table().groups[g].map((t) => escapeRe(stemOf(t))).join("|");
+    re = new RegExp(`(?<![\\p{L}\\p{N}\\p{M}_])(?:${terms})s?(?![\\p{L}\\p{N}\\p{M}_])`, "u");
+    groupCache.set(g, re);
   }
   return re;
 }
@@ -305,9 +332,12 @@ function wholePattern(term: string): RegExp {
  *  (related). A group counts once, and not at all when one of its key words is already an exact hit.
  *  match.py _keyword_matches. */
 export function keywordMatches(keywords: string[], text: string): { exact: string[]; related: string[][] } {
-  const exact = keywordHits(keywords, text);
+  return matchesFrom(keywords, keywordHits(keywords, text), text.toLowerCase());
+}
+
+/** keywordMatches from the exact hits already found and the lower-case text. */
+function matchesFrom(keywords: string[], exact: string[], lower: string): { exact: string[]; related: string[][] } {
   const exactGroups = new Set(exact.map(groupOf));
-  const lower = text.toLowerCase();
   const byGroup = new Map<number, string[]>();
   for (const kw of keywords) {
     const k = kw.trim();
@@ -316,7 +346,7 @@ export function keywordMatches(keywords: string[], text: string): { exact: strin
     if (g === undefined || exactGroups.has(g)) continue;
     byGroup.set(g, [...(byGroup.get(g) ?? []), k]);
   }
-  const related = [...byGroup].filter(([g]) => table().groups[g].some((t) => wholePattern(t).test(lower))).map(([, kws]) => kws);
+  const related = [...byGroup].filter(([g]) => groupPattern(g).test(lower)).map(([, kws]) => kws);
   return { exact, related };
 }
 
@@ -344,10 +374,11 @@ function awardRange(floor: number | null, ceiling: number | null): string {
   return "amount not listed";
 }
 
-function keywordWeights(keywords: string[], texts: string[], minor: string[] = []): [Map<string, number>, number] {
+/** Each key word's weight from how many records have it (`hits`: keywordScan's flags, one row per record). */
+function keywordWeights(keywords: string[], hits: boolean[][], minor: string[] = []): [Map<string, number>, number] {
   const weights = new Map<string, number>();
-  for (const kw of keywords) {
-    const share = texts.length ? texts.filter((t) => keywordHits([kw], t).length > 0).length / texts.length : 0;
+  for (const [j, kw] of keywords.entries()) {
+    const share = hits.length ? hits.filter((h) => h[j]).length / hits.length : 0;
     const w = 1.0 - Math.min(0.85, share * 8); // a word in 10%+ of records keeps only 15% weight
     weights.set(kw, minor.includes(kw) ? w * MINOR_WEIGHT : w);
   }
@@ -414,7 +445,7 @@ export function closeDate(raw: string | null, now: Date): Date | null {
   return d < limit ? d : null;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const fmtDate = (d: Date) => `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2, "0")}, ${d.getFullYear()}`;
 
 export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<string, number> | null,
@@ -436,13 +467,14 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
   }
 
   const texts = work.map((r) => (r.title + " " + r.description).toLowerCase());
-  const [weights, best3] = keywordWeights(p.keywords, texts, p.minorKeywords);
+  const hits = texts.map(keywordScan(p.keywords));
+  const [weights, best3] = keywordWeights(p.keywords, hits, p.minorKeywords);
   const budget = BUDGET_BANDS[currentBand(p.budgetBand)] ?? 250_000;
   const allUndated = work.every((r) => r.days_left === null);
   const out: Scored<FederalRec & FederalExtra>[] = [];
 
   work.forEach((r, idx) => {
-    const { exact: matched, related } = keywordMatches(p.keywords, r.title + " " + r.description);
+    const { exact: matched, related } = matchesFrom(p.keywords, hitWords(p.keywords, hits[idx]), texts[idx]);
     let points = 100 * (0.70 * sims[idx] + 0.30 * coverageOf(matched, related, weights, best3));
     const reasons: string[] = [];
     const cautions: string[] = [];
@@ -588,15 +620,27 @@ export type FoundationOut = FoundationRec & { in_state: number };
 
 const pyTitle = (s: string) => s.toLowerCase().replace(/(^|[^\p{L}])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 
+const purposeCache = new WeakMap<FoundationRec, string>();
+/** A foundation's purposes, grant purposes and recipients, lower case: kept per record, since every ranking reads it. */
+function purposeOf(r: FoundationRec): string {
+  let t = purposeCache.get(r);
+  if (t === undefined) {
+    const recipients = Array.isArray(r.top_recipients) ? r.top_recipients : [];
+    t = (r.top_purposes.join(" ") + " " + r.sample_grants.map((g) => g.purpose).join(" ") + " " + recipients.join(" ")).toLowerCase();
+    purposeCache.set(r, t);
+  }
+  return t;
+}
+
 export function scoreFoundations(records: FoundationRec[], p: Profile, state: string, cities: string[],
                                  semantic: Map<string, number> | null, showPreselected = false): Scored<FoundationOut>[] {
   if (!records.length) return [];
   const recs = records.map((r) => ({
     ...r, kind: r.kind || "Private foundation", top_recipients: Array.isArray(r.top_recipients) ? r.top_recipients : [],
   }));
-  const purposeText = recs.map((r) => r.top_purposes.join(" ") + " " + r.sample_grants.map((g) => g.purpose).join(" ")
-    + " " + r.top_recipients.join(" "));
-  const [weights, best3] = keywordWeights(p.keywords, purposeText.map((t) => t.toLowerCase()), p.minorKeywords);
+  const purposeText = records.map(purposeOf);
+  const hits = purposeText.map(keywordScan(p.keywords));
+  const [weights, best3] = keywordWeights(p.keywords, hits, p.minorKeywords);
   const fit = scaler(semantic);
   const budget = BUDGET_BANDS[currentBand(p.budgetBand)] ?? 250_000;
   const citySet = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
@@ -608,7 +652,7 @@ export function scoreFoundations(records: FoundationRec[], p: Profile, state: st
     const reasons: string[] = [];
     const cautions: string[] = [];
     let capped = false;
-    const { exact: matched, related } = keywordMatches(p.keywords, purposeText[i]);
+    const { exact: matched, related } = matchesFrom(p.keywords, hitWords(p.keywords, hits[i]), purposeText[i]);
     let points = 60 * fit(r.ein) + 15 * coverageOf(matched, related, weights, best3);
     if (matched.length) reasons.push("Past grants mention " + matched.slice(0, 5).join(", "));
     if (related.length) reasons.push("Past grants use related words for " + relatedNames(related).slice(0, 3).join(", "));
@@ -795,15 +839,16 @@ export function scoreFlorida(records: FloridaRec[], p: Profile, semantic: Map<st
   let recs = records.filter((r) => r.nonprofit_eligible);
   if (!showEarmarks) recs = recs.filter((r) => !r.earmark);
   if (!recs.length) return [];
-  const text = recs.map((r) => r.title + " " + r.objectives + " " + r.subjects);
+  const text = recs.map((r) => (r.title + " " + r.objectives + " " + r.subjects).toLowerCase());
+  const hits = text.map(keywordScan(p.keywords));
   // Measured on the state programs only, as in rank_more.py, so county programs never move a state program's score.
   const isLocal = (id: string) => id.startsWith("local-");
-  const stateText = text.filter((_, i) => !isLocal(recs[i].id));
-  const [weights, best3] = keywordWeights(p.keywords, (stateText.length ? stateText : text).map((t) => t.toLowerCase()), p.minorKeywords);
+  const stateHits = hits.filter((_, i) => !isLocal(recs[i].id));
+  const [weights, best3] = keywordWeights(p.keywords, stateHits.length ? stateHits : hits, p.minorKeywords);
   const fit = scaler(semantic, semantic ? new Map([...semantic].filter(([k]) => !isLocal(k))) : null);
   const citySet = new Set(cities.map((c) => c.trim().toLowerCase()).filter(Boolean));
   const out = recs.map((r, i): Scored<FloridaRec> => {
-    const { exact: matched, related } = keywordMatches(p.keywords, text[i]);
+    const { exact: matched, related } = matchesFrom(p.keywords, hitWords(p.keywords, hits[i]), text[i]);
     let points = 75 * fit(r.id) + 25 * coverageOf(matched, related, weights, best3);
     const reasons = [ELIGIBILITY_UNSTATED.test(r.applicant_types ?? "") ? UNSTATED_REASON : "Open to nonprofits"];
     const cautions: string[] = [];
