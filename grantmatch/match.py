@@ -27,6 +27,9 @@ OLD_BUDGET_BANDS = {"Under $50k": "$10k to $50k"}
 # a research program, one aimed at governments or tribes, an invitation-only program, one for other
 # counties, or one whose source has gone unread too long. Same as score.ts.
 POSSIBLE_TOP = 59
+# A federal grant that has none of the profile's key words, or their related words, is a Long shot whatever its
+# meaning points: meaning alone filled the lists with unrelated notices. Same as score.ts.
+LONG_SHOT_TOP = 34
 # Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at (MAX_DAYS).
 STALE_FEDERAL = 3
 STALE_FOUNDATIONS = 45
@@ -369,6 +372,8 @@ def score(df: pd.DataFrame, p: Profile, semantic: dict[str, float] | None = None
         final = max(0.0, min(100.0, points))
         if capped:
             final = min(final, POSSIBLE_TOP)
+        if p.keywords and not matched and not related:
+            final = min(final, LONG_SHOT_TOP)
         shown = round(final)  # the tier follows the score people see, so "Score 35" is never a long shot
         tier = "Strong" if shown >= 60 else "Possible" if shown >= 35 else "Long shot"
         rows.append({

@@ -108,8 +108,8 @@ def test_normalize_forecast_uses_estimated_due_date():
 
 
 def test_semantic_scores_drive_ranking_when_given():
-    a = opp(id="1", title="Program A", description="General support.")
-    b = opp(id="2", title="Program B", description="General support.")
+    a = opp(id="1", title="Program A", description="General literacy support.")  # a key word, so neither is held at Long shot
+    b = opp(id="2", title="Program B", description="General literacy support.")
     out = score(load_frame([a, b]), PROFILE, semantic={"1": 0.60, "2": 0.80, "x": 0.55, "y": 0.58, "z": 0.62})
     assert list(out["id"]) == ["2", "1"]
     assert out.loc[0, "score"] >= 70
@@ -125,3 +125,16 @@ def test_targeted_programs_are_flagged():
 def test_placeholder_far_future_date_is_treated_as_missing():
     out = ranked(opp(close_date="2099-01-01"))
     assert any("No close date" in c for c in out.loc[0, "cautions"])
+
+
+def test_a_federal_grant_with_none_of_the_key_words_is_a_long_shot():
+    # The best meaning match of the three, but no key word or related word: meaning alone is not enough.
+    off = opp(id="2", title="Drug shortage outsourcing", description="Supports outsourcing facilities for drug shortages.")
+    near = opp(id="3", title="Reading grants", description="Supports reading programs.")  # "reading" is related to literacy
+    sims = {"1": 0.5, "2": 0.9, "3": 0.9, "x": 0.4, "y": 0.4}
+    out = score(load_frame([opp(id="1"), off, near]), PROFILE, semantic=sims).set_index("id")
+    assert (out.loc["2", "score"], out.loc["2", "tier"]) == (34, "Long shot")
+    assert out.loc["3", "tier"] != "Long shot" and any(r.startswith("Uses related words") for r in out.loc["3", "reasons"])
+    # A profile with no key words at all ranks on meaning, as before.
+    plain = Profile(mission=PROFILE.mission, keywords=[], today=TODAY)
+    assert score(load_frame([opp(id="1"), off]), plain, semantic=sims).set_index("id").loc["2", "tier"] != "Long shot"

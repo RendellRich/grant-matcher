@@ -18,6 +18,9 @@ const OLD_BUDGET_BANDS: Record<string, string> = { "Under $50k": "$10k to $50k" 
 // a research program, one aimed at governments or tribes, an invitation-only program, one for other
 // counties, or one whose source has gone unread too long. Same as match.py.
 export const POSSIBLE_TOP = 59;
+// A federal grant that has none of the profile's key words, or their related words, is a Long shot whatever its
+// meaning points: meaning alone filled the lists with unrelated notices. Same as match.py.
+export const LONG_SHOT_TOP = 34;
 // Days a source may go unread before its items are capped: the limits grantmatch/freshness.py flags old at.
 const STALE_FEDERAL = 3;
 const STALE_FOUNDATIONS = 45;
@@ -555,7 +558,8 @@ export function scoreFederal(records: FederalRec[], p: Profile, semantic: Map<st
     const old = notUpdated(r._checked, p.today, STALE_FEDERAL);
     if (old) { capped = true; cautions.push(old); }
 
-    const final = Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100);
+    const noWords = p.keywords.length > 0 && !matched.length && !related.length;
+    const final = Math.min(Math.max(0, Math.min(100, points)), capped ? POSSIBLE_TOP : 100, noWords ? LONG_SHOT_TOP : 100);
     const shown = pyRound(final);
     out.push({
       rec: { ...r, award_range: awardRange(floor, ceiling), size_ref: sizeRef ?? null },

@@ -159,6 +159,7 @@ Saved work lives in a separate private GitHub repository, not in this public one
 | Research grant (NIH or NSF announcement, or "research" in the title) | minus 35 |
 | Aimed at tribes, state agencies, or overseas embassy programs | minus 20 to 25 |
 | Research and development only | minus 8 |
+| None of your key words or related words in its title or description | held at 34, a long shot (a profile with no key words at all is ranked on meaning) |
 
 Scores of 60 and up are labeled Strong, 35 to 59 Possible, and below 35 Long shot.
 

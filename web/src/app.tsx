@@ -77,6 +77,9 @@ const n = (count: number, one: string, many: string) => `${count.toLocaleString(
 
 const NO_KEYS = new Set<string>();
 const NO_PLACE = { state: "", county: "" }; // "": the profile's state, any county
+// The federal tab's words when it has few or no matches. A federal grant needs a key word to be listed (score.ts LONG_SHOT_TOP).
+const FED_FEW = "Small direct-service groups often have no strong federal matches: much federal money for local programs passes through state agencies first.";
+const FED_NONE = "No federal grant matches this profile. A grant is listed only when it uses at least one of your key words or a related word.";
 const AWAY = ["(another state)"]; // stands in for the profile's cities when ranking another state's lists
 // A closed select changes on every arrow key (Windows), so a picked state is asked for once the choice rests.
 const PICK_WAIT = 500;
@@ -1550,7 +1553,8 @@ export function App() {
     const more = c.strong + c.possible - shown.length;
     const caption = shown.length > FREE_SIZE ? "Your top matches for this profile, then more listings that are free."
       : shown.length ? `The top ${shown.length === 1 ? "match" : `${shown.length} matches`} for this profile.`
-      : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.` : "";
+      : c.strong + c.possible && pv!.source ? `The top matches for this profile are on the ${NOUN[pv!.source][0]} tab.`
+      : k === "fed" ? (profile.keywords.length ? `${FED_NONE} ${FED_FEW}` : FED_FEW) : "";
     const view = meterView(meter, more);
     return (
       <>
@@ -1623,7 +1627,7 @@ export function App() {
     return (
       <>
         {tally("fed", `${fed.data.records.length.toLocaleString("en-US")} open and forecasted federal opportunities that list nonprofits as eligible${updated ? `, updated ${updated}` : ""}.`
-          + (strong.fed ? "" : " No strong federal matches is common for small direct-service groups: much federal money for local programs passes through state agencies first."), shown)}
+          + (strong.fed ? "" : ` ${FED_FEW}`), shown)}
         {!applied.registrations.includes("sam") ? (
           <p class="note">Federal applications need a free SAM.gov registration and a Unique Entity ID first, and approval can take several weeks. Start at <a href="https://sam.gov" target="_blank" rel="noopener">sam.gov<span class="sr-only"> (opens in a new tab)</span></a>.</p>
         ) : null}
@@ -1645,6 +1649,7 @@ export function App() {
               <li>Up to 70 points for how closely the grant's description matches your mission, compared with how your mission matches grants in general</li>
               <li>Up to 30 points for your key words, with rare words like <i>dyslexia</i> worth more than common ones like <i>children</i></li>
               <li>Points off for research grants, cost sharing you can't provide, award sizes far above your budget, a 501(c)(3) requirement you don't meet, and programs aimed at tribes, states, or embassies abroad</li>
+              <li>A grant that uses none of your key words or related words is a long shot, however close its description is</li>
               <li>Strong is 60 and up, possible is 35 to 59</li>
             </ul>
           </div>
