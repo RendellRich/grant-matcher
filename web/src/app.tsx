@@ -9,14 +9,14 @@ import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, 
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { ACCOUNT_DELETED, CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine, PRO_EMAIL_LINE } from "./plancopy";
+import { ACCOUNT_DELETED, CANCELLED, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, FIRST_DOWNLOAD, FIRST_TIME, PHONE_LEDE, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine, PRO_EMAIL_LINE } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import { canOpen, matchesShown, meterView } from "./lanes";
 import {
   loadCounties, loadFunders, loadCountyMap, loadExamples, loadLinked, loadMeta, callsTally, floridaHeldTally, localTally, pausedNote, grantsPhrase, noCatalogNote, programsFile, shownSources,
   type Example, type Meta, type Source,
 } from "./data";
-import { embedMission } from "./embed";
+import { embedMission, modelCached } from "./embed";
 import {
   isNarrowed, narrow, NO_NARROW, profileNarrow, siteHref, SIZE_BANDS, type Entry, type Narrow, type SourceKey,
 } from "./entries";
@@ -297,6 +297,11 @@ export function App() {
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const [status, setStatus] = useState("");
   const [modelFailed, setModelFailed] = useState(false);
+  // The model file is already in this browser (true), isn't (false), or not known yet (null): only false talks about a download.
+  const [modelHere, setModelHere] = useState<boolean | null>(null);
+  useEffect(() => { void modelCached().then(setModelHere); }, []);
+  // Find grants or Update matches was pressed: once its results are in they take the screen (the effect after `updated`).
+  const jump = useRef(false);
 
   const [fdnKinds, setFdnKinds] = useState<string[]>(KINDS);
   const [fdnPre, setFdnPre] = useState(false);
@@ -703,6 +708,8 @@ export function App() {
 
   // A search that failed twice (access.ts tries once more): its message is the answer, and the lists offer to try again.
   const failed = !blank && gate.state === "error";
+  // Results came, but by key words only because the model didn't load: the band says why instead of a count.
+  const modelDown = !blank && ready && !failed && modelFailed && !vector;
   // Still reading: the band holds the answer's space until the counts arrive, so the page doesn't jump (CLS).
   const waiting = !blank && !ready && (!failed || checking);
   // Pressing Try again and getting results takes the button away, so focus then goes to the results.
@@ -749,23 +756,31 @@ export function App() {
   const modelProgress = ({ loaded, total }: { loaded: number; total: number }) => {
     if (total) {
       setDl({ loaded, total });
-      setBusy(`Getting the matching model ready: ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB. This happens only the first time.`);
+      setBusy(`Getting the matching model ready: ${Math.round(loaded / 1e6)} of ${Math.round(total / 1e6)} MB.${modelHere === false ? ` ${FIRST_TIME}` : ""}`);
     }
   };
   /** The button under "Matched by key words only": loads the matching model for the profile on screen. */
   async function getModel() {
     if (busy) return;
+    // A failed load is said once. The band's live heading says it when it newly shows the reason (a search on the full
+    // data passes through the ranking line first; a search on a preview gate stays ready and does not, and update()
+    // announces nothing either way). A retry from the band leaves that heading as it was, and a failed search keeps
+    // its own message there, so those say it here.
+    const bandSays = !modelDown && !failed;
     setBusy("Reading your mission");
     let loaded = false;
-    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); loaded = true; } catch { setModelFailed(true); }
+    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); setModelHere(true); loaded = true; } catch { setModelFailed(true); if (!bandSays) announce(MODEL_FAILED); }
     setBusy(""); setDl(null);
     // The note and its button go away once the model is in, so keyboard focus moves to the results first (a failure keeps the button).
     if (loaded) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("results")?.focus(); }, 80);
+    // A failure from the lower note puts the reason in the band and drops the note, button and all, so focus goes to the band's retry.
+    else if (bandSays) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("band-retry")?.focus(); }, 80);
   }
-  useEffect(() => { if (modelFailed) announce(MODEL_FAILED); }, [modelFailed]);
 
-  async function update(f: ProfileForm = draft, force = false) {
+  /** `pressed`: the person pressed Find grants or Update matches, so the results take the screen once they are in. */
+  async function update(f: ProfileForm = draft, force = false, pressed = false) {
     if (!force && sameForm(f, applied)) { setStatus("Your matches are already up to date."); return; }
+    jump.current = pressed;
     const textChanged = queryText(f) !== queryText(applied);
     let v = vector;
     if (textChanged && (f.mission.trim() || f.keywords.trim())) {
@@ -776,6 +791,7 @@ export function App() {
         try {
           v = await embedMission(queryText(f), modelProgress);
           setModelFailed(false);
+          setModelHere(true);
         } catch {
           v = null;
           setModelFailed(true);
@@ -880,9 +896,23 @@ export function App() {
 
   // The answer to pressing the button, said where it was pressed, once the new scores exist.
   // Said once the results for the profile just searched are in (on every path: preview, full and ETO's), then kept.
-  const updated = updatedLine(status, ready, gateFor, applied, pressedFor.current, total);
+  const updated = updatedLine(status, ready, gateFor, applied, pressedFor.current, total, modelDown);
   const statusText = status === "updated" ? updated ?? "" : status;
-  useEffect(() => { if (updated) setStatus(updated); }, [updated]);
+  useEffect(() => {
+    if (!updated) return;
+    setStatus(updated);
+    if (!jump.current) return;
+    // A pressed search: fold the phone's profile away and hand the screen to the results, where focus also goes
+    // (the Find grants form is gone, and on a phone Update matches is hidden with the profile).
+    jump.current = false;
+    setPhoneOpen(false); // only phones fold the profile; elsewhere this changes nothing
+    window.requestAnimationFrame(() => {
+      document.getElementById("results")?.focus({ preventScroll: true });
+      // With the model down the band holds the reason and its button, so it stays in view instead of the tabs.
+      if (modelDown) window.scrollTo({ top: 0 });
+      else showTabs();
+    });
+  }, [updated]);
   // Inside ETO: once the matches for ETO's own saved profile are ready, tell ETO which are strong. ETO counts the
   // new ones for its sidebar and remembers them as seen. Matches for an unsaved edit are never sent.
   useEffect(() => {
@@ -914,7 +944,7 @@ export function App() {
     if (busy) { ev.preventDefault(); return; }
     ev.preventDefault();
     if (!draft.mission.trim()) { promptRef.current?.focus(); setStatus("Describe your work first, in a sentence or two."); return; }
-    void update(draft);
+    void update(draft, false, true);
   }
 
   // The profile saved to a Pro account, put on screen once per visit unless the person already searched.
@@ -984,7 +1014,7 @@ export function App() {
     && sameForm({ ...applied }, { ...exampleForm(examples[exampleKey]), ...pickRest(applied) });
 
   const formProps = {
-    draft, setDraft, examples: examples ?? {}, exampleKey, loadedLabel: loadedLabel(loadedFrom), onExample: chooseExample, onLoad: loadProfile, onUpdate: update,
+    draft, setDraft, examples: examples ?? {}, exampleKey, loadedLabel: loadedLabel(loadedFrom), onExample: chooseExample, onLoad: loadProfile, onUpdate: () => void update(draft, false, true),
     pending, busy, status: statusText, applied,
     parent: embedded ? { onSave: saveToParent, saving, result: saveResult } : undefined,
   };
@@ -1000,10 +1030,13 @@ export function App() {
   function openTab(k: string) {
     pickTab(k);
     window.requestAnimationFrame(() => {
-      const el = tabRefs.current[k];
-      el?.focus({ preventScroll: true });
-      el?.closest(".tabs")?.scrollIntoView({ block: "start", behavior: document.documentElement.classList.contains("motion") ? "smooth" : "auto" });
+      tabRefs.current[k]?.focus({ preventScroll: true });
+      showTabs();
     });
+  }
+  /** Brings the result tabs to the top of the screen; it glides only when motion is on (main.tsx, reducedMotion). */
+  function showTabs() {
+    tabsRef.current?.scrollIntoView({ block: "start", behavior: document.documentElement.classList.contains("motion") ? "smooth" : "auto" });
   }
 
   // ---------- render ----------
@@ -1132,7 +1165,8 @@ export function App() {
                 </label>
                 <button type="submit" class="btn ask-go" {...busyBtn(Boolean(busy))}>{busy ? "Finding grants" : "Find grants"}</button>
               </div>
-              {dl ? <ModelProgress dl={dl} /> : busy ? <p class="ask-note" role="status">{busy}.</p> : statusText ? <p class="ask-note" role="status">{statusText}</p> : null}
+              {modelHere === false && !busy ? <p class="ask-note">{FIRST_DOWNLOAD}</p> : null}
+              {dl ? <ModelProgress dl={dl} first={modelHere === false} /> : busy ? <p class="ask-note" role="status">{busy}.</p> : statusText ? <p class="ask-note" role="status">{statusText}</p> : null}
               {examples && Object.keys(examples).length ? (
                 <div class="ask-examples">
                   <span id="ask-ex">Or try an example:</span>
@@ -1149,17 +1183,19 @@ export function App() {
             </form>
           ) : (
             <>
-              <div class={`answer-block${waiting ? " waiting" : failed && !checking ? " failed" : ""}`}>
+              <div class={`answer-block${waiting ? " waiting" : (failed && !checking) || modelDown ? " failed" : ""}`}>
                 <h1 class="answer" aria-live="polite">
                   {blank ? "Describe your work to see which grants fit."
                     : gate.state === "error" && !checking ? gate.message
                     : !ready ? <><span class="answer-hold" aria-hidden="true"><span class="answer-n">00</span> <span class="answer-word">strong matches</span></span><span class="answer-wait">{rankingLine}</span></>
+                    : modelDown ? `${NO_MODEL} ${MODEL_FAILED}`
                     : total ? <><AnswerCount n={total} /> <span class="answer-word">{total === 1 ? "strong match" : "strong matches"}</span></>
                     : <span class="answer-word">No strong matches yet</span>}
                 </h1>
+                {modelDown ? <button type="button" id="band-retry" class="btn" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button> : null}
                 {waiting || (!blank && ready && !failed) ? <p class="answer-for">{answerFor}</p> : null}
               </div>
-              {dl ? <ModelProgress dl={dl} /> : null}
+              {dl ? <ModelProgress dl={dl} first={modelHere === false} /> : null}
               {(waiting || (!blank && ready && !failed)) && shownOrder.length ? (
                 <ul class={`src-chips${waiting ? " hold" : ""}`} aria-label="Matches by source">
                   {shownOrder.map((k) => (
@@ -1174,7 +1210,10 @@ export function App() {
                   ))}
                 </ul>
               ) : null}
-              <p class="lede">{meta ? heroLine(coverageFacts(meta, st)) : "Federal grants and foundations."} Ranked against your mission, with the reasons spelled out.</p>
+              <p class="lede">
+                <span class="lede-long">{meta ? heroLine(coverageFacts(meta, st)) : "Federal grants and foundations."} Ranked against your mission, with the reasons spelled out.</span>
+                <span class="lede-short">{PHONE_LEDE}</span>
+              </p>
             </>
           )}
           <p class="notice">{NOTICE}</p>
@@ -1230,10 +1269,14 @@ export function App() {
           ) : null}
           {(isExample || examples === null) && !failed ? (
             // While the examples load, the note's place is held unseen so the tabs don't drop when it arrives.
-            <p class={`note${isExample ? "" : " hold"}`}><strong>Example results</strong> for a sample organization,{" "}
-              <i>{isExample ? examples![exampleKey].label : "Youth reading program"}</i>. Describe your own work under Your organization to see yours.</p>
+            // The button does what the form's "Clear the sample" does: the band then asks for the person's own work.
+            <div class={`note sample-results${isExample ? "" : " hold"}`}>
+              <p><strong>Example results</strong> for a sample organization,{" "}
+                <i>{isExample ? examples![exampleKey].label : "Youth reading program"}</i>.</p>
+              <button type="button" class="btn" onClick={() => chooseExample("blank")}>Search with your own work</button>
+            </div>
           ) : null}
-          {!blank && ready && !vector ? (
+          {!blank && ready && !vector && !modelDown ? (
             <section class={`note no-model${modelFailed ? " warn-note" : ""}`} aria-labelledby="no-model-h">
               <p id="no-model-h"><strong>{NO_MODEL}</strong>{modelFailed ? ` ${MODEL_FAILED}` : ""}</p>
               <button type="button" class="btn" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button>
@@ -2077,11 +2120,12 @@ function BlankSteps({ firstRun }: { firstRun: boolean }) {
 }
 
 /** The model download, the first time: a real progress bar in the band, drawn like the score rule. */
-function ModelProgress({ dl }: { dl: { loaded: number; total: number } }) {
+/** `first`: the model isn't in this browser yet, so this really is a download (a cached model reports progress too). */
+function ModelProgress({ dl, first }: { dl: { loaded: number; total: number }; first: boolean }) {
   const mb = (b: number) => Math.round(b / 1e6);
   return (
     <div class="model" role="status">
-      <p id="model-l">Getting the matching model ready: <span class="fig">{mb(dl.loaded)}</span> of <span class="fig">{mb(dl.total)}</span> MB. This happens only the first time.</p>
+      <p id="model-l">Getting the matching model ready: <span class="fig">{mb(dl.loaded)}</span> of <span class="fig">{mb(dl.total)}</span> MB.{first ? ` ${FIRST_TIME}` : ""}</p>
       <progress max={dl.total} value={dl.loaded} aria-labelledby="model-l" />
     </div>
   );

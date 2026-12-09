@@ -141,6 +141,10 @@ p { margin: 0; text-wrap: pretty; }
 .src-chip .src-p { font-weight: 400; color: var(--on-cloth-muted); }
 .src-chip .sep { margin-right: .375rem; }
 .lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; min-height: 3lh; } /* its length once meta.json is in */
+.lede-short { display: none; }
+/* The model-down retry button sits under the reason, at its own width, with the band's 12px around it. Its two-line
+   label at 390px gets block padding so it isn't pressed to its edges. Band teal, like Find grants (below). */
+.answer-block .btn { justify-self: start; margin-block: .5rem; padding-block: .5rem; }
 .notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 33rem; }
 
 /* The model download, the first time: drawn like the score rule. */
@@ -159,8 +163,9 @@ p { margin: 0; text-wrap: pretty; }
 .ask-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
 .ask-state { display: grid; gap: .375rem; color: var(--on-cloth); flex: 1 1 14rem; max-width: 20rem; }
 .ask-state select { border-color: transparent; }
-.btn.ask-go { background: var(--band-accent); color: #0b1220; border-color: var(--band-accent); min-width: 10rem; font-size: 1rem; }
-.btn.ask-go:hover { background: var(--band-accent); border-color: var(--on-cloth); filter: brightness(1.06); }
+.btn.ask-go, .answer-block .btn { background: var(--band-accent); color: #0b1220; border-color: var(--band-accent); }
+.btn.ask-go { min-width: 10rem; font-size: 1rem; }
+.btn.ask-go:hover, .answer-block .btn:hover { background: var(--band-accent); border-color: var(--on-cloth); filter: brightness(1.06); }
 .ask-note { color: var(--on-cloth-muted); font-size: .9375rem; }
 .ask-note .band-btn { font-size: .9375rem; }
 .ask-examples { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; color: var(--on-cloth-muted); }
@@ -649,7 +654,10 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 @media (max-width: 860px) {
   .band-inner { padding: .75rem 1rem 1.25rem; gap: .625rem; }
   .answer-block { margin-top: .25rem; }
-  .lede { display: none; }
+  /* The full lede doesn't fit a phone's first screen; one short line still says what this is. */
+  .lede { min-height: 0; }
+  .lede-long { display: none; }
+  .lede-short { display: inline; }
   .layout { display: block; padding: 0 1rem; }
   .layout > .side { border-right: 0; padding-right: 0; }
   .profile-panel { display: none; position: static; max-height: none; overflow: visible; }
@@ -852,9 +860,9 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 /* ---------- the payment step, the no-model note, the hints ---------- */
 .ask-hint { color: var(--on-cloth-muted); font-size: .9375rem; margin: 0; }
 .pay-step { display: grid; gap: .5rem; }
-.pay-step p, .no-model p { margin: 0; }
+.pay-step p, .no-model p, .sample-results p { margin: 0; }
 .pay-lines { margin: 0; padding-left: 1.25rem; display: grid; gap: .125rem; }
-.no-model { display: grid; gap: .5rem; justify-items: start; }
+.no-model, .sample-results { display: grid; gap: .5rem; justify-items: start; }
 .cover-h { font: 700 1rem/1.3 var(--sans); margin: 0 0 .25rem; }
 .cover-list { margin: 0 0 .75rem; padding-left: 1.25rem; display: grid; gap: .25rem; }
 
