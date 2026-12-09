@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 const DIR = new URL("../../supabase/migrations/", import.meta.url);
 const ALL = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
 const NEW = "20261208120000_free_workspace.sql";
+const MONTHLY = "20261209120000_clean_lapsed_monthly.sql"; // redefines clean_lapsed after NEW; the only later migration
 const sql = (f: string) => readFileSync(new URL(f, DIR), "utf8");
 const text = sql(NEW);
 
@@ -22,7 +23,7 @@ const signature = (def: string) => /function [\w.]+\([^)]*\)/.exec(def)?.[0];
 
 describe("the free workspace migration", () => {
   it("is a new file, after every migration it changes, and leaves the applied ones alone", () => {
-    expect(ALL[ALL.length - 1]).toBe(NEW);
+    expect(ALL.slice(-2)).toEqual([NEW, MONTHLY]);
     expect(sql("20261120140000_saved_workspace.sql")).toContain("Saving to your account comes with Pro."); // the original, untouched
     expect(sql("20261120180000_client_profiles.sql")).toContain("Saving to your account comes with Pro.");
   });
@@ -30,8 +31,9 @@ describe("the free workspace migration", () => {
   it("replaces the latest definition of each function it changes, with the same arguments", () => {
     for (const name of ["private.workspace_profile", "public.my_workspace", "public.set_sync", "public.rename_client", "public.delete_client", "private.clean_lapsed"]) {
       const files = definers(name);
-      expect(files[files.length - 1], name).toBe(NEW);
-      const before = files[files.length - 2];
+      // clean_lapsed is replaced once more, by MONTHLY; every other function's latest definition is still NEW.
+      expect(files[files.length - 1], name).toBe(name === "private.clean_lapsed" ? MONTHLY : NEW);
+      const before = files[files.indexOf(NEW) - 1];
       expect(signature(fn(text, name)), name).toBe(signature(fn(sql(before), name)));
       expect(fn(text, name), name).toMatch(/^create or replace function/);
     }
@@ -121,6 +123,25 @@ describe("the free workspace migration", () => {
     expect(clean).toContain("delete from public.reminders where account_id = any (ids);");
     expect(clean).toContain("digest_changed = null, remind_on = false");
     expect(text).toContain("revoke execute on function private.clean_lapsed() from public, anon, authenticated;");
+  });
+
+  it("the monthly clean-up migration is the latest clean_lapsed, with the same arguments, adding only the monthly note's data", () => {
+    const m = sql(MONTHLY);
+    const now = fn(m, "private.clean_lapsed");
+    const was = fn(text, "private.clean_lapsed");
+    expect(now).toMatch(/^create or replace function/);
+    expect(signature(now)).toBe(signature(was));
+    expect(definers("private.clean_lapsed").slice(-2)).toEqual([NEW, MONTHLY]);
+    // Taking the two monthly additions out gives the Dec 8 body back, so nothing else changed.
+    const norm = (s: string) => s.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").replace(/ \)/g, ")").trim();
+    const without = norm(now)
+      .replace(" or a.monthly_on or a.monthly_profile is not null)", ")")
+      .replace(", monthly_on = false, monthly_profile = null, monthly_vector = null, monthly_seen = null where", " where");
+    expect(without).toBe(norm(was));
+    expect(now).toContain("or a.monthly_on or a.monthly_profile is not null");
+    expect(now).toContain("monthly_on = false, monthly_profile = null, monthly_vector = null, monthly_seen = null");
+    expect(m).toContain("revoke execute on function private.clean_lapsed() from public, anon, authenticated;");
+    expect(m).not.toMatch(/cron\.schedule|net\.http_post|create extension|create table|alter table/i); // the schedule stays out of migrations
   });
 
   it("keeps the helpers private and schedules nothing", () => {

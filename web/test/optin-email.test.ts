@@ -476,10 +476,10 @@ describe("the migration", () => {
     expect(sendIt).toMatch(/between 4 and 14/); // the 14-day reminder
     expect(sendIt).toMatch(/between 0 and 3/); // the 3-day reminder
   });
-  it("schedules nothing: no cron job, no HTTP call, no secret, and it is not applied by anything here", () => {
+  it("schedules nothing: no cron job, no HTTP call, no secret; the schedule is applied by hand and the doc says so", () => {
     const text = sql(m3);
     expect(text).not.toMatch(/cron\.schedule|net\.http_post|create extension|job_tokens/i);
-    expect(readFileSync(new URL("../../docs/monthly-note-schedule.md", import.meta.url), "utf8")).toMatch(/Not applied, not in any migration[\s\S]*cron\.schedule\('monthly-note'/);
+    expect(readFileSync(new URL("../../docs/monthly-note-schedule.md", import.meta.url), "utf8")).toMatch(/Applied on December 9, 2026[\s\S]*not in a migration on purpose[\s\S]*cron\.schedule\('monthly-note'/);
   });
   it("sends the monthly note to accounts that are not paid, once a calendar month, and only after the first-send day", () => {
     const text = sql(m3);
