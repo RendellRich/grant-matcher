@@ -65,8 +65,21 @@ describe("a model that didn't load", () => {
     expect(app).toContain('(failed && !checking) || modelDown ? " failed" : ""');
   });
 
-  it("keeps its announcement and moves the button out of the lower note, so it isn't there twice", () => {
-    expect(app).toContain("useEffect(() => { if (modelFailed) announce(MODEL_FAILED); }, [modelFailed]);");
+  it("is said once: by the band's live heading when it newly shows the reason, otherwise from the retry", () => {
+    // no announcement on every failure, which doubled the heading
+    expect(app).not.toMatch(/if \(modelFailed\) announce\(MODEL_FAILED\)/);
+    expect(app.match(/announce\(MODEL_FAILED\)/g)).toHaveLength(1);
+    const get = app.slice(app.indexOf("async function getModel()"));
+    const body = get.slice(0, get.indexOf("\n  }\n"));
+    // the heading text stays the same on a retry from the band (and a failed search keeps its message), so say it there
+    expect(body).toContain("const bandSays = !modelDown && !failed;");
+    expect(body).toContain("catch { setModelFailed(true); if (!bandSays) announce(MODEL_FAILED); }");
+    // a search's failure is left to the heading: a new search always passes through the ranking line first
+    const upd = app.slice(app.indexOf("async function update("));
+    expect(upd.slice(0, upd.indexOf("\n  }\n"))).not.toContain("announce(");
+  });
+
+  it("moves the button out of the lower note, so it isn't there twice", () => {
     expect(app).toContain("{!blank && ready && !vector && !modelDown ? (");
     expect(MODEL_FAILED).toContain("press the button");
   });

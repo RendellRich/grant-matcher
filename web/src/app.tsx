@@ -762,14 +762,17 @@ export function App() {
   /** The button under "Matched by key words only": loads the matching model for the profile on screen. */
   async function getModel() {
     if (busy) return;
+    // A failed load is said once. The band's live heading says it when it newly shows the reason (a search always
+    // passes through the ranking line, so update() needs nothing here). A retry from the band leaves that heading as
+    // it was, and a failed search keeps its own message there, so those say it here.
+    const bandSays = !modelDown && !failed;
     setBusy("Reading your mission");
     let loaded = false;
-    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); setModelHere(true); loaded = true; } catch { setModelFailed(true); }
+    try { setVector(await embedMission(queryText(applied), modelProgress)); setModelFailed(false); setModelHere(true); loaded = true; } catch { setModelFailed(true); if (!bandSays) announce(MODEL_FAILED); }
     setBusy(""); setDl(null);
     // The note and its button go away once the model is in, so keyboard focus moves to the results first (a failure keeps the button).
     if (loaded) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("results")?.focus(); }, 80);
   }
-  useEffect(() => { if (modelFailed) announce(MODEL_FAILED); }, [modelFailed]);
 
   /** `pressed`: the person pressed Find grants or Update matches, so the results take the screen once they are in. */
   async function update(f: ProfileForm = draft, force = false, pressed = false) {
