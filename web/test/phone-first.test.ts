@@ -76,7 +76,7 @@ describe("a model that didn't load", () => {
     expect(body).toContain("catch { setModelFailed(true); if (!bandSays) announce(MODEL_FAILED); }");
     // a failure from the lower note unmounts that note's button, so focus moves to the band's retry unless the person moved on
     expect(body).toContain('else if (bandSays) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("band-retry")?.focus(); }, 80);');
-    // a search's failure is left to the heading: a new search always passes through the ranking line first
+    // a search's failure is left to the heading, and update() announces nothing (a full-data search passes through the ranking line; a preview-gate repeat does not)
     const upd = app.slice(app.indexOf("async function update("));
     expect(upd.slice(0, upd.indexOf("\n  }\n"))).not.toContain("announce(");
   });
