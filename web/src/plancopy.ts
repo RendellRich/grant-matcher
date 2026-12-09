@@ -91,9 +91,10 @@ export const lockHeading = (strong: number, more: number, [one, many]: readonly 
 /** What Update matches says once its results are in, and only then: `resultsFor` is the profile the results on screen
  *  were found for, `current` the profile on screen and `pressed` the one Update matches was pressed for. So a count left
  *  from the last results is never said, nor one for a later filter change. null: nothing to say. */
-export const updatedLine = (status: string, ready: boolean, resultsFor: unknown, current: unknown, pressed: unknown, strong: number) =>
+export const updatedLine = (status: string, ready: boolean, resultsFor: unknown, current: unknown, pressed: unknown, strong: number, keyWordsOnly = false) =>
   status === "updated" && ready && resultsFor === current && current === pressed
-    ? `Updated: ${count(strong)} strong ${strong === 1 ? "match" : "matches"}.` : null;
+    // With the model down the count isn't the answer (the band says why), so it is never "Updated: 0 strong matches."
+    ? keyWordsOnly ? `Updated. ${NO_MODEL}` : `Updated: ${count(strong)} strong ${strong === 1 ? "match" : "matches"}.` : null;
 
 // ---------- a search that failed ----------
 export const SEARCH_FAILED_NOTE = "Your matches didn't load.";
@@ -105,6 +106,12 @@ export const NO_MODEL = "Matched by key words only.";
 export const MODEL_SIZE = "67 MB";
 export const GET_MODEL = `Strong matches need the full match (${MODEL_SIZE}, once)`;
 export const MODEL_FAILED = "The matching model could not load. Check your connection, then press the button to try again.";
+/** Under Find grants, until the model is in this browser. */
+export const FIRST_DOWNLOAD = `The first search downloads about ${MODEL_SIZE}, once.`;
+export const FIRST_TIME = "This happens only the first time.";
+
+// ---------- the band on a phone, where the full lede doesn't fit ----------
+export const PHONE_LEDE = "Ranks grants against your mission and says why each fits. Free to try, no account needed.";
 
 // ---------- the meter (M4; the strings ship with the copy so they can't drift) ----------
 export const showFull = (left: number) => (left === 1 ? "Uses your last full grant this month" : `Show full grant (uses 1 of ${METER_SIZE})`);

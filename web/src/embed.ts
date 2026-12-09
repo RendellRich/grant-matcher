@@ -47,6 +47,18 @@ function ensure(): Worker {
   return worker;
 }
 
+/** Whether the model library's cache (transformers.js's default "transformers-cache") already holds the model file.
+ *  It reports download progress even when reading that cache, so this is how a return visit isn't told about a
+ *  download it won't make. Any doubt counts as not cached. */
+export async function modelCached(): Promise<boolean> {
+  try {
+    if (typeof caches === "undefined" || !(await caches.has("transformers-cache"))) return false;
+    return (await (await caches.open("transformers-cache")).keys()).some((r) => new URL(r.url).pathname.endsWith(".onnx"));
+  } catch {
+    return false;
+  }
+}
+
 export function embedMission(text: string, progress: (p: ModelProgress) => void): Promise<number[]> {
   onProgress = progress;
   const id = ++next;
