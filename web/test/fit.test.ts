@@ -389,8 +389,9 @@ describe("the card block", () => {
     expect(both.filter((x) => x.tag === "li").map((x) => [x.cls, x.text])).toEqual([
       ["good", "Open to 501(c)(3) nonprofits"], ["warn", "Deadline in 5 days"], ["warn", "Government agencies only"],
     ]);
-    // each list is named by its heading, for screen readers
-    expect(both.filter((x) => x.tag === "section")).toHaveLength(2);
+    // a plain block under its heading, not a region: a landmark per card repeated "Why it fits" down the page (axe landmark-unique)
+    expect(both.filter((x) => x.tag === "section")).toHaveLength(0);
+    expect(both.filter((x) => x.tag === "div" && /fit-group/.test(x.cls ?? "")).map((x) => x.cls)).toEqual(["fit-group is-why", "fit-group is-check"]);
     const only = walk(FitBlock({ view: { why: ["a"], check: [] }, id: "f-y" }) as Node);
     expect(only.filter((x) => x.tag === "h4").map((x) => x.text)).toEqual(["Why it fits"]);
     expect(FitBlock({ view: { why: [], check: [] }, id: "f-z" })).toBeNull();

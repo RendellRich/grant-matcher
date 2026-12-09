@@ -70,7 +70,7 @@ export function Ledger(p: { score: number; tier: Entry["tier"] }) {
 
 /** The figures line: a foundation's grants per year as a small chart with its latest year in words, then short
  *  number facts, set in the figure face and separated by middle dots. */
-function Figures({ e, typical }: { e: Entry; typical: boolean }) {
+function Figures({ e, typical, cls = "" }: { e: Entry; typical: boolean; cls?: string }) {
   const last = e.spark ? e.spark.y.length - 1 : -1;
   const parts: preact.ComponentChildren[] = [];
   if (e.spark && last >= 0) {
@@ -80,7 +80,7 @@ function Figures({ e, typical }: { e: Entry; typical: boolean }) {
   if (typical && e.side) parts.push(<span key="typical">{e.side}</span>);
   if (!parts.length) return null;
   return (
-    <p class="figs">
+    <p class={`figs ${cls}`.trim()}>
       {parts.map((x, i) => <Fragment key={i}>{i ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}{x}</Fragment>)}
     </p>
   );
@@ -124,6 +124,7 @@ export function EntryView(p: {
   const rest = [...alsoAll.slice(also.length), ...statusAll.slice(status.length)];
   // A deadline takes the right-hand place; a foundation's typical grant then moves to the figures line.
   const dated = typeof e.sortClose === "number" && Number.isFinite(e.sortClose) && e.sortClose >= startOfToday();
+  const slim = e.source === "fdn"; // the phone's shorter card
   return (
     <article class="entry ledgered" aria-labelledby={`t-${e.key}`}>
       <div class="entry-body">
@@ -142,18 +143,21 @@ export function EntryView(p: {
           <SideFigure e={e} />
         </div>
       </div>
-      <p class="facts">
+      {/* On a phone a foundation's card keeps its kind and city; the rest of the facts, the chart, the filing notice and the
+          correction link wait in its details (Details, `phone-only`), so the reasons come first. */}
+      <p class={`facts${slim ? " hide-phone" : ""}`}>
         <span class="catalog">{e.catalog}</span>
         {e.facts.map((f) => <span class="fact" key={f}><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{f}</span>)}
         {e.checked ? <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{checkedLabel(e)} {e.checked}</span> : null}
         <AlsoListed listed={e.listed} />
       </p>
-      <Figures e={e} typical={dated && e.source === "fdn"} />
-      {e.notice ? (
-        <p class="filing-note">{e.notice}
-          {e.links?.map((l) => <> <a href={l.href} target="_blank" rel="noopener" key={l.label}>{l.linkText}<span class="sr-only"> ({l.label}, opens in a new tab)</span></a></>)}
+      {slim ? (
+        <p class="facts show-phone">
+          {e.facts.slice(0, 2).map((f, i) => <span class="fact" key={f}>{i ? <><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span></> : null}{f}</span>)}
         </p>
       ) : null}
+      <Figures e={e} typical={dated && e.source === "fdn"} cls={slim ? "hide-phone" : ""} />
+      {e.notice ? <FilingNote e={e} cls={slim ? "hide-phone" : ""} /> : null}
       {view ? <FitBlock view={view} id={`f-${e.key}`} /> : null}
       <ul class="why">
         {view ? null : fits.map((x) => <li class="good" key={x}><IconCheck /><span><span class="sr-only">Fits: </span>{x}</span></li>)}
@@ -189,9 +193,9 @@ export function EntryView(p: {
             <span class="sr-only">: {e.title}</span>
           </button>
         )}
-        <Details e={e} rest={rest} place={p.place} />
+        <Details e={e} rest={rest} place={p.place} slim={slim} dated={dated} funder={funder} />
       </div>
-      {funder ? <CorrectLink {...funder} /> : null}
+      {funder ? <CorrectLink {...funder} cls="hide-phone" /> : null}
       </div>
       <Ledger score={e.score} tier={e.tier} />
     </article>
@@ -224,7 +228,8 @@ function fitGroup(id: string, head: string, lines: string[], good: boolean) {
   const cap = lines.length > FIT_CAP + 1 ? FIT_CAP : lines.length;
   const item = (x: string) => <li class={good ? "good" : "warn"} key={x}>{good ? <IconCheck /> : <IconAlert />}<span>{x}</span></li>;
   return (
-    <section class={`fit-group ${good ? "is-why" : "is-check"}`} aria-labelledby={id}>
+    // A plain block, not a region: a landmark per card repeated the same name down the page. The h4 still names it.
+    <div class={`fit-group ${good ? "is-why" : "is-check"}`}>
       <h4 class="fit-head" id={id}>{head}</h4>
       <ul class="why">{lines.slice(0, cap).map(item)}</ul>
       {cap < lines.length ? (
@@ -233,7 +238,7 @@ function fitGroup(id: string, head: string, lines: string[], good: boolean) {
           <ul class="why">{lines.slice(cap).map(item)}</ul>
         </details>
       ) : null}
-    </section>
+    </div>
   );
 }
 
@@ -254,13 +259,37 @@ export function ReadyLine({ checks, id }: { checks: Pick<ReadyCheck, "key" | "st
   );
 }
 
-function Details({ e, rest, place }: { e: Entry; rest: string[]; place?: (e: Entry) => preact.ComponentChildren }) {
+/** The accepting-applications cards' filing notice and the links it carries. */
+function FilingNote({ e, cls = "" }: { e: Entry; cls?: string }) {
+  return (
+    <p class={`filing-note ${cls}`.trim()}>{e.notice}
+      {e.links?.map((l) => <> <a href={l.href} target="_blank" rel="noopener" key={l.label}>{l.linkText}<span class="sr-only"> ({l.label}, opens in a new tab)</span></a></>)}
+    </p>
+  );
+}
+
+export function Details({ e, rest, place, slim, dated, funder }: {
+  e: Entry; rest: string[]; place?: (e: Entry) => preact.ComponentChildren; slim: boolean; dated: boolean; funder: ReturnType<typeof funderOf>;
+}) {
   // A closed card holds neither how to apply nor a summary yet, so its details don't promise them.
   const label = e.closed ? "Details" : e.source === "fdn" ? "How to apply and past grants" : e.source === "fed" ? "Summary" : "Details";
   return (
     <details class="more" onToggle={(ev) => { if ((ev.currentTarget as HTMLDetailsElement).open) track("card_opened", `card:${e.key}`); }}>
       <summary>{label}<span class="sr-only"> for {e.title}</span></summary>
       <div class="more-body">
+        {slim ? (
+          // What a phone's card leaves out (CSS shows this block at 560px and below only); the correction link is the last thing in the details.
+          <div class="phone-only moved">
+            <p class="facts">
+              <span class="catalog">{e.catalog}</span>
+              {e.facts.slice(2).map((f) => <span class="fact" key={f}><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{f}</span>)}
+              {e.checked ? <span class="fact"><span class="sep" aria-hidden="true"> · </span><span class="sr-only">, </span>{checkedLabel(e)} {e.checked}</span> : null}
+              <AlsoListed listed={e.listed} />
+            </p>
+            <Figures e={e} typical={dated} />
+            {e.notice ? <FilingNote e={e} /> : null}
+          </div>
+        ) : null}
         {e.ready?.length ? (
           <>
             <p class="sub">Can we apply? {readySummary(e.ready)}</p>
@@ -310,6 +339,7 @@ function Details({ e, rest, place }: { e: Entry; rest: string[]; place?: (e: Ent
           <p><a href={e.url} target="_blank" rel="noopener">Read the full notice on Grants.gov<span class="sr-only"> (opens in a new tab)</span></a></p>
         ) : null}
         <SummaryActions e={e} />
+        {funder ? <CorrectLink {...funder} cls="phone-only" /> : null}
       </div>
     </details>
   );
@@ -411,7 +441,8 @@ export function ResultList(p: {
             </section>
           ) : null}
           <div class="list-tools">
-            <a class="skip" href={`#${p.name}-end`}>Skip past these {p.noun}</a>
+            {/* A preview has no end line to land on, and its few cards need no skip. */}
+            {p.preview ? null : <a class="skip" href={`#${p.name}-end`}>Skip past these {p.noun}</a>}
             {p.sorts ? (
               <label class="sort">Sort by
                 <select value={sortIdx} onChange={(ev) => setSortIdx(+(ev.target as HTMLSelectElement).value)}>
