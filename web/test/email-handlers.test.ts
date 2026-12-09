@@ -1,6 +1,6 @@
 // The two email jobs end to end with every request faked: the guard runs before an email is built, what it drops never
 // reaches the mail, and its counts are logged. Nothing here reaches Resend or any network; "Resend" is a recorder.
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { BLANK } from "../src/profile";
 
 const BASE = "https://example.supabase.test";
@@ -40,7 +40,12 @@ beforeAll(async () => {
   reminders = (await import("../../supabase/functions/deadline-reminders/index")).handle;
   weekly = (await import("../../supabase/functions/weekly-email/index")).handle;
 });
-beforeEach(() => { mail = []; rpcs = []; broken = null; failRpc = null; vi.spyOn(console, "log").mockImplementation(() => {}); });
+// A fixed clock, midday UTC. The stale-data guard counts a record's age in US Eastern days against its UTC `_checked` date, so
+// between 00:00 and 05:00 UTC a record stamped "2 days ago" is only 1 day old to it; the real clock made this file pass or fail by
+// the hour. Fixed dates like "2026-12-01" below also stay inside their source's limit this way.
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-09T15:00:00Z")); mail = []; rpcs = []; broken = null; failRpc = null; vi.spyOn(console, "log").mockImplementation(() => {}); });
+
+afterEach(() => { vi.useRealTimers(); });
 
 const soon = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const fed = (id: string, over: Record<string, unknown> = {}) => ({
