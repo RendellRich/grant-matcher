@@ -1297,9 +1297,10 @@ export function App() {
                           aria-selected={onTab === k} aria-controls={`panel-${k}`}
                           tabIndex={onTab === k ? 0 : -1} ref={(el) => { tabRefs.current[k] = el; }}
                           onClick={() => pickTab(k)} onKeyDown={(ev) => onTabKey(ev as KeyboardEvent, i)}>
+                    {/* The counts are drawn from data-n by CSS, not as text: the name above already says them, and a count in the button's text would have to be in the name word for word. */}
                     <span class="tab-label"><span class="tab-long">{label}</span><span class="tab-short" aria-hidden="true">{shortName(k, vName)}</span></span>
-                    {c === null ? null : k === "shortlist" ? <span class="tab-count" aria-hidden="true">{c.toLocaleString("en-US")}</span>
-                      : <span class="tab-count" aria-hidden="true"><span class="tab-strong">{(sc ?? 0).toLocaleString("en-US")}</span><span class="tab-poss">+{(c - (sc ?? 0)).toLocaleString("en-US")}</span></span>}
+                    {c === null ? null : k === "shortlist" ? <span class="tab-count" aria-hidden="true" data-n={c.toLocaleString("en-US")} />
+                      : <span class="tab-count" aria-hidden="true"><span class="tab-strong" data-n={(sc ?? 0).toLocaleString("en-US")} /><span class="tab-poss" data-n={(c - (sc ?? 0)).toLocaleString("en-US")} /></span>}
                   </button>
                 ))}
               </div>

@@ -220,6 +220,11 @@ describe("tab words", () => {
   it("names the tab in the page with that same function, and hides the drawn counts, which the name already says", () => {
     expect(app).toContain("aria-label={tabName([k, label, c, sc])}");
     expect(app.match(/class="tab-count" aria-hidden="true"/g)).toHaveLength(2);
+    // The counts are CSS content from data-n, not text in the button, so the button's text is just its label (axe label-content-name-mismatch).
+    expect(app).not.toMatch(/class="tab-(count|strong|poss)"[^>]*>\{/);
+    expect(app.match(/class="tab-(count|strong|poss)"[^>]* data-n=\{/g)).toHaveLength(3);
+    expect(css).toContain(".tab-count[data-n]::before, .tab-strong::before { content: attr(data-n); }");
+    expect(css).toContain('.tab-poss::before { content: "+" attr(data-n); }');
     expect(long("acc")).toBe("Foundations taking applications");
   });
 });

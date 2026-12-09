@@ -318,6 +318,8 @@ details[open] > summary::before { transform: rotate(45deg); }
 .tabs [role="tab"][aria-selected="true"] { background: var(--cloth); color: var(--on-cloth); }
 .tab-count { display: inline-flex; align-items: baseline; gap: .25rem; font-size: .9375rem; }
 .tab-strong { color: inherit; }
+.tab-count[data-n]::before, .tab-strong::before { content: attr(data-n); }
+.tab-poss::before { content: "+" attr(data-n); }
 .tab-poss { font-size: .8125rem; color: var(--muted); }
 .tabs [aria-selected="true"] .tab-poss { color: var(--on-cloth-muted); }
 
