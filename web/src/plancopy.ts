@@ -179,6 +179,22 @@ export const GET_PRO_MONTH = `Get Pro, ${priceLine(priceOf("pro", "month")!)}`;
 export const GET_PRO_YEAR = `Or ${priceLine(priceOf("pro", "year")!)} (2 months free)`;
 export const COMPARE_PLANS = "Compare plans";
 
+// ---------- who runs it, and what Pro costs where a visitor first meets the limit ----------
+/** The line the emails end with (server/digest.ts), and the footer. */
+export const OPERATOR = "Grant Matcher by Solutions by Rich LLC";
+export const CONTACT_EMAIL = "ren@solutionsbyrich.com";
+const PRO_MONTH = priceOf("pro", "month"), PRO_YEAR = priceOf("pro", "year");
+/** Pro's price, from PRICES: the yearly total is named with the monthly one. */
+export const PRO_PRICE = PRO_MONTH && PRO_YEAR ? `${priceLine(PRO_MONTH)} or ${priceLine(PRO_YEAR)}` : PRO_MONTH ? priceLine(PRO_MONTH) : "";
+/** A visitor's lock row: what Pro shows and costs, in one short line. */
+export const LOCK_PRICE = `Pro shows every match: ${PRO_PRICE}.`;
+/** Three lines for the top of the Plans page on a phone, before the table (plansview.tsx). */
+export const PLAN_SUMMARY = [
+  `No account: ${VISITOR_SHOWS}.`,
+  `Free account: the ${FREE_SHOWN} best matches in each list.`,
+  `Pro: every match, ${PRO_PRICE}.`,
+];
+
 // ---------- the payment step ----------
 export const PAY_HEADING = "Next: pay on Stripe's secure page.";
 export const PAY_LEAD = "You'll come back here after.";

@@ -186,8 +186,9 @@ describe("foundation place", () => {
     ({ grant_count, in_state, recipient_states: Object.fromEntries(states.map((s) => [s, 1])) });
   it("matches: near your places, or most grants in your state, or it gives widely and has funded here", () => {
     expect(foundationPlaceRule(f(20, 0), "OH", true)).toBeNull(); // the scorer's own "Funded 3 groups in Tampa" line stays on the card
-    expect(ruleText(foundationPlaceRule(f(20, 15), "OH", false))).toEqual({ why: "Most of its grants went to Ohio groups" });
-    expect(ruleText(foundationPlaceRule(f(20, 5, ["OH", "NY", "TX", "CA", "FL"]), "OH", false))).toEqual({ why: "Gives in 5 states, including yours" });
+    expect(foundationPlaceRule(f(20, 15), "OH", false)).toBeNull(); // the scorer's "15 of its 20 grants went to OH organizations" line says it
+    expect(ruleText(foundationPlaceRule(f(20, 5, ["OH", "NY", "TX", "CA", "FL"]), "OH", false)))
+      .toEqual({ why: "Gives in 5 states: 5 of its 20 grants went to Ohio groups" });
   });
   it("no match: no grants in your state", () => {
     expect(ruleText(foundationPlaceRule(f(20, 0, ["NY"]), "OH", false))).toEqual({ check: "No grants to Ohio groups on its latest return" });
@@ -301,7 +302,7 @@ describe("the entry carries it, and the card says each thing once", () => {
     const p = profile();
     const [s] = scoreFoundations([fdn()], p, "OH", [], null);
     const e = foundationEntry(s, "OH", true, [], p);
-    expect(texts(e.fit!.why)).toEqual(["Most of its grants went to Ohio groups", "Typical grant ($20k) is a size you can ask for"]);
+    expect(texts(e.fit!.why)).toEqual(["Typical grant ($20k) is a size you can ask for"]);
     const [far] = scoreFoundations([fdn({ recipient_states: { MI: 20 }, grant_median: 900_000 })], p, "OH", [], null);
     const e2 = foundationEntry(far, "OH", true, [], p);
     expect(texts(e2.fit!.check)).toEqual(["No grants to Ohio groups on its latest return", "Typical grant ($900k) is large for your budget"]);
@@ -309,6 +310,32 @@ describe("the entry carries it, and the card says each thing once", () => {
     const shown = fitView(e2)!.check;
     expect(shown.filter((x) => x.startsWith("No grants to Ohio"))).toHaveLength(1);
     expect(shown.filter((x) => x.startsWith("Typical grant ("))).toHaveLength(1);
+  });
+});
+
+describe("one location reason on a foundation card", () => {
+  const fdn = (extra: Partial<FoundationRec> = {}): FoundationRec => ({
+    ein: "123456789", name: "Sample Fund", city: "Toledo", state: "OH", tax_year: "2025", kind: "Private foundation",
+    website: null, preselected_only: false, apply: { contact: "Write us" }, grant_count: 20, grant_median: 20_000, grants_total: 400_000,
+    recipient_states: { OH: 18, MI: 2 }, top_purposes: ["literacy"], sample_grants: [], url: "https://example.org/x", ...extra,
+  });
+  const lines = (r: FoundationRec) => {
+    const p = profile();
+    const [s] = scoreFoundations([r], p, "OH", [], null);
+    const e = foundationEntry(s, "OH", true, [], p);
+    const v = fitView(e)!;
+    return [...v.why, ...v.check].filter((x) => /grants went to|grant went to|Gives in|Most of its grants/.test(x));
+  };
+  it("most grants in your state: the scorer's count line only", () => {
+    expect(lines(fdn())).toEqual(["18 of its 20 grants went to OH organizations"]);
+    expect(lines(fdn({ grant_count: 1, recipient_states: { OH: 1 } }))).toEqual(["Its only grant went to a OH organization"]);
+  });
+  it("a funder that gives in many states says it once, with the count", () => {
+    const five = { OH: 6, NY: 5, TX: 5, CA: 2, FL: 2 };
+    expect(lines(fdn({ recipient_states: five }))).toEqual(["Gives in 5 states: 6 of its 20 grants went to Ohio groups"]);
+  });
+  it("a small share keeps the scorer's own caution, and no fit line repeats it", () => {
+    expect(lines(fdn({ recipient_states: { OH: 2, MI: 18 } }))).toEqual(["Only 2 of its 20 grants went to OH"]);
   });
 });
 
@@ -362,8 +389,9 @@ describe("the card block", () => {
     expect(both.filter((x) => x.tag === "li").map((x) => [x.cls, x.text])).toEqual([
       ["good", "Open to 501(c)(3) nonprofits"], ["warn", "Deadline in 5 days"], ["warn", "Government agencies only"],
     ]);
-    // each list is named by its heading, for screen readers
-    expect(both.filter((x) => x.tag === "section")).toHaveLength(2);
+    // a plain block under its heading, not a region: a landmark per card repeated "Why it fits" down the page (axe landmark-unique)
+    expect(both.filter((x) => x.tag === "section")).toHaveLength(0);
+    expect(both.filter((x) => x.tag === "div" && /fit-group/.test(x.cls ?? "")).map((x) => x.cls)).toEqual(["fit-group is-why", "fit-group is-check"]);
     const only = walk(FitBlock({ view: { why: ["a"], check: [] }, id: "f-y" }) as Node);
     expect(only.filter((x) => x.tag === "h4").map((x) => x.text)).toEqual(["Why it fits"]);
     expect(FitBlock({ view: { why: [], check: [] }, id: "f-z" })).toBeNull();

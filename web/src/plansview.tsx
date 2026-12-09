@@ -6,7 +6,7 @@ import { track } from "./access";
 import { totalsLine } from "./coveragegen";
 import { loadCoverage, loadMeta, type Coverage, type Meta } from "./data";
 import { useComingLimit } from "./meternotice";
-import { chooseLabel, END_OF_PLAN, noticeLimit, PLANS_CAPTION, PLANS_NOTE_CONSULTANT, planRows, POSTED_FREE, resetDay } from "./plancopy";
+import { chooseLabel, END_OF_PLAN, noticeLimit, PLANS_CAPTION, PLANS_NOTE_CONSULTANT, PLAN_SUMMARY, planRows, POSTED_FREE, resetDay } from "./plancopy";
 import { Back } from "./post";
 
 export function PlansPage() {
@@ -30,6 +30,7 @@ export function PlansPage() {
       <h1 id="plans-h" tabIndex={-1} ref={h1}>Plans</h1>
       <p>Search is free. A free account shows more, and a paid plan opens everything. {totalsLine(meta, cov)}</p>
       {coming ? <p>{noticeLimit(resetDay(coming))}</p> : null}
+      <ul class="plan-summary phone-only">{PLAN_SUMMARY.map((l) => <li key={l}>{l}</li>)}</ul>
       <div class="table-wrap plans-wrap">
         <table class="plans-table" role="table">
           <caption>{PLANS_CAPTION}</caption>

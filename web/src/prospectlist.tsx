@@ -45,7 +45,7 @@ function Proof({ x, id, state }: { x: Prospect; id: string; state: string }) {
   // "Work like yours" is claimed only when a key word of yours matched; otherwise it says what the funder funds.
   const title = p.matched ? "Proof they fund work like yours" : "What it has funded";
   return (
-    <section aria-labelledby={`${id}-p`}>
+    <div class="pgroup">
       <h4 class="fit-head" id={`${id}-p`}>{title}</h4>
       {p.sentence ? <p class="proof">{p.sentence}</p> : null}
       <ul class="plain">
@@ -53,7 +53,7 @@ function Proof({ x, id, state }: { x: Prospect; id: string; state: string }) {
         {p.median ? <li>Median grant {money(p.median)} across all its grants{p.matchedMedian ? `; ${money(p.matchedMedian)} for groups like yours` : ""}</li> : null}
         {state && p.stateTotal ? <li>{p.inState.toLocaleString("en-US")} of its {p.stateTotal.toLocaleString("en-US")} grants went to groups in {state}{p.here ? `; ${p.here} of its listed grants went to your cities` : ""}</li> : null}
       </ul>
-    </section>
+    </div>
   );
 }
 
@@ -62,7 +62,7 @@ function Proof({ x, id, state }: { x: Prospect; id: string; state: string }) {
 function Peers({ x, id, funder }: { x: Prospect; id: string; funder: string }) {
   if (!x.peers.length) return null;
   return (
-    <section aria-labelledby={`${id}-r`}>
+    <div class="pgroup">
       <h4 class="fit-head" id={`${id}-r`}>Organizations like yours it funded</h4>
       <ul class="plain peers">
         {x.peers.map((q) => (
@@ -73,7 +73,7 @@ function Peers({ x, id, funder }: { x: Prospect; id: string; funder: string }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
 
@@ -106,12 +106,12 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
       {state ? <GivingFigures x={x} state={state} cities={cities} /> : null}
       {state && kit ? <FunderPlaces rec={r} name={name} uid={`${id}-map`} state={state} {...kit} /> : null}
       <Proof x={x} id={id} state={state} />
-      <section aria-labelledby={`${id}-h`}>
+      <div class="pgroup">
         <h4 class="fit-head" id={`${id}-h`}>Giving history</h4>
         <ul class="plain">{x.history.map((l) => <li key={l}>{l}</li>)}</ul>
-      </section>
+      </div>
       <FitBlock view={{ why: x.why, check: x.check }} id={id} />
-      <section aria-labelledby={`${id}-a`}>
+      <div class="pgroup">
         <h4 class="fit-head" id={`${id}-a`}>How to approach</h4>
         <p class={`door door-${x.door.kind}`}><strong>{x.door.label}</strong></p>
         <p class="quiet door-basis">Based on their filings: {x.door.basis}. This is a reading of the filings, not a promise.</p>
@@ -127,7 +127,7 @@ export function ProspectCard({ x, id, state = "", cities = [], kit }: { x: Prosp
           </dl>
         ) : null}
         {safe(r.url) ? <p class="quiet approach-src"><a href={r.url} target="_blank" rel="noopener">Its tax filings on ProPublica<span class="sr-only"> (opens in a new tab)</span></a></p> : null}
-      </section>
+      </div>
       {/* Above the peers, so the funder's link isn't read as the last grantee's. */}
       <CorrectLink name={name} ein={r.ein} />
       <Peers x={x} id={id} funder={name} />

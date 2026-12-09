@@ -355,7 +355,10 @@ const done = async (page: Node_) => { await act(() => { render(null, page as unk
 
 const noop = () => undefined;
 const resultList = (entries: Entry[], preview = false) => h(ResultList, { name: "x", noun: "matches", entries, marked: new Set<string>(), onMark: noop, preview });
-const linked = (a: Node_) => linksIn(a).filter((l) => l.textContent.startsWith(CORRECT_LINK));
+// A foundation card carries its link twice: on the card, and in its details for phones (`phone-only`, CSS shows one of them).
+const linkedAll = (a: Node_) => linksIn(a).filter((l) => l.textContent.startsWith(CORRECT_LINK));
+const linked = (a: Node_) => linkedAll(a).filter((l) => !cls(l.parentNode!).includes("phone-only"));
+const linkedOnPhone = (a: Node_) => linkedAll(a).filter((l) => cls(l.parentNode!).includes("phone-only"));
 
 /** Each drawn card against its entry: a funder card has its own link, pre-filled; any other card has none. */
 function checkCards(page: Node_, entries: Entry[]): number {
@@ -371,6 +374,10 @@ function checkCards(page: Node_, entries: Entry[]): number {
     expect(linked(card), e.title).toHaveLength(1);
     expect(linked(card)[0].attrs.href).toBe(correctHref(who.name, who.ein));
     if (e.source === "fdn") expect(linked(card)[0].attrs.href).toContain(`ein=${e.key.slice(4)}`);
+    // the phone's copy, last in the card's details (CSS shows it at 560px and below, and hides the card's own)
+    expect(linkedOnPhone(card), e.title).toHaveLength(1);
+    expect(linkedOnPhone(card)[0].attrs.href).toBe(linked(card)[0].attrs.href);
+    expect(card.all((x) => cls(x).includes("more-body")).some((b) => linkedOnPhone(b).length === 1), e.title).toBe(true);
   }
   return funders;
 }
