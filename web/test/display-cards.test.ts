@@ -259,3 +259,15 @@ describe("the Plans page on a phone", () => {
     expect(PLAN_SUMMARY.join(" ")).not.toContain(String.fromCharCode(0x2014));
   });
 });
+
+describe("the funders to approach, on a page with many of them", () => {
+  const list = src("prospectlist.tsx");
+  it("makes no region of a card's inner groups, so no landmark name repeats down the list", () => {
+    const sections = list.match(/<section[^>]*>/g)!;
+    expect(sections).toHaveLength(2); // the one section of each view, "Funders to approach"
+    expect(sections.every((x) => x.includes('class="prospects" aria-labelledby="prospects-h"'))).toBe(true);
+    expect(list.match(/<div class="pgroup">/g)).toHaveLength(4);
+    for (const h of ["Giving history", "How to approach", "Organizations like yours it funded"]) expect(list, h).toContain(`>${h}</h4>`); // each still has its heading
+    expect(css).toContain(".prospect .pgroup + .pgroup { margin-top: .25rem; }");
+  });
+});
