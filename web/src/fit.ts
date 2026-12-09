@@ -206,12 +206,15 @@ export function foundationPlaceRule(r: Pick<FoundationOut, "grant_count" | "in_s
   const count = r.grant_count ?? 0;
   const spread = Object.values(r.recipient_states ?? {}).filter(Boolean).length;
   if (!count) return check("Where it gives isn't listed");
-  if (r.in_state / count >= 0.5) return why(`Most of its grants went to ${home} groups`);
+  // Most of its grants in your state: the scorer's own "N of its M grants went to ..." line already says it, with the count.
+  if (r.in_state / count >= 0.5) return null;
   if (r.in_state === 0) {
     return check(spread >= NATIONAL_STATES ? `No grants to ${home} groups on its latest return, but it gives in ${spread} states`
       : `No grants to ${home} groups on its latest return`, ["No grants to "]);
   }
-  return spread >= NATIONAL_STATES && r.in_state / count >= 0.2 ? why(`Gives in ${spread} states, including yours`) : null;
+  // One line for both: the scorer's "N of its M grants went to ..." line (given for a share of 0.2 or more) is folded in.
+  return spread >= NATIONAL_STATES && r.in_state / count >= 0.2
+    ? why(`Gives in ${spread} states: ${r.in_state} of its ${count} grants went to ${home} groups`, [`${r.in_state} of its ${count} grants went to `]) : null;
 }
 
 export function foundationFit(r: FoundationOut, p: FitProfile, near: boolean, due: number | null): Fit {

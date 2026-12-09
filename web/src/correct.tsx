@@ -22,8 +22,8 @@ export function funderOf(e: Pick<Entry, "source" | "key" | "title" | "agency" | 
   return null;
 }
 
-export const CorrectLink = ({ name, ein }: { name: string; ein?: string }) => (
-  <p class="correct"><a href={correctHref(name, ein)}>{CORRECT_LINK}<span class="sr-only"> ({name})</span></a></p>
+export const CorrectLink = ({ name, ein, cls = "" }: { name: string; ein?: string; cls?: string }) => (
+  <p class={`correct ${cls}`.trim()}><a href={correctHref(name, ein)}>{CORRECT_LINK}<span class="sr-only"> ({name})</span></a></p>
 );
 
 const FIELDS = ["request_type", "org_name", "ein", "contact_email", "reason", "agree"];
