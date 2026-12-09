@@ -7,12 +7,12 @@ import { describe, expect, it } from "vitest";
 import type { Entry } from "../src/entries";
 import type { Funder, FundersMeta } from "../src/funders";
 import { LocalProgramsView } from "../src/localprogramlist";
-import { rankLocalPrograms } from "../src/localprograms";
+import { LOCAL_SHORT, LOCAL_TITLE, rankLocalPrograms } from "../src/localprograms";
 import {
   COMPARE_PLANS, CONTACT_EMAIL, LOCK_PRICE, OPERATOR, PLAN_SUMMARY, PRICES, PRO_PRICE, FREE_SHOWN, VISITOR_SHOWN, priceLine, priceOf, money,
 } from "../src/plancopy";
 import { BLANK, type ProfileForm } from "../src/profile";
-import { hideEmptyTabs, type TabRow } from "../src/tabs";
+import { hideEmptyTabs, tabName, type TabRow } from "../src/tabs";
 import { Details, EntryView, FitBlock } from "../src/ui";
 
 const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
@@ -189,6 +189,29 @@ describe("tab words", () => {
   it("says 'Taking applications' on a phone, not 'Accepting'", () => {
     expect(app).toContain('acc: "Taking applications"');
     expect(app).not.toContain('acc: "Accepting"');
+  });
+
+  // The words drawn on a tab: the long label above 560px, the short one on a phone (app.tsx shortName and nouns).
+  const short = Object.fromEntries([...app.match(/\{ fdn: [^}]*\}/)![0].matchAll(/(\w+): "([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  const long = (k: string) => app.match(new RegExp(String.raw`\n  ${k}: \["([^"]+)"`))![1];
+  const drawn: [string, string, string][] = [
+    ["fdn", long("fdn"), short.fdn], ["acc", long("acc"), short.acc], ["fed", long("fed"), short.fed],
+    ["fl", "Florida programs", "Florida"], ["loc", LOCAL_TITLE, LOCAL_SHORT], ["shortlist", "Shortlist", short.shortlist],
+  ];
+  it("puts every word drawn on a tab, at either width, inside its accessible name", () => {
+    for (const [k, label, shortLabel] of drawn) {
+      const name = tabName([k, label, 6, k === "shortlist" ? null : 6]).toLowerCase();
+      expect(name, `${k} long`).toContain(label.toLowerCase());
+      expect(name, `${k} short`).toContain(shortLabel.toLowerCase());
+    }
+    expect(tabName(["acc", long("acc"), 94, 6])).toBe("Foundations taking applications, 6 strong, 88 more worth a look");
+    expect(tabName(["acc", long("acc"), null, null])).toBe("Foundations taking applications"); // a list still being read
+    expect(tabName(["shortlist", "Shortlist", 3, null])).toBe("Shortlist, 3");
+  });
+  it("names the tab in the page with that same function, and hides the drawn counts, which the name already says", () => {
+    expect(app).toContain("aria-label={tabName([k, label, c, sc])}");
+    expect(app.match(/class="tab-count" aria-hidden="true"/g)).toHaveLength(2);
+    expect(long("acc")).toBe("Foundations taking applications");
   });
 });
 

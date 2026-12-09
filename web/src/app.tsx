@@ -9,7 +9,7 @@ import { billing, clearUpgrade, currentSession, etoSignIn, isPaid, myWorkspace, 
 import { announce } from "./announce";
 import { onRestoredFromCache } from "./pageshow";
 import { coverageFacts, heroLine } from "./coveragegen";
-import { ACCOUNT_DELETED, CANCELLED, CONTACT_EMAIL, LOCK_PRICE, OPERATOR, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, FIRST_DOWNLOAD, FIRST_TIME, PHONE_LEDE, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, tierLine, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine, PRO_EMAIL_LINE } from "./plancopy";
+import { ACCOUNT_DELETED, CANCELLED, CONTACT_EMAIL, LOCK_PRICE, OPERATOR, CANCELLED_SIGNED_OUT, COMPARE_PLANS, GET_MODEL, GET_PRO_MONTH, GET_PRO_YEAR, GO_TO_PAYMENT, MISSION_HINT, MODEL_FAILED, MORE_WORD, NO_MODEL, FIRST_DOWNLOAD, FIRST_TIME, PHONE_LEDE, NOT_NOW, OPENING, PAID_WAIT, PAY_HEADING, PAY_LEAD, payLines, PLAN_LATE, sellableInterval, PLAN_ON, PLAN_NAME, problem, lockHeading, STRONG_WORD, VISITOR_LOCK, type PaidPlan, HIDE_CANNOT, METER_FULL_HEADING, meterFullText, meterLeft, OPEN_FAILED, OPEN_GONE, OPENING_GRANT, resetDay, showFull, showNotCounted, updatedLine, PRO_EMAIL_LINE } from "./plancopy";
 import { FREE_SIZE } from "./server/preview";
 import { canOpen, matchesShown, meterView } from "./lanes";
 import {
@@ -27,7 +27,7 @@ import { CoverageNote } from "./coverage";
 import { Funders } from "./funderlist";
 import { LocalProgramsView } from "./localprogramlist";
 import { NcStubs } from "./ncstubs";
-import { hideEmptyTabs } from "./tabs";
+import { hideEmptyTabs, tabName } from "./tabs";
 import { LOCAL_SHORT, LOCAL_TITLE, countTier, localRefocus, localTabGone, localTabHeld, localTakesFocus, rankLocalPrograms } from "./localprograms";
 import { BLANK, expandCities, FOCUS_AREAS, ORG_TYPES, parseProfile, sameForm, STATE_NAMES, STATES, type ProfileForm } from "./profile";
 import { federalEntries, isBlank, KINDS, queryText, rankFlorida, rankFoundationLists, resultTab, toProfile } from "./rank";
@@ -69,7 +69,7 @@ const nouns = (state: string, localOnly = false): Record<SourceKey, [string, str
   fl: localOnly ? [`${state} local programs`, `${state} local programs`, `${state} local program`]
     : [`${state} programs`, `${state} programs`, `${state} program`],
   fdn: ["Foundations", "foundations", "foundation"],
-  acc: ["Foundations accepting applications", "foundations accepting applications", "foundation accepting applications"],
+  acc: ["Foundations taking applications", "foundations taking applications", "foundation taking applications"],
   fed: ["Federal grants", "federal grants", "federal grant"],
 });
 
@@ -1293,13 +1293,13 @@ export function App() {
                 <span class="tab-ink" aria-hidden="true" />
                 {tabs.map(([k, label, c, sc], i) => (
                   <button type="button" role="tab" key={k} id={`tab-${k}`}
-                          aria-label={c === null ? label : k === "shortlist" ? `${label}, ${c}` : `${label}, ${tierLine(sc ?? 0, c - (sc ?? 0))}`}
+                          aria-label={tabName([k, label, c, sc])}
                           aria-selected={onTab === k} aria-controls={`panel-${k}`}
                           tabIndex={onTab === k ? 0 : -1} ref={(el) => { tabRefs.current[k] = el; }}
                           onClick={() => pickTab(k)} onKeyDown={(ev) => onTabKey(ev as KeyboardEvent, i)}>
                     <span class="tab-label"><span class="tab-long">{label}</span><span class="tab-short" aria-hidden="true">{shortName(k, vName)}</span></span>
-                    {c === null ? null : k === "shortlist" ? <span class="tab-count">{c.toLocaleString("en-US")}</span>
-                      : <span class="tab-count"><span class="tab-strong">{(sc ?? 0).toLocaleString("en-US")}</span><span class="tab-poss">+{(c - (sc ?? 0)).toLocaleString("en-US")}</span></span>}
+                    {c === null ? null : k === "shortlist" ? <span class="tab-count" aria-hidden="true">{c.toLocaleString("en-US")}</span>
+                      : <span class="tab-count" aria-hidden="true"><span class="tab-strong">{(sc ?? 0).toLocaleString("en-US")}</span><span class="tab-poss">+{(c - (sc ?? 0)).toLocaleString("en-US")}</span></span>}
                   </button>
                 ))}
               </div>
@@ -1810,7 +1810,7 @@ export function App() {
         {countyMap()}
         {(shownAcc?.length ?? 0) ? (
           <p class="quiet">{(shownAcc ?? []).filter((e) => e.tier !== "Long shot").length.toLocaleString("en-US")} more foundations say in their filings how to apply. They are in their own group, {" "}
-            <button type="button" class="link-btn" onClick={() => pickTab("acc")}>Foundations accepting applications</button>, so each foundation is listed once.</p>
+            <button type="button" class="link-btn" onClick={() => pickTab("acc")}>Foundations taking applications</button>, so each foundation is listed once.</p>
         ) : null}
         {narrowBar("fdn", shownFdn, shown, "foundations")}
         <details class="filters">
@@ -1874,14 +1874,14 @@ export function App() {
         {narrowBar("acc", shownAcc, shown, "foundations")}
         <p class="quiet">{count("date").toLocaleString("en-US")} have a deadline worked out from the filing, {count("rolling").toLocaleString("en-US")} say there is no set deadline, and
           the rest give no date we could read, so none is shown. Scores use the same rules as the Foundations tab.</p>
-        <ResultList name="acc" noun="foundations accepting applications" entries={shown} narrowed={isNarrowed(cur("acc"))} {...markProps} widen={widen()} place={placeFor}
+        <ResultList name="acc" noun="foundations taking applications" entries={shown} narrowed={isNarrowed(cur("acc"))} {...markProps} widen={widen()} place={placeFor}
           sorts={[["Best fit", null], ["Next deadline first", soon],
             [`Most grants in ${st}`, (a, b) => (b.sortInState ?? 0) - (a.sortInState ?? 0)],
             ["Largest typical grant", (a, b) => (b.sortMedian ?? -Infinity) - (a.sortMedian ?? -Infinity)]]}
           exports={picks.length ? (
             <div class="exports">
               <button type="button" class="btn" onClick={() => download("foundations-accepting-applications.csv", entriesCsv(picks), "text/csv")}>
-                <IconDownload />Download foundations accepting applications (CSV)
+                <IconDownload />Download foundations taking applications (CSV)
               </button>
             </div>
           ) : null} />
