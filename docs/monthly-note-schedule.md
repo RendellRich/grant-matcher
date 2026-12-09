@@ -1,8 +1,10 @@
-# Monthly note: the schedule, for Ren to run
+# Monthly note: the schedule
 
-**Not applied, not in any migration.** `supabase/migrations/20261204120000_opt_in_email.sql` writes the columns and functions the
-monthly note needs and schedules nothing. A migration that held `cron.schedule` would start the job the moment it was applied, so
-the schedule is kept here, to be run by hand when you decide.
+**Applied on December 9, 2026.** The `monthly-note` job is scheduled in the Grant Matcher project (every ten minutes, active) and
+`private.clean_lapsed()` now clears the monthly note data (`supabase/migrations/20261209120000_clean_lapsed_monthly.sql`). The
+schedule is not in a migration on purpose: a migration that held `cron.schedule` would start the job the moment it was applied, so the
+snippet below stays here. Until January 2, 2027 the job only remembers matches for accounts just turned on and sends nothing.
+`supabase/migrations/20261204120000_opt_in_email.sql` writes the columns and functions the note needs.
 
 ## Order
 
@@ -16,16 +18,15 @@ the schedule is kept here, to be run by hand when you decide.
    calls no Resend and marks nothing sent, **but it is not read-only**: `take_monthly` (and `take_digest` for the weekly email)
    still run first and use up that account's month (or week). Never rehearse on live accounts after January 2, 2027, because that
    account would lose its note for the month. (A dry flag on the take functions would fix this; it was not built.)
-4. Run the snippet below in the Supabase SQL editor.
+4. Run the snippet below. Done December 9, 2026.
 
 ## Before the first send (January 2, 2027)
 
-- [ ] Extend `private.clean_lapsed()` so a lapsed account's monthly note data is cleared too (`monthly_profile`, `monthly_vector`,
-  `monthly_seen`, `monthly_on`). Not done in this change: an upgrade clears them (a trigger), but an account that lapses and stays
-  free keeps what it saved for the note until it turns the note off. Code and migration still to write.
+- [x] `private.clean_lapsed()` clears a lapsed account's monthly note data too (`monthly_profile`, `monthly_vector`,
+  `monthly_seen`, `monthly_on`). Done December 9, 2026 (`20261209120000_clean_lapsed_monthly.sql`).
 - [ ] Confirm the Privacy page text (Decision 0 / G5) before the first note goes.
 
-## The snippet (do not run before steps 1 and 2)
+## The snippet (already run on December 9, 2026; kept for re-creating the job)
 
 ```sql
 -- Calls the weekly-email function's monthly job every ten minutes. Each call takes at most one account and returns at once when
