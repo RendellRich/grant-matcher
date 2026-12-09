@@ -70,7 +70,7 @@ export const FREE_SHOWS = `the ${FREE_SHOWN} best matches in each list, plus com
 export const VISITOR_SHOWS = `the ${VISITOR_SHOWN} best matches`;
 export const PRO_SHOWS = `every match and ${PRO_PROSPECTS}, plus the filters, the downloads and the deadline calendar, and emails you new strong matches each week`;
 export const SIGNIN_NOTE = `We'll email you a sign-in code. There's no password. A new email address gets a free account, which shows ${FREE_SHOWS}.`;
-export const META_DESCRIPTION = `Grant search for small nonprofits. Ranks federal grants, foundations and state programs against your mission and says why each one fits. See ${VISITOR_SHOWS} with no account, the ${FREE_SHOWN} best in each list with a free account, and every match with Pro.`;
+export const META_DESCRIPTION = `Grant search for small nonprofits. Ranks federal, foundation and state grants against your mission, with reasons. See ${VISITOR_SHOWS} with no account.`;
 export const VISITOR_LOCK = `A free account shows ${FREE_SHOWS}. No password: we email you a code.`;
 const freeLock = (prospects: string) => `Free accounts see ${FREE_SHOWS}. They also see ${prospects}. Pro shows ${PRO_SHOWS}.`;
 export const FREE_LOCK = freeLock(FREE_PROSPECTS);

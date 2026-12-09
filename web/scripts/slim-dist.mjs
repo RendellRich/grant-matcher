@@ -1,13 +1,15 @@
 // Prepares the Cloudflare Pages copy of the site (npm run build:cf). Pages takes files up to 25 MiB and 20,000 files,
 // so the model (public/models) and the bundled ONNX runtime wasm stay out of the upload: they load from
 // VITE_MODEL_ORIGIN (see src/modelhost.ts and docs/hosting-move.md). Fails the build if anything left is over a limit.
-import { readdirSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const dist = process.argv[2] ?? "dist-cf";
 const MAX_FILE = 25 * 1024 * 1024;
 const MAX_FILES = 20000;
 
+// Pages answers 404 for unknown paths only when the upload has a 404.html (otherwise it serves index.html with 200).
+copyFileSync(new URL("404.html", import.meta.url), join(dist, "404.html"));
 rmSync(join(dist, "models"), { recursive: true, force: true });
 for (const f of readdirSync(join(dist, "assets"))) if (f.endsWith(".wasm")) rmSync(join(dist, "assets", f));
 
