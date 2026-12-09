@@ -21,6 +21,8 @@ describe("the page before scripts run", () => {
   it("carries the Grants.gov notice word for word, and the plain links", () => {
     expect(html).toContain("<p>This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.</p>");
     expect(html).toContain('href="https://solutionsbyrich.com/grant-matcher/"');
+    expect(html).toContain('href="https://solutionsbyrich.com/grant-matcher/privacy/"'); // real pages: crawlers drop the part after a #
+    expect(html).toContain('href="https://solutionsbyrich.com/grant-matcher/terms/"');
     expect(html).toContain("Grant Matcher by Solutions by Rich LLC");
     expect(html).toContain("<noscript>");
   });
