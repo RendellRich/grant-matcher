@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { landingCopy } from "../vite.config";
-import { FREE_SHOWN, META_DESCRIPTION, VISITOR_SHOWN } from "../src/plancopy";
+import { FREE_SHOWN, META_DESCRIPTION, OPERATOR, VISITOR_SHOWN } from "../src/plancopy";
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const html = landingCopy.transformIndexHtml(read("index.html"));
@@ -23,7 +23,8 @@ describe("the page before scripts run", () => {
     expect(html).toContain('href="https://solutionsbyrich.com/grant-matcher/"');
     expect(html).toContain('href="https://solutionsbyrich.com/grant-matcher/privacy/"'); // real pages: crawlers drop the part after a #
     expect(html).toContain('href="https://solutionsbyrich.com/grant-matcher/terms/"');
-    expect(html).toContain("Grant Matcher by Solutions by Rich LLC");
+    expect(html).toContain(`<p>${OPERATOR}</p>`); // the footer's line, from plancopy.ts
+    expect(read("index.html")).not.toContain("Solutions by Rich LLC</p>");
     expect(html).toContain("<noscript>");
   });
   it("is dropped when the app mounts", () => {
