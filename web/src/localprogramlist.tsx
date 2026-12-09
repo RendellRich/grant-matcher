@@ -34,6 +34,14 @@ export function LocalProgramCard({ p, info, state }: { p: LocalProgram; info: Fu
   );
 }
 
+export const ELSEWHERE = "Elsewhere in your state";
+
+const ElsewhereList = ({ list, info, state }: { list: LocalProgram[]; info: FundersMeta; state: string }) => (
+  <ul class="entries">
+    {list.map((p) => <li key={p.funder.id}><LocalProgramCard p={p} info={info} state={state} /></li>)}
+  </ul>
+);
+
 /** The panel's content. No hooks, so it can be read straight in tests. */
 export function LocalProgramsView({ list, info, state, stateName }: { list: LocalProgram[]; info: FundersMeta; state: string; stateName: string }) {
   const counted = list.filter((p) => p.tier !== "Elsewhere");
@@ -57,12 +65,18 @@ export function LocalProgramsView({ list, info, state, stateName }: { list: Loca
         </ul>
       ) : null}
       {elsewhere.length ? (
-        <>
-          <h3 class="elsewhere">Elsewhere in your state</h3>
-          <ul class="entries">
-            {elsewhere.map((p) => <li key={p.funder.id}><LocalProgramCard p={p} info={info} state={state} /></li>)}
-          </ul>
-        </>
+        // With nothing counted for the places listed, the whole state would be the page: it waits behind a closed fold.
+        counted.length ? (
+          <>
+            <h3 class="elsewhere">{ELSEWHERE}</h3>
+            <ElsewhereList list={elsewhere} info={info} state={state} />
+          </>
+        ) : (
+          <details class="fmap-d elsewhere-fold">
+            <summary>{ELSEWHERE} ({elsewhere.length.toLocaleString("en-US")})</summary>
+            <ElsewhereList list={elsewhere} info={info} state={state} />
+          </details>
+        )
       ) : null}
       <p class="quiet">
         Sources: HUD's FY {info.fiscal_year} formula allocations and the Census Bureau's {info.census_year} Government Units

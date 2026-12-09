@@ -632,6 +632,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .funder-none { font-size: .875rem; }
 /* Recurring local government programs: the same ruled entries, with the recurring label set apart and no score. */
 .local-programs .elsewhere, h3.elsewhere { font: 600 1rem/1.3 var(--serif); margin-top: 1rem; }
+.elsewhere-fold { margin-top: .75rem; border-top: 1px solid var(--rule); }
 .local-program .recurring { max-width: 37rem; padding-left: .75rem; border-left: 3px solid var(--rule, currentColor); font-size: .9375rem; }
 
 /* ---------- loading: the shape of the answer ---------- */
@@ -680,7 +681,12 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   html:has(.phone-dock):has(.profile-panel.open) { scroll-padding-bottom: calc(var(--apply-h, 8rem) + 5rem + env(safe-area-inset-bottom, 0px)); }
   .toast { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+/* A phone's shorter foundation card: what is only for phones is off here, and what phones put in the details is off there. */
+.show-phone, .phone-only { display: none; }
 @media (max-width: 560px) {
+  .hide-phone { display: none; }
+  .show-phone, .phone-only { display: block; }
+  .phone-only.moved { display: grid; gap: .5rem; }
   /* Both columns may shrink, and a count that doesn't fit beside its label goes under it. */
   .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
   .tabs [role="tab"] { flex-wrap: wrap; align-content: center; justify-content: space-between; gap: .125rem .625rem; padding: .25rem .625rem; text-align: left; }
@@ -868,6 +874,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 
 /* ---------- the Plans view: a real table that stacks, one block per plan, on a narrow screen ---------- */
 .plans-page { max-width: 77.5rem; }
+.plan-summary { margin: 0 0 1rem; padding-left: 1.25rem; }  /* phones only (.phone-only) */
 .plans-table { border-collapse: collapse; width: 100%; }
 .plans-table caption { text-align: left; padding: .625rem .75rem; color: var(--muted); font-size: .9375rem; }
 .plans-table th, .plans-table td { padding: .625rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
