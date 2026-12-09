@@ -71,7 +71,7 @@ describe("a search that fails", () => {
   });
   it("marks the band as a warning and drops the example note and Filters while it stands", () => {
     const app = src("src/app.tsx");
-    expect(app).toContain('failed && !checking ? " failed" : ""');
+    expect(app).toContain('(failed && !checking) || modelDown ? " failed" : ""');
     expect(src("src/styles.css")).toMatch(/\.answer-block\.failed \{[^}]*border-left: 4px solid var\(--band-caution\)/);
     expect(app).toContain("{(isExample || examples === null) && !failed ? (");
     expect(app).toContain("{!blank && !pv && !failed && tab && ");
@@ -101,7 +101,7 @@ describe("the Updated line", () => {
     // preview, full and ETO's results all come through the one gate search, which records the profile it asked for
     expect(app.match(/setGate\(g\); setGateFor\(asked\);/g)).toHaveLength(1);
     expect(app).toContain('setGateFor(asked); setChecking(false); } });'); // a failed search too
-    expect(app).toContain("updatedLine(status, ready, gateFor, applied, pressedFor.current, total)");
+    expect(app).toContain("updatedLine(status, ready, gateFor, applied, pressedFor.current, total, modelDown)");
     expect(app).toMatch(/eto:profile[\s\S]{0,200}void update\(m\.profile, true\)/);
   });
 });
@@ -139,7 +139,7 @@ describe("page titles", () => {
 describe("while results load", () => {
   it("holds the answer, the source chips and the sample note unseen", () => {
     const app = src("src/app.tsx");
-    for (const held of ['class="answer-hold" aria-hidden="true"', 'class={`src-chips${waiting ? " hold" : ""}`}', 'class={`note${isExample ? "" : " hold"}`}']) {
+    for (const held of ['class="answer-hold" aria-hidden="true"', 'class={`src-chips${waiting ? " hold" : ""}`}', 'class={`note sample-results${isExample ? "" : " hold"}`}']) {
       expect(app).toContain(held);
     }
     expect(src("src/styles.css")).toMatch(/\.answer-hold, [^{]*\.src-chips\.hold, \.note\.hold \{ visibility: hidden; \}/);

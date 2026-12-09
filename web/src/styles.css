@@ -141,6 +141,9 @@ p { margin: 0; text-wrap: pretty; }
 .src-chip .src-p { font-weight: 400; color: var(--on-cloth-muted); }
 .src-chip .sep { margin-right: .375rem; }
 .lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; min-height: 3lh; } /* its length once meta.json is in */
+.lede-short { display: none; }
+/* The model-down retry button sits under the reason, at its own width. */
+.answer-block .btn { justify-self: start; }
 .notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 33rem; }
 
 /* The model download, the first time: drawn like the score rule. */
@@ -649,7 +652,10 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 @media (max-width: 860px) {
   .band-inner { padding: .75rem 1rem 1.25rem; gap: .625rem; }
   .answer-block { margin-top: .25rem; }
-  .lede { display: none; }
+  /* The full lede doesn't fit a phone's first screen; one short line still says what this is. */
+  .lede { min-height: 0; }
+  .lede-long { display: none; }
+  .lede-short { display: inline; }
   .layout { display: block; padding: 0 1rem; }
   .layout > .side { border-right: 0; padding-right: 0; }
   .profile-panel { display: none; position: static; max-height: none; overflow: visible; }
@@ -852,9 +858,9 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 /* ---------- the payment step, the no-model note, the hints ---------- */
 .ask-hint { color: var(--on-cloth-muted); font-size: .9375rem; margin: 0; }
 .pay-step { display: grid; gap: .5rem; }
-.pay-step p, .no-model p { margin: 0; }
+.pay-step p, .no-model p, .sample-results p { margin: 0; }
 .pay-lines { margin: 0; padding-left: 1.25rem; display: grid; gap: .125rem; }
-.no-model { display: grid; gap: .5rem; justify-items: start; }
+.no-model, .sample-results { display: grid; gap: .5rem; justify-items: start; }
 .cover-h { font: 700 1rem/1.3 var(--sans); margin: 0 0 .25rem; }
 .cover-list { margin: 0 0 .75rem; padding-left: 1.25rem; display: grid; gap: .25rem; }
 
