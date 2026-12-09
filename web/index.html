@@ -4,17 +4,57 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Grant Matcher for small nonprofits</title>
-    <meta name="description" content="Grant search for small nonprofits. Ranks federal grants, foundations and state programs against your mission and says why each one fits. See the 3 best matches with no account, the 10 best in each list with a free account, and every match with Pro." />
+    <meta name="description" content="Grant search for small nonprofits. Ranks federal, foundation and state grants against your mission, with reasons. See the 3 best matches with no account." />
     <link rel="canonical" href="https://grantmatcher.solutionsbyrich.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Grant Matcher" />
+    <meta property="og:title" content="Grant Matcher for small nonprofits" />
+    <meta property="og:description" content="{{META_DESCRIPTION}}" />
+    <meta property="og:url" content="https://grantmatcher.solutionsbyrich.com/" />
+    <meta property="og:image" content="https://grantmatcher.solutionsbyrich.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Grant Matcher. Grant search for small nonprofits." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Grant Matcher for small nonprofits" />
+    <meta name="twitter:description" content="{{META_DESCRIPTION}}" />
+    <meta name="twitter:image" content="https://grantmatcher.solutionsbyrich.com/og-image.png" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#14213d" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#132c50" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Grant Matcher",
+  "url": "https://grantmatcher.solutionsbyrich.com/",
+  "description": "{{META_DESCRIPTION}}",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
+  "provider": { "@type": "Organization", "name": "Solutions by Rich LLC", "url": "https://solutionsbyrich.com" }
+}
+    </script>
   </head>
   <body>
     <div id="gm-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    <!-- Plain text for readers that don't run scripts (search and AI crawlers). main.tsx removes it as the app mounts. -->
+    <main id="gm-static" style="max-width:40rem;margin:0 auto;padding:1.5rem 1.25rem;line-height:1.55">
+      <h1>Grant Matcher: grant search for small nonprofits</h1>
+      <p>Grant Matcher ranks federal grants, private and community foundations, and state programs against your nonprofit's mission, and says why each one fits.</p>
+      <p>It is free to search. You see {{VISITOR_SHOWS}} with no account, {{FREE_SHOWN}} in each list with a free account, and every match with Pro.</p>
+      <p>This product uses the Grants.gov API but is not endorsed or certified by the U.S. Department of Health and Human Services.</p>
+      <p>
+        <a href="https://solutionsbyrich.com/grant-matcher/">Plans and prices</a> |
+        <a href="https://grantmatcher.solutionsbyrich.com/#/privacy">Privacy</a> |
+        <a href="https://grantmatcher.solutionsbyrich.com/#/terms">Terms</a>
+      </p>
+      <p>Grant Matcher by Solutions by Rich LLC</p>
+      <noscript><p>Grant Matcher needs JavaScript to read your mission and show your matches.</p></noscript>
+    </main>
     <div id="app"></div>
-    <noscript>Grant Matcher needs JavaScript to read your mission and show your matches.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -25,3 +25,5 @@ function Root() {
 }
 
 render(<Root />, document.getElementById("app")!);
+// The static landing text in index.html is for readers without scripts. The app takes over from here, so drop it (one H1 in the live page).
+document.getElementById("gm-static")?.remove();
