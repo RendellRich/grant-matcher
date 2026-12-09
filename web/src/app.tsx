@@ -762,9 +762,10 @@ export function App() {
   /** The button under "Matched by key words only": loads the matching model for the profile on screen. */
   async function getModel() {
     if (busy) return;
-    // A failed load is said once. The band's live heading says it when it newly shows the reason (a search always
-    // passes through the ranking line, so update() needs nothing here). A retry from the band leaves that heading as
-    // it was, and a failed search keeps its own message there, so those say it here.
+    // A failed load is said once. The band's live heading says it when it newly shows the reason (a search on the full
+    // data passes through the ranking line first; a search on a preview gate stays ready and does not, and update()
+    // announces nothing either way). A retry from the band leaves that heading as it was, and a failed search keeps
+    // its own message there, so those say it here.
     const bandSays = !modelDown && !failed;
     setBusy("Reading your mission");
     let loaded = false;
@@ -772,6 +773,8 @@ export function App() {
     setBusy(""); setDl(null);
     // The note and its button go away once the model is in, so keyboard focus moves to the results first (a failure keeps the button).
     if (loaded) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("results")?.focus(); }, 80);
+    // A failure from the lower note puts the reason in the band and drops the note, button and all, so focus goes to the band's retry.
+    else if (bandSays) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("band-retry")?.focus(); }, 80);
   }
 
   /** `pressed`: the person pressed Find grants or Update matches, so the results take the screen once they are in. */
@@ -1189,7 +1192,7 @@ export function App() {
                     : total ? <><AnswerCount n={total} /> <span class="answer-word">{total === 1 ? "strong match" : "strong matches"}</span></>
                     : <span class="answer-word">No strong matches yet</span>}
                 </h1>
-                {modelDown ? <button type="button" class="btn" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button> : null}
+                {modelDown ? <button type="button" id="band-retry" class="btn" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button> : null}
                 {waiting || (!blank && ready && !failed) ? <p class="answer-for">{answerFor}</p> : null}
               </div>
               {dl ? <ModelProgress dl={dl} first={modelHere === false} /> : null}

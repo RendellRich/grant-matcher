@@ -60,7 +60,7 @@ describe("a model that didn't load", () => {
     expect(heading).toContain(": modelDown ? `${NO_MODEL} ${MODEL_FAILED}`");
     expect(heading.indexOf("modelDown ?")).toBeLessThan(heading.indexOf("No strong matches yet"));
     expect(h1.slice(h1.indexOf("</h1>"), h1.indexOf("</h1>") + 300))
-      .toContain("{modelDown ? <button type=\"button\" class=\"btn\" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button> : null}");
+      .toContain("{modelDown ? <button type=\"button\" id=\"band-retry\" class=\"btn\" {...busyBtn(Boolean(busy), () => void getModel())}>{GET_MODEL}</button> : null}");
     expect(app).toContain("const modelDown = !blank && ready && !failed && modelFailed && !vector;");
     expect(app).toContain('(failed && !checking) || modelDown ? " failed" : ""');
   });
@@ -74,6 +74,8 @@ describe("a model that didn't load", () => {
     // the heading text stays the same on a retry from the band (and a failed search keeps its message), so say it there
     expect(body).toContain("const bandSays = !modelDown && !failed;");
     expect(body).toContain("catch { setModelFailed(true); if (!bandSays) announce(MODEL_FAILED); }");
+    // a failure from the lower note unmounts that note's button, so focus moves to the band's retry unless the person moved on
+    expect(body).toContain('else if (bandSays) window.setTimeout(() => { if (document.activeElement === document.body) document.getElementById("band-retry")?.focus(); }, 80);');
     // a search's failure is left to the heading: a new search always passes through the ranking line first
     const upd = app.slice(app.indexOf("async function update("));
     expect(upd.slice(0, upd.indexOf("\n  }\n"))).not.toContain("announce(");
