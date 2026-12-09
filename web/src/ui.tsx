@@ -159,11 +159,12 @@ export function EntryView(p: {
       <Figures e={e} typical={dated && e.source === "fdn"} cls={slim ? "hide-phone" : ""} />
       {e.notice ? <FilingNote e={e} cls={slim ? "hide-phone" : ""} /> : null}
       {view ? <FitBlock view={view} id={`f-${e.key}`} /> : null}
-      <ul class="why">
+      {/* On a phone a foundation's "also" notes (past grants use related words...) wait in its details, copied there below. */}
+      <ul class={`why${slim && view && also.length && !status.length ? " hide-phone" : ""}`}>
         {view ? null : fits.map((x) => <li class="good" key={x}><IconCheck /><span><span class="sr-only">Fits: </span>{x}</span></li>)}
         {view ? null : e.dead ? <li class="warn"><IconAlert /><span><span class="sr-only">Caution: </span>{DEAD_LINK}</span></li> : null}
         {view ? null : cautions.map((x) => <li class="warn" key={x}><IconAlert /><span><span class="sr-only">Caution: </span>{x}</span></li>)}
-        {also.map((x) => <li class="also" key={x}><IconInfo /><span><span class="sr-only">Also: </span>{x}</span></li>)}
+        {also.map((x) => <li class={`also${slim ? " hide-phone" : ""}`} key={x}><IconInfo /><span><span class="sr-only">Also: </span>{x}</span></li>)}
         {status.map((x) => <li class="also" key={x}><IconClock /><span><span class="sr-only">Status: </span>{x}</span></li>)}
       </ul>
       {e.ready?.length ? <ReadyLine checks={e.ready} id={`r-${e.key}`} /> : null}
@@ -193,7 +194,7 @@ export function EntryView(p: {
             <span class="sr-only">: {e.title}</span>
           </button>
         )}
-        <Details e={e} rest={rest} place={p.place} slim={slim} dated={dated} funder={funder} />
+        <Details e={e} rest={rest} place={p.place} slim={slim} dated={dated} funder={funder} phoneAlso={slim ? also : []} />
       </div>
       {funder ? <CorrectLink {...funder} cls="hide-phone" /> : null}
       </div>
@@ -268,8 +269,10 @@ function FilingNote({ e, cls = "" }: { e: Entry; cls?: string }) {
   );
 }
 
-export function Details({ e, rest, place, slim, dated, funder }: {
+export function Details({ e, rest, place, slim, dated, funder, phoneAlso = [] }: {
   e: Entry; rest: string[]; place?: (e: Entry) => preact.ComponentChildren; slim: boolean; dated: boolean; funder: ReturnType<typeof funderOf>;
+  /** The card's "also" notes, which a phone's card leaves out (CSS). */
+  phoneAlso?: string[];
 }) {
   // A closed card holds neither how to apply nor a summary yet, so its details don't promise them.
   const label = e.closed ? "Details" : e.source === "fdn" ? "How to apply and past grants" : e.source === "fed" ? "Summary" : "Details";
@@ -288,6 +291,11 @@ export function Details({ e, rest, place, slim, dated, funder }: {
             </p>
             <Figures e={e} typical={dated} />
             {e.notice ? <FilingNote e={e} /> : null}
+            {phoneAlso.length ? (
+              <ul class="why">
+                {phoneAlso.map((x) => <li class="also" key={x}><IconInfo /><span><span class="sr-only">Also: </span>{x}</span></li>)}
+              </ul>
+            ) : null}
           </div>
         ) : null}
         {e.ready?.length ? (

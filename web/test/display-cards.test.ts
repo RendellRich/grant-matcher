@@ -89,6 +89,22 @@ describe("a foundation's card on a phone", () => {
     }
   });
 
+  it("moves the 'also' notes into the details, and keeps a status line where it is", () => {
+    const e = card({ also: ["Past grants use related words for after school"], status: [], fit: { why: [{ text: "Deadline is 40 days away" }], check: [] } });
+    const on = draw(e);
+    expect(has(on, "li", "also", "hide-phone")).toHaveLength(1);
+    expect(has(on, "ul", "why", "hide-phone")).toHaveLength(1); // the list holds nothing else, so the list goes too
+    const inside = treeOf(e);
+    expect(parts(inside, "Details")[0].phoneAlso).toEqual(e.also);
+    expect(has(details({ ...e }), "li", "also")).toHaveLength(0); // Details is given them only through phoneAlso
+    const withStatus = draw({ ...e, status: ["Its website says it is open"] });
+    expect(has(withStatus, "li", "also", "hide-phone")).toHaveLength(1);
+    expect(has(withStatus, "ul", "why", "hide-phone")).toHaveLength(0); // the status line stays in view
+    expect(has(withStatus, "li", "also").filter((x) => !x.cls.includes("hide-phone"))).toHaveLength(1); // the status line (its own icon, class "also")
+    const inDetails = walk(Details({ e, rest: [], slim: true, dated: false, funder: null, phoneAlso: e.also }) as V);
+    expect(has(inDetails, "div", "phone-only", "moved")[0].text).toContain("Past grants use related words for after school");
+  });
+
   it("keeps the score, tier, name, the right-hand figure, the reasons and Can we apply? on the card", () => {
     const e = card({ ready: [{ key: "open", state: "ok", label: "Open to you", note: "ok" }], fit: { why: [{ text: "Deadline is 40 days away" }], check: [] } });
     const els = draw(e);
