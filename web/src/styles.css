@@ -142,8 +142,9 @@ p { margin: 0; text-wrap: pretty; }
 .src-chip .sep { margin-right: .375rem; }
 .lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; min-height: 3lh; } /* its length once meta.json is in */
 .lede-short { display: none; }
-/* The model-down retry button sits under the reason, at its own width. */
-.answer-block .btn { justify-self: start; }
+/* The model-down retry button sits under the reason, at its own width, with the band's 12px around it. Its two-line
+   label at 390px gets block padding so it isn't pressed to its edges. Band teal, like Find grants (below). */
+.answer-block .btn { justify-self: start; margin-block: .5rem; padding-block: .5rem; }
 .notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 33rem; }
 
 /* The model download, the first time: drawn like the score rule. */
@@ -162,8 +163,9 @@ p { margin: 0; text-wrap: pretty; }
 .ask-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
 .ask-state { display: grid; gap: .375rem; color: var(--on-cloth); flex: 1 1 14rem; max-width: 20rem; }
 .ask-state select { border-color: transparent; }
-.btn.ask-go { background: var(--band-accent); color: #0b1220; border-color: var(--band-accent); min-width: 10rem; font-size: 1rem; }
-.btn.ask-go:hover { background: var(--band-accent); border-color: var(--on-cloth); filter: brightness(1.06); }
+.btn.ask-go, .answer-block .btn { background: var(--band-accent); color: #0b1220; border-color: var(--band-accent); }
+.btn.ask-go { min-width: 10rem; font-size: 1rem; }
+.btn.ask-go:hover, .answer-block .btn:hover { background: var(--band-accent); border-color: var(--on-cloth); filter: brightness(1.06); }
 .ask-note { color: var(--on-cloth-muted); font-size: .9375rem; }
 .ask-note .band-btn { font-size: .9375rem; }
 .ask-examples { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; color: var(--on-cloth-muted); }

@@ -79,6 +79,18 @@ describe("a model that didn't load", () => {
     expect(upd.slice(0, upd.indexOf("\n  }\n"))).not.toContain("announce(");
   });
 
+  it("gives the band's retry button the band's spacing and Find grants' band teal fill", () => {
+    // 12px from the reason above and the line below: the block's .25rem gap plus .5rem
+    expect(css).toContain(".answer-block { display: grid; gap: .25rem;");
+    expect(css).toContain(".answer-block .btn { justify-self: start; margin-block: .5rem; padding-block: .5rem; }");
+    expect(css).toContain(".btn.ask-go, .answer-block .btn { background: var(--band-accent); color: #0b1220; border-color: var(--band-accent); }");
+    expect(css).toContain(".btn.ask-go:hover, .answer-block .btn:hover {");
+    // still a .btn: the 44px target, the on-cloth focus ring inside the band, and the high-contrast border
+    expect(css).toMatch(/\.btn \{\n[^}]*min-height: 44px;/);
+    expect(css).toContain(".band :focus-visible { outline-color: var(--on-cloth); }");
+    expect(css).toMatch(/@media \(forced-colors: active\) \{\n\s*\.btn, /);
+  });
+
   it("moves the button out of the lower note, so it isn't there twice", () => {
     expect(app).toContain("{!blank && ready && !vector && !modelDown ? (");
     expect(MODEL_FAILED).toContain("press the button");
