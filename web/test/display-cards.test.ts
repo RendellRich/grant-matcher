@@ -168,6 +168,15 @@ describe("the Local tab", () => {
     expect(has(els, "details", "elsewhere-fold")).toHaveLength(0);
     expect(has(els, "h3", "elsewhere")[0].text).toBe("Elsewhere in your state");
   });
+
+  it("has an h2 before its first h3, with a city and without, so the heading levels never skip", () => {
+    for (const cities of ["Sample", ""]) {
+      const heads = walk(LocalProgramsView({ list: rankLocalPrograms(rows, form(cities), counties), info, state: "FL", stateName: "Florida" }) as V)
+        .filter((x) => /^h[1-6]$/.test(x.tag)).map((x) => x.tag);
+      expect(heads[0], cities || "no city").toBe("h2");
+      expect(heads.slice(1).every((h) => h === "h3")).toBe(true);
+    }
+  });
 });
 
 describe("tabs that read 0 +0", () => {

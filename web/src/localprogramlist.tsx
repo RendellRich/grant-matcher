@@ -49,6 +49,8 @@ export function LocalProgramsView({ list, info, state, stateName }: { list: Loca
   const strong = countTier(list, "Strong"), possible = countTier(list, "Possible");
   return (
     <>
+      {/* The cards' h3s need an h2 above them; the other tabs get theirs from the count line. */}
+      <h2 class="sr-only">{LOCAL_TITLE}</h2>
       <p class="note">
         <strong>{LOCAL_TITLE}.</strong> {list.length.toLocaleString("en-US")} {stateName} {list.length === 1 ? "government gets" : "governments get"} HUD
         CDBG money, and some run a yearly process to fund local nonprofits while others spend it on their own projects, so each is listed once. These are not open
