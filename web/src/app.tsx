@@ -48,7 +48,8 @@ import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, Ico
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
-import { ASK_LEDE, startsBlank } from "./startlink";
+import { startsBlank } from "./startlink";
+import { ASK_LEDE } from "./plancopy";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {

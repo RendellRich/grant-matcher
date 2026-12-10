@@ -112,6 +112,8 @@ export const FIRST_TIME = "This happens only the first time.";
 
 // ---------- the band on a phone, where the full lede doesn't fit ----------
 export const PHONE_LEDE = "Ranks grants against your mission and says why each fits. Free to try, no account needed.";
+// The line under "Which grants fit your work?" on the first-run prompt: who it is for, nationwide.
+export const ASK_LEDE = "Free to try for small nonprofits in every state. No account needed.";
 
 // ---------- the meter (M4; the strings ship with the copy so they can't drift) ----------
 export const showFull = (left: number) => (left === 1 ? "Uses your last full grant this month" : `Show full grant (uses 1 of ${METER_SIZE})`);

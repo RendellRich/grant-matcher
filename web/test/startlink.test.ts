@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ASK_LEDE, startsBlank } from "../src/startlink";
+import { startsBlank } from "../src/startlink";
+import { ASK_LEDE } from "../src/plancopy";
 
 describe("startsBlank", () => {
   it("is true for ?start with or without a value", () => {
