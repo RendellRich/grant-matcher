@@ -25,7 +25,8 @@
 // It also counts funnel events (public.funnel_daily, _shared/funnel.ts), with nothing about who sent them: its
 // own searches and previews, and { "event": name } from the page.
 //
-// The data lives in the private "data" bucket, which only the service role reads. Built into one file by
+// The data lives in the private "data" bucket, which only the service role reads, or in a private R2 bucket once
+// the R2 secrets are set (web/src/server/blobstore.ts, docs/r2-data.md). Built into one file by
 // `npm run build:fn` in web/, which bundles the scoring code, and deployed with that file as index.ts.
 import { FREE_SIZE, PREVIEW_SIZE, preview, searchSignature, shownSources } from "../../../web/src/server/preview";
 import type { Entry } from "../../../web/src/entries";
@@ -36,6 +37,7 @@ import { parseProfile, type ProfileForm } from "../../../web/src/profile";
 import { isBlank, type RankSources } from "../../../web/src/rank";
 import { decodeF16 } from "../../../web/src/vectors";
 import { bump, PAGE_EVENTS } from "../_shared/funnel";
+import { storeFromEnv } from "../../../web/src/server/blobstore";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -56,7 +58,6 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const PUBLIC_KEY = (() => {
   try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ?? "{}").default ?? Deno.env.get("SUPABASE_ANON_KEY") ?? ""; } catch { return Deno.env.get("SUPABASE_ANON_KEY") ?? ""; }
 })();
-const BUCKET = "data";
 const LINK_SECONDS = 15 * 60;
 const LIST_SECONDS = 5 * 60;
 const DIM = 384;
@@ -65,23 +66,19 @@ const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://grantmatcher.soluti
 
 // ---------- storage ----------
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
+// The Supabase bucket "data", or the private R2 bucket once its secrets are set (web/src/server/blobstore.ts).
+const store = storeFromEnv((k) => Deno.env.get(k), BASE, SERVICE);
 let listing: { at: number; tags: Map<string, string> } | null = null;
 
 /** Each file's eTag, so a cached copy is used until the data is replaced. */
 async function tags(): Promise<Map<string, string>> {
   if (listing && Date.now() - listing.at < LIST_SECONDS * 1000) return listing.tags;
-  const res = await fetch(`${BASE}/storage/v1/object/list/${BUCKET}`, {
-    method: "POST", headers: { ...service, "Content-Type": "application/json" },
-    body: JSON.stringify({ prefix: "", limit: 1000, offset: 0, sortBy: { column: "name", order: "asc" } }),
-  });
-  if (!res.ok) throw new Error(`list ${res.status}`);
-  const rows = (await res.json()) as { name: string; updated_at?: string; metadata?: { eTag?: string } }[];
-  listing = { at: Date.now(), tags: new Map(rows.filter((r) => r.metadata).map((r) => [r.name, String(r.metadata?.eTag ?? r.updated_at ?? "")])) };
+  listing = { at: Date.now(), tags: await store.list() };
   return listing.tags;
 }
 
 async function download(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  const res = await fetch(`${BASE}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: service });
+  const res = await store.get(name);
   if (!res.ok) throw new Error(`${name} ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 }
@@ -138,13 +135,7 @@ function filesFor(meta: Meta, state: string): Record<"fed" | "fdn" | "fl", strin
 }
 
 async function sign(names: string[]): Promise<Map<string, string>> {
-  const res = await fetch(`${BASE}/storage/v1/object/sign/${BUCKET}`, {
-    method: "POST", headers: { ...service, "Content-Type": "application/json" },
-    body: JSON.stringify({ expiresIn: LINK_SECONDS, paths: names }),
-  });
-  if (!res.ok) throw new Error(`sign ${res.status}`);
-  const rows = (await res.json()) as { path: string; signedURL?: string; error?: string | null }[];
-  return new Map(rows.filter((r) => r.signedURL).map((r) => [r.path, `${BASE}/storage/v1${r.signedURL}`]));
+  return store.sign(names, LINK_SECONDS);
 }
 
 // ---------- accounts ----------

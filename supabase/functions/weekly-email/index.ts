@@ -30,6 +30,7 @@ import { sendMail } from "../../../web/src/server/mailer";
 import { monthKey, monthlyEmail, monthlyOpen } from "../../../web/src/server/monthly";
 import { addCounts, emptyCounts, emptyProblem, exportProblem, freshChecked, logCounts, lookupForKeys, PartialExport, type Meta } from "../../../web/src/server/stale-guard";
 import { exportFiles } from "../_shared/export-files";
+import { storeFromEnv } from "../../../web/src/server/blobstore";
 import type { Entry } from "../../../web/src/entries";
 import { parseProfile } from "../../../web/src/profile";
 import type { RankSources } from "../../../web/src/rank";
@@ -45,7 +46,6 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
 const FROM = Deno.env.get("DIGEST_FROM") ?? "Grant Matcher <noreply@solutionsbyrich.com>";
 const SITE = Deno.env.get("SITE_URL") ?? "https://grantmatcher.solutionsbyrich.com/";
-const BUCKET = "data";
 const DRY = () => Deno.env.get("EMAIL_DRY_RUN") === "1";
 const service = { Authorization: `Bearer ${SERVICE}`, apikey: SERVICE };
 
@@ -58,17 +58,15 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 }
 
 // ---------- data, the same files the search function reads ----------
+// The Supabase bucket "data", or the private R2 bucket once its secrets are set (web/src/server/blobstore.ts).
+const store = storeFromEnv((k) => Deno.env.get(k), BASE, SERVICE);
+
 async function names(): Promise<Set<string>> {
-  const res = await fetch(`${BASE}/storage/v1/object/list/${BUCKET}`, {
-    method: "POST", headers: { ...service, "Content-Type": "application/json" },
-    body: JSON.stringify({ prefix: "", limit: 1000, offset: 0 }),
-  });
-  if (!res.ok) throw new Error(`list ${res.status}`);
-  return new Set(((await res.json()) as { name: string }[]).map((r) => r.name));
+  return new Set((await store.list()).keys());
 }
 
 async function download(name: string): Promise<Uint8Array<ArrayBuffer>> {
-  const res = await fetch(`${BASE}/storage/v1/object/authenticated/${BUCKET}/${name}`, { headers: service });
+  const res = await store.get(name);
   if (!res.ok) throw new Error(`${name} ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
 }
@@ -240,7 +238,7 @@ export async function handle(req: Request): Promise<Response> {
     let changes: Change[] = [], told: string[] | null = null;
     if (Array.isArray(acct.shortlist)) {
       try {
-        const checked = await lookupForKeys(exportFiles(BASE, SERVICE), acct.shortlist.map((x) => x.key), now);
+        const checked = await lookupForKeys(exportFiles(store), acct.shortlist.map((x) => x.key), now);
         if ("lookup" in checked) {
           const r = shortlistChanges(acct.shortlist, checked.lookup, now, acct.changed ?? null);
           changes = r.changes; told = r.all; counts = addCounts(counts, r.counts);

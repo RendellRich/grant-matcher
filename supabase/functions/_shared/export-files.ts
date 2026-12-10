@@ -1,6 +1,7 @@
 // The export's files, read the way the weekly email reads them (weekly-email/index.ts), without the vectors. Shared by the
 // deadline reminders and the weekly email's "Changed on your shortlist" check (web/src/server/stale-guard.ts lookupForKeys).
 import type { Files, Meta } from "../../../web/src/server/stale-guard";
+import type { BlobStore } from "../../../web/src/server/blobstore";
 
 async function parse<T>(res: Response): Promise<T> {
   const bytes = new Uint8Array(await res.arrayBuffer());
@@ -10,16 +11,12 @@ async function parse<T>(res: Response): Promise<T> {
   return JSON.parse(new TextDecoder().decode(bytes)) as T;
 }
 
-/** The export in the private `data` bucket, read with the service role. */
-export function exportFiles(base: string, serviceKey: string): Files {
-  const service = { Authorization: `Bearer ${serviceKey}`, apikey: serviceKey, "Content-Type": "application/json" };
-  const storage = `${base}/storage/v1/object`;
-  const data = (name: string) => fetch(`${storage}/authenticated/data/${name}`, { headers: service });
+/** The export in the private store: the Supabase bucket `data` or the R2 bucket (web/src/server/blobstore.ts). */
+export function exportFiles(store: BlobStore): Files {
+  const data = (name: string) => store.get(name);
   return {
     async names() {
-      const res = await fetch(`${storage}/list/data`, { method: "POST", headers: service, body: JSON.stringify({ prefix: "", limit: 1000, offset: 0 }) });
-      if (!res.ok) throw new Error(`list ${res.status}`);
-      return new Set(((await res.json()) as { name: string }[]).map((r) => r.name));
+      return new Set((await store.list()).keys());
     },
     async meta() {
       const res = await data("meta.json");
