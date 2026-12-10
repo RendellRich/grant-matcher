@@ -278,9 +278,9 @@ export function App() {
   const [exampleKey, setExampleKey] = useState("literacy");
   const [loadedFrom, setLoadedFrom] = useState<LoadedFrom>("file");
   const [draft, setDraft] = useState<ProfileForm>(BLANK);
-  // The first-run prompt asks for the state instead of assuming Florida: the box starts on "Choose your state"
-  // and the search waits until a state is picked. The profile underneath still holds BLANK's default.
-  const [askPicked, setAskPicked] = useState(false);
+  // A new visitor is asked for their state instead of being handed Florida: the state boxes start on "Choose your state"
+  // and a search waits until one is picked. The profile underneath still holds BLANK's default until then.
+  const [statePicked, setStatePicked] = useState(false);
   const [applied, setApplied] = useState<ProfileForm>(BLANK);
   const [vector, setVector] = useState<number[] | null>(null);
   // The profile on screen is the person's own (searched with, or loaded from their account), not an example.
@@ -361,13 +361,13 @@ export function App() {
           return;
         } catch { writeOwnProfile(null); }
       }
-      // A link with ?start (the one in outreach emails) opens on "Which grants fit your work?" instead of the
-      // sample's results, so a first-time visitor is asked about their own work rather than shown someone else's.
-      if (startsBlank(window.location.search)) { setExampleKey("blank"); return; }
+      // Every new visitor opens on "Which grants fit your work?" rather than a sample organization's results; the sample is
+      // one tap away in the example chips. Inside ETO's frame the sample still opens until ETO sends its own profile.
+      if (!embedded || startsBlank(window.location.search)) { setExampleKey("blank"); return; }
       const first = ex.literacy ?? Object.values(ex)[0];
       const f = exampleForm(first);
       setDraft(f); setApplied(f); setVector(first.vector);
-    }).catch(() => setExamples({}));
+    }).catch(() => { setExamples({}); if (!embedded) setExampleKey("blank"); });
   }, []);
 
   const st = applied.state;
@@ -1022,8 +1022,11 @@ export function App() {
   const isExample = exampleKey && exampleKey !== "blank" && examples?.[exampleKey]
     && sameForm({ ...applied }, { ...exampleForm(examples[exampleKey]), ...pickRest(applied) });
 
+  // The state is known once the visitor picked one, or once a profile with its own state is on screen (an example, a
+  // saved or loaded profile, ETO's). Only a blank profile that nobody chose a state for asks "Choose your state".
+  const stateKnown = statePicked || exampleKey !== "blank";
   const formProps = {
-    draft, setDraft, examples: examples ?? {}, exampleKey, loadedLabel: loadedLabel(loadedFrom), onExample: chooseExample, onLoad: loadProfile, onUpdate: () => void update(draft, false, true),
+    draft, setDraft, stateKnown, onStatePick: () => setStatePicked(true), examples: examples ?? {}, exampleKey, loadedLabel: loadedLabel(loadedFrom), onExample: chooseExample, onLoad: loadProfile, onUpdate: () => void update(draft, false, true),
     pending, busy, status: statusText, applied,
     parent: embedded ? { onSave: saveToParent, saving, result: saveResult } : undefined,
   };
@@ -1168,12 +1171,12 @@ export function App() {
               <label for="ask-mission" class="ask-label">What does your organization do, and where?</label>
               <p class="ask-hint" id="ask-mission-hint">{MISSION_HINT}</p>
               <textarea id="ask-mission" ref={promptRef} rows={3} value={draft.mission} aria-describedby="ask-mission-hint"
-                        placeholder="For example: we run a free after-school reading program for elementary students in our county."
+                        placeholder="For example: we run an after-school reading program for elementary students."
                         onInput={(e) => setDraft((d) => ({ ...d, mission: (e.target as HTMLTextAreaElement).value }))} />
               <div class="ask-row">
                 <label class="ask-state">State
-                  <select required value={askPicked ? draft.state : ""}
-                          onChange={(e) => { setAskPicked(true); setDraft((d) => ({ ...d, state: (e.target as HTMLSelectElement).value })); }}>
+                  <select required value={stateKnown ? draft.state : ""}
+                          onChange={(e) => { setStatePicked(true); setDraft((d) => ({ ...d, state: (e.target as HTMLSelectElement).value })); }}>
                     <option value="" disabled>Choose your state</option>
                     {STATES.map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
                   </select>
@@ -1334,7 +1337,7 @@ export function App() {
               <Checklist state={st} local={Boolean(meta?.programs?.[st]?.local)} floridaHeld={Boolean(meta?.florida_held)} />
             </details>
           )}
-          <Footer meta={meta} state={st} />
+          <Footer meta={meta} state={stateKnown ? st : ""} />
         </main>
       </div>
       {!firstRun && !embedded ? (
@@ -1810,7 +1813,7 @@ export function App() {
   }
 
   function foundationPanel() {
-    if (!meta?.states.includes(vst)) return awayNote("fdn", `Foundation data for ${vName} isn't available yet.${away ? "" : " Florida is covered today."}`);
+    if (!meta?.states.includes(vst)) return awayNote("fdn", `Foundation data for ${vName} isn't available yet.${away ? "" : " Federal grants still cover every state."}`);
     if (vfdnSrc?.state === "error") return awayNote("fdn", "The foundation list could not be loaded right now. Try again in a few minutes.");
     if (!shownFdn || vfdnSrc?.state !== "ready") return held("fdn", loading(`Opening the ${vName} foundation file.`));
     const recs = vfdnSrc.data.records;
@@ -1873,7 +1876,7 @@ export function App() {
   /** The private foundations whose own filings say how to apply or give a deadline (src/accepting.ts). Not open calls: the
    *  foundation announced none, so the group is named for what it is and every card says where its facts come from. */
   function acceptingPanel() {
-    if (!meta?.states.includes(vst)) return awayNote("acc", `Foundation data for ${vName} isn't available yet.${away ? "" : " Florida is covered today."}`);
+    if (!meta?.states.includes(vst)) return awayNote("acc", `Foundation data for ${vName} isn't available yet.${away ? "" : " Federal grants still cover every state."}`);
     if (vfdnSrc?.state === "error") return awayNote("acc", "The foundation list could not be loaded right now. Try again in a few minutes.");
     if (!shownAcc || vfdnSrc?.state !== "ready") return held("acc", loading(`Opening the ${vName} foundation file.`));
     const shown = narrowed("acc", shownAcc);
@@ -2132,7 +2135,7 @@ function BlankSteps({ firstRun }: { firstRun: boolean }) {
         <li><span><strong>We read the funders' own records</strong>: federal notices, state catalogs and foundations' tax returns, and rank each against your mission on one 0 to 100 scale.</span></li>
         <li><span><strong>Every match says why</strong>, and what to check first, so you can decide which are worth your time.</span></li>
       </ol>
-      <p class="quiet">The first search downloads the matching model (about 67 MB) once; after that it reads your mission right here in your browser. Your profile is then sent to Grant Matcher's search server to rank the grants, and isn't saved there.</p>
+      <p class="quiet">Your mission is read here in your browser. Your profile then goes to Grant Matcher's search server to rank the grants, and isn't saved there.</p>
     </section>
   );
 }

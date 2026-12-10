@@ -39,7 +39,9 @@ export const stateSource = (pick: string, meta: Meta | null) =>
     : STATE_SOURCES[pick] ?? `${STATE_NAMES[pick]}: ${OTHER_STATES}`;
 
 export function SourcesTable({ meta, state }: { meta: Meta | null; state: string }) {
-  const [pick, setPick] = useState(state || "FL");
+  // The visitor's own pick, else the profile's state, which can arrive after this mounts.
+  const [picked, setPick] = useState("");
+  const pick = picked || state;
   const states = Object.keys(STATE_NAMES).sort((a, b) => STATE_NAMES[a].localeCompare(STATE_NAMES[b]));
   const progs = meta?.programs?.[pick];
   const flPaused = meta?.florida_paused;
@@ -62,9 +64,10 @@ export function SourcesTable({ meta, state }: { meta: Meta | null; state: string
       <div class="field state-source">
         <label for="src-state">State lists: where each state's comes from</label>
         <select id="src-state" value={pick} onChange={(e) => setPick((e.target as HTMLSelectElement).value)}>
+          {pick ? null : <option value="" disabled>Choose a state</option>}
           {states.map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
         </select>
-        <p aria-live="polite">{stateSource(pick, meta)}{progs?.updated ? ` Last read ${stamp(progs.updated)}.` : ""}</p>
+        <p aria-live="polite">{pick ? stateSource(pick, meta) : ""}{progs?.updated ? ` Last read ${stamp(progs.updated)}.` : ""}</p>
       </div>
     </div>
   );
@@ -127,7 +130,7 @@ export function CoverageNote({ meta, state }: { meta: Meta | null; state: string
     <details class="filters coverage" onToggle={open}>
       <summary>What the data covers</summary>
       <div class="coverage-body">
-        {meta ? (
+        {meta && state ? (
           <>
             <h3 class="cover-h">What we cover in {coverageFacts(meta, state).name}</h3>
             <ul class="cover-list">{coverSentences(coverageFacts(meta, state), data && typeof data === "object" ? data : null).map((t) => <li key={t}>{t}</li>)}</ul>

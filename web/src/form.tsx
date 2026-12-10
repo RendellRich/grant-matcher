@@ -13,6 +13,9 @@ export interface FormProps {
   idp: string; // "side" or "phone"; keeps ids unique if both copies exist
   draft: ProfileForm;
   setDraft: (f: ProfileForm | ((current: ProfileForm) => ProfileForm)) => void;
+  /** False while a blank profile has no state the visitor chose: the box then shows "Choose your state". */
+  stateKnown?: boolean;
+  onStatePick?: () => void;
   examples: Record<string, Example>;
   exampleKey: string; // the example the profile started from, or "" once a profile was loaded
   loadedLabel: string; // the menu's option for a loaded profile: from a file, or ETO's saved one
@@ -236,14 +239,16 @@ export function ProfileFormView(p: FormProps) {
         <legend>Where you work</legend>
         <div class="field">
           <label for={id("state")}>State you serve</label>
-          <select id={id("state")} value={draft.state} onChange={(e) => set("state", (e.target as HTMLSelectElement).value)}>
+          <select id={id("state")} required value={p.stateKnown === false ? "" : draft.state}
+                  onChange={(e) => { p.onStatePick?.(); set("state", (e.target as HTMLSelectElement).value); }}>
+            {p.stateKnown === false ? <option value="" disabled>Choose your state</option> : null}
             {STATES.map((s) => <option value={s} key={s}>{STATE_NAMES[s]}</option>)}
           </select>
         </div>
         <div class="field">
           <label for={id("cities")}>Cities or counties <span class="quiet">(optional)</span></label>
           <p class="hint" id={id("cities-hint")}>Separate with commas. A county includes its cities and towns. Finds foundations that already fund groups near you.</p>
-          <input id={id("cities")} type="text" aria-describedby={id("cities-hint")} value={draft.cities} placeholder="For example: Manatee, Sarasota"
+          <input id={id("cities")} type="text" aria-describedby={id("cities-hint")} value={draft.cities} placeholder="For example: Lake County, Springfield"
                  onInput={(e) => set("cities", (e.target as HTMLInputElement).value)} />
         </div>
         <fieldset class="field radios">
