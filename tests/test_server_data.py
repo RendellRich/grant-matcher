@@ -81,3 +81,25 @@ def test_meta_json_is_the_last_file_uploaded(tmp_path):
     assert order[-1] == "meta.json" and order.count("meta.json") == 1
     assert sorted(order) == sorted(names)  # nothing else changed: every file still goes up once
     assert posts[-1][-1] == "meta.json" and all("meta.json" not in batch for batch in posts[:-1])  # its link is asked for last too
+
+
+def test_presign_matches_aws_example():
+    """AWS's published presigned URL example (sigv4-query-string-auth.html), also checked in web/test/blobstore.test.ts."""
+    import datetime as dt
+    url = server_data.presign("GET", "examplebucket.s3.amazonaws.com", "/test.txt", "AKIAIOSFODNN7EXAMPLE",
+                              "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", region="us-east-1",
+                              now=dt.datetime(2013, 5, 24, tzinfo=dt.timezone.utc), expires=86400)
+    assert url.endswith("&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404")
+    assert "X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20130524%2Fus-east-1%2Fs3%2Faws4_request" in url
+
+
+def test_upload_r2_puts_every_data_file_meta_last(tmp_path):
+    for name in ["meta.json", "federal.json.gz", "federal.f16", "notes.txt"]:
+        (tmp_path / name).write_text("{}")
+    http = FakeHttp()
+    assert server_data.upload_r2(tmp_path, "acct", "gm-data", "key", "secret", http) == 3
+    paths = [u.split("?")[0] for u in http.puts]
+    assert paths == ["https://acct.r2.cloudflarestorage.com/gm-data/federal.f16",
+                     "https://acct.r2.cloudflarestorage.com/gm-data/federal.json.gz",
+                     "https://acct.r2.cloudflarestorage.com/gm-data/meta.json"]
+    assert all("X-Amz-Signature=" in u for u in http.puts)

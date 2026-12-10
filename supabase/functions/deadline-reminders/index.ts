@@ -19,6 +19,7 @@ import { sendMail } from "../../../web/src/server/mailer";
 import { FREE_REMINDER_CAP } from "../../../web/src/plancopy";
 import { addCounts, emptyCounts, guardReminders, logCounts, lookupForKeys } from "../../../web/src/server/stale-guard";
 import { exportFiles } from "../_shared/export-files";
+import { storeFromEnv } from "../../../web/src/server/blobstore";
 
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -40,7 +41,7 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
   return (text ? JSON.parse(text) : null) as T;
 }
 
-const files = exportFiles(BASE, SERVICE);
+const files = exportFiles(storeFromEnv((k) => Deno.env.get(k), BASE, SERVICE));
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const say = (text: string, status = 200) => new Response(text, { status, headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8" } });
