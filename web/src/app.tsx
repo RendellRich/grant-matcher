@@ -277,6 +277,9 @@ export function App() {
   const [exampleKey, setExampleKey] = useState("literacy");
   const [loadedFrom, setLoadedFrom] = useState<LoadedFrom>("file");
   const [draft, setDraft] = useState<ProfileForm>(BLANK);
+  // The first-run prompt asks for the state instead of assuming Florida: the box starts on "Choose your state"
+  // and the search waits until a state is picked. The profile underneath still holds BLANK's default.
+  const [askPicked, setAskPicked] = useState(false);
   const [applied, setApplied] = useState<ProfileForm>(BLANK);
   const [vector, setVector] = useState<number[] | null>(null);
   // The profile on screen is the person's own (searched with, or loaded from their account), not an example.
@@ -1163,11 +1166,13 @@ export function App() {
               <label for="ask-mission" class="ask-label">What does your organization do, and where?</label>
               <p class="ask-hint" id="ask-mission-hint">{MISSION_HINT}</p>
               <textarea id="ask-mission" ref={promptRef} rows={3} value={draft.mission} aria-describedby="ask-mission-hint"
-                        placeholder="For example: we run a free after-school reading program for elementary students in Tampa."
+                        placeholder="For example: we run a free after-school reading program for elementary students in our county."
                         onInput={(e) => setDraft((d) => ({ ...d, mission: (e.target as HTMLTextAreaElement).value }))} />
               <div class="ask-row">
                 <label class="ask-state">State
-                  <select value={draft.state} onChange={(e) => setDraft((d) => ({ ...d, state: (e.target as HTMLSelectElement).value }))}>
+                  <select required value={askPicked ? draft.state : ""}
+                          onChange={(e) => { setAskPicked(true); setDraft((d) => ({ ...d, state: (e.target as HTMLSelectElement).value })); }}>
+                    <option value="" disabled>Choose your state</option>
                     {STATES.map((c) => <option value={c} key={c}>{STATE_NAMES[c]}</option>)}
                   </select>
                 </label>
