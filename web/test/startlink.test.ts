@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { startsBlank } from "../src/startlink";
+import { ASK_LEDE, startsBlank } from "../src/startlink";
 
 describe("startsBlank", () => {
   it("is true for ?start with or without a value", () => {
@@ -12,5 +12,12 @@ describe("startsBlank", () => {
     expect(startsBlank("")).toBe(false);
     expect(startsBlank("?embed=1")).toBe(false);
     expect(startsBlank("?starter=1")).toBe(false);
+  });
+});
+
+describe("ASK_LEDE", () => {
+  it("says the tool is nationwide, not tied to one state", () => {
+    expect(ASK_LEDE).toMatch(/every state/);
+    expect(ASK_LEDE).not.toMatch(/Florida/);
   });
 });

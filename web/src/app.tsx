@@ -48,7 +48,7 @@ import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, Ico
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
-import { startsBlank } from "./startlink";
+import { ASK_LEDE, startsBlank } from "./startlink";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {
@@ -1159,6 +1159,7 @@ export function App() {
           {firstRun ? (
             <form class="ask" onSubmit={findGrants} aria-labelledby="ask-h">
               <h1 id="ask-h" class="answer">Which grants fit your work?</h1>
+              <p class="ask-lede">{ASK_LEDE}</p>
               <label for="ask-mission" class="ask-label">What does your organization do, and where?</label>
               <p class="ask-hint" id="ask-mission-hint">{MISSION_HINT}</p>
               <textarea id="ask-mission" ref={promptRef} rows={3} value={draft.mission} aria-describedby="ask-mission-hint"

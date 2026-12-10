@@ -157,6 +157,7 @@ p { margin: 0; text-wrap: pretty; }
 /* First run: the band asks for the mission. */
 .ask { display: grid; gap: .625rem; max-width: 44rem; margin-top: .25rem; }
 .ask .answer { font-family: var(--serif); font-weight: 600; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); margin-bottom: .25rem; }
+.ask-lede { color: var(--on-cloth-muted); font-size: 1.0625rem; margin: 0 0 .5rem; }
 .ask-label { font-weight: 600; color: var(--on-cloth); }
 .ask textarea { font-size: 1.0625rem; min-height: 6.5rem; border-color: transparent; }
 .band .ask textarea:focus-visible { outline: 2px solid var(--band-accent); outline-offset: 2px; }
