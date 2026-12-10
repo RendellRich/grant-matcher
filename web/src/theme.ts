@@ -5,7 +5,7 @@
 export type Theme = "light" | "dark";
 export const THEME_KEY = "gm-theme";
 /** The browser bar color for each theme, as the theme-color metas in index.html set them. */
-export const THEME_COLOR: Record<Theme, string> = { light: "#14213d", dark: "#132c50" };
+export const THEME_COLOR: Record<Theme, string> = { light: "#0b0c0f", dark: "#0b0c0f" }; // the SBR top bar, the same in both
 const YEAR = 60 * 60 * 24 * 365;
 
 export const isTheme = (v: unknown): v is Theme => v === "light" || v === "dark";

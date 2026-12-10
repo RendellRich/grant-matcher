@@ -10,9 +10,10 @@ const app = src("app.tsx");
 
 describe("the Account panel", () => {
   it("replaces the band's separate buttons with one Account button, and keeps Sign in when signed out", () => {
-    const band = app.slice(app.indexOf('<div class="mast-links">'), app.indexOf("{firstRun ? ("));
+    // the masthead's links, shown in the SBR top bar (and in the plain masthead inside ETO's frame)
+    const band = app.slice(app.indexOf("const mastLinks = ("), app.indexOf("{firstRun ? ("));
     expect(band).toContain("<AccountPanel ");
-    expect(band).toContain("<IconUser />Sign in</button>");
+    expect(band).toContain('<IconUser /><span class="sign-word">Sign in</span></button>');
     expect(band).not.toMatch(/>Sign out<|>Manage plan<|>Upgrade<|account-email/);
     expect(panel).toContain('aria-haspopup="dialog" onClick={open}><IconUser />Account</button>');
   });

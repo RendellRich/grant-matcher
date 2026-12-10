@@ -11,23 +11,25 @@
   --cloth: #14213d;
   --on-cloth: #ffffff;
   --on-cloth-muted: #c5cfdf;
-  --band-accent: #6fd3c8; /* the accent's light tone, only on the cloth band */
-  --band-caution: #e3b65c; /* the caution's light tone, only on the cloth band (both modes) */
-  /* The band: its own colors, so the selected tab can keep the cloth navy while the band changes. */
-  --band: #14213d;
-  --on-band: #ffffff;
-  --on-band-muted: #c5cfdf;
-  --band-line: rgb(255 255 255 / .32); /* chip edges */
-  --band-line-strong: rgb(255 255 255 / .4); /* button edges */
-  --band-field-line: transparent; /* the mission box and state box */
-  --band-fill: rgb(255 255 255 / .04);
-  --band-hover: rgb(255 255 255 / .08);
-  --band-fill-strong: rgb(255 255 255 / .1);
-  --band-pill: rgb(255 255 255 / .16);
-  --band-track: rgb(255 255 255 / .2);
-  --band-btn: var(--band-accent);
-  --on-band-btn: #0b1220;
-  --band-focus: var(--on-band);
+  /* The band. Light: a pale grey-blue band with dark words and a 1px rule under it. Dark: the navy cloth band.
+     The band has its own colors, so the selected tab can keep the cloth navy in both themes. */
+  --band: #e9eef3;
+  --band-edge: var(--rule);
+  --on-band: #0f1b2d;
+  --on-band-muted: #4a5568;
+  --band-accent: #0b6e69; /* the accent on the band: figures, the progress bar, focus on the mission box */
+  --band-caution: #8a5a00;
+  --band-line: #6b7789; /* chip edges, 3.9:1 on the band */
+  --band-line-strong: #6b7789; /* button edges */
+  --band-field-line: #6b7789; /* the mission box and state box */
+  --band-fill: rgb(15 27 45 / .03);
+  --band-hover: rgb(15 27 45 / .06);
+  --band-fill-strong: rgb(15 27 45 / .08);
+  --band-pill: rgb(15 27 45 / .1);
+  --band-track: rgb(15 27 45 / .15);
+  --band-btn: #0b6e69;
+  --on-band-btn: #ffffff;
+  --band-focus: #0b6e69;
   --ink: #0f1b2d;
   --muted: #4a5568;
   --rule: #dbe2ea;
@@ -61,8 +63,21 @@
     --on-cloth-muted: #b9c7da;
     --band-accent: #5cc8bd;
     --band: #132c50;
+    --band-edge: transparent;
     --on-band: #f1f5fb;
     --on-band-muted: #b9c7da;
+    --band-caution: #e3b65c;
+    --band-line: rgb(255 255 255 / .32);
+    --band-line-strong: rgb(255 255 255 / .4);
+    --band-field-line: #8796ad;
+    --band-fill: rgb(255 255 255 / .04);
+    --band-hover: rgb(255 255 255 / .08);
+    --band-fill-strong: rgb(255 255 255 / .1);
+    --band-pill: rgb(255 255 255 / .16);
+    --band-track: rgb(255 255 255 / .2);
+    --band-btn: #5cc8bd;
+    --on-band-btn: #0b1220;
+    --band-focus: #f1f5fb;
     --ink: #e6ebf2;
     --muted: #a3b0c2;
     --rule: #243049;
@@ -91,8 +106,21 @@
     --on-cloth-muted: #b9c7da;
     --band-accent: #5cc8bd;
     --band: #132c50;
+    --band-edge: transparent;
     --on-band: #f1f5fb;
     --on-band-muted: #b9c7da;
+    --band-caution: #e3b65c;
+    --band-line: rgb(255 255 255 / .32);
+    --band-line-strong: rgb(255 255 255 / .4);
+    --band-field-line: #8796ad;
+    --band-fill: rgb(255 255 255 / .04);
+    --band-hover: rgb(255 255 255 / .08);
+    --band-fill-strong: rgb(255 255 255 / .1);
+    --band-pill: rgb(255 255 255 / .16);
+    --band-track: rgb(255 255 255 / .2);
+    --band-btn: #5cc8bd;
+    --on-band-btn: #0b1220;
+    --band-focus: #f1f5fb;
     --ink: #e6ebf2;
     --muted: #a3b0c2;
     --rule: #243049;
@@ -140,7 +168,34 @@ p { margin: 0; text-wrap: pretty; }
 .skip-link:focus { position: absolute; left: 1rem; top: .5rem; z-index: 10; background: var(--ground); color: var(--accent); border-radius: var(--r); }
 
 /* ---------- band ---------- */
-.band { background: var(--band); color: var(--on-band); }
+.band { background: var(--band); color: var(--on-band); border-bottom: 1px solid var(--band-edge); }
+
+/* ---------- the Solutions by Rich top bar: near-black in both themes, as on solutionsbyrich.com ---------- */
+.topbar {
+  --on-band: #efe9df; --on-band-muted: #8b9099; --band-accent: #ff4f2e; --band-focus: #ff4f2e;
+  --band-line-strong: rgb(239 233 223 / .32); --band-hover: rgb(239 233 223 / .08); --band-pill: rgb(239 233 223 / .14);
+  background: #0b0c0f; color: var(--on-band);
+}
+.topbar-inner { max-width: 77.5rem; margin: 0 auto; padding: .375rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.topbar-id { display: flex; align-items: center; gap: .875rem; min-width: 0; }
+.sbr-home { display: flex; align-items: center; min-height: 44px; border-radius: 4px; }
+.sbr-lockup { display: block; height: 44px; width: auto; }
+.sbr-symbol { display: none; height: 28px; width: auto; }
+.topbar-rule { flex: none; width: 1px; height: 28px; background: #3a3d44; }
+.topbar .name { color: var(--on-band); text-decoration: none; font-size: 1.125rem; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.topbar .name:hover { text-decoration: underline; }
+.topbar :focus-visible { outline-color: var(--band-focus); }
+.topbar .plans-link { text-decoration: none; color: var(--on-band-muted); padding: 0 .5rem; white-space: nowrap; }
+.topbar .plans-link:hover { color: var(--on-band); text-decoration: underline; }
+@media (max-width: 560px) {
+  .topbar-inner { padding: .25rem 1rem; }
+  .topbar-id { gap: .5rem; }
+  .topbar .sbr-lockup, .topbar .plans-link { display: none; }
+  .topbar .sbr-symbol { display: block; }
+  .topbar .name { font-size: 1rem; }
+  .topbar .mast-links { gap: .125rem; flex-wrap: nowrap; }
+  .topbar-rule { height: 24px; }
+}
 .band-inner { max-width: 77.5rem; margin: 0 auto; padding: 1rem 1.5rem 1.5rem; display: grid; gap: .75rem; }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .name { font: 700 1.3125rem/1.2 var(--sans); letter-spacing: -0.01em; white-space: nowrap; }
@@ -156,7 +211,7 @@ p { margin: 0; text-wrap: pretty; }
   min-height: 44px; padding: 0 .25rem; font: 600 .9375rem/1.2 var(--sans); color: var(--on-band);
   background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.band-btn.sign-in { text-decoration: none; padding: 0 .75rem; border: 1px solid var(--band-line-strong); border-radius: var(--r); }
+.band-btn.sign-in { text-decoration: none; white-space: nowrap; padding: 0 .75rem; border: 1px solid var(--band-line-strong); border-radius: var(--r); }
 .band-btn.sign-in:hover { background: var(--band-hover); border-color: var(--band-accent); }
 .band-btn:focus-visible { outline-color: var(--band-focus); }
 .theme-btn { justify-content: center; min-width: 44px; padding: 0; border-radius: var(--r); text-decoration: none; }
@@ -776,7 +831,9 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   .src-chips { gap: .375rem; }
 }
 @media (max-width: 400px) {
-  .short-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .short-word, .sign-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .band-btn.sign-in { min-width: 44px; justify-content: center; }
+  .topbar .name { white-space: nowrap; }
   .name { font-size: 1.125rem; }
   .masthead { gap: .5rem; }
   .mast-links { gap: .25rem; flex-wrap: nowrap; }

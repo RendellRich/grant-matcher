@@ -50,6 +50,7 @@ import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
 import { startsBlank } from "./startlink";
 import { ASK_LEDE } from "./plancopy";
+import { TopBar } from "./topbar";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {
@@ -1131,39 +1132,48 @@ export function App() {
     tabRefs.current[tabs[to][0]]?.focus();
   }
 
+  // The masthead's links: in the SBR top bar on the site, in the plain masthead inside ETO's frame.
+  const mastLinks = (
+    <>
+      {embedded ? null : <a class="band-btn plans-link" href="#/plans">Plans</a>}
+      {embedded ? null : (
+        <a class="short-count" href="#results" onClick={() => pickTab("shortlist")}>
+          <IconMark on={shortlist.items.length > 0} /><span class="short-word">Shortlist</span> <span class="num">{shortlist.items.length}</span>
+        </a>
+      )}
+      {email ? (
+        <AccountPanel email={email} embedded={embedded} paid={isPaid(plan) || paidFor === email} billBusy={billBusy}
+          onManage={() => void managePlan()} onUpgrade={() => upgrade("pro", "month", "header")}
+          onDeleted={() => setGoneNote(true)}
+          plan={<PlanNote email={email} paid={paidFor === email} note={null} headingId="account-plan-h" />}>
+          {embedded ? null : (
+            <>
+              <SyncNote ws={sync.ws} turn={sync.turn} state={sync.state} />
+              <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders} paid={paidFor === email}
+                clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} />
+              {paidFor === email ? null : <p class="note">{PRO_EMAIL_LINE}</p>}
+            </>
+          )}
+        </AccountPanel>
+      ) : (
+        <button type="button" class="band-btn sign-in" onClick={() => setSignInOpen(true)}><IconUser /><span class="sign-word">Sign in</span></button>
+      )}
+      {embedded ? null : <ThemeToggle />}
+    </>
+  );
+
   return (
     <>
       <a class="skip-link" href="#results">Skip to results</a>
       <header class={`band${firstRun ? " first-run" : ""}`}>
+        {embedded ? null : <TopBar>{mastLinks}</TopBar>}
         <div class="band-inner">
-          <div class="masthead">
-            <p class="name">Grant Matcher</p>
-            <div class="mast-links">
-              {embedded ? null : (
-                <a class="short-count" href="#results" onClick={() => pickTab("shortlist")}>
-                  <IconMark on={shortlist.items.length > 0} /><span class="short-word">Shortlist</span> <span class="num">{shortlist.items.length}</span>
-                </a>
-              )}
-              {email ? (
-                <AccountPanel email={email} embedded={embedded} paid={isPaid(plan) || paidFor === email} billBusy={billBusy}
-                  onManage={() => void managePlan()} onUpgrade={() => upgrade("pro", "month", "header")}
-                  onDeleted={() => setGoneNote(true)}
-                  plan={<PlanNote email={email} paid={paidFor === email} note={null} headingId="account-plan-h" />}>
-                  {embedded ? null : (
-                    <>
-                      <SyncNote ws={sync.ws} turn={sync.turn} state={sync.state} />
-                      <WeeklyEmail email={email} form={applied} vector={vector} reminders={reminders} paid={paidFor === email}
-                        clients={consultant && sync.ws?.id ? { client: { id: sync.ws.id, label: sync.ws.clients.find((c) => c.id === sync.ws!.id)?.label ?? "This client" }, allReminders: allClientReminders } : null} />
-                      {paidFor === email ? null : <p class="note">{PRO_EMAIL_LINE}</p>}
-                    </>
-                  )}
-                </AccountPanel>
-              ) : (
-                <button type="button" class="band-btn sign-in" onClick={() => setSignInOpen(true)}><IconUser />Sign in</button>
-              )}
-              {embedded ? null : <ThemeToggle />}
+          {embedded ? (
+            <div class="masthead">
+              <p class="name">Grant Matcher</p>
+              <div class="mast-links">{mastLinks}</div>
             </div>
-          </div>
+          ) : null}
           {firstRun ? (
             <form class="ask" onSubmit={findGrants} aria-labelledby="ask-h">
               <h1 id="ask-h" class="answer">Which grants fit your work?</h1>

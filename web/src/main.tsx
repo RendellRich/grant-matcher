@@ -3,6 +3,7 @@ import { useEffect } from "preact/hooks";
 import "./fonts.css";
 import "./styles.css";
 import { App } from "./app";
+import { TopBar } from "./topbar";
 import { CorrectPage } from "./correct";
 import { reducedMotion } from "./live";
 import { PlansPage } from "./plansview";
@@ -19,6 +20,7 @@ function Root() {
   return (
     <>
       <div hidden={Boolean(page)}><App /></div>
+      {page ? <TopBar /> : null}
       {page === "post-grant" ? <PostGrantPage /> : page === "posting-rules" ? <RulesPage /> : page === "remove-posting" ? <RemovalPage /> : page === "plans" ? <PlansPage /> : page === "privacy" ? <PrivacyPage /> : page === "terms" ? <TermsPage /> : page === "correct" ? <CorrectPage /> : null}
     </>
   );

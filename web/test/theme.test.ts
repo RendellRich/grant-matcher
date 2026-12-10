@@ -29,7 +29,7 @@ describe("the theme tokens", () => {
   it("draws the band only from band colors, so the theme can change it in one place", () => {
     const rules = css.split("\n").filter((l) => !/^\s*--/.test(l));
     expect(rules.filter((l) => l.includes("rgb(255 255 255"))).toEqual([]);
-    expect(css).toContain(".band { background: var(--band); color: var(--on-band); }");
+    expect(css).toContain(".band { background: var(--band); color: var(--on-band); border-bottom: 1px solid var(--band-edge); }");
     expect(css).not.toMatch(/color: #0b1220/);
   });
 
@@ -54,7 +54,7 @@ describe("the head script", () => {
     expect(script).toContain("gm-theme=(light|dark)");
     expect(script).toMatch(/embed=.*window\.parent !== window\) return/);
     expect(script).toContain(`"${THEME_COLOR.dark}"`);
-    expect(script).toContain(`"${THEME_COLOR.light}"`);
+    expect(THEME_COLOR.light).toBe(THEME_COLOR.dark); // the SBR top bar is the same in both themes
   });
 });
 
