@@ -13,6 +13,21 @@
   --on-cloth-muted: #c5cfdf;
   --band-accent: #6fd3c8; /* the accent's light tone, only on the cloth band */
   --band-caution: #e3b65c; /* the caution's light tone, only on the cloth band (both modes) */
+  /* The band: its own colors, so the selected tab can keep the cloth navy while the band changes. */
+  --band: #14213d;
+  --on-band: #ffffff;
+  --on-band-muted: #c5cfdf;
+  --band-line: rgb(255 255 255 / .32); /* chip edges */
+  --band-line-strong: rgb(255 255 255 / .4); /* button edges */
+  --band-field-line: transparent; /* the mission box and state box */
+  --band-fill: rgb(255 255 255 / .04);
+  --band-hover: rgb(255 255 255 / .08);
+  --band-fill-strong: rgb(255 255 255 / .1);
+  --band-pill: rgb(255 255 255 / .16);
+  --band-track: rgb(255 255 255 / .2);
+  --band-btn: var(--band-accent);
+  --on-band-btn: #0b1220;
+  --band-focus: var(--on-band);
   --ink: #0f1b2d;
   --muted: #4a5568;
   --rule: #dbe2ea;
@@ -45,6 +60,9 @@
     --on-cloth: #f1f5fb;
     --on-cloth-muted: #b9c7da;
     --band-accent: #5cc8bd;
+    --band: #132c50;
+    --on-band: #f1f5fb;
+    --on-band-muted: #b9c7da;
     --ink: #e6ebf2;
     --muted: #a3b0c2;
     --rule: #243049;
@@ -72,6 +90,9 @@
     --on-cloth: #f1f5fb;
     --on-cloth-muted: #b9c7da;
     --band-accent: #5cc8bd;
+    --band: #132c50;
+    --on-band: #f1f5fb;
+    --on-band-muted: #b9c7da;
     --ink: #e6ebf2;
     --muted: #a3b0c2;
     --rule: #243049;
@@ -100,7 +121,7 @@ body {
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
-.band :focus-visible { outline-color: var(--on-cloth); }
+.band :focus-visible { outline-color: var(--band-focus); }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 .num, .entry-head .side, .tab-count, .catalog { font-variant-numeric: tabular-nums; }
@@ -119,34 +140,34 @@ p { margin: 0; text-wrap: pretty; }
 .skip-link:focus { position: absolute; left: 1rem; top: .5rem; z-index: 10; background: var(--ground); color: var(--accent); border-radius: var(--r); }
 
 /* ---------- band ---------- */
-.band { background: var(--cloth); color: var(--on-cloth); }
+.band { background: var(--band); color: var(--on-band); }
 .band-inner { max-width: 77.5rem; margin: 0 auto; padding: 1rem 1.5rem 1.5rem; display: grid; gap: .75rem; }
 .masthead { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .name { font: 700 1.3125rem/1.2 var(--sans); letter-spacing: -0.01em; white-space: nowrap; }
 .short-count {
   display: inline-flex; align-items: center; gap: .375rem; min-height: 44px; padding: 0 .25rem;
-  color: var(--on-cloth); font-weight: 600; text-decoration: none;
+  color: var(--on-band); font-weight: 600; text-decoration: none;
 }
-.short-count .num { min-width: 1.5rem; padding: 0 .375rem; border-radius: 999px; background: rgb(255 255 255 / .16); text-align: center; font-family: var(--mono); font-weight: 500; }
+.short-count .num { min-width: 1.5rem; padding: 0 .375rem; border-radius: 999px; background: var(--band-pill); text-align: center; font-family: var(--mono); font-weight: 500; }
 .short-count:hover { text-decoration: underline; }
 .mast-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; justify-content: flex-end; }
 .band-btn {
   display: inline-flex; align-items: center; gap: .375rem;
-  min-height: 44px; padding: 0 .25rem; font: 600 .9375rem/1.2 var(--sans); color: var(--on-cloth);
+  min-height: 44px; padding: 0 .25rem; font: 600 .9375rem/1.2 var(--sans); color: var(--on-band);
   background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.band-btn.sign-in { text-decoration: none; padding: 0 .75rem; border: 1px solid rgb(255 255 255 / .4); border-radius: var(--r); }
-.band-btn.sign-in:hover { background: rgb(255 255 255 / .08); border-color: var(--band-accent); }
-.band-btn:focus-visible { outline-color: var(--on-cloth); }
+.band-btn.sign-in { text-decoration: none; padding: 0 .75rem; border: 1px solid var(--band-line-strong); border-radius: var(--r); }
+.band-btn.sign-in:hover { background: var(--band-hover); border-color: var(--band-accent); }
+.band-btn:focus-visible { outline-color: var(--band-focus); }
 .theme-btn { justify-content: center; min-width: 44px; padding: 0; border-radius: var(--r); text-decoration: none; }
-.theme-btn:hover { background: rgb(255 255 255 / .08); }
+.theme-btn:hover { background: var(--band-hover); }
 
 /* The answer: the count in the serif, large, then where the matches are as chips that open each tab. */
 .answer-block { display: grid; gap: .25rem; margin-top: .5rem; }
 .answer { font: 400 clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem)/1.15 var(--sans); letter-spacing: -0.012em; max-width: 36ch; }
 .answer-n { font: 600 clamp(2.75rem, 1.9rem + 3.2vw, 4.25rem)/1 var(--serif); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; margin-right: .125em; }
 .answer-word { font-family: var(--serif); font-weight: 500; }
-.answer-wait { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.625rem); color: var(--on-cloth); }
+.answer-wait { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.625rem); color: var(--on-band); }
 /* While loading, the answer's own markup is drawn unseen so the band is already its final height. */
 .answer-block.waiting .answer { display: grid; }
 .answer-block.waiting .answer > * { grid-area: 1 / 1; }
@@ -156,50 +177,50 @@ p { margin: 0; text-wrap: pretty; }
 .search-failed p { margin-bottom: .5rem; }
 /* A failed search: its reason in the answer line, marked as a warning with a caution rule. */
 .answer-block.failed { border-left: 4px solid var(--band-caution); padding-left: .875rem; }
-.answer-for { color: var(--on-cloth-muted); font-size: 1.0625rem; }
+.answer-for { color: var(--on-band-muted); font-size: 1.0625rem; }
 .src-chips { list-style: none; margin: .25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .src-chip {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .625rem 0 .875rem;
-  font: 600 .9375rem/1.2 var(--sans); color: var(--on-cloth); background: rgb(255 255 255 / .04);
-  border: 1px solid rgb(255 255 255 / .32); border-radius: var(--r); cursor: pointer;
+  font: 600 .9375rem/1.2 var(--sans); color: var(--on-band); background: var(--band-fill);
+  border: 1px solid var(--band-line); border-radius: var(--r); cursor: pointer;
   transition: background-color .15s var(--ease), border-color .15s var(--ease);
 }
-.src-chip:hover { background: rgb(255 255 255 / .1); border-color: var(--band-accent); }
+.src-chip:hover { background: var(--band-fill-strong); border-color: var(--band-accent); }
 .src-chip:active { transform: translateY(1px); }
 .src-chip .src-n { font-weight: 400; }
 .src-chip .src-n .fig { color: var(--band-accent); font-size: 1.0625rem; }
-.src-chip .src-p { font-weight: 400; color: var(--on-cloth-muted); }
+.src-chip .src-p { font-weight: 400; color: var(--on-band-muted); }
 .src-chip .sep { margin-right: .375rem; }
-.lede { color: var(--on-cloth-muted); max-width: 40rem; font-size: 1.0625rem; min-height: 3lh; } /* its length once meta.json is in */
+.lede { color: var(--on-band-muted); max-width: 40rem; font-size: 1.0625rem; min-height: 3lh; } /* its length once meta.json is in */
 .lede-short { display: none; }
 /* The model-down retry button sits under the reason, at its own width, with the band's 12px around it. Its two-line
    label at 390px gets block padding so it isn't pressed to its edges. Band teal, like Find grants (below). */
 .answer-block .btn { justify-self: start; margin-block: .5rem; padding-block: .5rem; }
-.notice { color: var(--on-cloth-muted); font-size: .875rem; max-width: 33rem; }
+.notice { color: var(--on-band-muted); font-size: .875rem; max-width: 33rem; }
 
 /* The model download, the first time: drawn like the score rule. */
-.model { display: grid; gap: .375rem; max-width: 40rem; color: var(--on-cloth-muted); font-size: .9375rem; }
-.model progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 999px; background: rgb(255 255 255 / .2); overflow: hidden; }
-.model progress::-webkit-progress-bar { background: rgb(255 255 255 / .2); border-radius: 999px; }
+.model { display: grid; gap: .375rem; max-width: 40rem; color: var(--on-band-muted); font-size: .9375rem; }
+.model progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 999px; background: var(--band-track); overflow: hidden; }
+.model progress::-webkit-progress-bar { background: var(--band-track); border-radius: 999px; }
 .model progress::-webkit-progress-value { background: var(--band-accent); border-radius: 999px; transition: width .2s linear; }
 .model progress::-moz-progress-bar { background: var(--band-accent); border-radius: 999px; }
 
 /* First run: the band asks for the mission. */
 .ask { display: grid; gap: .625rem; max-width: 44rem; margin-top: .25rem; }
 .ask .answer { font-family: var(--serif); font-weight: 600; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); margin-bottom: .25rem; }
-.ask-lede { color: var(--on-cloth-muted); font-size: 1.0625rem; margin: 0 0 .5rem; }
-.ask-label { font-weight: 600; color: var(--on-cloth); }
-.ask textarea { font-size: 1.0625rem; min-height: 6.5rem; border-color: transparent; }
+.ask-lede { color: var(--on-band-muted); font-size: 1.0625rem; margin: 0 0 .5rem; }
+.ask-label { font-weight: 600; color: var(--on-band); }
+.ask textarea { font-size: 1.0625rem; min-height: 6.5rem; border-color: var(--band-field-line); }
 .band .ask textarea:focus-visible { outline: 2px solid var(--band-accent); outline-offset: 2px; }
 .ask-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
-.ask-state { display: grid; gap: .375rem; color: var(--on-cloth); flex: 1 1 14rem; max-width: 20rem; }
-.ask-state select { border-color: transparent; }
-.btn.ask-go, .answer-block .btn { background: var(--band-accent); color: #0b1220; border-color: var(--band-accent); }
+.ask-state { display: grid; gap: .375rem; color: var(--on-band); flex: 1 1 14rem; max-width: 20rem; }
+.ask-state select { border-color: var(--band-field-line); }
+.btn.ask-go, .answer-block .btn { background: var(--band-btn); color: var(--on-band-btn); border-color: var(--band-btn); }
 .btn.ask-go { min-width: 10rem; font-size: 1rem; }
-.btn.ask-go:hover, .answer-block .btn:hover { background: var(--band-accent); border-color: var(--on-cloth); filter: brightness(1.06); }
-.ask-note { color: var(--on-cloth-muted); font-size: .9375rem; }
+.btn.ask-go:hover, .answer-block .btn:hover { background: var(--band-btn); border-color: var(--on-band); filter: brightness(1.06); }
+.ask-note { color: var(--on-band-muted); font-size: .9375rem; }
 .ask-note .band-btn { font-size: .9375rem; }
-.ask-examples { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; color: var(--on-cloth-muted); }
+.ask-examples { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; color: var(--on-band-muted); }
 .ask-examples ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* ---------- layout ---------- */
@@ -459,8 +480,8 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   width: max-content; min-width: 15rem; max-width: min(22rem, calc(100vw - 2rem)); padding: .875rem;
   background: var(--ground); border: 1px solid var(--rule); border-radius: var(--r); box-shadow: var(--shadow);
 }
-.chip.on-cloth { color: var(--on-cloth); background: transparent; border-color: rgb(255 255 255 / .4); }
-.chip.on-cloth:hover { background: rgb(255 255 255 / .1); border-color: var(--band-accent); }
+.chip.on-cloth { color: var(--on-band); background: transparent; border-color: var(--band-line-strong); }
+.chip.on-cloth:hover { background: var(--band-fill-strong); border-color: var(--band-accent); }
 .showing { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; min-height: 44px; }
 .showing-line { color: var(--muted); font-size: .9375rem; }
 .showing-line .fig { color: var(--ink); }
@@ -898,7 +919,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .posted-card .funder-site + .funder-site { margin-left: 1rem; }
 
 /* ---------- the payment step, the no-model note, the hints ---------- */
-.ask-hint { color: var(--on-cloth-muted); font-size: .9375rem; margin: 0; }
+.ask-hint { color: var(--on-band-muted); font-size: .9375rem; margin: 0; }
 .pay-step { display: grid; gap: .5rem; }
 .pay-step p, .no-model p, .sample-results p { margin: 0; }
 .pay-lines { margin: 0; padding-left: 1.25rem; display: grid; gap: .125rem; }

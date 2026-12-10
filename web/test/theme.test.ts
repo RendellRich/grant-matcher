@@ -26,6 +26,13 @@ describe("the theme tokens", () => {
     expect(chosen).toEqual(system);
   });
 
+  it("draws the band only from band colors, so the theme can change it in one place", () => {
+    const rules = css.split("\n").filter((l) => !/^\s*--/.test(l));
+    expect(rules.filter((l) => l.includes("rgb(255 255 255"))).toEqual([]);
+    expect(css).toContain(".band { background: var(--band); color: var(--on-band); }");
+    expect(css).not.toMatch(/color: #0b1220/);
+  });
+
   it("puts the system's dark values behind a light choice", () => {
     expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\n  :root:not\(\[data-theme="light"\]\) \{/);
   });
