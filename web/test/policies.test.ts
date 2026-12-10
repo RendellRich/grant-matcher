@@ -65,7 +65,7 @@ describe("the Privacy page against docs/data-inventory.md", () => {
     const says: Record<string, string> = {
       "gm-auth": "Your sign-in", "gm-shortlist": "shortlist", "gm-taste": "Not for us", "gm-seen": "what you saw last time",
       "gm-sync": "your own profile", "gm-client": "your own profile", "gm-own-profile": "your own profile",
-      "gm-seen-base": "what you saw last time", "gm-upgrade": "a plan you picked before signing in", "gm-data": "matching model",
+      "gm-seen-base": "what you saw last time", "gm-upgrade": "a plan you picked before signing in", "gm-data": "matching model", "gm-theme": "your light or dark choice",
     };
     expect(keys.length).toBeGreaterThan(8);
     for (const k of keys) { expect(Object.keys(says), `${k} needs a line on the Privacy page`).toContain(k); expect(privacy, k).toContain(says[k]); }

@@ -12,6 +12,7 @@ import { noticesFor } from "./disclaimers";
 import { download } from "./exports";
 import { NAMES_WITHHELD } from "./plancopy";
 import { grantSummary, summaryFileName } from "./summary";
+import { chooseTheme, savedTheme, shownTheme, type Theme } from "./theme";
 
 // ---------- icons: one stroke family, 1.75px at 20px ----------
 
@@ -39,6 +40,27 @@ export const IconClear = () => <Svg size={16} d="M6 6l12 12M18 6L6 18" />;
 export const IconExternal = () => <Svg size={14} d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />;
 export const IconUser = () => <Svg d="M12 12.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />;
 export const IconChevron = () => <Svg size={16} d="M9 6l6 6-6 6" />;
+const IconMoon = () => <Svg d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />;
+const IconSun = () => <Svg d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />;
+
+/** The light or dark button in the masthead. Pressed means dark. With no saved choice it tracks the system setting. */
+export function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(shownTheme);
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mq?.addEventListener) return;
+    const follow = () => { if (!savedTheme()) setTheme(shownTheme()); };
+    mq.addEventListener("change", follow);
+    return () => mq.removeEventListener("change", follow);
+  }, []);
+  const dark = theme === "dark";
+  return (
+    <button type="button" class="band-btn theme-btn" aria-pressed={dark} title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => { const next: Theme = dark ? "light" : "dark"; chooseTheme(next); setTheme(next); }}>
+      {dark ? <IconSun /> : <IconMoon />}<span class="sr-only">Dark mode</span>
+    </button>
+  );
+}
 
 const TIER_LABEL = { Strong: "Strong match", Possible: "Possible match", "Long shot": "Long shot" } as const;
 

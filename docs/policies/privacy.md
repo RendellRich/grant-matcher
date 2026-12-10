@@ -53,7 +53,9 @@ We do not sell your data, or funders' data. We may also share information if the
 
 ## What stays on your device
 
-Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, a plan you picked before signing in (this tab only), and the downloaded data and matching model.
+Your sign-in, shortlist, "More like this" and "Not for us" marks, a note of what you saw last time, your own profile, a plan you picked before signing in (this tab only), your light or dark choice, and the downloaded data and matching model.
+
+If you press the light or dark button, your choice is also kept in a cookie for solutionsbyrich.com, so the Solutions by Rich site can show the same theme. It holds only the word light or dark.
 
 To clear it: sign out, then use your browser's "clear site data" (sometimes called "cookies and site data") for this site. This also removes the downloaded model, which downloads again if you need it.
 

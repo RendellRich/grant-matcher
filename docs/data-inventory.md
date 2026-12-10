@@ -58,6 +58,7 @@ When the matcher is open inside Exceed the Odds, it sends the strong matches, an
 | localStorage | `gm-taste` | "More like this" and "Not for us" marks |
 | localStorage | `gm-seen` | Which listings were there at the last visit |
 | localStorage | `gm-sync`, `gm-client`, `gm-own-profile` | What was last saved to the account, the client open now, the person's own profile and mission vector |
+| localStorage, and a cookie for solutionsbyrich.com | `gm-theme` | The light or dark choice, only after the visitor presses the theme button. The cookie lets the Solutions by Rich site show the same theme |
 | sessionStorage | `gm-seen-base`, `gm-upgrade` | This tab's starting snapshot; a plan picked before signing in |
 | Cache Storage | `gm-data` and the model library's cache | Data files and the matching model (about 67 MB) |
 | Not built yet | "Prepared by" on the print view (M7) | Stays on the device and is never shared |

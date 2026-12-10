@@ -23,6 +23,21 @@
     <meta name="theme-color" content="#14213d" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#132c50" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <script>
+      /* The visitor's light or dark choice (src/theme.ts), set before the first paint. Never inside ETO's frame. */
+      (function () {
+        try {
+          if (/[?&]embed=/.test(location.search) && window.parent !== window) return;
+          var t = null;
+          try { t = localStorage.getItem("gm-theme"); } catch (e) {}
+          if (t !== "light" && t !== "dark") { var m = document.cookie.match(/(?:^|;\s*)gm-theme=(light|dark)(?:;|$)/); t = m ? m[1] : null; }
+          if (!t) return;
+          document.documentElement.setAttribute("data-theme", t);
+          var c = t === "dark" ? "#132c50" : "#14213d", ms = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < ms.length; i++) ms[i].setAttribute("content", c);
+        } catch (e) {}
+      })();
+    </script>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",

@@ -44,7 +44,7 @@ import { FreeProspectSection, ProspectSection } from "./prospectlist";
 import { FunderPlaces } from "./funderplaceview";
 import { rankProspects } from "./prospects";
 import { countsByCounty, countyChoices, countyPhrase, countyWord, foundationsByCounty, programsOutside, stateChoices } from "./placefilter";
-import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, SearchFailed, TasteNote, type MarkAction, type TasteActions } from "./ui";
+import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, IconUser, RequiredNotice, ResultList, SearchBox, SearchCount, SearchFailed, TasteNote, ThemeToggle, type MarkAction, type TasteActions } from "./ui";
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
@@ -1158,6 +1158,7 @@ export function App() {
               ) : (
                 <button type="button" class="band-btn sign-in" onClick={() => setSignInOpen(true)}><IconUser />Sign in</button>
               )}
+              {embedded ? null : <ThemeToggle />}
             </div>
           </div>
           {firstRun ? (
