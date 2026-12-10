@@ -84,8 +84,10 @@ jobs:
           fi
       - name: Upload the data to the private R2 bucket
         # The functions read R2 once their own R2 secrets are set (docs/r2-data.md), so these reads stop counting
-        # against Supabase's egress. Without all four settings R2 keeps its last upload.
+        # against Supabase's egress. Without all four settings R2 keeps its last upload. A failed R2 upload is shown
+        # on the run but never stops the site from deploying.
         if: github.repository == 'RendellRich/grant-matcher' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         env:
           R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
