@@ -127,7 +127,7 @@ export function CoverageNote({ meta, state }: { meta: Meta | null; state: string
     loadCoverage().then(setData).catch(() => setData("error"));
   }
   return (
-    <details class="filters coverage" onToggle={open}>
+    <details id="coverage" class="filters coverage" onToggle={open}>
       <summary>What the data covers</summary>
       <div class="coverage-body">
         {meta && state ? (

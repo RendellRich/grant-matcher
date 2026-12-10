@@ -406,6 +406,24 @@ details[open] > summary::before { transform: rotate(45deg); }
 /* How matching works, under a blank profile */
 .how-it-works { display: grid; gap: .75rem; max-width: 36rem; padding-bottom: 1rem; }
 .how-it-works h2 { font: 400 1.75rem/1.2 var(--display); letter-spacing: -0.02em; }
+/* Before a search: the sections under the band, in the Solutions by Rich pattern (heading, a short list, one link). */
+.first-sections { display: grid; gap: 2.5rem; max-width: 50rem; }
+.first-section { display: grid; gap: .75rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.first-section h2 { font: 400 1.75rem/1.2 var(--display); letter-spacing: -0.02em; }
+.ring-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.ring-list li { position: relative; padding-left: 1.5rem; }
+.ring-list li::before { content: ""; position: absolute; left: 0; top: .5em; width: .625rem; height: .625rem; border: 2px solid var(--accent); border-radius: 50%; }
+.plan-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+.plan-card { display: grid; align-content: start; gap: .375rem; padding: 1rem; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); }
+.plan-card.pick { border-color: var(--accent); }
+.plan-card h3 { font: 600 1.125rem/1.2 var(--display); }
+.plan-price { font: 600 1rem/1.35 var(--sans); }
+.plan-card p:last-child { color: var(--muted); }
+.plan-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.btn.primary-inline { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn.primary-inline:hover { filter: brightness(1.08); background: var(--accent); }
+.sbr-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.sbr-links-h { font-weight: 600; color: var(--ink); margin-right: .25rem; }
 .how-it-works ol { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: .75rem; }
 .how-it-works li { counter-increment: how; display: grid; grid-template-columns: 2.25rem 1fr; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--rule); }
 .how-it-works li::before { content: counter(how); font: 500 1.5rem/1.1 var(--mono); color: var(--accent); }
@@ -831,7 +849,8 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
   .sort { margin-left: 0; }
   /* the answer's chips: the strong count only; the possible count stays for screen readers */
   .src-chip .src-p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .src-chips { gap: .375rem; }
+  .src-chips { gap: .375rem; display: grid; grid-template-columns: 1fr 1fr; }
+  .src-chip { justify-content: space-between; }
 }
 @media (max-width: 400px) {
   .short-word, .sign-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

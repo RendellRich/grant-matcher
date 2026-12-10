@@ -49,7 +49,7 @@ import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountU
 import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
 import { startsBlank } from "./startlink";
-import { ASK_LEDE } from "./plancopy";
+import { ASK_LEDE, PLAN_CARDS, WHO_RUNS_IT } from "./plancopy";
 import { TopBar } from "./topbar";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
@@ -1244,7 +1244,6 @@ export function App() {
               </p>
             </>
           )}
-          <p class="notice">{NOTICE}</p>
         </div>
       </header>
 
@@ -1311,7 +1310,7 @@ export function App() {
             </section>
           ) : null}
 
-          {blank ? <BlankSteps firstRun={firstRun} /> : (
+          {blank ? <BlankSteps firstRun={firstRun} plans={!(isPaid(plan) || (email !== null && paidFor === email))} onUpgrade={() => upgrade("pro", "month", "first-run")} /> : (
             <>
               {noCatalog ? <p class="note" id="no-catalog">{noCatalog}</p> : null}
               <div class="tabs" role="tablist" aria-label="Results by source" ref={tabsRef}>
@@ -2136,17 +2135,61 @@ function StagePicker({ e, listed, today, onChange, onDue }: {
   );
 }
 
-function BlankSteps({ firstRun }: { firstRun: boolean }) {
+/** Before a search: how it works, what it searches, the plans (for visitors and Free accounts) and who makes it. */
+function BlankSteps({ firstRun, plans, onUpgrade }: { firstRun: boolean; plans: boolean; onUpgrade: () => void }) {
+  const openCoverage = (ev: Event) => {
+    const d = document.getElementById("coverage") as HTMLDetailsElement | null;
+    if (!d) return;
+    ev.preventDefault();
+    d.open = true;
+    d.scrollIntoView({ block: "start" });
+    d.querySelector("summary")?.focus();
+  };
   return (
-    <section class="how-it-works" aria-labelledby="how-h">
-      <h2 id="how-h">How matching works</h2>
-      <ol>
-        <li><span><strong>Describe your work</strong> {firstRun ? "above" : "under Your organization"}: who you serve, where, and what you do for them.</span></li>
-        <li><span><strong>We read the funders' own records</strong>: federal notices, state catalogs and foundations' tax returns, and rank each against your mission on one 0 to 100 scale.</span></li>
-        <li><span><strong>Every match says why</strong>, and what to check first, so you can decide which are worth your time.</span></li>
-      </ol>
-      <p class="quiet">Your mission is read here in your browser. Your profile then goes to Grant Matcher's search server to rank the grants, and isn't saved there.</p>
-    </section>
+    <div class="first-sections">
+      <section class="how-it-works" aria-labelledby="how-h">
+        <h2 id="how-h">How it works</h2>
+        <ol>
+          <li><span><strong>Describe your work</strong> {firstRun ? "above" : "under Your organization"}: who you serve, where, and what you do for them.</span></li>
+          <li><span><strong>We read the funders' own records</strong>: federal notices, state catalogs and foundation tax returns. Each one gets a score from 0 to 100 against your mission.</span></li>
+          <li><span><strong>Every match says why it fits</strong>, and what to check first.</span></li>
+        </ol>
+        <p class="quiet">Your mission is read here in your browser. Your profile then goes to Grant Matcher's search server to rank the grants, and isn't saved there.</p>
+      </section>
+      <section class="first-section" aria-labelledby="what-h">
+        <h2 id="what-h">What we search</h2>
+        <ul class="ring-list">
+          <li>Federal grants from Grants.gov, for the whole country.</li>
+          <li>Private and community foundations in every state, from their IRS returns.</li>
+          <li>State and local programs where we have them.</li>
+        </ul>
+        <p><a href="#coverage" onClick={openCoverage}>See what we cover in your state</a></p>
+      </section>
+      {plans ? (
+        <section class="first-section" aria-labelledby="plans-h">
+          <h2 id="plans-h">Plans</h2>
+          <ul class="plan-cards">
+            {PLAN_CARDS.map((c) => (
+              <li key={c.name} class={c.pick ? "plan-card pick" : "plan-card"}>
+                <h3>{c.name}</h3>
+                <p class="plan-price">{c.price}</p>
+                <p>{c.line}</p>
+              </li>
+            ))}
+          </ul>
+          <p class="plan-links">
+            <button type="button" class="btn primary-inline" onClick={onUpgrade}>Get Pro</button>
+            <a href="#/plans">{COMPARE_PLANS}</a>
+          </p>
+        </section>
+      ) : null}
+      <section class="first-section" aria-labelledby="who-h">
+        <h2 id="who-h">Who runs Grant Matcher</h2>
+        <p>{WHO_RUNS_IT}</p>
+        <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+        <p class="quiet">{NOTICE}</p>
+      </section>
+    </div>
   );
 }
 
@@ -2402,6 +2445,14 @@ function Checklist({ state, local, floridaHeld }: { state: string; local: boolea
 function Footer({ meta, state }: { meta: Meta | null; state: string }) {
   return (
     <footer class="footer">
+      <nav class="sbr-links" aria-label="Solutions by Rich">
+        <span class="sbr-links-h">Solutions by Rich</span>
+        <a href="https://solutionsbyrich.com/">Home</a>
+        <a href="https://solutionsbyrich.com/seo/">SEO</a>
+        <a href="https://solutionsbyrich.com/websites/">Websites</a>
+        <a href="https://solutionsbyrich.com/ai-automation/">AI automation</a>
+        <a href="https://solutionsbyrich.com/contact/">Contact</a>
+      </nav>
       <CoverageNote meta={meta} state={state} />
       <p>{NOTICE}</p>
       <p>Scores are a starting point for your own review, not a guarantee of eligibility. Your profile is sent to Grant Matcher's search server to rank the grants and isn't saved there. Your shortlist stays in this browser, unless you save your profile and shortlist to your account.</p>

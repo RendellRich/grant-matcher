@@ -190,6 +190,16 @@ const PRO_MONTH = priceOf("pro", "month"), PRO_YEAR = priceOf("pro", "year");
 export const PRO_PRICE = PRO_MONTH && PRO_YEAR ? `${priceLine(PRO_MONTH)} or ${priceLine(PRO_YEAR)}` : PRO_MONTH ? priceLine(PRO_MONTH) : "";
 /** A visitor's lock row: what Pro shows and costs, in one short line. */
 export const LOCK_PRICE = `Pro shows every match: ${PRO_PRICE}.`;
+/** The plan cards on a first visit, under "Plans": name, price and one line each, from PRICES and FREE_SHOWN. */
+const CONSULTANT_MONTH = priceOf("consultant", "month");
+export const PLAN_CARDS: { name: string; price: string; line: string; pick?: boolean }[] = [
+  { name: "Free", price: money(0), line: `The ${FREE_SHOWN} best matches in each list, with a free account.` },
+  { name: "Pro", price: PRO_PRICE, line: "Every match, filters, downloads and a weekly email of new strong matches.", pick: true },
+  ...(CONSULTANT_MONTH ? [{ name: "Consultant", price: priceLine(CONSULTANT_MONTH), line: "For grant writers with several clients." }] : []),
+];
+/** Who makes Grant Matcher, on a first visit. */
+export const WHO_RUNS_IT = "Grant Matcher is made by Solutions by Rich LLC, a veteran-owned business in Tampa Bay, Florida. Ren builds it and answers every email.";
+
 /** Three lines for the top of the Plans page on a phone, before the table (plansview.tsx). */
 export const PLAN_SUMMARY = [
   `No account: ${VISITOR_SHOWS}.`,
