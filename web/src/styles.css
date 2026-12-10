@@ -1,7 +1,8 @@
 /* Grant Matcher: the funding directory on the reference shelf. Binding navy owns the band and the selected index
    tab; entries are ruled listings on plain ground with the score in a ledger margin. One accent (register teal);
-   amber only for cautions, red only for errors. Atkinson Hyperlegible Next for words (measures are set in rem: its wide zero makes ch run long), Source Serif 4 for names and
-   the answer count, IBM Plex Mono for figures. Light and dark follow the system setting until the visitor picks one with
+   amber only for cautions, red only for errors. Hanken Grotesk (the Solutions by Rich face) for headings and the answer
+   count, Atkinson Hyperlegible Next for words (measures are set in rem: its wide zero makes ch run long), Source Serif 4
+   for funder names, IBM Plex Mono for figures. Buttons and chips are pills, as on solutionsbyrich.com. Light and dark follow the system setting until the visitor picks one with
    the theme button (data-theme on <html>, src/theme.ts). The dark values are written twice, once for the system setting
    and once for the button; test/theme.test.ts keeps the two copies the same. */
 
@@ -48,8 +49,10 @@
 
   --sans: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --display: "Hanken Grotesk", "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", sans-serif; /* headings, as on solutionsbyrich.com */
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --r: 6px;
+  --r: 6px; /* fields, cards and panels */
+  --pill: 999px; /* buttons and chips, as on solutionsbyrich.com */
   --ease: cubic-bezier(.2, .7, .2, 1);
   color-scheme: light;
 }
@@ -182,7 +185,7 @@ p { margin: 0; text-wrap: pretty; }
 .sbr-lockup { display: block; height: 44px; width: auto; }
 .sbr-symbol { display: none; height: 28px; width: auto; }
 .topbar-rule { flex: none; width: 1px; height: 28px; background: #3a3d44; }
-.topbar .name { color: var(--on-band); text-decoration: none; font-size: 1.125rem; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.topbar .name { color: var(--on-band); text-decoration: none; font-family: var(--display); font-size: 1.125rem; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 .topbar .name:hover { text-decoration: underline; }
 .topbar :focus-visible { outline-color: var(--band-focus); }
 .topbar .plans-link { text-decoration: none; color: var(--on-band-muted); padding: 0 .5rem; white-space: nowrap; }
@@ -211,17 +214,17 @@ p { margin: 0; text-wrap: pretty; }
   min-height: 44px; padding: 0 .25rem; font: 600 .9375rem/1.2 var(--sans); color: var(--on-band);
   background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
-.band-btn.sign-in { text-decoration: none; white-space: nowrap; padding: 0 .75rem; border: 1px solid var(--band-line-strong); border-radius: var(--r); }
+.band-btn.sign-in { text-decoration: none; white-space: nowrap; padding: 0 1rem; border: 1px solid var(--band-line-strong); border-radius: var(--pill); }
 .band-btn.sign-in:hover { background: var(--band-hover); border-color: var(--band-accent); }
 .band-btn:focus-visible { outline-color: var(--band-focus); }
-.theme-btn { justify-content: center; min-width: 44px; padding: 0; border-radius: var(--r); text-decoration: none; }
+.theme-btn { justify-content: center; min-width: 44px; padding: 0; border-radius: var(--pill); text-decoration: none; }
 .theme-btn:hover { background: var(--band-hover); }
 
 /* The answer: the count in the serif, large, then where the matches are as chips that open each tab. */
 .answer-block { display: grid; gap: .25rem; margin-top: .5rem; }
-.answer { font: 400 clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem)/1.15 var(--sans); letter-spacing: -0.012em; max-width: 36ch; }
-.answer-n { font: 600 clamp(2.75rem, 1.9rem + 3.2vw, 4.25rem)/1 var(--serif); letter-spacing: -0.02em; font-variant-numeric: lining-nums tabular-nums; margin-right: .125em; }
-.answer-word { font-family: var(--serif); font-weight: 500; }
+.answer { font: 400 clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem)/1.15 var(--display); letter-spacing: -0.015em; max-width: 36ch; }
+.answer-n { font: 600 clamp(2.75rem, 1.9rem + 3.2vw, 4.25rem)/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; margin-right: .125em; }
+.answer-word { font-family: var(--display); font-weight: 600; }
 .answer-wait { font-size: clamp(1.25rem, 1.05rem + .8vw, 1.625rem); color: var(--on-band); }
 /* While loading, the answer's own markup is drawn unseen so the band is already its final height. */
 .answer-block.waiting .answer { display: grid; }
@@ -237,7 +240,7 @@ p { margin: 0; text-wrap: pretty; }
 .src-chip {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .625rem 0 .875rem;
   font: 600 .9375rem/1.2 var(--sans); color: var(--on-band); background: var(--band-fill);
-  border: 1px solid var(--band-line); border-radius: var(--r); cursor: pointer;
+  border: 1px solid var(--band-line); border-radius: var(--pill); cursor: pointer;
   transition: background-color .15s var(--ease), border-color .15s var(--ease);
 }
 .src-chip:hover { background: var(--band-fill-strong); border-color: var(--band-accent); }
@@ -262,7 +265,7 @@ p { margin: 0; text-wrap: pretty; }
 
 /* First run: the band asks for the mission. */
 .ask { display: grid; gap: .625rem; max-width: 44rem; margin-top: .25rem; }
-.ask .answer { font-family: var(--serif); font-weight: 600; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); margin-bottom: .25rem; }
+.ask .answer { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.03em; margin-bottom: .25rem; }
 .ask-lede { color: var(--on-band-muted); font-size: 1.0625rem; margin: 0 0 .5rem; }
 .ask-label { font-weight: 600; color: var(--on-band); }
 .ask textarea { font-size: 1.0625rem; min-height: 6.5rem; border-color: var(--band-field-line); }
@@ -370,9 +373,9 @@ details[open] > summary::before { transform: rotate(45deg); }
 
 /* ---------- buttons ---------- */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 1.25rem;
   font: 600 .9375rem/1.2 var(--sans); color: var(--ink); background: var(--ground);
-  border: 1px solid var(--edge); border-radius: var(--r); cursor: pointer; text-align: center;
+  border: 1px solid var(--edge); border-radius: var(--pill); cursor: pointer; text-align: center;
   transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .1s var(--ease);
 }
 .btn:hover { background: var(--hover); border-color: var(--ink); }
@@ -402,7 +405,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 
 /* How matching works, under a blank profile */
 .how-it-works { display: grid; gap: .75rem; max-width: 36rem; padding-bottom: 1rem; }
-.how-it-works h2 { font: 400 1.5rem/1.25 var(--sans); }
+.how-it-works h2 { font: 400 1.75rem/1.2 var(--display); letter-spacing: -0.02em; }
 .how-it-works ol { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: .75rem; }
 .how-it-works li { counter-increment: how; display: grid; grid-template-columns: 2.25rem 1fr; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--rule); }
 .how-it-works li::before { content: counter(how); font: 500 1.5rem/1.1 var(--mono); color: var(--accent); }
@@ -431,7 +434,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .tabs [aria-selected="true"] .tab-poss { color: var(--on-cloth-muted); }
 
 .tally { display: grid; gap: .375rem; margin-bottom: 1rem; }
-.tally h2 { font: 400 1.5rem/1.25 var(--sans); letter-spacing: -0.01em; }
+.tally h2 { font: 400 1.5rem/1.25 var(--display); letter-spacing: -0.015em; }
 .tally h2 strong { font-weight: 700; }
 .tally .quiet { font-size: .9375rem; max-width: 35rem; }
 .loading { color: var(--muted); padding: 2rem 0; }
@@ -514,7 +517,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .chip {
   display: inline-flex; align-items: center; gap: .375rem; min-height: 44px; padding: 0 .75rem;
   font: 500 .9375rem/1.2 var(--sans); color: var(--ink); background: var(--ground);
-  border: 1px solid var(--edge); border-radius: var(--r); cursor: pointer; list-style: none; white-space: nowrap;
+  border: 1px solid var(--edge); border-radius: var(--pill); cursor: pointer; list-style: none; white-space: nowrap;
   transition: background-color .15s var(--ease), border-color .15s var(--ease), box-shadow .15s var(--ease), transform .1s var(--ease);
 }
 .chip::-webkit-details-marker { display: none; }
@@ -696,7 +699,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 .widen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .checklist { display: grid; gap: .75rem; max-width: 38rem; }
-.checklist h2 { font: 400 1.5rem/1.25 var(--sans); }
+.checklist h2 { font: 400 1.5rem/1.25 var(--display); letter-spacing: -0.015em; }
 .checklist h3 { font: 650 1.0625rem/1.3 var(--sans); margin-top: .75rem; }
 .checklist ol, .checklist ul { margin: 0; padding-left: 1.25rem; display: grid; gap: .375rem; }
 
@@ -911,7 +914,7 @@ input[type="search"]:focus-visible, input[type="date"]:focus-visible { outline-o
 
 /* ---------- funders to approach: foundations with no open call (src/prospects.ts) ---------- */
 .prospects { display: grid; gap: .5rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px solid var(--cloth); }
-.prospects > h2 { font: 600 1.5rem/1.25 var(--serif); }
+.prospects > h2 { font: 400 1.5rem/1.25 var(--display); letter-spacing: -0.015em; }
 .prospects > .quiet { max-width: 37rem; }
 .prospect-label { padding: .125rem .5625rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; white-space: nowrap;
   color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }

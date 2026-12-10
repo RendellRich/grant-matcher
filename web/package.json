@@ -25,6 +25,7 @@
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/source-serif-4": "^5.3.1",
+    "@fontsource/hanken-grotesk": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "^2.119.2",
