@@ -48,6 +48,7 @@ import { busyBtn, EntryView, IconAlert, IconChevron, IconDownload, IconMark, Ico
 import { Chip, CountyMap, PopChip, profileCounties, Showing, Skeleton, useCountUp, type CountyShape } from "./live";
 import { readable, type Funder } from "./funders";
 import { cannotApply } from "./ready";
+import { startsBlank } from "./startlink";
 import { embedParent, listen, loadedLabel, payloadFor, post, PROTOCOL, type Incoming, type LoadedFrom, type PipelineItem } from "./parent";
 import { markNew, markOrgNew, newSince, strongKeys, type Fresh, type OrgSeen } from "./seen";
 import {
@@ -356,6 +357,9 @@ export function App() {
           return;
         } catch { writeOwnProfile(null); }
       }
+      // A link with ?start (the one in outreach emails) opens on "Which grants fit your work?" instead of the
+      // sample's results, so a first-time visitor is asked about their own work rather than shown someone else's.
+      if (startsBlank(window.location.search)) { setExampleKey("blank"); return; }
       const first = ex.literacy ?? Object.values(ex)[0];
       const f = exampleForm(first);
       setDraft(f); setApplied(f); setVector(first.vector);
